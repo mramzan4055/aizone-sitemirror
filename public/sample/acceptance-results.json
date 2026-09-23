@@ -1,0 +1,135 @@
+{
+  "passed": true,
+  "pages": 3,
+  "downloadedAssets": 9,
+  "missingAssets": 1,
+  "comparisons": 18,
+  "checkpoints": 33,
+  "formsSubmitted": 0,
+  "tested": [
+    "real browser capture",
+    "multi-page discovery",
+    "ZIP contents",
+    "internal links",
+    "CSS imports and backgrounds",
+    "local font",
+    "srcset and lazy images",
+    "mobile menu open/close",
+    "native accordion",
+    "ARIA tabs",
+    "local slider",
+    "form disabled",
+    "intentional missing resource reported",
+    "desktop/tablet/mobile comparisons"
+  ],
+  "visualDifferences": [
+    {
+      "viewport": "desktop",
+      "page": "/",
+      "state": "default",
+      "difference": 0
+    },
+    {
+      "viewport": "desktop",
+      "page": "/",
+      "state": "state-1",
+      "difference": 0
+    },
+    {
+      "viewport": "desktop",
+      "page": "/",
+      "state": "state-2",
+      "difference": 0
+    },
+    {
+      "viewport": "tablet",
+      "page": "/",
+      "state": "default",
+      "difference": 0
+    },
+    {
+      "viewport": "tablet",
+      "page": "/",
+      "state": "state-1",
+      "difference": 0
+    },
+    {
+      "viewport": "tablet",
+      "page": "/",
+      "state": "state-2",
+      "difference": 0
+    },
+    {
+      "viewport": "mobile",
+      "page": "/",
+      "state": "default",
+      "difference": 0
+    },
+    {
+      "viewport": "mobile",
+      "page": "/",
+      "state": "state-0",
+      "difference": 0
+    },
+    {
+      "viewport": "mobile",
+      "page": "/",
+      "state": "state-1",
+      "difference": 0
+    },
+    {
+      "viewport": "mobile",
+      "page": "/",
+      "state": "state-2",
+      "difference": 0
+    },
+    {
+      "viewport": "desktop",
+      "page": "/about/",
+      "state": "default",
+      "difference": 0
+    },
+    {
+      "viewport": "tablet",
+      "page": "/about/",
+      "state": "default",
+      "difference": 0
+    },
+    {
+      "viewport": "mobile",
+      "page": "/about/",
+      "state": "default",
+      "difference": 0
+    },
+    {
+      "viewport": "mobile",
+      "page": "/about/",
+      "state": "state-0",
+      "difference": 0
+    },
+    {
+      "viewport": "desktop",
+      "page": "/contact/",
+      "state": "default",
+      "difference": 0
+    },
+    {
+      "viewport": "tablet",
+      "page": "/contact/",
+      "state": "default",
+      "difference": 0
+    },
+    {
+      "viewport": "mobile",
+      "page": "/contact/",
+      "state": "default",
+      "difference": 0
+    },
+    {
+      "viewport": "mobile",
+      "page": "/contact/",
+      "state": "state-0",
+      "difference": 0
+    }
+  ]
+}

@@ -1,0 +1,308 @@
+{
+  "version": 1,
+  "generatedAt": "2026-09-22T21:51:04.433Z",
+  "source": "http://127.0.0.1:38055/",
+  "settings": {
+    "mode": "multi",
+    "maxPages": 20,
+    "depth": 2,
+    "include": [],
+    "exclude": [],
+    "subdomains": false,
+    "viewports": [
+      "desktop",
+      "tablet",
+      "mobile"
+    ],
+    "delayMs": 200,
+    "maxMinutes": 10,
+    "maxBytes": 104857600,
+    "scripts": "safe"
+  },
+  "summary": {
+    "pages": 3,
+    "failedPages": 0,
+    "assets": 9,
+    "failedAssets": 1
+  },
+  "discoveryNote": "Found 3 candidate pages within configured depth, scope and page limits. This is not proof of complete site coverage.",
+  "issues": [
+    {
+      "type": "asset",
+      "message": "HTTP 404",
+      "url": "http://127.0.0.1:38055/intentional-missing.png"
+    },
+    {
+      "type": "console",
+      "message": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "http://127.0.0.1:38055/"
+    },
+    {
+      "type": "script",
+      "message": "Original executable scripts removed from the snapshot; downloaded scripts remain available for manual review.",
+      "url": "http://127.0.0.1:38055/"
+    },
+    {
+      "type": "seo",
+      "message": "Canonical URL still points to the source; review before migration.",
+      "url": "http://127.0.0.1:38055/"
+    },
+    {
+      "type": "script",
+      "message": "Original executable scripts removed from the snapshot; downloaded scripts remain available for manual review.",
+      "url": "http://127.0.0.1:38055/about/"
+    },
+    {
+      "type": "seo",
+      "message": "Canonical URL still points to the source; review before migration.",
+      "url": "http://127.0.0.1:38055/about/"
+    },
+    {
+      "type": "script",
+      "message": "Original executable scripts removed from the snapshot; downloaded scripts remain available for manual review.",
+      "url": "http://127.0.0.1:38055/contact/"
+    },
+    {
+      "type": "seo",
+      "message": "Canonical URL still points to the source; review before migration.",
+      "url": "http://127.0.0.1:38055/contact/"
+    },
+    {
+      "type": "form",
+      "message": "Form needs a backend. Submissions are disabled in the export and preview.",
+      "url": "http://127.0.0.1:38055/contact/"
+    },
+    {
+      "type": "interaction",
+      "message": "Local replacements support native details, ARIA-controlled toggles/tabs, and data-sitemirror-slider controls. Other sliders, galleries, sticky headers and modals require review.",
+      "url": "http://127.0.0.1:38055/"
+    }
+  ],
+  "comparisons": [
+    {
+      "page": "http://127.0.0.1:38055/",
+      "viewport": "desktop",
+      "state": "default",
+      "source": "9aa7adc0d9c04c2c-desktop-source.png",
+      "exported": "9aa7adc0d9c04c2c-desktop-export.png",
+      "diff": "9aa7adc0d9c04c2c-desktop-diff.png",
+      "difference": 0,
+      "overflow": false,
+      "missingText": [],
+      "consoleErrors": []
+    },
+    {
+      "page": "http://127.0.0.1:38055/",
+      "viewport": "desktop",
+      "state": "state-1",
+      "source": "9aa7adc0d9c04c2c-desktop-state-1-source.png",
+      "exported": "9aa7adc0d9c04c2c-desktop-state-1-export.png",
+      "diff": "9aa7adc0d9c04c2c-desktop-state-1-diff.png",
+      "difference": 0,
+      "overflow": false,
+      "missingText": [],
+      "consoleErrors": []
+    },
+    {
+      "page": "http://127.0.0.1:38055/",
+      "viewport": "desktop",
+      "state": "state-2",
+      "source": "9aa7adc0d9c04c2c-desktop-state-2-source.png",
+      "exported": "9aa7adc0d9c04c2c-desktop-state-2-export.png",
+      "diff": "9aa7adc0d9c04c2c-desktop-state-2-diff.png",
+      "difference": 0,
+      "overflow": false,
+      "missingText": [],
+      "consoleErrors": []
+    },
+    {
+      "page": "http://127.0.0.1:38055/",
+      "viewport": "tablet",
+      "state": "default",
+      "source": "9aa7adc0d9c04c2c-tablet-source.png",
+      "exported": "9aa7adc0d9c04c2c-tablet-export.png",
+      "diff": "9aa7adc0d9c04c2c-tablet-diff.png",
+      "difference": 0,
+      "overflow": false,
+      "missingText": [],
+      "consoleErrors": []
+    },
+    {
+      "page": "http://127.0.0.1:38055/",
+      "viewport": "tablet",
+      "state": "state-1",
+      "source": "9aa7adc0d9c04c2c-tablet-state-1-source.png",
+      "exported": "9aa7adc0d9c04c2c-tablet-state-1-export.png",
+      "diff": "9aa7adc0d9c04c2c-tablet-state-1-diff.png",
+      "difference": 0,
+      "overflow": false,
+      "missingText": [],
+      "consoleErrors": []
+    },
+    {
+      "page": "http://127.0.0.1:38055/",
+      "viewport": "tablet",
+      "state": "state-2",
+      "source": "9aa7adc0d9c04c2c-tablet-state-2-source.png",
+      "exported": "9aa7adc0d9c04c2c-tablet-state-2-export.png",
+      "diff": "9aa7adc0d9c04c2c-tablet-state-2-diff.png",
+      "difference": 0,
+      "overflow": false,
+      "missingText": [],
+      "consoleErrors": []
+    },
+    {
+      "page": "http://127.0.0.1:38055/",
+      "viewport": "mobile",
+      "state": "default",
+      "source": "9aa7adc0d9c04c2c-mobile-source.png",
+      "exported": "9aa7adc0d9c04c2c-mobile-export.png",
+      "diff": "9aa7adc0d9c04c2c-mobile-diff.png",
+      "difference": 0,
+      "overflow": false,
+      "missingText": [],
+      "consoleErrors": []
+    },
+    {
+      "page": "http://127.0.0.1:38055/",
+      "viewport": "mobile",
+      "state": "state-0",
+      "source": "9aa7adc0d9c04c2c-mobile-state-0-source.png",
+      "exported": "9aa7adc0d9c04c2c-mobile-state-0-export.png",
+      "diff": "9aa7adc0d9c04c2c-mobile-state-0-diff.png",
+      "difference": 0,
+      "overflow": false,
+      "missingText": [],
+      "consoleErrors": []
+    },
+    {
+      "page": "http://127.0.0.1:38055/",
+      "viewport": "mobile",
+      "state": "state-1",
+      "source": "9aa7adc0d9c04c2c-mobile-state-1-source.png",
+      "exported": "9aa7adc0d9c04c2c-mobile-state-1-export.png",
+      "diff": "9aa7adc0d9c04c2c-mobile-state-1-diff.png",
+      "difference": 0,
+      "overflow": false,
+      "missingText": [],
+      "consoleErrors": []
+    },
+    {
+      "page": "http://127.0.0.1:38055/",
+      "viewport": "mobile",
+      "state": "state-2",
+      "source": "9aa7adc0d9c04c2c-mobile-state-2-source.png",
+      "exported": "9aa7adc0d9c04c2c-mobile-state-2-export.png",
+      "diff": "9aa7adc0d9c04c2c-mobile-state-2-diff.png",
+      "difference": 0,
+      "overflow": false,
+      "missingText": [],
+      "consoleErrors": []
+    },
+    {
+      "page": "http://127.0.0.1:38055/about/",
+      "viewport": "desktop",
+      "state": "default",
+      "source": "6030d2a12088c41a-desktop-source.png",
+      "exported": "6030d2a12088c41a-desktop-export.png",
+      "diff": "6030d2a12088c41a-desktop-diff.png",
+      "difference": 0,
+      "overflow": false,
+      "missingText": [],
+      "consoleErrors": []
+    },
+    {
+      "page": "http://127.0.0.1:38055/about/",
+      "viewport": "tablet",
+      "state": "default",
+      "source": "6030d2a12088c41a-tablet-source.png",
+      "exported": "6030d2a12088c41a-tablet-export.png",
+      "diff": "6030d2a12088c41a-tablet-diff.png",
+      "difference": 0,
+      "overflow": false,
+      "missingText": [],
+      "consoleErrors": []
+    },
+    {
+      "page": "http://127.0.0.1:38055/about/",
+      "viewport": "mobile",
+      "state": "default",
+      "source": "6030d2a12088c41a-mobile-source.png",
+      "exported": "6030d2a12088c41a-mobile-export.png",
+      "diff": "6030d2a12088c41a-mobile-diff.png",
+      "difference": 0,
+      "overflow": false,
+      "missingText": [],
+      "consoleErrors": []
+    },
+    {
+      "page": "http://127.0.0.1:38055/about/",
+      "viewport": "mobile",
+      "state": "state-0",
+      "source": "6030d2a12088c41a-mobile-state-0-source.png",
+      "exported": "6030d2a12088c41a-mobile-state-0-export.png",
+      "diff": "6030d2a12088c41a-mobile-state-0-diff.png",
+      "difference": 0,
+      "overflow": false,
+      "missingText": [],
+      "consoleErrors": []
+    },
+    {
+      "page": "http://127.0.0.1:38055/contact/",
+      "viewport": "desktop",
+      "state": "default",
+      "source": "26070f37a109c60e-desktop-source.png",
+      "exported": "26070f37a109c60e-desktop-export.png",
+      "diff": "26070f37a109c60e-desktop-diff.png",
+      "difference": 0,
+      "overflow": false,
+      "missingText": [],
+      "consoleErrors": []
+    },
+    {
+      "page": "http://127.0.0.1:38055/contact/",
+      "viewport": "tablet",
+      "state": "default",
+      "source": "26070f37a109c60e-tablet-source.png",
+      "exported": "26070f37a109c60e-tablet-export.png",
+      "diff": "26070f37a109c60e-tablet-diff.png",
+      "difference": 0,
+      "overflow": false,
+      "missingText": [],
+      "consoleErrors": []
+    },
+    {
+      "page": "http://127.0.0.1:38055/contact/",
+      "viewport": "mobile",
+      "state": "default",
+      "source": "26070f37a109c60e-mobile-source.png",
+      "exported": "26070f37a109c60e-mobile-export.png",
+      "diff": "26070f37a109c60e-mobile-diff.png",
+      "difference": 0,
+      "overflow": false,
+      "missingText": [],
+      "consoleErrors": []
+    },
+    {
+      "page": "http://127.0.0.1:38055/contact/",
+      "viewport": "mobile",
+      "state": "state-0",
+      "source": "26070f37a109c60e-mobile-state-0-source.png",
+      "exported": "26070f37a109c60e-mobile-state-0-export.png",
+      "diff": "26070f37a109c60e-mobile-state-0-diff.png",
+      "difference": 0,
+      "overflow": false,
+      "missingText": [],
+      "consoleErrors": []
+    }
+  ],
+  "verification": {
+    "browser": "Chromium",
+    "deviceScaleFactor": 1,
+    "screenshotScope": "Viewport, not full page; scroll position 0,0",
+    "pixelThreshold": 0.15,
+    "animations": "Disabled after bounded page readiness",
+    "masks": [],
+    "note": "Pixel difference is diagnostic; it does not prove functional correctness. Time-dependent content is not masked."
+  }
+}

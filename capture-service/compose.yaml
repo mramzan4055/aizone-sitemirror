@@ -1,0 +1,34 @@
+services:
+  api:
+    build: .
+    init: true
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DATA_DIR: /app/data
+      API_BIND: 0.0.0.0
+    ports:
+      - "127.0.0.1:4010:4010"
+      - "127.0.0.1:4011:4011"
+    volumes:
+      - capture-data:/app/data
+    mem_limit: 512m
+    cpus: 1
+  worker:
+    build: .
+    init: true
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DATA_DIR: /app/data
+      CHROMIUM_SANDBOX: "true"
+    command: ["node", "src/worker.mjs"]
+    volumes:
+      - capture-data:/app/data
+    shm_size: 1gb
+    mem_limit: 2g
+    cpus: 2
+    security_opt:
+      - seccomp=./seccomp-chromium.json
+volumes:
+  capture-data:
