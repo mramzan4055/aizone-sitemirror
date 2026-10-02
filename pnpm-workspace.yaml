@@ -1,0 +1,10 @@
+packages:
+  - "."
+
+onlyBuiltDependencies:
+  - unrs-resolver
+  - "@sparticuz/chromium"
+  - sharp
+  - "@next/swc-linux-x64-gnu"
+  - "@next/swc-linux-x64-musl"
+  - "@sparticuz/chromium-min"
