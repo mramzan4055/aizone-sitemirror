@@ -3,7 +3,7 @@
 // Maintains ONE warm Chromium process across the entire server lifecycle.
 // Individual jobs only create/destroy isolated browser contexts without terminating the process.
 
-import { existsSync, mkdirSync, accessSync, writeFileSync, chmodSync, readdirSync, unlinkSync, constants } from 'node:fs';
+import { existsSync, mkdirSync, accessSync, writeFileSync, chmodSync, readdirSync, unlinkSync, statSync, constants } from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { chromium } from 'playwright';
@@ -29,6 +29,7 @@ const BASE_ARGS = [
   '--disable-setuid-sandbox',
   '--no-sandbox',
   '--disable-extensions',
+  '--disable-software-rasterizer',
 ];
 
 const sandboxMode = () => String(process.env.CHROMIUM_SANDBOX || 'auto').toLowerCase();
@@ -49,6 +50,21 @@ function ensureExecutablePermissions(filePath) {
   } catch {
     // best-effort
   }
+}
+
+function chmodRecursive(dir) {
+  if (process.platform === 'win32' || !existsSync(dir)) return;
+  try {
+    ensureExecutablePermissions(dir);
+    for (const item of readdirSync(dir)) {
+      const full = path.join(dir, item);
+      try {
+        const st = statSync(full);
+        if (st.isDirectory()) chmodRecursive(full);
+        else ensureExecutablePermissions(full);
+      } catch { /* ignore */ }
+    }
+  } catch { /* ignore */ }
 }
 
 function sparticuzBin() {
@@ -97,11 +113,11 @@ async function sparticuzCandidate() {
   mkdirSync(target, { recursive: true });
   Chromium.setGraphicsMode = false;
 
-  // Unpack chromium binary and shared libraries
+  // Unpack chromium binary and all bundled resources into persistent DATA_DIR/.chromium
   const executablePath = await withTmp(target, () => Chromium.executablePath(bin));
   ensureExecutablePermissions(executablePath);
 
-  // Force-inflate bundled shared libraries (al2023) for non-Amazon Linux hosts like Hostinger
+  // Inflate all supporting packages (libraries, fonts, swiftshader)
   const libDirs = [
     path.join(target, 'al2023', 'lib'),
     path.join(target, 'al2023'),
@@ -115,20 +131,25 @@ async function sparticuzCandidate() {
       const extractedAl2023 = await withTmp(target, () => inflate(al2023Tar));
       libDirs.unshift(path.join(extractedAl2023, 'lib'), extractedAl2023);
     }
-  } catch {
-    // non-fatal if already inflated
-  }
+  } catch { /* non-fatal if already unpacked */ }
 
-  // Ensure all extracted shared objects have executable permissions
-  for (const dir of libDirs) {
-    if (existsSync(dir)) {
-      try {
-        for (const file of readdirSync(dir)) {
-          ensureExecutablePermissions(path.join(dir, file));
-        }
-      } catch { /* best-effort */ }
+  try {
+    const swiftTar = path.join(bin, 'swiftshader.tar.br');
+    if (existsSync(swiftTar)) {
+      const extractedSwift = await withTmp(target, () => inflate(swiftTar));
+      libDirs.unshift(extractedSwift);
     }
-  }
+  } catch { /* non-fatal */ }
+
+  try {
+    const fontsTar = path.join(bin, 'fonts.tar.br');
+    if (existsSync(fontsTar)) {
+      await withTmp(target, () => inflate(fontsTar));
+    }
+  } catch { /* non-fatal */ }
+
+  // Set executable permissions recursively on the entire .chromium directory
+  chmodRecursive(target);
 
   // Configure persistent fonts.conf
   const home = process.env.HOME || '';
@@ -151,7 +172,7 @@ async function sparticuzCandidate() {
 
   const ldLibraryPath = [...new Set([...libDirs, process.env.LD_LIBRARY_PATH].filter(Boolean))].join(':');
 
-  // Set LD_LIBRARY_PATH directly on process.env so native child processes see it
+  // Set LD_LIBRARY_PATH directly on process.env
   process.env.LD_LIBRARY_PATH = ldLibraryPath;
 
   const initialEnv = {
@@ -159,7 +180,6 @@ async function sparticuzCandidate() {
     LD_LIBRARY_PATH: ldLibraryPath,
   };
 
-  // Keep essential Sparticuz serverless flags: single-process, no-zygote, etc.
   const sparticuzArgs = Chromium.args.filter(a => !a.startsWith('--headless'));
 
   const args = [
@@ -231,32 +251,47 @@ async function tryLaunch(c, sandbox, extraEnv = {}) {
   return { browser, env };
 }
 
-/** Launch attempts for one candidate, from most to least strict. */
+/** Launch attempts for one candidate, with automatic fallback flags. */
 async function launchCandidate(c) {
   const mode = sandboxMode();
   const sandboxOptions = c.forceNoSandbox ? [false] : mode === 'true' ? [true] : mode === 'false' ? [false] : [true, false];
   let lastError;
 
   for (const sandbox of sandboxOptions) {
+    // Strategy 1: Standard launch with configured args
     try {
       const { browser, env } = await tryLaunch(c, sandbox);
       return { browser, sandbox, env };
     } catch (e) {
       lastError = e;
-      // If single-process mode failed, retry with multi-process or vice-versa
-      if (c.args && c.args.includes('--single-process')) {
-        try {
-          const fallbackCandidate = {
-            ...c,
-            args: c.args.filter(a => a !== '--single-process' && a !== '--no-zygote'),
-          };
-          const { browser, env } = await tryLaunch(fallbackCandidate, sandbox);
-          c.args = fallbackCandidate.args;
-          return { browser, sandbox, env };
-        } catch (e2) {
-          lastError = e2;
-        }
+    }
+
+    // Strategy 2: Without single-process / no-zygote (some host kernels require multi-process)
+    if (c.args && (c.args.includes('--single-process') || c.args.includes('--no-zygote'))) {
+      try {
+        const fallbackCandidate = {
+          ...c,
+          args: c.args.filter(a => a !== '--single-process' && a !== '--no-zygote'),
+        };
+        const { browser, env } = await tryLaunch(fallbackCandidate, sandbox);
+        c.args = fallbackCandidate.args;
+        return { browser, sandbox, env };
+      } catch (e2) {
+        lastError = e2;
       }
+    }
+
+    // Strategy 3: Minimal essential arguments
+    try {
+      const minimalCandidate = {
+        ...c,
+        args: ['--no-sandbox', '--disable-setuid-sandbox', '--disable-dev-shm-usage', '--disable-gpu'],
+      };
+      const { browser, env } = await tryLaunch(minimalCandidate, sandbox);
+      c.args = minimalCandidate.args;
+      return { browser, sandbox, env };
+    } catch (e3) {
+      lastError = e3;
     }
   }
   throw lastError;
@@ -318,7 +353,6 @@ export async function getWarmBrowser() {
     return shared.warmBrowser;
   }
 
-  // Prevent multiple concurrent cold-launch storms
   if (shared.warmBrowserPromise) {
     return await shared.warmBrowserPromise;
   }
