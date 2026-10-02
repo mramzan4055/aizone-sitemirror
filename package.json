@@ -10,7 +10,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build --webpack",
-    "start": "next start",
+    "start": "node server.js",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "doctor": "node --env-file-if-exists=.env --env-file-if-exists=.env.local capture-service/src/doctor.mjs",

@@ -5,8 +5,7 @@ module.exports = {
     {
       name: "sitemirror",
       cwd: __dirname,
-      script: "node_modules/next/dist/bin/next",
-      args: "start -p 3000",
+      script: "server.js",
       env: { NODE_ENV: "production" },
       autorestart: true,
       max_restarts: 100,
