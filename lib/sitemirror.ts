@@ -60,13 +60,12 @@ export type Project = {
     screens?: number;
     nodes?: number;
     assets?: number;
-    components?: number;
+    components?: number | "OFF" | "SUGGESTED" | "AGGRESSIVE";
     variables?: number;
     typographyStyles?: number;
     fidelity?: Record<string, unknown>;
     maxPixelDifference?: number;
     fidelityProfile?: "EDITABLE_FIRST" | "BALANCED" | "PIXEL_FIRST";
-    components?: "OFF" | "SUGGESTED" | "AGGRESSIVE";
     tokens?: "OFF" | "CSS_ONLY" | "CSS_AND_INFERRED";
     interactions?: "OFF" | "LINKS" | "SAFE";
     motion?: "OFF" | "SAFE";
