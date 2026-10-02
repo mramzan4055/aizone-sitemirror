@@ -4,6 +4,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { ready, claim, save, beat, get, isCancelled } from './store.mjs';
 import { runJob, StopError } from './engine.mjs';
+import { ensureWarmBrowser } from './browser.mjs';
 import { dataDir, shared, limits } from './config.mjs';
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -28,6 +29,10 @@ export async function startWorker({ mode = 'standalone' } = {}) {
   if (shared.worker?.running) return shared.worker;
   const state = (shared.worker = { running: true, mode, startedAt: Date.now(), lastBeat: Date.now(), processed: 0, current: null, lastError: null, stopping: false });
   await ready();
+
+  // Background pre-warm Chromium so it is already extracted, linked, and ready 24/7
+  ensureWarmBrowser().catch(() => {});
+
   const beatFile = path.join(dataDir(), 'worker-heartbeat');
   const writeBeat = () => {
     state.lastBeat = Date.now();
@@ -36,6 +41,12 @@ export async function startWorker({ mode = 'standalone' } = {}) {
   await writeBeat();
   state.timer = setInterval(writeBeat, 5000);
   state.timer.unref?.();
+
+  // Periodic supervisor check: ensures Chromium readiness and stale lock cleanup
+  state.supervisorTimer = setInterval(() => {
+    ensureWarmBrowser().catch(() => {});
+  }, 10 * 60 * 1000);
+  state.supervisorTimer.unref?.();
 
   (async () => {
     while (!state.stopping) {

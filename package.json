@@ -2,7 +2,7 @@
   "name": "aizone-sitemirror",
   "version": "4.0.0",
   "private": true,
-  "description": "AiZone SiteMirror Enterprise \u2014 high-fidelity Chromium website capture with adaptive rendering, local assets, clean routes and multi-layer verification.",
+  "description": "AiZone SiteMirror Enterprise — high-fidelity Chromium website capture with adaptive rendering, local assets, clean routes and multi-layer verification.",
   "type": "module",
   "engines": {
     "node": ">=22.17.0"
@@ -36,7 +36,7 @@
     "pixelmatch": "7.1.0",
     "playwright": "1.63.0",
     "pngjs": "7.0.0",
-    "postcss": "8.5.6",
+    "postcss": "^8.5.28",
     "postcss-value-parser": "4.2.0",
     "radix-ui": "1.6.7",
     "react": "19.2.6",

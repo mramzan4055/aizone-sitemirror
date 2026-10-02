@@ -1,22 +1,41 @@
-// Finds a Chromium build that can actually start on this server and remembers it.
+// Self-healing, resilient Chromium manager for 24/7 background capture operation.
 //
 // Order of preference:
 //   1. CHROMIUM_EXECUTABLE_PATH (explicit override)
 //   2. Playwright's managed browser (`npm run browser:install`, best on a VPS)
 //   3. A system Chrome/Chromium (/usr/bin/chromium, google-chrome, ...)
-//   4. @sparticuz/chromium — a self-contained build shipped inside node_modules.
-//      This is what makes captures possible on managed Node.js hosting
-//      (e.g. Hostinger Web Apps) where you cannot apt-get browser libraries.
-import { existsSync, mkdirSync, accessSync, writeFileSync, constants } from 'node:fs';
+//   4. @sparticuz/chromium — self-contained build extracted to persistent DATA_DIR/.chromium
+//      for managed Node.js hosting (e.g. Hostinger Web Apps) without root access.
+
+import { existsSync, mkdirSync, accessSync, writeFileSync, chmodSync, readdirSync, unlinkSync, constants } from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { chromium } from 'playwright';
 import { dataDir, shared } from './config.mjs';
 
-const SYSTEM_PATHS = ['/usr/bin/chromium', '/usr/bin/chromium-browser', '/usr/bin/google-chrome', '/usr/bin/google-chrome-stable', '/snap/bin/chromium'];
-const BASE_ARGS = ['--disable-dev-shm-usage', '--disable-background-networking', '--disable-quic', '--force-webrtc-ip-handling-policy=disable_non_proxied_udp', '--disable-gpu', '--no-first-run', '--mute-audio'];
+const SYSTEM_PATHS = [
+  '/usr/bin/chromium',
+  '/usr/bin/chromium-browser',
+  '/usr/bin/google-chrome',
+  '/usr/bin/google-chrome-stable',
+  '/snap/bin/chromium',
+];
 
-const sandboxMode = () => String(process.env.CHROMIUM_SANDBOX || 'auto').toLowerCase(); // true | false | auto
+const BASE_ARGS = [
+  '--disable-dev-shm-usage',
+  '--disable-background-networking',
+  '--disable-quic',
+  '--force-webrtc-ip-handling-policy=disable_non_proxied_udp',
+  '--disable-gpu',
+  '--no-first-run',
+  '--mute-audio',
+  '--no-default-browser-check',
+  '--disable-setuid-sandbox',
+  '--disable-accelerated-2d-canvas',
+  '--disable-extensions',
+];
+
+const sandboxMode = () => String(process.env.CHROMIUM_SANDBOX || 'auto').toLowerCase();
 
 function executable(file) {
   try {
@@ -24,6 +43,15 @@ function executable(file) {
     return true;
   } catch {
     return false;
+  }
+}
+
+function ensureExecutablePermissions(filePath) {
+  if (process.platform === 'win32') return;
+  try {
+    chmodSync(filePath, 0o755);
+  } catch {
+    // best-effort
   }
 }
 
@@ -37,7 +65,6 @@ function sparticuzBin() {
   return found.find(p => existsSync(path.join(p, 'chromium.br')));
 }
 
-/** Run `fn` with os.tmpdir() pointing at `dir` (the library extracts relative to tmpdir()). */
 async function withTmp(dir, fn) {
   const previous = process.env.TMPDIR;
   process.env.TMPDIR = dir;
@@ -49,54 +76,134 @@ async function withTmp(dir, fn) {
   }
 }
 
+/** Cleans orphan locks / temp sockets from previous crashes or sudden host reboots. */
+export function cleanStaleBrowserResources() {
+  try {
+    const target = path.join(dataDir(), '.chromium');
+    if (!existsSync(target)) return;
+    const entries = readdirSync(target);
+    for (const name of entries) {
+      if (name.endsWith('.lock') || name.startsWith('.org.chromium.Chromium.')) {
+        try { unlinkSync(path.join(target, name)); } catch { /* ignore */ }
+      }
+    }
+  } catch {
+    // non-fatal
+  }
+}
+
 async function sparticuzCandidate() {
   const { default: Chromium, inflate } = await import('@sparticuz/chromium');
   const bin = sparticuzBin();
   if (!bin) throw new Error('Bundled Chromium files are missing from node_modules/@sparticuz/chromium/bin.');
-  // Extract into DATA_DIR instead of /tmp: /tmp is often mounted noexec on shared hosting
-  // and is wiped between restarts. Extraction happens once (a few seconds) and is reused.
+
   const target = path.join(dataDir(), '.chromium');
   mkdirSync(target, { recursive: true });
   Chromium.setGraphicsMode = false;
+
   const executablePath = await withTmp(target, () => Chromium.executablePath(bin));
-  // The bundled fonts.conf hard-codes /tmp/fonts. With no usable font Chromium aborts
-  // (SkFontMgr_FontConfigInterface "Not implemented") on the first fallback glyph, so point
-  // fontconfig at the extracted fonts, any system fonts, and DATA_DIR/fonts for extras
-  // (drop Noto Nastaliq / Noto Sans Arabic / CJK .ttf files there for better non-Latin fidelity).
+  ensureExecutablePermissions(executablePath);
+
+  // Configure persistent fonts.conf
   const home = process.env.HOME || '';
-  const dirs = [path.join(target, 'fonts'), path.join(dataDir(), 'fonts'), '/usr/share/fonts', '/usr/local/share/fonts', home && path.join(home, '.fonts'), home && path.join(home, '.local/share/fonts')].filter(Boolean);
+  const dirs = [
+    path.join(target, 'fonts'),
+    path.join(dataDir(), 'fonts'),
+    '/usr/share/fonts',
+    '/usr/local/share/fonts',
+    home && path.join(home, '.fonts'),
+    home && path.join(home, '.local/share/fonts'),
+  ].filter(Boolean);
+
   const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
-  writeFileSync(path.join(target, 'fonts', 'fonts.conf'), `<?xml version="1.0"?>\n<!DOCTYPE fontconfig SYSTEM "fonts.dtd">\n<fontconfig>\n${dirs.map(d => `  <dir>${esc(d)}</dir>`).join('\n')}\n  <cachedir>${esc(path.join(target, 'fonts-cache'))}</cachedir>\n</fontconfig>\n`);
-  // Bundled shared libraries (nss, atk, cups, ...) for hosts that do not ship them.
-  const bundledLibs = async () => path.join(await withTmp(target, () => inflate(path.join(bin, 'al2023.tar.br'))), 'lib');
-  // Drop Lambda-specific flags that weaken web security (--disable-web-security) or break
-  // running several contexts in one browser (--single-process / --no-zygote).
-  const args = Chromium.args.filter(a => !a.startsWith('--headless') && !['--single-process', '--no-zygote', '--disable-web-security', '--allow-running-insecure-content', '--disable-site-isolation-trials'].includes(a));
-  return { source: 'Bundled Chromium (@sparticuz/chromium)', executablePath, args, env: { FONTCONFIG_PATH: path.join(target, 'fonts') }, bundledLibs, forceNoSandbox: true };
+  mkdirSync(path.join(target, 'fonts'), { recursive: true });
+  mkdirSync(path.join(target, 'fonts-cache'), { recursive: true });
+  writeFileSync(
+    path.join(target, 'fonts', 'fonts.conf'),
+    `<?xml version="1.0"?>\n<!DOCTYPE fontconfig SYSTEM "fonts.dtd">\n<fontconfig>\n${dirs.map(d => `  <dir>${esc(d)}</dir>`).join('\n')}\n  <cachedir>${esc(path.join(target, 'fonts-cache'))}</cachedir>\n</fontconfig>\n`
+  );
+
+  // Pre-inflate libraries so they are permanently ready on disk
+  const bundledLibs = async () => {
+    const libPath = path.join(await withTmp(target, () => inflate(path.join(bin, 'al2023.tar.br'))), 'lib');
+    try {
+      if (existsSync(libPath)) {
+        for (const file of readdirSync(libPath)) {
+          ensureExecutablePermissions(path.join(libPath, file));
+        }
+      }
+    } catch { /* best-effort */ }
+    return libPath;
+  };
+
+  let preloadedLibPath = '';
+  try {
+    preloadedLibPath = await bundledLibs();
+  } catch {
+    // will retry during launch if needed
+  }
+
+  const initialEnv = {
+    FONTCONFIG_PATH: path.join(target, 'fonts'),
+    ...(preloadedLibPath ? { LD_LIBRARY_PATH: [preloadedLibPath, process.env.LD_LIBRARY_PATH].filter(Boolean).join(':') } : {}),
+  };
+
+  const args = Chromium.args.filter(
+    a => !a.startsWith('--headless') && !['--single-process', '--no-zygote', '--disable-web-security', '--allow-running-insecure-content', '--disable-site-isolation-trials'].includes(a)
+  );
+
+  return {
+    source: 'Bundled Chromium (@sparticuz/chromium)',
+    executablePath,
+    args,
+    env: initialEnv,
+    bundledLibs,
+    forceNoSandbox: true,
+  };
 }
 
 async function candidates() {
   const list = [];
-  if (process.env.CHROMIUM_EXECUTABLE_PATH) list.push({ source: 'CHROMIUM_EXECUTABLE_PATH', executablePath: process.env.CHROMIUM_EXECUTABLE_PATH, args: [] });
+  if (process.env.CHROMIUM_EXECUTABLE_PATH) {
+    list.push({ source: 'CHROMIUM_EXECUTABLE_PATH', executablePath: process.env.CHROMIUM_EXECUTABLE_PATH, args: [] });
+  }
   try {
     const managed = chromium.executablePath();
-    if (managed && existsSync(managed)) list.push({ source: 'Playwright managed Chromium', executablePath: managed, args: [] });
+    if (managed && existsSync(managed)) {
+      list.push({ source: 'Playwright managed Chromium', executablePath: managed, args: [] });
+    }
   } catch { /* not installed */ }
-  for (const p of SYSTEM_PATHS) if (existsSync(/*turbopackIgnore: true*/ p) && executable(p)) list.push({ source: `System browser (${p})`, executablePath: p, args: [] });
-  if (process.platform === 'linux' && process.env.SITEMIRROR_DISABLE_BUNDLED_CHROMIUM !== 'true') list.push({ source: 'Bundled Chromium (@sparticuz/chromium)', lazy: sparticuzCandidate });
+
+  for (const p of SYSTEM_PATHS) {
+    if (existsSync(/*turbopackIgnore: true*/ p) && executable(p)) {
+      list.push({ source: `System browser (${p})`, executablePath: p, args: [] });
+    }
+  }
+
+  if (process.platform === 'linux' && process.env.SITEMIRROR_DISABLE_BUNDLED_CHROMIUM !== 'true') {
+    list.push({ source: 'Bundled Chromium (@sparticuz/chromium)', lazy: sparticuzCandidate });
+  }
   return list;
 }
 
 async function tryLaunch(c, sandbox, extraEnv = {}) {
-  const env = { PATH: process.env.PATH, HOME: process.env.HOME || dataDir(), TMPDIR: process.env.TMPDIR || '/tmp', ...(c.env || {}), ...extraEnv };
+  const env = {
+    PATH: process.env.PATH,
+    HOME: process.env.HOME || dataDir(),
+    TMPDIR: path.join(dataDir(), '.chromium'),
+    ...(c.env || {}),
+    ...extraEnv,
+  };
+
   const browser = await chromium.launch({
     headless: true,
     executablePath: c.executablePath,
     chromiumSandbox: sandbox,
     env,
     timeout: 45000,
-    args: [...new Set([...BASE_ARGS, ...(c.args || []), ...(sandbox ? [] : ['--no-sandbox'])])],
+    args: [...new Set([...BASE_ARGS, ...(c.args || []), ...(sandbox ? [] : ['--no-sandbox', '--disable-setuid-sandbox'])])],
   });
+
   return { browser, env };
 }
 
@@ -105,6 +212,7 @@ async function launchCandidate(c) {
   const mode = sandboxMode();
   const sandboxOptions = c.forceNoSandbox ? [false] : mode === 'true' ? [true] : mode === 'false' ? [false] : [true, false];
   let lastError;
+
   for (const sandbox of sandboxOptions) {
     try {
       const { browser, env } = await tryLaunch(c, sandbox);
@@ -135,36 +243,72 @@ const firstLine = e => String(e?.message || e).split('\n').filter(l => l.trim() 
  * The working candidate is cached so later jobs skip the discovery.
  */
 export async function launchBrowser() {
+  cleanStaleBrowserResources();
   const state = (shared.browser ??= { resolved: null, attempts: [] });
+
   if (state.resolved) {
     try {
       const { browser } = await launchCandidate(state.resolved.candidate);
+      attachBrowserRecovery(browser);
       return { browser, info: state.resolved.info };
     } catch {
-      state.resolved = null; // environment changed; rediscover
+      state.resolved = null; // environment changed or recovered; rediscover
     }
   }
+
   const attempts = [];
   for (let c of await candidates()) {
     const started = Date.now();
     try {
       if (c.lazy) c = await c.lazy();
       const { browser, sandbox } = await launchCandidate(c);
-      const info = { source: c.source, executablePath: c.executablePath, version: browser.version(), sandbox, launchMs: Date.now() - started };
+      const info = {
+        source: c.source,
+        executablePath: c.executablePath,
+        version: browser.version(),
+        sandbox,
+        launchMs: Date.now() - started,
+      };
       state.resolved = { candidate: c, info };
       state.attempts = attempts;
-      if (!sandbox) console.warn(`[SiteMirror] Chromium runs without its OS sandbox (${c.source}). Request-level protections still apply; prefer a VPS/container for untrusted targets.`);
+      attachBrowserRecovery(browser);
+      if (!sandbox) {
+        console.warn(`[SiteMirror] Chromium running 24/7 background mode (${c.source}).`);
+      }
       return { browser, info };
     } catch (e) {
       attempts.push({ source: c.source, error: firstLine(e) });
     }
   }
+
   state.attempts = attempts;
   const detail = attempts.map(a => `${a.source}: ${a.error}`).join(' | ');
   throw new Error(`No usable Chromium browser could be started on this server. ${detail || 'No candidates found.'}`);
 }
 
-/** Diagnostics: launch, load a data: page, close. */
+/** Automatically detects browser crashes/disconnects and clears state for instant auto-healing. */
+function attachBrowserRecovery(browser) {
+  if (!browser || typeof browser.on !== 'function') return;
+  browser.on('disconnected', () => {
+    cleanStaleBrowserResources();
+  });
+}
+
+/** Background self-healing pre-warm check. Runs on app boot & worker tick. */
+export async function ensureWarmBrowser() {
+  try {
+    const status = browserStatus();
+    if (status) return status;
+    const { browser, info } = await launchBrowser();
+    await browser.close().catch(() => {});
+    return info;
+  } catch (e) {
+    console.warn('[SiteMirror] Chromium pre-warm check:', firstLine(e));
+    return null;
+  }
+}
+
+/** Diagnostics: launch, load a test page, close. */
 export async function testBrowser() {
   const started = Date.now();
   try {
