@@ -1,11 +1,7 @@
-// Self-healing, resilient Chromium manager for 24/7 background capture operation.
+// Self-healing, persistent 24/7 Chromium supervisor for SiteMirror.
 //
-// Order of preference:
-//   1. CHROMIUM_EXECUTABLE_PATH (explicit override)
-//   2. Playwright's managed browser (`npm run browser:install`, best on a VPS)
-//   3. A system Chrome/Chromium (/usr/bin/chromium, google-chrome, ...)
-//   4. @sparticuz/chromium — self-contained build extracted to persistent DATA_DIR/.chromium
-//      for managed Node.js hosting (e.g. Hostinger Web Apps) without root access.
+// Maintains ONE warm Chromium process across the entire server lifecycle.
+// Individual jobs only create/destroy isolated browser contexts without terminating the process.
 
 import { existsSync, mkdirSync, accessSync, writeFileSync, chmodSync, readdirSync, unlinkSync, constants } from 'node:fs';
 import path from 'node:path';
@@ -269,8 +265,7 @@ async function launchCandidate(c) {
 const firstLine = e => String(e?.message || e).split('\n').filter(l => l.trim() && !/^=+/.test(l.trim())).slice(0, 3).join(' ').slice(0, 400);
 
 /**
- * Launch a browser for one job. Returns the browser plus info about how it started.
- * The working candidate is cached so later jobs skip the discovery.
+ * Launch a browser process. Returns the browser plus info about how it started.
  */
 export async function launchBrowser() {
   cleanStaleBrowserResources();
@@ -279,7 +274,6 @@ export async function launchBrowser() {
   if (state.resolved) {
     try {
       const { browser } = await launchCandidate(state.resolved.candidate);
-      attachBrowserRecovery(browser);
       return { browser, info: state.resolved.info };
     } catch {
       state.resolved = null; // environment changed or recovered; rediscover
@@ -301,9 +295,8 @@ export async function launchBrowser() {
       };
       state.resolved = { candidate: c, info };
       state.attempts = attempts;
-      attachBrowserRecovery(browser);
       if (!sandbox) {
-        console.warn(`[SiteMirror] Chromium running in 24/7 background mode (${c.source}).`);
+        console.warn(`[SiteMirror] Chromium running in 24/7 warm supervisor mode (${c.source}).`);
       }
       return { browser, info };
     } catch (e) {
@@ -316,40 +309,66 @@ export async function launchBrowser() {
   throw new Error(`No usable Chromium browser could be started on this server. ${detail || 'No candidates found.'}`);
 }
 
-/** Automatically detects browser crashes/disconnects and clears state for instant auto-healing. */
-function attachBrowserRecovery(browser) {
-  if (!browser || typeof browser.on !== 'function') return;
-  browser.on('disconnected', () => {
-    cleanStaleBrowserResources();
-  });
+/**
+ * Returns the process-wide warm Chromium supervisor instance.
+ * Automatically recovers and restarts if disconnected or killed.
+ */
+export async function getWarmBrowser() {
+  if (shared.warmBrowser?.browser?.isConnected?.()) {
+    return shared.warmBrowser;
+  }
+
+  // Prevent multiple concurrent cold-launch storms
+  if (shared.warmBrowserPromise) {
+    return await shared.warmBrowserPromise;
+  }
+
+  shared.warmBrowserPromise = (async () => {
+    try {
+      const { browser, info } = await launchBrowser();
+      const warm = { browser, info };
+      shared.warmBrowser = warm;
+
+      browser.on('disconnected', () => {
+        if (shared.warmBrowser?.browser === browser) {
+          shared.warmBrowser = null;
+        }
+        cleanStaleBrowserResources();
+      });
+
+      return warm;
+    } finally {
+      shared.warmBrowserPromise = null;
+    }
+  })();
+
+  return await shared.warmBrowserPromise;
 }
 
 /** Background self-healing pre-warm check. Runs on app boot & worker tick. */
 export async function ensureWarmBrowser() {
   try {
-    const status = browserStatus();
-    if (status) return status;
-    const { browser, info } = await launchBrowser();
-    await browser.close().catch(() => {});
-    return info;
+    const warm = await getWarmBrowser();
+    return warm.info;
   } catch (e) {
-    console.warn('[SiteMirror] Chromium pre-warm check:', firstLine(e));
+    console.warn('[SiteMirror] Chromium warm supervisor check:', firstLine(e));
     return null;
   }
 }
 
-/** Diagnostics: launch, load a test page, close. */
+/** Diagnostics: uses an isolated context on the warm browser and keeps it running. */
 export async function testBrowser() {
   const started = Date.now();
   try {
-    const { browser, info } = await launchBrowser();
+    const { browser, info } = await getWarmBrowser();
+    const context = await browser.newContext();
     try {
-      const page = await browser.newPage();
+      const page = await context.newPage();
       await page.setContent('<h1>ok</h1>');
       const ok = (await page.textContent('h1')) === 'ok';
       return { ok, ...info, totalMs: Date.now() - started, attempts: shared.browser?.attempts || [] };
     } finally {
-      await browser.close().catch(() => {});
+      await context.close().catch(() => {});
     }
   } catch (e) {
     return { ok: false, error: firstLine(e), totalMs: Date.now() - started, attempts: shared.browser?.attempts || [] };
@@ -357,5 +376,5 @@ export async function testBrowser() {
 }
 
 export function browserStatus() {
-  return shared.browser?.resolved?.info || null;
+  return shared.warmBrowser?.info || shared.browser?.resolved?.info || null;
 }

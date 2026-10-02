@@ -14,7 +14,7 @@ import mime from 'mime-types';
 import { safeFetch, normalize, policy, inScope, unsafeRoute, tracking, USER_AGENT, ROBOTS_AGENT, pageKey, sameSite } from './security.mjs';
 import { Assets } from './assets.mjs';
 import { outputPath, hash, inside } from './paths.mjs';
-import { launchBrowser } from './browser.mjs';
+import { getWarmBrowser } from './browser.mjs';
 import { RUNTIME_JS } from './runtime.mjs';
 
 export const viewports = { desktop: { width: 1440, height: 900 }, tablet: { width: 768, height: 1024 }, mobile: { width: 390, height: 844 } };
@@ -169,12 +169,14 @@ export async function runJob(job, { dir, checkpoint = () => {}, isCancelled = ()
     throw new Error('Too many redirects.');
   }
   const navScope = { subdomains: job.settings.subdomains };
+  const activeContexts = [];
   async function context(name) {
     const vp = job.settings.dimensions?.[name] || viewports[name] || viewports.desktop;
     const ctx = await browser.newContext({
       viewport: vp, deviceScaleFactor: 1, serviceWorkers: 'block', acceptDownloads: false, bypassCSP: true,
       userAgent: USER_AGENT, locale: 'en-US', isMobile: name === 'mobile', hasTouch: name === 'mobile' || name === 'tablet',
     });
+    activeContexts.push(ctx);
     ctx.setDefaultTimeout(15000);
     await ctx.routeWebSocket('**/*', ws => ws.close());
     await ctx.route('**/*', async route => {
@@ -440,11 +442,12 @@ export async function runJob(job, { dir, checkpoint = () => {}, isCancelled = ()
   const wanted = url => inScope(url, root, filters);
 
   try {
-    ({ browser } = await launchBrowser().then(r => {
-      job.browser = r.info;
-      return r;
-    }));
-    deadlineTimer = setTimeout(() => browser?.close().catch(() => {}), Math.max(1, deadline - Date.now()));
+    const warm = await getWarmBrowser();
+    browser = warm.browser;
+    job.browser = warm.info;
+    deadlineTimer = setTimeout(() => {
+      for (const ctx of activeContexts) ctx.close().catch(() => {});
+    }, Math.max(1, deadline - Date.now()));
 
     // ================================ DISCOVERY ================================
     if (job.task === 'discover') {
@@ -852,6 +855,8 @@ licences for fonts/images before going live.
     return job;
   } finally {
     clearTimeout(deadlineTimer);
-    if (browser) await browser.close().catch(() => {});
+    for (const ctx of activeContexts) {
+      await ctx.close().catch(() => {});
+    }
   }
 }
