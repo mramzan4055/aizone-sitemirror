@@ -1,0 +1,397 @@
+{
+  "version": 2,
+  "generatedAt": "2026-09-23T11:57:39.782Z",
+  "source": "http://fixture.test:40691/",
+  "capturedFrom": "http://www.fixture.test:40691/",
+  "settings": {
+    "mode": "multi",
+    "maxPages": 20,
+    "depth": 2,
+    "include": [],
+    "exclude": [],
+    "subdomains": false,
+    "viewports": [
+      "desktop",
+      "tablet",
+      "mobile"
+    ],
+    "dimensions": {
+      "desktop": {
+        "width": 1440,
+        "height": 900
+      },
+      "tablet": {
+        "width": 768,
+        "height": 1024
+      },
+      "mobile": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    "delayMs": 750,
+    "maxMinutes": 15,
+    "maxBytes": 104857600,
+    "scripts": "safe"
+  },
+  "browser": {
+    "source": "Bundled Chromium (@sparticuz/chromium)",
+    "executablePath": "/tmp/claude-0/-home-claude/b380ac88-8db8-557b-af70-68f6640686fd/scratchpad/appdata/.chromium/chromium",
+    "version": "153.0.8010.0",
+    "sandbox": false,
+    "launchMs": 2446
+  },
+  "summary": {
+    "pages": 3,
+    "failedPages": 0,
+    "assets": 9,
+    "failedAssets": 2,
+    "errors": 0,
+    "warnings": 2,
+    "notes": 13
+  },
+  "discoveryNote": "Found 4 candidate pages (3 eligible) within the configured depth, scope and page limit.",
+  "issues": [
+    {
+      "type": "discovery",
+      "severity": "info",
+      "message": "The address redirects to http://www.fixture.test:40691/. That address is used for this capture.",
+      "url": "http://fixture.test:40691/"
+    },
+    {
+      "type": "request",
+      "severity": "info",
+      "message": "Private or reserved network address blocked.",
+      "url": "http://www.fixture.test:40691/redirect-image.png"
+    },
+    {
+      "type": "console",
+      "severity": "info",
+      "message": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "http://www.fixture.test:40691/"
+    },
+    {
+      "type": "console",
+      "severity": "info",
+      "message": "Failed to load resource: net::ERR_FAILED",
+      "url": "http://www.fixture.test:40691/"
+    },
+    {
+      "type": "script",
+      "severity": "info",
+      "message": "Original scripts were removed for a safe static snapshot; the downloaded files remain in assets/js for manual reuse.",
+      "url": "http://www.fixture.test:40691/"
+    },
+    {
+      "type": "seo",
+      "severity": "info",
+      "message": "The canonical URL still points to the source website; update it before publishing.",
+      "url": "http://www.fixture.test:40691/"
+    },
+    {
+      "type": "asset",
+      "severity": "warning",
+      "message": "Could not download: HTTP 404",
+      "url": "http://www.fixture.test:40691/intentional-missing.png"
+    },
+    {
+      "type": "asset",
+      "severity": "warning",
+      "message": "Could not download: Private or reserved network address blocked.",
+      "url": "http://www.fixture.test:40691/redirect-image.png"
+    },
+    {
+      "type": "link",
+      "severity": "info",
+      "message": "1 link point to pages that were not captured and remain external.",
+      "url": "http://www.fixture.test:40691/"
+    },
+    {
+      "type": "script",
+      "severity": "info",
+      "message": "Original scripts were removed for a safe static snapshot; the downloaded files remain in assets/js for manual reuse.",
+      "url": "http://www.fixture.test:40691/about/"
+    },
+    {
+      "type": "seo",
+      "severity": "info",
+      "message": "The canonical URL still points to the source website; update it before publishing.",
+      "url": "http://www.fixture.test:40691/about/"
+    },
+    {
+      "type": "script",
+      "severity": "info",
+      "message": "Original scripts were removed for a safe static snapshot; the downloaded files remain in assets/js for manual reuse.",
+      "url": "http://www.fixture.test:40691/contact/"
+    },
+    {
+      "type": "seo",
+      "severity": "info",
+      "message": "The canonical URL still points to the source website; update it before publishing.",
+      "url": "http://www.fixture.test:40691/contact/"
+    },
+    {
+      "type": "form",
+      "severity": "info",
+      "message": "1 form needs a backend; submissions are disabled in the export.",
+      "url": "http://www.fixture.test:40691/contact/"
+    },
+    {
+      "type": "interaction",
+      "severity": "info",
+      "message": "Safe snapshots include local replacements for native details, ARIA toggles/tabs and data-sitemirror-slider controls. Other sliders, galleries, sticky headers and modals need review.",
+      "url": "http://fixture.test:40691/"
+    }
+  ],
+  "comparisons": [
+    {
+      "page": "http://www.fixture.test:40691/",
+      "viewport": "desktop",
+      "state": "default",
+      "source": "a3c70c962698973d-desktop-source.png",
+      "exported": "a3c70c962698973d-desktop-export.png",
+      "diff": "a3c70c962698973d-desktop-diff.png",
+      "difference": 0,
+      "overflow": false,
+      "missingText": [],
+      "consoleErrors": []
+    },
+    {
+      "page": "http://www.fixture.test:40691/",
+      "viewport": "desktop",
+      "state": "state-0",
+      "source": "a3c70c962698973d-desktop-state-0-source.png",
+      "exported": "a3c70c962698973d-desktop-state-0-export.png",
+      "diff": "a3c70c962698973d-desktop-state-0-diff.png",
+      "difference": 0,
+      "overflow": false,
+      "missingText": [],
+      "consoleErrors": []
+    },
+    {
+      "page": "http://www.fixture.test:40691/",
+      "viewport": "desktop",
+      "state": "state-1",
+      "source": "a3c70c962698973d-desktop-state-1-source.png",
+      "exported": "a3c70c962698973d-desktop-state-1-export.png",
+      "diff": "a3c70c962698973d-desktop-state-1-diff.png",
+      "difference": 0,
+      "overflow": false,
+      "missingText": [],
+      "consoleErrors": []
+    },
+    {
+      "page": "http://www.fixture.test:40691/",
+      "viewport": "desktop",
+      "state": "state-2",
+      "source": "a3c70c962698973d-desktop-state-2-source.png",
+      "exported": "a3c70c962698973d-desktop-state-2-export.png",
+      "diff": "a3c70c962698973d-desktop-state-2-diff.png",
+      "difference": 0,
+      "overflow": false,
+      "missingText": [],
+      "consoleErrors": []
+    },
+    {
+      "page": "http://www.fixture.test:40691/",
+      "viewport": "tablet",
+      "state": "default",
+      "source": "a3c70c962698973d-tablet-source.png",
+      "exported": "a3c70c962698973d-tablet-export.png",
+      "diff": "a3c70c962698973d-tablet-diff.png",
+      "difference": 0,
+      "overflow": false,
+      "missingText": [],
+      "consoleErrors": []
+    },
+    {
+      "page": "http://www.fixture.test:40691/",
+      "viewport": "tablet",
+      "state": "state-0",
+      "source": "a3c70c962698973d-tablet-state-0-source.png",
+      "exported": "a3c70c962698973d-tablet-state-0-export.png",
+      "diff": "a3c70c962698973d-tablet-state-0-diff.png",
+      "difference": 0,
+      "overflow": false,
+      "missingText": [],
+      "consoleErrors": []
+    },
+    {
+      "page": "http://www.fixture.test:40691/",
+      "viewport": "tablet",
+      "state": "state-1",
+      "source": "a3c70c962698973d-tablet-state-1-source.png",
+      "exported": "a3c70c962698973d-tablet-state-1-export.png",
+      "diff": "a3c70c962698973d-tablet-state-1-diff.png",
+      "difference": 0,
+      "overflow": false,
+      "missingText": [],
+      "consoleErrors": []
+    },
+    {
+      "page": "http://www.fixture.test:40691/",
+      "viewport": "tablet",
+      "state": "state-2",
+      "source": "a3c70c962698973d-tablet-state-2-source.png",
+      "exported": "a3c70c962698973d-tablet-state-2-export.png",
+      "diff": "a3c70c962698973d-tablet-state-2-diff.png",
+      "difference": 0,
+      "overflow": false,
+      "missingText": [],
+      "consoleErrors": []
+    },
+    {
+      "page": "http://www.fixture.test:40691/",
+      "viewport": "mobile",
+      "state": "default",
+      "source": "a3c70c962698973d-mobile-source.png",
+      "exported": "a3c70c962698973d-mobile-export.png",
+      "diff": "a3c70c962698973d-mobile-diff.png",
+      "difference": 0,
+      "overflow": false,
+      "missingText": [],
+      "consoleErrors": []
+    },
+    {
+      "page": "http://www.fixture.test:40691/",
+      "viewport": "mobile",
+      "state": "state-0",
+      "source": "a3c70c962698973d-mobile-state-0-source.png",
+      "exported": "a3c70c962698973d-mobile-state-0-export.png",
+      "diff": "a3c70c962698973d-mobile-state-0-diff.png",
+      "difference": 0,
+      "overflow": false,
+      "missingText": [],
+      "consoleErrors": []
+    },
+    {
+      "page": "http://www.fixture.test:40691/",
+      "viewport": "mobile",
+      "state": "state-1",
+      "source": "a3c70c962698973d-mobile-state-1-source.png",
+      "exported": "a3c70c962698973d-mobile-state-1-export.png",
+      "diff": "a3c70c962698973d-mobile-state-1-diff.png",
+      "difference": 0,
+      "overflow": false,
+      "missingText": [],
+      "consoleErrors": []
+    },
+    {
+      "page": "http://www.fixture.test:40691/",
+      "viewport": "mobile",
+      "state": "state-2",
+      "source": "a3c70c962698973d-mobile-state-2-source.png",
+      "exported": "a3c70c962698973d-mobile-state-2-export.png",
+      "diff": "a3c70c962698973d-mobile-state-2-diff.png",
+      "difference": 0,
+      "overflow": false,
+      "missingText": [],
+      "consoleErrors": []
+    },
+    {
+      "page": "http://www.fixture.test:40691/about/",
+      "viewport": "desktop",
+      "state": "default",
+      "source": "71e77a29e18e08ff-desktop-source.png",
+      "exported": "71e77a29e18e08ff-desktop-export.png",
+      "diff": "71e77a29e18e08ff-desktop-diff.png",
+      "difference": 0,
+      "overflow": false,
+      "missingText": [],
+      "consoleErrors": []
+    },
+    {
+      "page": "http://www.fixture.test:40691/about/",
+      "viewport": "tablet",
+      "state": "default",
+      "source": "71e77a29e18e08ff-tablet-source.png",
+      "exported": "71e77a29e18e08ff-tablet-export.png",
+      "diff": "71e77a29e18e08ff-tablet-diff.png",
+      "difference": 0,
+      "overflow": false,
+      "missingText": [],
+      "consoleErrors": []
+    },
+    {
+      "page": "http://www.fixture.test:40691/about/",
+      "viewport": "mobile",
+      "state": "default",
+      "source": "71e77a29e18e08ff-mobile-source.png",
+      "exported": "71e77a29e18e08ff-mobile-export.png",
+      "diff": "71e77a29e18e08ff-mobile-diff.png",
+      "difference": 0,
+      "overflow": false,
+      "missingText": [],
+      "consoleErrors": []
+    },
+    {
+      "page": "http://www.fixture.test:40691/about/",
+      "viewport": "mobile",
+      "state": "state-0",
+      "source": "71e77a29e18e08ff-mobile-state-0-source.png",
+      "exported": "71e77a29e18e08ff-mobile-state-0-export.png",
+      "diff": "71e77a29e18e08ff-mobile-state-0-diff.png",
+      "difference": 0,
+      "overflow": false,
+      "missingText": [],
+      "consoleErrors": []
+    },
+    {
+      "page": "http://www.fixture.test:40691/contact/",
+      "viewport": "desktop",
+      "state": "default",
+      "source": "1a29771a5a54cf84-desktop-source.png",
+      "exported": "1a29771a5a54cf84-desktop-export.png",
+      "diff": "1a29771a5a54cf84-desktop-diff.png",
+      "difference": 0,
+      "overflow": false,
+      "missingText": [],
+      "consoleErrors": []
+    },
+    {
+      "page": "http://www.fixture.test:40691/contact/",
+      "viewport": "tablet",
+      "state": "default",
+      "source": "1a29771a5a54cf84-tablet-source.png",
+      "exported": "1a29771a5a54cf84-tablet-export.png",
+      "diff": "1a29771a5a54cf84-tablet-diff.png",
+      "difference": 0,
+      "overflow": false,
+      "missingText": [],
+      "consoleErrors": []
+    },
+    {
+      "page": "http://www.fixture.test:40691/contact/",
+      "viewport": "mobile",
+      "state": "default",
+      "source": "1a29771a5a54cf84-mobile-source.png",
+      "exported": "1a29771a5a54cf84-mobile-export.png",
+      "diff": "1a29771a5a54cf84-mobile-diff.png",
+      "difference": 0,
+      "overflow": false,
+      "missingText": [],
+      "consoleErrors": []
+    },
+    {
+      "page": "http://www.fixture.test:40691/contact/",
+      "viewport": "mobile",
+      "state": "state-0",
+      "source": "1a29771a5a54cf84-mobile-state-0-source.png",
+      "exported": "1a29771a5a54cf84-mobile-state-0-export.png",
+      "diff": "1a29771a5a54cf84-mobile-state-0-diff.png",
+      "difference": 0,
+      "overflow": false,
+      "missingText": [],
+      "consoleErrors": []
+    }
+  ],
+  "verification": {
+    "browser": "Chromium",
+    "deviceScaleFactor": 1,
+    "screenshotScope": "Viewport, not full page; scroll position 0,0",
+    "pixelThreshold": 0.15,
+    "animations": "Disabled after bounded page readiness",
+    "masks": [],
+    "note": "Pixel difference is diagnostic; it does not prove functional correctness. Time-dependent content is not masked."
+  }
+}

@@ -1,0 +1,15 @@
+<!doctype html><meta charset="utf-8"><title>SiteMirror Figma Importer v2</title>
+<style>
+body{font:12px Inter,system-ui,sans-serif;margin:16px}button,input{font:inherit}button{padding:8px 12px;margin-right:8px}.box{border:1px solid var(--figma-color-border,#ddd);padding:12px;border-radius:8px;margin:10px 0}.status{white-space:pre-wrap;max-height:220px;overflow:auto}
+</style>
+<h2>SiteMirror Figma Importer v2</h2>
+<p>Starter UI imports <code>.smfig.json</code>. The production UI should also parse the first-party <code>.smfig</code> bundle, show conflict/QA tabs, and stream assets in bounded chunks.</p>
+<div class="box"><input id="file" type="file" accept=".json,.smfig.json,application/json"><p><button id="preflight">Preflight</button><button id="import">Import</button></p></div>
+<div id="status" class="box status">Choose a file.</div>
+<script>
+let documentData=null; const status=document.getElementById('status');
+document.getElementById('file').onchange=async e=>{try{const f=e.target.files[0];if(!f)return; if(f.size>64*1024*1024)throw Error('JSON file too large for starter UI'); documentData=JSON.parse(await f.text());status.textContent=`Loaded ${f.name}`;}catch(err){status.textContent=String(err)}};
+function send(type){if(!documentData){status.textContent='Choose a valid SMFIG v2 JSON file.';return}parent.postMessage({pluginMessage:{type,document:documentData,assets:{}}},'*')}
+document.getElementById('preflight').onclick=()=>send('PREFLIGHT');document.getElementById('import').onclick=()=>send('IMPORT');
+onmessage=e=>{const m=e.data.pluginMessage;if(!m)return;status.textContent=JSON.stringify(m,null,2)};
+</script>

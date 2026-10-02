@@ -1,0 +1,433 @@
+// Persistent Chromium supervisor for SiteMirror.
+//
+// Hostinger Web Apps already supervises the Node.js server process. SiteMirror therefore
+// keeps ONE warm Chromium child attached to that server process instead of launching and
+// closing a browser for every capture. If Chromium crashes, the supervisor relaunches it;
+// if Hostinger restarts the Node app, instrumentation.ts pre-warms a fresh browser again.
+//
+// Browser resolution order:
+//   1. CHROMIUM_EXECUTABLE_PATH (explicit override)
+//   2. Playwright-managed Chromium
+//   3. System Chrome / Chromium
+//   4. @sparticuz/chromium extracted into DATA_DIR/.chromium
+import { existsSync, mkdirSync, accessSync, writeFileSync, rmSync, constants } from 'node:fs';
+import path from 'node:path';
+import { createRequire } from 'node:module';
+import { dataDir, shared } from './config.mjs';
+
+const SYSTEM_PATHS = ['/usr/bin/chromium', '/usr/bin/chromium-browser', '/usr/bin/google-chrome', '/usr/bin/google-chrome-stable', '/snap/bin/chromium'];
+const BASE_ARGS = ['--disable-dev-shm-usage', '--disable-background-networking', '--disable-quic', '--force-webrtc-ip-handling-policy=disable_non_proxied_udp', '--disable-gpu', '--no-first-run', '--mute-audio'];
+const DEFAULT_HEALTH_MS = 15000;
+const DEFAULT_PREWARM_DELAY_MS = 1200;
+const MAX_RESTART_DELAY_MS = 30000;
+
+const sandboxMode = () => String(process.env.CHROMIUM_SANDBOX || 'auto').toLowerCase(); // true | false | auto
+const keepAliveEnabled = () => String(process.env.CHROMIUM_KEEPALIVE || 'true').toLowerCase() !== 'false';
+const clampMs = (value, fallback, min, max) => {
+  const n = Number(value);
+  return Number.isFinite(n) ? Math.max(min, Math.min(max, Math.floor(n))) : fallback;
+};
+
+let chromiumPromise;
+async function playwrightChromium() {
+  chromiumPromise ||= import('playwright').then(m => m.chromium);
+  return chromiumPromise;
+}
+
+function browserState() {
+  const state = (shared.browser ??= {});
+  state.resolved ??= null;
+  state.attempts ??= [];
+  state.instance ??= null;
+  state.launchPromise ??= null;
+  state.supervisor ??= false;
+  state.supervisorTimer ??= null;
+  state.restartTimer ??= null;
+  state.nextRestartAt ??= null;
+  state.totalRestarts ??= 0;
+  state.consecutiveFailures ??= 0;
+  state.lastError ??= null;
+  state.lastStartedAt ??= null;
+  state.lastDisconnectedAt ??= null;
+  state.lastRestartReason ??= null;
+  state.intentionalClose ??= null;
+  state.stopping ??= false;
+  return state;
+}
+
+function executable(file) {
+  try {
+    accessSync(file, constants.X_OK);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function sparticuzBin() {
+  const found = [];
+  try {
+    const entry = createRequire(path.join(process.cwd(), 'index.js')).resolve('@sparticuz/chromium');
+    found.push(path.join(path.dirname(entry), '..', 'bin'));
+  } catch { /* fall through */ }
+  found.push(path.join(process.cwd(), 'node_modules', '@sparticuz', 'chromium', 'bin'));
+  return found.find(p => existsSync(path.join(p, 'chromium.br')));
+}
+
+/** Run `fn` with os.tmpdir() effectively pointing at `dir` for @sparticuz extraction. */
+async function withTmp(dir, fn) {
+  const previous = process.env.TMPDIR;
+  process.env.TMPDIR = dir;
+  try {
+    return await fn();
+  } finally {
+    if (previous === undefined) delete process.env.TMPDIR;
+    else process.env.TMPDIR = previous;
+  }
+}
+
+function bundledTarget() {
+  return path.join(dataDir(), '.chromium');
+}
+
+function resetBundledExtraction() {
+  const target = bundledTarget();
+  // DATA_DIR/fonts is intentionally outside this folder and is never removed.
+  rmSync(target, { recursive: true, force: true });
+  mkdirSync(target, { recursive: true });
+  console.warn('[SiteMirror] Re-extracting bundled Chromium after a failed launch.');
+}
+
+async function sparticuzCandidate({ fresh = false } = {}) {
+  const { default: Chromium, inflate } = await import('@sparticuz/chromium');
+  const bin = sparticuzBin();
+  if (!bin) throw new Error('Bundled Chromium files are missing from node_modules/@sparticuz/chromium/bin.');
+  const target = bundledTarget();
+  if (fresh) resetBundledExtraction();
+  mkdirSync(target, { recursive: true });
+  Chromium.setGraphicsMode = false;
+  const executablePath = await withTmp(target, () => Chromium.executablePath(bin));
+
+  // The bundled fonts.conf hard-codes /tmp/fonts. Point fontconfig at the persistent
+  // extraction directory, normal system fonts and DATA_DIR/fonts for user-supplied fonts.
+  const home = process.env.HOME || '';
+  const dirs = [path.join(target, 'fonts'), path.join(dataDir(), 'fonts'), '/usr/share/fonts', '/usr/local/share/fonts', home && path.join(home, '.fonts'), home && path.join(home, '.local/share/fonts')].filter(Boolean);
+  const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  mkdirSync(path.join(target, 'fonts'), { recursive: true });
+  writeFileSync(path.join(target, 'fonts', 'fonts.conf'), `<?xml version="1.0"?>\n<!DOCTYPE fontconfig SYSTEM "fonts.dtd">\n<fontconfig>\n${dirs.map(d => `  <dir>${esc(d)}</dir>`).join('\n')}\n  <cachedir>${esc(path.join(target, 'fonts-cache'))}</cachedir>\n</fontconfig>\n`);
+
+  const bundledLibs = async () => path.join(await withTmp(target, () => inflate(path.join(bin, 'al2023.tar.br'))), 'lib');
+  const args = Chromium.args.filter(a => !a.startsWith('--headless') && !['--single-process', '--no-zygote', '--disable-web-security', '--allow-running-insecure-content', '--disable-site-isolation-trials'].includes(a));
+  return { source: 'Bundled Chromium (@sparticuz/chromium)', executablePath, args, env: { FONTCONFIG_PATH: path.join(target, 'fonts') }, bundledLibs, forceNoSandbox: true, bundled: true };
+}
+
+async function candidates() {
+  const list = [];
+  if (process.env.CHROMIUM_EXECUTABLE_PATH) list.push({ source: 'CHROMIUM_EXECUTABLE_PATH', executablePath: process.env.CHROMIUM_EXECUTABLE_PATH, args: [] });
+  try {
+    const chromium = await playwrightChromium();
+    const managed = chromium.executablePath();
+    if (managed && existsSync(managed)) list.push({ source: 'Playwright managed Chromium', executablePath: managed, args: [] });
+  } catch { /* not installed */ }
+  for (const p of SYSTEM_PATHS) if (existsSync(/*turbopackIgnore: true*/ p) && executable(p)) list.push({ source: `System browser (${p})`, executablePath: p, args: [] });
+  if (process.platform === 'linux' && process.env.SITEMIRROR_DISABLE_BUNDLED_CHROMIUM !== 'true') list.push({ source: 'Bundled Chromium (@sparticuz/chromium)', lazy: () => sparticuzCandidate() });
+  return list;
+}
+
+async function tryLaunch(c, sandbox, extraEnv = {}) {
+  const env = { PATH: process.env.PATH, HOME: process.env.HOME || dataDir(), TMPDIR: process.env.TMPDIR || '/tmp', ...(c.env || {}), ...extraEnv };
+  const chromium = await playwrightChromium();
+  const browser = await chromium.launch({
+    headless: true,
+    executablePath: c.executablePath,
+    chromiumSandbox: sandbox,
+    env,
+    timeout: 45000,
+    // Playwright's pipe transport avoids fixed debugging ports and stale-port conflicts.
+    args: [...new Set([...BASE_ARGS, ...(c.args || []), ...(sandbox ? [] : ['--no-sandbox'])])],
+  });
+  return { browser, env };
+}
+
+async function launchCandidate(c) {
+  const mode = sandboxMode();
+  const sandboxOptions = c.forceNoSandbox ? [false] : mode === 'true' ? [true] : mode === 'false' ? [false] : [true, false];
+  let lastError;
+  for (const sandbox of sandboxOptions) {
+    try {
+      const { browser, env } = await tryLaunch(c, sandbox);
+      return { browser, sandbox, env };
+    } catch (e) {
+      lastError = e;
+      if (c.bundledLibs && /error while loading shared libraries|cannot open shared object/i.test(e.message)) {
+        try {
+          const lib = await c.bundledLibs();
+          const extra = { LD_LIBRARY_PATH: [lib, process.env.LD_LIBRARY_PATH].filter(Boolean).join(':') };
+          const { browser, env } = await tryLaunch(c, sandbox, extra);
+          c.env = { ...(c.env || {}), ...extra };
+          return { browser, sandbox, env };
+        } catch (e2) {
+          lastError = e2;
+        }
+      }
+    }
+  }
+  throw lastError;
+}
+
+const firstLine = e => String(e?.message || e).split('\n').filter(l => l.trim() && !/^=+/.test(l.trim())).slice(0, 3).join(' ').slice(0, 500);
+const connected = browser => !!browser && browser.isConnected?.() !== false;
+
+function cancelRestartTimer(state) {
+  if (state.restartTimer) clearTimeout(state.restartTimer);
+  state.restartTimer = null;
+  state.nextRestartAt = null;
+}
+
+function restartDelay(state) {
+  const base = clampMs(process.env.CHROMIUM_RECOVERY_BASE_MS, 1000, 250, 10000);
+  const cap = clampMs(process.env.CHROMIUM_RECOVERY_MAX_MS, MAX_RESTART_DELAY_MS, 1000, 120000);
+  return Math.min(cap, base * Math.max(1, 2 ** Math.min(5, Math.max(0, state.consecutiveFailures - 1))));
+}
+
+function scheduleRestart(reason = 'browser disconnected') {
+  const state = browserState();
+  if (!state.supervisor || state.stopping || state.restartTimer || state.launchPromise || connected(state.instance)) return;
+  const delay = restartDelay(state);
+  state.lastRestartReason = reason;
+  state.nextRestartAt = Date.now() + delay;
+  state.restartTimer = setTimeout(async () => {
+    state.restartTimer = null;
+    state.nextRestartAt = null;
+    if (!state.supervisor || state.stopping || connected(state.instance)) return;
+    try {
+      await ensureBrowser({ reason: 'supervisor recovery' });
+    } catch {
+      scheduleRestart('recovery retry');
+    }
+  }, delay);
+  state.restartTimer.unref?.();
+}
+
+function bindBrowser(browser, info, candidate) {
+  const state = browserState();
+  state.instance = browser;
+  state.resolved = { candidate, info };
+  state.info = info;
+  state.lastStartedAt = Date.now();
+  state.lastError = null;
+  state.consecutiveFailures = 0;
+  cancelRestartTimer(state);
+  browser.on('disconnected', () => {
+    const intentional = state.intentionalClose === browser;
+    if (state.instance === browser) state.instance = null;
+    state.lastDisconnectedAt = Date.now();
+    if (!intentional && !state.stopping) {
+      state.lastError = 'Chromium disconnected unexpectedly.';
+      state.consecutiveFailures = Math.max(1, state.consecutiveFailures + 1);
+      console.error('[SiteMirror] Chromium disconnected; supervisor will recover it automatically.');
+      scheduleRestart('unexpected disconnect');
+    }
+  });
+}
+
+async function launchResolvedCandidate(state) {
+  if (!state.resolved?.candidate) return null;
+  try {
+    const { browser, sandbox } = await launchCandidate(state.resolved.candidate);
+    const info = { ...state.resolved.info, sandbox, version: browser.version(), launchMs: 0, reusedCandidate: true };
+    bindBrowser(browser, info, state.resolved.candidate);
+    return { browser, info };
+  } catch (e) {
+    state.resolved = null;
+    state.lastError = firstLine(e);
+    return null;
+  }
+}
+
+async function discoverAndLaunch(state) {
+  const attempts = [];
+  for (const raw of await candidates()) {
+    const started = Date.now();
+    let c = raw;
+    try {
+      if (c.lazy) c = await c.lazy();
+      const { browser, sandbox } = await launchCandidate(c);
+      const info = { source: c.source, executablePath: c.executablePath, version: browser.version(), sandbox, launchMs: Date.now() - started, transport: 'pipe' };
+      state.attempts = attempts;
+      bindBrowser(browser, info, c);
+      if (!sandbox) console.warn(`[SiteMirror] Chromium runs without its OS sandbox (${c.source}). Request-level protections still apply; prefer a VPS/container for untrusted targets.`);
+      return { browser, info };
+    } catch (e) {
+      attempts.push({ source: c.source || raw.source, error: firstLine(e) });
+      // Persistent extraction can become stale/corrupt after a hosting restart or package
+      // update. Re-extract bundled Chromium once before declaring it unusable.
+      if (c.bundled || /Bundled Chromium/.test(c.source || raw.source)) {
+        try {
+          const fresh = await sparticuzCandidate({ fresh: true });
+          const { browser, sandbox } = await launchCandidate(fresh);
+          const info = { source: fresh.source, executablePath: fresh.executablePath, version: browser.version(), sandbox, launchMs: Date.now() - started, transport: 'pipe', selfHealedExtraction: true };
+          state.attempts = attempts;
+          bindBrowser(browser, info, fresh);
+          console.warn('[SiteMirror] Bundled Chromium recovered after a clean re-extraction.');
+          return { browser, info };
+        } catch (e2) {
+          attempts.push({ source: 'Bundled Chromium (fresh extraction)', error: firstLine(e2) });
+        }
+      }
+    }
+  }
+  state.attempts = attempts;
+  const detail = attempts.map(a => `${a.source}: ${a.error}`).join(' | ');
+  throw new Error(`No usable Chromium browser could be started on this server. ${detail || 'No candidates found.'}`);
+}
+
+/**
+ * Return the process-wide warm Chromium instance, launching it when necessary.
+ * Concurrent callers share one launch promise, so jobs cannot race and spawn several browsers.
+ */
+export async function ensureBrowser({ reason = 'capture request' } = {}) {
+  const state = browserState();
+  if (state.stopping) throw new Error('Chromium supervisor is stopping.');
+  if (connected(state.instance)) return { browser: state.instance, info: state.info || state.resolved?.info, reused: true };
+  if (state.launchPromise) return state.launchPromise;
+
+  state.launchPromise = (async () => {
+    try {
+      const resolved = await launchResolvedCandidate(state);
+      if (resolved) return { ...resolved, reused: false };
+      const launched = await discoverAndLaunch(state);
+      return { ...launched, reused: false };
+    } catch (e) {
+      state.lastError = firstLine(e);
+      state.consecutiveFailures++;
+      console.error(`[SiteMirror] Chromium launch failed (${reason}): ${state.lastError}`);
+      scheduleRestart('launch failure');
+      throw e;
+    } finally {
+      state.launchPromise = null;
+    }
+  })();
+  return state.launchPromise;
+}
+
+// Backwards-compatible public name used by the capture engine.
+export const launchBrowser = ensureBrowser;
+
+/** Close a broken browser and immediately create a replacement. */
+export async function restartBrowser(reason = 'manual recovery') {
+  const state = browserState();
+  state.totalRestarts++;
+  state.lastRestartReason = reason;
+  cancelRestartTimer(state);
+  const old = state.instance;
+  state.instance = null;
+  if (old) {
+    state.intentionalClose = old;
+    try { await old.close(); } catch { /* already dead */ }
+    finally { if (state.intentionalClose === old) state.intentionalClose = null; }
+  }
+  if (state.stopping) throw new Error('Chromium supervisor is stopping.');
+  return ensureBrowser({ reason });
+}
+
+/** Start the persistent supervisor and pre-warm Chromium after the Node server boots. */
+export function startBrowserSupervisor({ prewarm = true } = {}) {
+  const state = browserState();
+  if (!keepAliveEnabled()) return state;
+  state.supervisor = true;
+  state.stopping = false;
+  if (!state.supervisorTimer) {
+    const interval = clampMs(process.env.CHROMIUM_HEALTH_INTERVAL_MS, DEFAULT_HEALTH_MS, 5000, 120000);
+    state.supervisorTimer = setInterval(() => {
+      if (state.stopping) return;
+      if (!connected(state.instance) && !state.launchPromise && !state.restartTimer) scheduleRestart('health check');
+    }, interval);
+    state.supervisorTimer.unref?.();
+  }
+  if (prewarm && !connected(state.instance) && !state.launchPromise && !state.restartTimer) {
+    const delay = clampMs(process.env.CHROMIUM_PREWARM_DELAY_MS, DEFAULT_PREWARM_DELAY_MS, 0, 30000);
+    state.restartTimer = setTimeout(async () => {
+      state.restartTimer = null;
+      state.nextRestartAt = null;
+      try {
+        await ensureBrowser({ reason: 'application startup prewarm' });
+        console.log('[SiteMirror] Persistent Chromium is warm and ready.');
+      } catch {
+        scheduleRestart('startup prewarm retry');
+      }
+    }, delay);
+    state.nextRestartAt = Date.now() + delay;
+    state.restartTimer.unref?.();
+  }
+  return state;
+}
+
+/** Stop timers; used by the standalone capture server during graceful shutdown. */
+export async function stopBrowserSupervisor({ close = true } = {}) {
+  const state = browserState();
+  state.stopping = true;
+  state.supervisor = false;
+  cancelRestartTimer(state);
+  if (state.supervisorTimer) clearInterval(state.supervisorTimer);
+  state.supervisorTimer = null;
+  if (close && state.instance) {
+    const old = state.instance;
+    state.instance = null;
+    state.intentionalClose = old;
+    try { await old.close(); } catch { /* ignore */ }
+    finally { state.intentionalClose = null; }
+  }
+}
+
+/** Diagnostics: use the persistent browser and test a fresh isolated context. */
+export async function testBrowser() {
+  const started = Date.now();
+  let recovered = false;
+  for (let pass = 0; pass < 2; pass++) {
+    let context;
+    try {
+      const { browser, info, reused } = await ensureBrowser({ reason: pass ? 'diagnostic recovery' : 'diagnostic test' });
+      context = await browser.newContext();
+      const page = await context.newPage();
+      await page.setContent('<h1>ok</h1>');
+      const ok = (await page.textContent('h1')) === 'ok';
+      return { ok, ...info, totalMs: Date.now() - started, reused, recovered, persistent: keepAliveEnabled(), connected: true, attempts: browserState().attempts || [] };
+    } catch (e) {
+      if (pass === 0) {
+        recovered = true;
+        try { await restartBrowser('browser diagnostic failed'); } catch { /* second pass reports */ }
+        continue;
+      }
+      const state = browserState();
+      return { ok: false, error: firstLine(e), totalMs: Date.now() - started, persistent: keepAliveEnabled(), connected: false, attempts: state.attempts || [] };
+    } finally {
+      await context?.close().catch(() => {});
+    }
+  }
+}
+
+export function browserStatus() {
+  const state = browserState();
+  const info = state.info || state.resolved?.info;
+  if (!info && !state.lastError && !state.launchPromise && !state.supervisor) return null;
+  return {
+    ...(info || {}),
+    connected: connected(state.instance),
+    persistent: keepAliveEnabled(),
+    supervising: !!state.supervisor,
+    launching: !!state.launchPromise,
+    totalRestarts: state.totalRestarts || 0,
+    consecutiveFailures: state.consecutiveFailures || 0,
+    lastError: state.lastError || null,
+    lastStartedAt: state.lastStartedAt || null,
+    lastDisconnectedAt: state.lastDisconnectedAt || null,
+    lastRestartReason: state.lastRestartReason || null,
+    nextRestartAt: state.nextRestartAt || null,
+    transport: info?.transport || 'pipe',
+  };
+}
+
+export function isBrowserCrashError(error) {
+  return /Target page, context or browser has been closed|browser has been closed|Browser closed|Browser disconnected|TargetClosedError|Connection closed|Protocol error.*closed|browserType\.launch: Target page/i.test(String(error?.message || error));
+}

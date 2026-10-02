@@ -1,0 +1,68 @@
+AiZone SiteMirror V5.1 — Release QA Results
+Generated: 2026-10-02 (Asia/Karachi)
+Version: 5.1.0
+
+PASS — source-of-truth starter
+- Command: node --test tests/*.test.mjs (docs/figma-master-v2/starter-v2)
+- Result: 23/23 pass, 0 fail
+
+PASS — integrated dependency-light suite
+- Command: node --test capture-service/test/*.test.mjs
+- Result: 27/27 pass, 0 fail
+- Coverage includes API/auth/download/preview, lifecycle/leases, SSRF/scope/redirect limits,
+  persistent Chromium supervisor, browser-crash classification, embedded prewarm wiring,
+  SMFIG v2, Smart Re-import, offline manifest and Figma compiler/static contracts.
+
+PASS — persistent Chromium supervisor regression
+- Integrated subtests: 3/3 pass
+- Confirms process-wide browser reuse, Playwright target-closed crash classification,
+  automatic embedded startup prewarm wiring, no per-job final browser close, pipe transport,
+  and bundled-Chromium clean re-extraction recovery path.
+
+PASS — focused Figma protocol/static suite
+- Command: node --test capture-service/test/figma-v5.test.mjs
+- Result: 11/11 pass, 0 fail
+
+PASS — executable first-party mock Figma adapter
+- Command: node --test capture-service/test/figma-plugin-mock.test.mjs
+- Result: 2/2 pass, 0 fail
+
+PASS — static syntax/integrity gate
+- JS/MJS/CJS syntax: 62 files valid
+- TS/TSX parser: 28 files parse-valid using TypeScript 5.8.3 parser
+- JSON: 19 files valid
+- Figma plugin UI inline JS: parse-valid
+- Root + capture-service version: 5.1.0
+- Figma manifest remains offline-only
+- Production importer still emits no ImagePaint STRETCH path
+- Required master source-of-truth files remain packaged
+
+PASS — Hostinger lifecycle hardening (static/integration evidence)
+- Next.js instrumentation starts worker + persistent Chromium supervisor automatically.
+- Capture engine reuses warm browser and closes only per-job contexts.
+- Unexpected browser disconnect schedules bounded relaunch.
+- Browser-crash jobs can auto-requeue up to two times from durable checkpoints.
+- Bundled Chromium persistent extraction has one clean self-healing re-extraction path.
+- Embedded browser transport is Playwright pipe; no fixed remote-debugging port is required.
+- System Status exposes connected/supervising/restart/last-error state.
+
+OPEN / ENVIRONMENT-BLOCKED — do not claim as passed
+- Audit container: Node v22.16.0; package requires Node >=22.17 (Node 24 recommended).
+- Production npm dependencies are intentionally absent from the clean release workspace.
+- Playwright module is therefore unavailable here, so a real Chromium supervisor launch/crash/relaunch
+  cycle cannot be executed in this container even though /usr/bin/chromium exists.
+- npm run typecheck/build/test:acceptance still require clean npm ci on Node 24.
+- Real current Figma Desktop/Web import + golden PNG comparison remains a staging gate.
+
+Required Hostinger staging certification
+1. Select Node 24 and deploy/redeploy the clean ZIP.
+2. Set ADMIN_PASSWORD, DATA_DIR and SESSION_SECRET; leave CHROMIUM_KEEPALIVE=true (default).
+3. Confirm Runtime logs show `Persistent Chromium is warm and ready.`
+4. System Status: Chromium connected + persistent supervisor on + pipe transport.
+5. Run Test browser; close the local browser completely; reopen original URL later and re-check status.
+6. Run capture A, leave the application, return later and run capture B without server/manual Chromium restart.
+7. If possible in staging, deliberately terminate the Chromium child and verify automatic relaunch/recovery count.
+8. npm run typecheck
+9. npm run build
+10. npm run test:acceptance
+11. Run the existing real-Figma runtime/golden-corpus gates before full Figma certification.
