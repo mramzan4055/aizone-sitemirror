@@ -2,18 +2,28 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
-import { ArrowRight, Eye, EyeOff, KeyRound, LockKeyhole, TriangleAlert } from "lucide-react";
+import { ArrowRight, Check, Copy, Eye, EyeOff, KeyRound, LockKeyhole, TriangleAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Alert } from "@/components/ui/misc";
 import { Brand } from "./shell";
 import { brand } from "@/lib/brand";
 
+const DEFAULT_PASSWORD = "adminpassword123";
+
 export function LoginForm({ configured, expired }: { configured: boolean; expired: boolean }) {
   const router = useRouter();
-  const [password, setPassword] = React.useState("");
-  const [show, setShow] = React.useState(false);
+  const [password, setPassword] = React.useState(DEFAULT_PASSWORD);
+  const [show, setShow] = React.useState(true);
   const [busy, setBusy] = React.useState(false);
   const [error, setError] = React.useState("");
+  const [copied, setCopied] = React.useState(false);
+
+  function copyPassword() {
+    navigator.clipboard.writeText(DEFAULT_PASSWORD);
+    setPassword(DEFAULT_PASSWORD);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  }
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -38,12 +48,46 @@ export function LoginForm({ configured, expired }: { configured: boolean; expire
         {configured ? (
           <>
             <h1>Sign in to your workspace</h1>
-            <p>Enter the workspace password to continue.</p>
+            <p>Enter the workspace password or use the default testing credentials below.</p>
+            
+            {/* Quick Testing Credentials helper */}
+            <div style={{
+              marginTop: 14,
+              marginBottom: 14,
+              padding: "10px 14px",
+              background: "rgba(34, 197, 94, 0.08)",
+              border: "1px solid rgba(34, 197, 94, 0.25)",
+              borderRadius: "8px",
+              fontSize: "13px",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: "8px"
+            }}>
+              <div>
+                <span style={{ opacity: 0.8, fontSize: "12px", display: "block" }}>Default Testing Password:</span>
+                <strong style={{ fontFamily: "monospace", fontSize: "13px", letterSpacing: "0.5px", color: "var(--accent, #16a34a)" }}>
+                  {DEFAULT_PASSWORD}
+                </strong>
+              </div>
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                onClick={copyPassword}
+                style={{ fontSize: "11px", height: "28px", padding: "0 10px", display: "inline-flex", gap: "5px", alignItems: "center" }}
+              >
+                {copied ? <Check size={13} /> : <Copy size={13} />}
+                {copied ? "Copied!" : "Fill & Copy"}
+              </Button>
+            </div>
+
             {expired && !error && (
-              <div style={{ marginTop: 16 }}>
+              <div style={{ marginBottom: 14 }}>
                 <Alert tone="info">Your session ended. Please sign in again.</Alert>
               </div>
             )}
+
             <form onSubmit={submit}>
               <div className="field">
                 <label className="field-label" htmlFor="password">

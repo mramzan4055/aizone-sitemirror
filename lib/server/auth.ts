@@ -9,15 +9,21 @@ const SESSION_DAYS = Number(process.env.SESSION_DAYS || 14);
 const COOKIE_SECURE = "__Host-sitemirror_session";
 const COOKIE_PLAIN = "sitemirror_session";
 
+const DEFAULT_PASSWORD = "adminpassword123";
+
+export function getAdminPassword(): string {
+  return process.env.ADMIN_PASSWORD || DEFAULT_PASSWORD;
+}
+
 export function authConfigured(): boolean {
-  return (process.env.ADMIN_PASSWORD || "").length >= 8;
+  return getAdminPassword().length >= 8;
 }
 
 function secret(): Buffer {
   const explicit = process.env.SESSION_SECRET;
   if (explicit && explicit.length >= 32) return Buffer.from(explicit);
   // Derived from the password: changing ADMIN_PASSWORD signs everyone out.
-  return createHash("sha256").update("sitemirror-session:v1:" + (process.env.ADMIN_PASSWORD || "")).digest();
+  return createHash("sha256").update("sitemirror-session:v1:" + getAdminPassword()).digest();
 }
 
 const b64 = (b: Buffer | string) => Buffer.from(b).toString("base64url");
@@ -47,7 +53,7 @@ export function verifySessionToken(token: string | undefined | null): boolean {
 export function checkPassword(input: unknown): boolean {
   if (!authConfigured() || typeof input !== "string") return false;
   const a = createHash("sha256").update(input).digest();
-  const b = createHash("sha256").update(process.env.ADMIN_PASSWORD || "").digest();
+  const b = createHash("sha256").update(getAdminPassword()).digest();
   return timingSafeEqual(a, b);
 }
 
