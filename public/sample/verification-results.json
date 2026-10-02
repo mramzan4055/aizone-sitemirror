@@ -1,0 +1,9 @@
+{
+  "browser": "Chromium",
+  "deviceScaleFactor": 1,
+  "screenshotScope": "Viewport, not full page; scroll position 0,0",
+  "pixelThreshold": 0.15,
+  "animations": "Disabled after bounded page readiness",
+  "masks": [],
+  "note": "Pixel difference is diagnostic; it does not prove functional correctness. Time-dependent content is not masked."
+}

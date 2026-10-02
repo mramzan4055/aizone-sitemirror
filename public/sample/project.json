@@ -1,0 +1,643 @@
+{
+ "settings": {
+  "mode": "multi",
+  "maxPages": 20,
+  "depth": 2,
+  "include": [],
+  "exclude": [],
+  "subdomains": false,
+  "viewports": [
+   "desktop",
+   "tablet",
+   "mobile"
+  ],
+  "dimensions": {
+   "desktop": {
+    "width": 1440,
+    "height": 900
+   },
+   "tablet": {
+    "width": 768,
+    "height": 1024
+   },
+   "mobile": {
+    "width": 390,
+    "height": 844
+   }
+  },
+  "delayMs": 750,
+  "maxMinutes": 15,
+  "maxBytes": 104857600,
+  "scripts": "safe"
+ },
+ "quick": false,
+ "stage": "ready_with_warnings",
+ "activity": "3 pages captured, 2 items to review.",
+ "pages": [
+  {
+   "url": "http://www.fixture.test:40691/",
+   "depth": 0,
+   "source": "Start page",
+   "selected": true,
+   "status": "captured",
+   "title": "Evergreen Studio \u00b7 Capture fixture",
+   "httpStatus": 200,
+   "finalUrl": "http://www.fixture.test:40691/",
+   "scanned": true,
+   "path": "index.html",
+   "key": "a3c70c962698973d",
+   "states": [
+    {
+     "viewport": "desktop",
+     "state": "state-0",
+     "selector": "details > summary",
+     "nth": 0,
+     "label": "What is being tested?"
+    },
+    {
+     "viewport": "desktop",
+     "state": "state-1",
+     "selector": "[aria-controls=\"panel-one\"]",
+     "nth": 0,
+     "label": "Overview"
+    },
+    {
+     "viewport": "desktop",
+     "state": "state-2",
+     "selector": "[aria-controls=\"panel-two\"]",
+     "nth": 0,
+     "label": "Specifications"
+    },
+    {
+     "viewport": "tablet",
+     "state": "state-0",
+     "selector": "details > summary",
+     "nth": 0,
+     "label": "What is being tested?"
+    },
+    {
+     "viewport": "tablet",
+     "state": "state-1",
+     "selector": "[aria-controls=\"panel-one\"]",
+     "nth": 0,
+     "label": "Overview"
+    },
+    {
+     "viewport": "tablet",
+     "state": "state-2",
+     "selector": "[aria-controls=\"panel-two\"]",
+     "nth": 0,
+     "label": "Specifications"
+    },
+    {
+     "viewport": "mobile",
+     "state": "state-0",
+     "selector": "[aria-controls=\"mobile-menu\"]",
+     "nth": 0,
+     "label": "Menu"
+    },
+    {
+     "viewport": "mobile",
+     "state": "state-1",
+     "selector": "details > summary",
+     "nth": 0,
+     "label": "What is being tested?"
+    },
+    {
+     "viewport": "mobile",
+     "state": "state-2",
+     "selector": "[aria-controls=\"panel-one\"]",
+     "nth": 0,
+     "label": "Overview"
+    }
+   ],
+   "contentHash": "b937a7b8d0cacc34"
+  },
+  {
+   "url": "http://www.fixture.test:40691/about/",
+   "depth": 1,
+   "source": "Sitemap",
+   "selected": true,
+   "status": "captured",
+   "title": "About the studio",
+   "httpStatus": 200,
+   "finalUrl": "http://www.fixture.test:40691/about/",
+   "scanned": true,
+   "path": "about--71e77a29/index.html",
+   "key": "71e77a29e18e08ff",
+   "states": [
+    {
+     "viewport": "mobile",
+     "state": "state-0",
+     "selector": "[aria-controls=\"mobile-menu\"]",
+     "nth": 0,
+     "label": "Menu"
+    }
+   ],
+   "contentHash": "0c6df5b0665c1804"
+  },
+  {
+   "url": "http://www.fixture.test:40691/contact/",
+   "depth": 1,
+   "source": "Sitemap",
+   "selected": true,
+   "status": "captured",
+   "title": "Contact the studio",
+   "httpStatus": 200,
+   "finalUrl": "http://www.fixture.test:40691/contact/",
+   "scanned": true,
+   "path": "contact--1a29771a/index.html",
+   "key": "1a29771a5a54cf84",
+   "states": [
+    {
+     "viewport": "mobile",
+     "state": "state-0",
+     "selector": "[aria-controls=\"mobile-menu\"]",
+     "nth": 0,
+     "label": "Menu"
+    }
+   ],
+   "contentHash": "2908f686f3a89983"
+  },
+  {
+   "url": "http://www.fixture.test:40691/old-about",
+   "depth": 1,
+   "source": "Page link",
+   "selected": false,
+   "status": "excluded",
+   "title": "About the studio",
+   "httpStatus": 200,
+   "finalUrl": "http://www.fixture.test:40691/about/",
+   "scanned": true,
+   "error": "Redirects to /about/, which is already listed"
+  }
+ ],
+ "assets": [
+  {
+   "url": "http://www.fixture.test:40691/site.css",
+   "finalUrl": "http://www.fixture.test:40691/site.css",
+   "path": "assets/css/084224ef2f78e329.css",
+   "type": "text/css",
+   "size": 1954,
+   "status": "downloaded"
+  },
+  {
+   "url": "http://www.fixture.test:40691/fixture.js",
+   "finalUrl": "http://www.fixture.test:40691/fixture.js",
+   "path": "assets/js/4e62341ac615c032.js",
+   "type": "text/javascript",
+   "size": 838,
+   "status": "downloaded"
+  },
+  {
+   "url": "http://www.fixture.test:40691/desktop.png",
+   "finalUrl": "http://www.fixture.test:40691/desktop.png",
+   "path": "assets/images/4df9707527f432d5.png",
+   "type": "image/png",
+   "size": 950,
+   "status": "downloaded"
+  },
+  {
+   "url": "http://www.fixture.test:40691/theme.css",
+   "finalUrl": "http://www.fixture.test:40691/theme.css",
+   "path": "assets/css/f1789772c4504f4b.css",
+   "type": "text/css",
+   "size": 60,
+   "status": "downloaded"
+  },
+  {
+   "url": "http://www.fixture.test:40691/pattern.svg",
+   "finalUrl": "http://www.fixture.test:40691/pattern.svg",
+   "path": "assets/images/d9aee4d38e89cf19.svg",
+   "type": "image/svg+xml",
+   "size": 214,
+   "status": "downloaded"
+  },
+  {
+   "url": "http://www.fixture.test:40691/fixture-font.ttf",
+   "finalUrl": "http://www.fixture.test:40691/fixture-font.ttf",
+   "path": "assets/fonts/ea35d3c9b4bfee4b.ttf",
+   "type": "font/ttf",
+   "size": 759720,
+   "status": "downloaded"
+  },
+  {
+   "url": "http://www.fixture.test:40691/lazy.png",
+   "finalUrl": "http://www.fixture.test:40691/lazy.png",
+   "path": "assets/images/ccf4928c9be8dbe9.png",
+   "type": "image/png",
+   "size": 712,
+   "status": "downloaded"
+  },
+  {
+   "url": "http://www.fixture.test:40691/mobile.png",
+   "finalUrl": "http://www.fixture.test:40691/mobile.png",
+   "path": "assets/images/17b9ae6c1d4922e5.png",
+   "type": "image/png",
+   "size": 676,
+   "status": "downloaded"
+  },
+  {
+   "url": "http://www.fixture.test:40691/large.png",
+   "finalUrl": "http://www.fixture.test:40691/large.png",
+   "path": "assets/images/de2782ab3286145e.png",
+   "type": "image/png",
+   "size": 2759,
+   "status": "downloaded"
+  },
+  {
+   "url": "http://www.fixture.test:40691/intentional-missing.png",
+   "path": null,
+   "size": 0,
+   "status": "failed",
+   "error": "HTTP 404"
+  },
+  {
+   "url": "http://www.fixture.test:40691/redirect-image.png",
+   "path": null,
+   "size": 0,
+   "status": "failed",
+   "error": "Private or reserved network address blocked."
+  }
+ ],
+ "issues": [
+  {
+   "type": "discovery",
+   "severity": "info",
+   "message": "The address redirects to http://www.fixture.test:40691/. That address is used for this capture.",
+   "url": "http://fixture.test:40691/"
+  },
+  {
+   "type": "request",
+   "severity": "info",
+   "message": "Private or reserved network address blocked.",
+   "url": "http://www.fixture.test:40691/redirect-image.png"
+  },
+  {
+   "type": "console",
+   "severity": "info",
+   "message": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "url": "http://www.fixture.test:40691/"
+  },
+  {
+   "type": "console",
+   "severity": "info",
+   "message": "Failed to load resource: net::ERR_FAILED",
+   "url": "http://www.fixture.test:40691/"
+  },
+  {
+   "type": "script",
+   "severity": "info",
+   "message": "Original scripts were removed for a safe static snapshot; the downloaded files remain in assets/js for manual reuse.",
+   "url": "http://www.fixture.test:40691/"
+  },
+  {
+   "type": "seo",
+   "severity": "info",
+   "message": "The canonical URL still points to the source website; update it before publishing.",
+   "url": "http://www.fixture.test:40691/"
+  },
+  {
+   "type": "asset",
+   "severity": "warning",
+   "message": "Could not download: HTTP 404",
+   "url": "http://www.fixture.test:40691/intentional-missing.png"
+  },
+  {
+   "type": "asset",
+   "severity": "warning",
+   "message": "Could not download: Private or reserved network address blocked.",
+   "url": "http://www.fixture.test:40691/redirect-image.png"
+  },
+  {
+   "type": "link",
+   "severity": "info",
+   "message": "1 link point to pages that were not captured and remain external.",
+   "url": "http://www.fixture.test:40691/"
+  },
+  {
+   "type": "script",
+   "severity": "info",
+   "message": "Original scripts were removed for a safe static snapshot; the downloaded files remain in assets/js for manual reuse.",
+   "url": "http://www.fixture.test:40691/about/"
+  },
+  {
+   "type": "seo",
+   "severity": "info",
+   "message": "The canonical URL still points to the source website; update it before publishing.",
+   "url": "http://www.fixture.test:40691/about/"
+  },
+  {
+   "type": "script",
+   "severity": "info",
+   "message": "Original scripts were removed for a safe static snapshot; the downloaded files remain in assets/js for manual reuse.",
+   "url": "http://www.fixture.test:40691/contact/"
+  },
+  {
+   "type": "seo",
+   "severity": "info",
+   "message": "The canonical URL still points to the source website; update it before publishing.",
+   "url": "http://www.fixture.test:40691/contact/"
+  },
+  {
+   "type": "form",
+   "severity": "info",
+   "message": "1 form needs a backend; submissions are disabled in the export.",
+   "url": "http://www.fixture.test:40691/contact/"
+  },
+  {
+   "type": "interaction",
+   "severity": "info",
+   "message": "Safe snapshots include local replacements for native details, ARIA toggles/tabs and data-sitemirror-slider controls. Other sliders, galleries, sticky headers and modals need review.",
+   "url": "http://fixture.test:40691/"
+  }
+ ],
+ "comparisons": [
+  {
+   "page": "http://www.fixture.test:40691/",
+   "viewport": "desktop",
+   "state": "default",
+   "source": "a3c70c962698973d-desktop-source.png",
+   "exported": "a3c70c962698973d-desktop-export.png",
+   "diff": "a3c70c962698973d-desktop-diff.png",
+   "difference": 0,
+   "overflow": false,
+   "missingText": [],
+   "consoleErrors": []
+  },
+  {
+   "page": "http://www.fixture.test:40691/",
+   "viewport": "desktop",
+   "state": "state-0",
+   "source": "a3c70c962698973d-desktop-state-0-source.png",
+   "exported": "a3c70c962698973d-desktop-state-0-export.png",
+   "diff": "a3c70c962698973d-desktop-state-0-diff.png",
+   "difference": 0,
+   "overflow": false,
+   "missingText": [],
+   "consoleErrors": []
+  },
+  {
+   "page": "http://www.fixture.test:40691/",
+   "viewport": "desktop",
+   "state": "state-1",
+   "source": "a3c70c962698973d-desktop-state-1-source.png",
+   "exported": "a3c70c962698973d-desktop-state-1-export.png",
+   "diff": "a3c70c962698973d-desktop-state-1-diff.png",
+   "difference": 0,
+   "overflow": false,
+   "missingText": [],
+   "consoleErrors": []
+  },
+  {
+   "page": "http://www.fixture.test:40691/",
+   "viewport": "desktop",
+   "state": "state-2",
+   "source": "a3c70c962698973d-desktop-state-2-source.png",
+   "exported": "a3c70c962698973d-desktop-state-2-export.png",
+   "diff": "a3c70c962698973d-desktop-state-2-diff.png",
+   "difference": 0,
+   "overflow": false,
+   "missingText": [],
+   "consoleErrors": []
+  },
+  {
+   "page": "http://www.fixture.test:40691/",
+   "viewport": "tablet",
+   "state": "default",
+   "source": "a3c70c962698973d-tablet-source.png",
+   "exported": "a3c70c962698973d-tablet-export.png",
+   "diff": "a3c70c962698973d-tablet-diff.png",
+   "difference": 0,
+   "overflow": false,
+   "missingText": [],
+   "consoleErrors": []
+  },
+  {
+   "page": "http://www.fixture.test:40691/",
+   "viewport": "tablet",
+   "state": "state-0",
+   "source": "a3c70c962698973d-tablet-state-0-source.png",
+   "exported": "a3c70c962698973d-tablet-state-0-export.png",
+   "diff": "a3c70c962698973d-tablet-state-0-diff.png",
+   "difference": 0,
+   "overflow": false,
+   "missingText": [],
+   "consoleErrors": []
+  },
+  {
+   "page": "http://www.fixture.test:40691/",
+   "viewport": "tablet",
+   "state": "state-1",
+   "source": "a3c70c962698973d-tablet-state-1-source.png",
+   "exported": "a3c70c962698973d-tablet-state-1-export.png",
+   "diff": "a3c70c962698973d-tablet-state-1-diff.png",
+   "difference": 0,
+   "overflow": false,
+   "missingText": [],
+   "consoleErrors": []
+  },
+  {
+   "page": "http://www.fixture.test:40691/",
+   "viewport": "tablet",
+   "state": "state-2",
+   "source": "a3c70c962698973d-tablet-state-2-source.png",
+   "exported": "a3c70c962698973d-tablet-state-2-export.png",
+   "diff": "a3c70c962698973d-tablet-state-2-diff.png",
+   "difference": 0,
+   "overflow": false,
+   "missingText": [],
+   "consoleErrors": []
+  },
+  {
+   "page": "http://www.fixture.test:40691/",
+   "viewport": "mobile",
+   "state": "default",
+   "source": "a3c70c962698973d-mobile-source.png",
+   "exported": "a3c70c962698973d-mobile-export.png",
+   "diff": "a3c70c962698973d-mobile-diff.png",
+   "difference": 0,
+   "overflow": false,
+   "missingText": [],
+   "consoleErrors": []
+  },
+  {
+   "page": "http://www.fixture.test:40691/",
+   "viewport": "mobile",
+   "state": "state-0",
+   "source": "a3c70c962698973d-mobile-state-0-source.png",
+   "exported": "a3c70c962698973d-mobile-state-0-export.png",
+   "diff": "a3c70c962698973d-mobile-state-0-diff.png",
+   "difference": 0,
+   "overflow": false,
+   "missingText": [],
+   "consoleErrors": []
+  },
+  {
+   "page": "http://www.fixture.test:40691/",
+   "viewport": "mobile",
+   "state": "state-1",
+   "source": "a3c70c962698973d-mobile-state-1-source.png",
+   "exported": "a3c70c962698973d-mobile-state-1-export.png",
+   "diff": "a3c70c962698973d-mobile-state-1-diff.png",
+   "difference": 0,
+   "overflow": false,
+   "missingText": [],
+   "consoleErrors": []
+  },
+  {
+   "page": "http://www.fixture.test:40691/",
+   "viewport": "mobile",
+   "state": "state-2",
+   "source": "a3c70c962698973d-mobile-state-2-source.png",
+   "exported": "a3c70c962698973d-mobile-state-2-export.png",
+   "diff": "a3c70c962698973d-mobile-state-2-diff.png",
+   "difference": 0,
+   "overflow": false,
+   "missingText": [],
+   "consoleErrors": []
+  },
+  {
+   "page": "http://www.fixture.test:40691/about/",
+   "viewport": "desktop",
+   "state": "default",
+   "source": "71e77a29e18e08ff-desktop-source.png",
+   "exported": "71e77a29e18e08ff-desktop-export.png",
+   "diff": "71e77a29e18e08ff-desktop-diff.png",
+   "difference": 0,
+   "overflow": false,
+   "missingText": [],
+   "consoleErrors": []
+  },
+  {
+   "page": "http://www.fixture.test:40691/about/",
+   "viewport": "tablet",
+   "state": "default",
+   "source": "71e77a29e18e08ff-tablet-source.png",
+   "exported": "71e77a29e18e08ff-tablet-export.png",
+   "diff": "71e77a29e18e08ff-tablet-diff.png",
+   "difference": 0,
+   "overflow": false,
+   "missingText": [],
+   "consoleErrors": []
+  },
+  {
+   "page": "http://www.fixture.test:40691/about/",
+   "viewport": "mobile",
+   "state": "default",
+   "source": "71e77a29e18e08ff-mobile-source.png",
+   "exported": "71e77a29e18e08ff-mobile-export.png",
+   "diff": "71e77a29e18e08ff-mobile-diff.png",
+   "difference": 0,
+   "overflow": false,
+   "missingText": [],
+   "consoleErrors": []
+  },
+  {
+   "page": "http://www.fixture.test:40691/about/",
+   "viewport": "mobile",
+   "state": "state-0",
+   "source": "71e77a29e18e08ff-mobile-state-0-source.png",
+   "exported": "71e77a29e18e08ff-mobile-state-0-export.png",
+   "diff": "71e77a29e18e08ff-mobile-state-0-diff.png",
+   "difference": 0,
+   "overflow": false,
+   "missingText": [],
+   "consoleErrors": []
+  },
+  {
+   "page": "http://www.fixture.test:40691/contact/",
+   "viewport": "desktop",
+   "state": "default",
+   "source": "1a29771a5a54cf84-desktop-source.png",
+   "exported": "1a29771a5a54cf84-desktop-export.png",
+   "diff": "1a29771a5a54cf84-desktop-diff.png",
+   "difference": 0,
+   "overflow": false,
+   "missingText": [],
+   "consoleErrors": []
+  },
+  {
+   "page": "http://www.fixture.test:40691/contact/",
+   "viewport": "tablet",
+   "state": "default",
+   "source": "1a29771a5a54cf84-tablet-source.png",
+   "exported": "1a29771a5a54cf84-tablet-export.png",
+   "diff": "1a29771a5a54cf84-tablet-diff.png",
+   "difference": 0,
+   "overflow": false,
+   "missingText": [],
+   "consoleErrors": []
+  },
+  {
+   "page": "http://www.fixture.test:40691/contact/",
+   "viewport": "mobile",
+   "state": "default",
+   "source": "1a29771a5a54cf84-mobile-source.png",
+   "exported": "1a29771a5a54cf84-mobile-export.png",
+   "diff": "1a29771a5a54cf84-mobile-diff.png",
+   "difference": 0,
+   "overflow": false,
+   "missingText": [],
+   "consoleErrors": []
+  },
+  {
+   "page": "http://www.fixture.test:40691/contact/",
+   "viewport": "mobile",
+   "state": "state-0",
+   "source": "1a29771a5a54cf84-mobile-state-0-source.png",
+   "exported": "1a29771a5a54cf84-mobile-state-0-export.png",
+   "diff": "1a29771a5a54cf84-mobile-state-0-diff.png",
+   "difference": 0,
+   "overflow": false,
+   "missingText": [],
+   "consoleErrors": []
+  }
+ ],
+ "attempt": 0,
+ "browser": {
+  "source": "Bundled Chromium (@sparticuz/chromium)",
+  "executablePath": "/tmp/claude-0/-home-claude/b380ac88-8db8-557b-af70-68f6640686fd/scratchpad/appdata/.chromium/chromium",
+  "version": "153.0.8010.0",
+  "sandbox": false,
+  "launchMs": 2446
+ },
+ "progress": null,
+ "root": "http://www.fixture.test:40691/",
+ "discoveryNote": "Found 4 candidate pages (3 eligible) within the configured depth, scope and page limit.",
+ "finishedAt": 1790164659943,
+ "id": "sample",
+ "name": "Evergreen Studio (test fixture)",
+ "url": "http://fixture.test:40691/",
+ "status": "ready_with_warnings",
+ "task": "capture",
+ "createdAt": 1790164599295,
+ "updatedAt": 1790164659944,
+ "summary": {
+  "pagesTotal": 4,
+  "pagesSelected": 3,
+  "pagesCaptured": 3,
+  "pagesFailed": 0,
+  "assetsSaved": 9,
+  "assetsFailed": 2,
+  "bytes": 767883,
+  "issues": {
+   "error": 0,
+   "warning": 2,
+   "info": 13
+  },
+  "comparisons": 20,
+  "maxDifference": 0,
+  "stage": "ready_with_warnings",
+  "activity": "3 pages captured, 2 items to review.",
+  "progress": null,
+  "finishedAt": 1790164659943,
+  "root": "http://www.fixture.test:40691/",
+  "viewports": [
+   "desktop",
+   "tablet",
+   "mobile"
+  ]
+ },
+ "previewUrl": "/sample/export/index.html"
+}
