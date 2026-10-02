@@ -1,12 +1,10 @@
-// PM2 process file for a VPS: `pm2 start ecosystem.config.cjs`
-// One process runs the dashboard, the capture API and the capture worker.
+// PM2 process file for VPS / Hostinger runners: `pm2 start ecosystem.config.cjs`
 module.exports = {
   apps: [
     {
       name: "sitemirror",
       cwd: __dirname,
-      script: "node_modules/next/dist/bin/next",
-      args: "start -p 3000",
+      script: "server.js",
       env: { NODE_ENV: "production" },
       max_memory_restart: "1800M",
       kill_timeout: 10000,
