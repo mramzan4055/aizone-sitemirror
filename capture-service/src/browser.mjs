@@ -31,7 +31,7 @@ const BASE_ARGS = [
   '--mute-audio',
   '--no-default-browser-check',
   '--disable-setuid-sandbox',
-  '--disable-accelerated-2d-canvas',
+  '--no-sandbox',
   '--disable-extensions',
 ];
 
@@ -101,8 +101,38 @@ async function sparticuzCandidate() {
   mkdirSync(target, { recursive: true });
   Chromium.setGraphicsMode = false;
 
+  // Unpack chromium binary and shared libraries
   const executablePath = await withTmp(target, () => Chromium.executablePath(bin));
   ensureExecutablePermissions(executablePath);
+
+  // Force-inflate bundled shared libraries (al2023) for non-Amazon Linux hosts like Hostinger
+  const libDirs = [
+    path.join(target, 'al2023', 'lib'),
+    path.join(target, 'al2023'),
+    path.join(target, 'lib'),
+    target,
+  ];
+
+  try {
+    const al2023Tar = path.join(bin, 'al2023.tar.br');
+    if (existsSync(al2023Tar)) {
+      const extractedAl2023 = await withTmp(target, () => inflate(al2023Tar));
+      libDirs.unshift(path.join(extractedAl2023, 'lib'), extractedAl2023);
+    }
+  } catch {
+    // non-fatal if already inflated
+  }
+
+  // Ensure all extracted shared objects have executable permissions
+  for (const dir of libDirs) {
+    if (existsSync(dir)) {
+      try {
+        for (const file of readdirSync(dir)) {
+          ensureExecutablePermissions(path.join(dir, file));
+        }
+      } catch { /* best-effort */ }
+    }
+  }
 
   // Configure persistent fonts.conf
   const home = process.env.HOME || '';
@@ -123,41 +153,37 @@ async function sparticuzCandidate() {
     `<?xml version="1.0"?>\n<!DOCTYPE fontconfig SYSTEM "fonts.dtd">\n<fontconfig>\n${dirs.map(d => `  <dir>${esc(d)}</dir>`).join('\n')}\n  <cachedir>${esc(path.join(target, 'fonts-cache'))}</cachedir>\n</fontconfig>\n`
   );
 
-  // Pre-inflate libraries so they are permanently ready on disk
-  const bundledLibs = async () => {
-    const libPath = path.join(await withTmp(target, () => inflate(path.join(bin, 'al2023.tar.br'))), 'lib');
-    try {
-      if (existsSync(libPath)) {
-        for (const file of readdirSync(libPath)) {
-          ensureExecutablePermissions(path.join(libPath, file));
-        }
-      }
-    } catch { /* best-effort */ }
-    return libPath;
-  };
+  const ldLibraryPath = [...new Set([...libDirs, process.env.LD_LIBRARY_PATH].filter(Boolean))].join(':');
 
-  let preloadedLibPath = '';
-  try {
-    preloadedLibPath = await bundledLibs();
-  } catch {
-    // will retry during launch if needed
-  }
+  // Set LD_LIBRARY_PATH directly on process.env so native child processes see it
+  process.env.LD_LIBRARY_PATH = ldLibraryPath;
 
   const initialEnv = {
     FONTCONFIG_PATH: path.join(target, 'fonts'),
-    ...(preloadedLibPath ? { LD_LIBRARY_PATH: [preloadedLibPath, process.env.LD_LIBRARY_PATH].filter(Boolean).join(':') } : {}),
+    LD_LIBRARY_PATH: ldLibraryPath,
   };
 
-  const args = Chromium.args.filter(
-    a => !a.startsWith('--headless') && !['--single-process', '--no-zygote', '--disable-web-security', '--allow-running-insecure-content', '--disable-site-isolation-trials'].includes(a)
-  );
+  // Keep essential Sparticuz serverless flags: single-process, no-zygote, etc.
+  const sparticuzArgs = Chromium.args.filter(a => !a.startsWith('--headless'));
+
+  const args = [
+    ...new Set([
+      ...sparticuzArgs,
+      ...BASE_ARGS,
+      '--single-process',
+      '--no-zygote',
+      '--no-sandbox',
+      '--disable-setuid-sandbox',
+      '--disable-dev-shm-usage',
+      '--disable-gpu',
+    ]),
+  ];
 
   return {
     source: 'Bundled Chromium (@sparticuz/chromium)',
     executablePath,
     args,
     env: initialEnv,
-    bundledLibs,
     forceNoSandbox: true,
   };
 }
@@ -195,13 +221,15 @@ async function tryLaunch(c, sandbox, extraEnv = {}) {
     ...extraEnv,
   };
 
+  const args = [...new Set([...BASE_ARGS, ...(c.args || []), ...(sandbox ? [] : ['--no-sandbox', '--disable-setuid-sandbox'])])];
+
   const browser = await chromium.launch({
     headless: true,
     executablePath: c.executablePath,
     chromiumSandbox: sandbox,
     env,
     timeout: 45000,
-    args: [...new Set([...BASE_ARGS, ...(c.args || []), ...(sandbox ? [] : ['--no-sandbox', '--disable-setuid-sandbox'])])],
+    args,
   });
 
   return { browser, env };
@@ -219,13 +247,15 @@ async function launchCandidate(c) {
       return { browser, sandbox, env };
     } catch (e) {
       lastError = e;
-      // Missing shared libraries on the host: retry with the bundled library set.
-      if (c.bundledLibs && /error while loading shared libraries|cannot open shared object/i.test(e.message)) {
+      // If single-process mode failed, retry with multi-process or vice-versa
+      if (c.args && c.args.includes('--single-process')) {
         try {
-          const lib = await c.bundledLibs();
-          const extra = { LD_LIBRARY_PATH: [lib, process.env.LD_LIBRARY_PATH].filter(Boolean).join(':') };
-          const { browser, env } = await tryLaunch(c, sandbox, extra);
-          c.env = { ...(c.env || {}), ...extra };
+          const fallbackCandidate = {
+            ...c,
+            args: c.args.filter(a => a !== '--single-process' && a !== '--no-zygote'),
+          };
+          const { browser, env } = await tryLaunch(fallbackCandidate, sandbox);
+          c.args = fallbackCandidate.args;
           return { browser, sandbox, env };
         } catch (e2) {
           lastError = e2;
@@ -273,7 +303,7 @@ export async function launchBrowser() {
       state.attempts = attempts;
       attachBrowserRecovery(browser);
       if (!sandbox) {
-        console.warn(`[SiteMirror] Chromium running 24/7 background mode (${c.source}).`);
+        console.warn(`[SiteMirror] Chromium running in 24/7 background mode (${c.source}).`);
       }
       return { browser, info };
     } catch (e) {
