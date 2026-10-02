@@ -1,0 +1,22 @@
+# Standalone capture server (API + isolated preview + worker in one container).
+# Only needed when the dashboard runs elsewhere with CAPTURE_API_URL set.
+services:
+  capture:
+    build: .
+    init: true
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DATA_DIR: /app/data
+      API_BIND: 0.0.0.0
+      EMBED_WORKER: "true"
+    ports:
+      - "127.0.0.1:4010:4010"
+      - "127.0.0.1:4011:4011"
+    volumes:
+      - capture-data:/app/data
+    shm_size: 1gb
+    mem_limit: 2g
+    cpus: 2
+volumes:
+  capture-data:
