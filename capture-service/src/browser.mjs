@@ -121,9 +121,24 @@ async function sparticuzCandidate({ fresh = false } = {}) {
   mkdirSync(path.join(target, 'fonts'), { recursive: true });
   writeFileSync(path.join(target, 'fonts', 'fonts.conf'), `<?xml version="1.0"?>\n<!DOCTYPE fontconfig SYSTEM "fonts.dtd">\n<fontconfig>\n${dirs.map(d => `  <dir>${esc(d)}</dir>`).join('\n')}\n  <cachedir>${esc(path.join(target, 'fonts-cache'))}</cachedir>\n</fontconfig>\n`);
 
-  const bundledLibs = async () => path.join(await withTmp(target, () => inflate(path.join(bin, 'al2023.tar.br'))), 'lib');
-  const args = Chromium.args.filter(a => !a.startsWith('--headless') && !['--single-process', '--no-zygote', '--disable-web-security', '--allow-running-insecure-content', '--disable-site-isolation-trials'].includes(a));
-  return { source: 'Bundled Chromium (@sparticuz/chromium)', executablePath, args, env: { FONTCONFIG_PATH: path.join(target, 'fonts') }, bundledLibs, forceNoSandbox: true, bundled: true };
+  let libDir;
+  try {
+    const tarFile = ['al2023.tar.br', 'al2.tar.br', 'aws.tar.br'].find(f => existsSync(path.join(bin, f)));
+    if (tarFile) {
+      const extractedTar = await withTmp(target, () => inflate(path.join(bin, tarFile)));
+      libDir = path.join(extractedTar, 'lib');
+    }
+  } catch (err) {
+    console.warn('[SiteMirror] Could not pre-inflate bundled libs:', err?.message || err);
+  }
+
+  const bundledLibs = async () => libDir || path.join(await withTmp(target, () => inflate(path.join(bin, 'al2023.tar.br'))), 'lib');
+  const args = [...Chromium.args.filter(a => !a.startsWith('--headless')), '--no-sandbox', '--disable-setuid-sandbox', '--disable-dev-shm-usage', '--disable-gpu', '--no-zygote', '--single-process'];
+  const env = {
+    FONTCONFIG_PATH: path.join(target, 'fonts'),
+    ...(libDir ? { LD_LIBRARY_PATH: [libDir, path.join(target, 'lib'), process.env.LD_LIBRARY_PATH].filter(Boolean).join(':') } : {})
+  };
+  return { source: 'Bundled Chromium (@sparticuz/chromium)', executablePath, args, env, bundledLibs, forceNoSandbox: true, bundled: true };
 }
 
 async function candidates() {
@@ -149,14 +164,14 @@ async function tryLaunch(c, sandbox, extraEnv = {}) {
     env,
     timeout: 45000,
     // Playwright's pipe transport avoids fixed debugging ports and stale-port conflicts.
-    args: [...new Set([...BASE_ARGS, ...(c.args || []), ...(sandbox ? [] : ['--no-sandbox'])])],
+    args: [...new Set([...BASE_ARGS, ...(c.args || []), ...(sandbox ? [] : ['--no-sandbox', '--disable-setuid-sandbox'])])],
   });
   return { browser, env };
 }
 
 async function launchCandidate(c) {
   const mode = sandboxMode();
-  const sandboxOptions = c.forceNoSandbox ? [false] : mode === 'true' ? [true] : mode === 'false' ? [false] : [true, false];
+  const sandboxOptions = c.forceNoSandbox ? [false] : mode === 'true' ? [true] : mode === 'false' ? [false] : [false, true];
   let lastError;
   for (const sandbox of sandboxOptions) {
     try {
@@ -164,7 +179,7 @@ async function launchCandidate(c) {
       return { browser, sandbox, env };
     } catch (e) {
       lastError = e;
-      if (c.bundledLibs && /error while loading shared libraries|cannot open shared object/i.test(e.message)) {
+      if (c.bundledLibs) {
         try {
           const lib = await c.bundledLibs();
           const extra = { LD_LIBRARY_PATH: [lib, process.env.LD_LIBRARY_PATH].filter(Boolean).join(':') };
@@ -174,6 +189,17 @@ async function launchCandidate(c) {
         } catch (e2) {
           lastError = e2;
         }
+      }
+      try {
+        const extraArgs = ['--single-process', '--no-zygote', '--no-sandbox', '--disable-setuid-sandbox', '--disable-dev-shm-usage', '--disable-gpu'];
+        const extraLib = c.bundledLibs ? await c.bundledLibs().catch(() => null) : null;
+        const extraEnv = extraLib ? { LD_LIBRARY_PATH: [extraLib, process.env.LD_LIBRARY_PATH].filter(Boolean).join(':') } : {};
+        const fallbackCandidate = { ...c, args: [...(c.args || []), ...extraArgs] };
+        const { browser, env } = await tryLaunch(fallbackCandidate, false, extraEnv);
+        c.env = { ...(c.env || {}), ...extraEnv };
+        return { browser, sandbox: false, env };
+      } catch (e3) {
+        lastError = e3;
       }
     }
   }
