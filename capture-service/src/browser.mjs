@@ -13,6 +13,7 @@
 import { existsSync, mkdirSync, accessSync, writeFileSync, rmSync, chmodSync, readdirSync, constants } from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
+import { spawnSync } from 'node:child_process';
 import { dataDir, shared } from './config.mjs';
 
 const SYSTEM_PATHS = ['/usr/bin/chromium', '/usr/bin/chromium-browser', '/usr/bin/google-chrome', '/usr/bin/google-chrome-stable', '/snap/bin/chromium'];
@@ -269,7 +270,22 @@ async function launchCandidate(c) {
       }
     }
   }
+  const probeErr = probeBinaryError(c.executablePath, c.env);
+  if (probeErr) {
+    throw new Error(`${firstLine(lastError)} [Binary check: ${probeErr}]`);
+  }
   throw lastError;
+}
+
+function probeBinaryError(executablePath, env) {
+  try {
+    const res = spawnSync(executablePath, ['--version'], { env: { ...process.env, ...(env || {}) }, timeout: 5000, encoding: 'utf8' });
+    if (res.error) return res.error.message;
+    if (res.status !== 0) return (res.stderr || res.stdout || `exit code ${res.status}`).trim().slice(0, 300);
+    return null;
+  } catch (err) {
+    return err?.message;
+  }
 }
 
 const firstLine = e => String(e?.message || e).split('\n').filter(l => l.trim() && !/^=+/.test(l.trim())).slice(0, 3).join(' ').slice(0, 500);
