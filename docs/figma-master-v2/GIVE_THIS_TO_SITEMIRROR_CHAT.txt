@@ -1,0 +1,28 @@
+IMPLEMENT THIS AS THE NEXT SITEMIRROR PHASE: FIGMA ENGINE MASTER v2.
+
+Read `SITEMIRROR_FIGMA_ENGINE_MASTER_V2.md` first and treat it as the architecture contract. Then read `docs/DEEP_GAP_AUDIT.md`, `docs/FULL_FEATURE_BACKLOG.md`, `docs/IMPLEMENTATION_ROADMAP.md`, and `docs/QA_AND_ACCEPTANCE.md`. Use the rest of `/docs` as subsystem specs.
+
+Do not replace this design with a hosted converter, new crawler, or third-party API.
+
+NON-NEGOTIABLES
+1. Reuse SiteMirror's existing rendered-browser/capture/download/assets pipeline. Do not create a parallel crawler/app.
+2. Introduce SMFIG v2 as the neutral design protocol. Capture web truth first; Figma is an adapter.
+3. Keep the production/default Figma importer offline: no third-party conversion API, external relay, API key, CDN or cloud dependency.
+4. Optional Local Live Link must be a separate security profile, bind only to 127.0.0.1, pair/authenticate messages and reuse the same safe re-import planner.
+5. Stable screen/node capture IDs and conflict-aware re-import are production release gates.
+6. Implement fidelity before design intelligence. Tokens/components must never silently change visual output.
+7. Target current Figma capabilities documented in `docs/FIGMA_CAPABILITY_MATRIX_2026-10-02.md`: native Grid, horizontal+vertical Auto Layout wrap, min/max sizing, rich text/variable fonts, Variables/modes/composed colors, component properties+Slots, safe prototype reactions and Motion/custom animation styles.
+8. Every unsupported visual must end as native exact, native-with-tolerance, approximated-with-warning, smallest-subtree raster fallback, skipped-nonvisual, or explicit unsupported error. Never silently omit visible content.
+9. Correct the v1 image bug: never emit ImagePaint `STRETCH`; it is not a supported Figma scale mode.
+10. Keep direct native `.fig` writing experimental and isolated behind SMFIG; official Plugin API path is primary.
+11. Do not copy AGPL/proprietary/unclear-license uploaded source into the product. Follow `docs/OSS_AUDIT_V2.md`.
+12. Update SiteMirror README.md, docs/CHANGELOG.md, architecture, QA and limitations after every implementation phase.
+
+HOW TO START
+A. Audit the actual SiteMirror repository against `docs/DEEP_GAP_AUDIT.md` and map the integration points. Adapt package paths to the existing repo.
+B. Run/read `starter-v2/`; reuse its clean-room protocol utilities where appropriate rather than treating it as a separate application.
+C. Implement phases in `docs/IMPLEMENTATION_ROADMAP.md` in order. Do not start Live Link before stable IDs + Smart Update + offline fidelity are proven.
+D. Use `docs/FULL_FEATURE_BACKLOG.md` during every phase so demo-page success does not hide missing production capabilities.
+E. Do not mark any gate passed without actual evidence. Actual Figma Desktop/Web runtime visual, re-import, scale and security tests are mandatory before release.
+
+The provided starter-v2 passed 23/23 local Node tests and static security/policy checks at kit creation. That is starter evidence only, not proof that the integrated SiteMirror/Figma product already passes Figma runtime acceptance.

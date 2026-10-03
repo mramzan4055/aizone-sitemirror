@@ -1,0 +1,63 @@
+AiZone SiteMirror V5.3 — Release QA Results
+Generated: 2026-10-03 (Asia/Karachi)
+Version: 5.3.0
+
+PASS — source-of-truth starter
+- Command: TERM=xterm node --test tests/*.test.mjs (docs/figma-master-v2/starter-v2)
+- Result: 23/23 pass, 0 fail
+
+PASS — integrated dependency-light suite
+- Command: TERM=xterm node --test capture-service/test/*.test.mjs
+- Result: 40/40 pass, 0 fail
+- Coverage includes API/auth/download/preview, lifecycle/leases, SSRF/scope/redirect limits,
+  responsive canonical-DOM selection, readable HTML, reference-driven clean packaging,
+  Adaptive hydration-runtime filtering, persistent Chromium supervision/active-probe wiring,
+  source-first motion fallback, transient navigation retries, SMFIG v2, Smart Re-import,
+  offline manifest and Figma compiler/static contracts.
+
+PASS — focused Figma protocol/static suite
+- Command: TERM=xterm npm run test:figma
+- Result: 12/12 pass, 0 fail
+
+PASS — executable first-party mock Figma adapter
+- Command: TERM=xterm node --test capture-service/test/figma-plugin-mock.test.mjs
+- Result: 2/2 pass, 0 fail
+
+PASS — static syntax/integrity gate
+- JS/MJS/CJS syntax: 68 files valid
+- JSON: 19 files valid
+- Modified runtime/engine/assets/Figma compiler files parse-valid
+- Root + capture-service version: 5.3.0
+- Figma manifest remains offline-only
+- Required master source-of-truth files remain packaged
+
+PASS — V5.3 regression repairs (static/unit evidence)
+- Live dynamic structures are annotated before application runtime removal.
+- Common carousel libraries and custom hero patterns receive source-first recovery metadata.
+- Adaptive exports can recover autoplay, controls, pagination, swipe and marked reveal/hover behavior when source UI handlers fail.
+- Main-document/page transient failures use bounded three-attempt recovery; browser-process recovery remains a separate durable supervisor path.
+- Responsive canonical-DOM scoring includes navigation, buttons, forms, sliders and reveal structures.
+- HTML/CSS frontend and Figma deliverables are separated; frontend packaging remains reference-driven.
+- Missing-asset HTTP 404/410 classification no longer contains the hidden control character found in V5.2.
+- Existing stable-ID, Figma, security and persistent-Chromium regressions remain green.
+
+OPEN / ENVIRONMENT-BLOCKED — do not claim as passed
+- Audit container: Node v22.16.0; package requires Node >=22.17 (Node 24 recommended).
+- Production npm dependencies are absent from the clean workspace.
+- Online `npm ci --ignore-scripts` could not complete in the available execution window; the process was stopped cleanly.
+- `npm ci --offline --ignore-scripts` could not complete because `zod-validation-error-4.0.2.tgz` was not present in the npm cache.
+- Therefore full Next.js typecheck/build and real Playwright acceptance cannot be executed in this audit container.
+- Real current Figma Desktop/Web import + golden PNG comparison remains a staging gate.
+
+Required Hostinger staging certification
+1. Select Node 24 and deploy/redeploy the V5.3 Hostinger ZIP.
+2. Set ADMIN_PASSWORD, DATA_DIR and SESSION_SECRET; leave CHROMIUM_KEEPALIVE=true.
+3. Confirm Runtime logs show the persistent Chromium warm/ready message.
+4. System Status: Chromium connected + persistent supervisor on; validate idle probe after an idle period.
+5. Run Test browser, close the local browser completely, reopen later and re-check status.
+6. Run capture A, leave the application idle, return later and run capture B without a manual restart.
+7. Re-run animated hero/scroll/mega-menu corpus at desktop/tablet/mobile and verify source-first behavior or local recovery without duplicate controls.
+8. Re-run NETSOL-like responsive corpus and verify no material mobile/tablet structure loss.
+9. Confirm the HTML/CSS website ZIP contains no technical report clutter and the Figma folder ZIP contains the design/plugin/re-import/report set.
+10. npm ci && npm run typecheck && npm run build && npm run doctor && npm run test:acceptance
+11. Run the real-Figma runtime/golden-corpus gates before full Figma certification.

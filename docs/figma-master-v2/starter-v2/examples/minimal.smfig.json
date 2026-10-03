@@ -1,0 +1,47 @@
+{
+  "format": "SITEMIRROR_FIGMA",
+  "version": 2,
+  "engineVersion": "2.0.0-starter",
+  "projectId": "demo-project",
+  "captureRevision": 1,
+  "createdAt": "2026-10-02T00:00:00.000Z",
+  "environment": { "browser": "fixture" },
+  "settings": { "fidelity": "BALANCED" },
+  "tokens": {},
+  "assets": {},
+  "screens": [
+    {
+      "captureId": "screen_111111111111111111111111",
+      "route": "/",
+      "theme": "light",
+      "state": "default",
+      "viewport": { "width": 1440, "height": 900, "dpr": 1 },
+      "root": {
+        "captureId": "node_aaaaaaaaaaaaaaaaaaaaaaaa",
+        "kind": "FRAME",
+        "name": "Page",
+        "source": { "tag": "body", "sourceIdentity": "body" },
+        "geometry": { "x": 0, "y": 0, "width": 1440, "height": 900 },
+        "stacking": {},
+        "layout": { "web": { "display": "block" }, "figmaHint": {} },
+        "sizing": { "horizontal": "FIXED", "vertical": "FIXED" },
+        "paints": [{ "type": "SOLID", "color": "#ffffff" }],
+        "borders": {}, "effects": [], "transform": {}, "clip": {},
+        "text": null, "media": null, "states": [], "interactions": [], "motion": [], "design": {}, "qa": {},
+        "children": [
+          {
+            "captureId": "node_bbbbbbbbbbbbbbbbbbbbbbbb",
+            "kind": "TEXT",
+            "name": "Heading",
+            "source": { "tag": "h1", "sourceIdentity": "body>h1:nth-of-type(1)" },
+            "geometry": { "x": 80, "y": 80, "width": 400, "height": 56 },
+            "stacking": {}, "layout": { "web": {}, "figmaHint": {} }, "sizing": {}, "paints": [], "borders": {}, "effects": [], "transform": {}, "clip": {},
+            "text": { "characters": "SiteMirror", "autoResize": "WIDTH_AND_HEIGHT", "base": { "font": { "family": "Inter", "style": "Bold" }, "fontSize": 48, "color": "#111111" }, "runs": [] },
+            "media": null, "states": [], "interactions": [], "motion": [], "design": {}, "qa": {}, "children": []
+          }
+        ]
+      }
+    }
+  ],
+  "diagnostics": []
+}
