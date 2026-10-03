@@ -10,7 +10,7 @@
 //   2. Playwright-managed Chromium
 //   3. System Chrome / Chromium
 //   4. @sparticuz/chromium with automatic tmp -> persistent extraction fallback
-import { existsSync, mkdirSync, accessSync, writeFileSync, rmSync, chmodSync, constants } from 'node:fs';
+import { existsSync, mkdirSync, accessSync, writeFileSync, rmSync, chmodSync, readdirSync, constants } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
@@ -75,6 +75,18 @@ function executable(file) {
   } catch {
     return false;
   }
+}
+
+function chmodRecursive(dir, mode = 0o755) {
+  try {
+    if (!existsSync(dir)) return;
+    chmodSync(dir, mode);
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) chmodRecursive(full, mode);
+      else try { chmodSync(full, mode); } catch {}
+    }
+  } catch {}
 }
 
 function sparticuzBin() {
@@ -155,32 +167,30 @@ async function sparticuzCandidate({ fresh = false, target, label = 'auto' } = {}
   mkdirSync(target, { recursive: true });
   Chromium.setGraphicsMode = false;
   const executablePath = await withTmp(target, () => Chromium.executablePath(bin));
-  try {
-    chmodSync(executablePath, 0o755);
-  } catch { /* ignore */ }
   const fontConfig = makeFontConfig(target);
 
-  // The package ships Amazon-Linux compatibility libraries. Generic managed hosts may not
-  // expose libnss/libnspr/etc. at all, while Playwright can mask that stderr behind a
-  // TargetClosedError. Extract the pack now, but only inject it into LD_LIBRARY_PATH on the
-  // second launch profile so a host's native libraries remain preferred when they work.
+  // The package ships Amazon-Linux compatibility libraries. Extract them into al2023/lib.
   let compatLibDir = null;
   const alPack = path.join(bin, 'al2023.tar.br');
   if (existsSync(alPack)) {
     try {
       compatLibDir = path.join(await withTmp(target, () => inflate(alPack)), 'lib');
       if (!existsSync(compatLibDir)) compatLibDir = null;
-      else {
-        try { chmodSync(compatLibDir, 0o755); } catch {}
-      }
     } catch {
       compatLibDir = null;
     }
   }
 
-  const args = Chromium.args
+  // Ensure executable permissions on all extracted binaries and shared libraries
+  chmodRecursive(target, 0o755);
+  if (compatLibDir) chmodRecursive(compatLibDir, 0o755);
+
+  const cleanVendorArgs = Chromium.args
     .filter(arg => !UNSAFE_VENDOR_ARGS.has(arg))
     .filter(arg => !arg.startsWith('--headless'))
+    .filter(arg => !arg.startsWith('--disable-features='))
+    .filter(arg => !arg.startsWith('--enable-features='))
+    .filter(arg => arg !== '--in-process-gpu')
     .filter(Boolean);
 
   return {
@@ -188,7 +198,7 @@ async function sparticuzCandidate({ fresh = false, target, label = 'auto' } = {}
     executablePath,
     extractionRoot: target,
     extractionLabel: label,
-    args,
+    args: cleanVendorArgs,
     env: { FONTCONFIG_PATH: fontConfig },
     compatLibDir,
     forceNoSandbox: true,
@@ -246,25 +256,24 @@ function executablePreflight(c, env) {
   return detail || `Chromium executable exited with status ${result.status ?? 'unknown'}.`;
 }
 
-async function tryLaunch(c, sandbox, extraEnv = {}) {
+async function tryLaunch(c, sandbox, extraEnv = {}, extraArgs = null) {
   const env = mergedEnv(c, extraEnv);
   const preflight = executablePreflight(c, env);
   if (preflight) throw new Error(`Chromium executable preflight failed: ${preflight}`);
   const chromium = await playwrightChromium();
+  const effectiveArgs = extraArgs !== null ? extraArgs : (c.args || []);
+  const launchArgs = [...new Set([
+    ...BASE_ARGS,
+    ...(sandbox ? [] : ['--no-sandbox', '--disable-setuid-sandbox']),
+    ...effectiveArgs,
+  ])];
   const browser = await chromium.launch({
     headless: true,
     executablePath: c.executablePath,
     chromiumSandbox: sandbox,
     env,
     timeout: 45000,
-    // Playwright's pipe transport avoids fixed debugging ports and stale-port conflicts.
-    // For @sparticuz/chromium, keep its serverless process-model args (notably
-    // --single-process and --no-zygote) instead of stripping them.
-    args: [...new Set([
-      ...BASE_ARGS,
-      ...(c.args || []),
-      ...(sandbox ? [] : ['--no-sandbox', '--disable-setuid-sandbox']),
-    ])],
+    args: launchArgs,
   });
   return { browser, env };
 }
@@ -273,25 +282,41 @@ async function launchCandidate(c) {
   const mode = sandboxMode();
   const sandboxOptions = c.forceNoSandbox ? [false] : mode === 'true' ? [true] : mode === 'false' ? [false] : [true, false];
   let lastError;
+
+  const libPaths = [
+    c.compatLibDir,
+    c.extractionRoot,
+    c.extractionRoot ? path.join(c.extractionRoot, 'al2023', 'lib') : null,
+    process.env.LD_LIBRARY_PATH,
+  ].filter(Boolean).join(':');
+
   for (const sandbox of sandboxOptions) {
-    const profiles = [];
-    if (c.compatLibDir) {
-      const libPaths = [c.compatLibDir, c.extractionRoot, process.env.LD_LIBRARY_PATH].filter(Boolean).join(':');
-      profiles.push({
-        name: 'bundled-compat-libs',
-        env: { LD_LIBRARY_PATH: libPaths },
-      });
-    }
-    profiles.push({ name: 'native-libs', env: {} });
+    const profiles = [
+      {
+        name: 'standard-compat-libs',
+        env: c.compatLibDir ? { LD_LIBRARY_PATH: libPaths } : {},
+        args: (c.args || []).filter(a => a !== '--single-process' && a !== '--no-zygote'),
+      },
+      {
+        name: 'single-process-compat-libs',
+        env: c.compatLibDir ? { LD_LIBRARY_PATH: libPaths } : {},
+        args: [...(c.args || []), '--single-process', '--no-zygote'],
+      },
+      {
+        name: 'native-libs',
+        env: {},
+        args: (c.args || []).filter(a => a !== '--single-process' && a !== '--no-zygote'),
+      },
+    ];
+
     for (const profile of profiles) {
       try {
-        const { browser, env } = await tryLaunch(c, sandbox, profile.env);
+        const { browser, env } = await tryLaunch(c, sandbox, profile.env, profile.args);
         c.lastLaunchProfile = profile.name;
         c.env = { ...(c.env || {}), ...profile.env };
         return { browser, sandbox, env, profile: profile.name };
       } catch (e) {
         lastError = e;
-        // Retry remaining profiles
       }
     }
   }
