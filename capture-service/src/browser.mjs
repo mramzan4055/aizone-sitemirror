@@ -10,7 +10,7 @@
 //   2. Playwright-managed Chromium
 //   3. System Chrome / Chromium
 //   4. @sparticuz/chromium with automatic tmp -> persistent extraction fallback
-import { existsSync, mkdirSync, accessSync, writeFileSync, rmSync, constants } from 'node:fs';
+import { existsSync, mkdirSync, accessSync, writeFileSync, rmSync, chmodSync, constants } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
@@ -104,7 +104,7 @@ function persistentBundledTarget() {
 }
 
 function temporaryBundledTarget() {
-  const base = process.env.CHROMIUM_TMP_DIR || (process.platform === 'linux' ? '/tmp' : (os.tmpdir() || '/tmp'));
+  const base = process.env.CHROMIUM_TMP_DIR || path.join(dataDir(), 'tmp');
   return path.join(path.resolve(base), 'sitemirror-chromium');
 }
 
@@ -114,9 +114,9 @@ function bundledTargets() {
   const temporary = temporaryBundledTarget();
   if (mode === 'persistent') return [{ target: persistent, label: 'persistent' }];
   if (mode === 'tmp' || mode === 'temporary') return [{ target: temporary, label: 'tmp' }];
-  // @sparticuz/chromium is designed around an executable temporary filesystem. Try that
-  // first, then retain the persistent DATA_DIR strategy as an automatic fallback.
-  const targets = [{ target: temporary, label: 'tmp' }, { target: persistent, label: 'persistent' }];
+  // Persistent DATA_DIR is prioritized on managed Linux hosting (guaranteed exec permissions,
+  // immune to noexec /tmp mount restrictions).
+  const targets = [{ target: persistent, label: 'persistent' }, { target: temporary, label: 'tmp' }];
   return targets.filter((item, index) => targets.findIndex(x => x.target === item.target) === index);
 }
 
@@ -150,11 +150,14 @@ async function sparticuzCandidate({ fresh = false, target, label = 'auto' } = {}
   const { default: Chromium, inflate } = await import('@sparticuz/chromium');
   const bin = sparticuzBin();
   if (!bin) throw new Error('Bundled Chromium files are missing from node_modules/@sparticuz/chromium/bin.');
-  target ||= temporaryBundledTarget();
+  target ||= persistentBundledTarget();
   if (fresh) resetBundledExtraction(target);
   mkdirSync(target, { recursive: true });
   Chromium.setGraphicsMode = false;
   const executablePath = await withTmp(target, () => Chromium.executablePath(bin));
+  try {
+    chmodSync(executablePath, 0o755);
+  } catch { /* ignore */ }
   const fontConfig = makeFontConfig(target);
 
   // The package ships Amazon-Linux compatibility libraries. Generic managed hosts may not
@@ -167,6 +170,9 @@ async function sparticuzCandidate({ fresh = false, target, label = 'auto' } = {}
     try {
       compatLibDir = path.join(await withTmp(target, () => inflate(alPack)), 'lib');
       if (!existsSync(compatLibDir)) compatLibDir = null;
+      else {
+        try { chmodSync(compatLibDir, 0o755); } catch {}
+      }
     } catch {
       compatLibDir = null;
     }
@@ -204,12 +210,14 @@ async function candidates() {
 }
 
 function mergedEnv(c, extraEnv = {}) {
+  const safeTmp = process.env.CHROMIUM_TMP_DIR || path.join(dataDir(), 'tmp');
+  try { mkdirSync(safeTmp, { recursive: true }); } catch {}
   const env = {
     ...process.env,
     ...(c.env || {}),
     ...extraEnv,
     HOME: process.env.HOME || dataDir(),
-    TMPDIR: process.env.TMPDIR || os.tmpdir() || '/tmp',
+    TMPDIR: process.env.TMPDIR || safeTmp,
   };
   // child_process env values must be strings. Remove inherited undefined values defensively.
   return Object.fromEntries(Object.entries(env).filter(([, value]) => value !== undefined && value !== null).map(([key, value]) => [key, String(value)]));
@@ -217,6 +225,9 @@ function mergedEnv(c, extraEnv = {}) {
 
 function executablePreflight(c, env) {
   if (!c.bundled || c.preflightOk) return null;
+  try {
+    chmodSync(c.executablePath, 0o755);
+  } catch { /* ignore */ }
   const result = spawnSync(c.executablePath, ['--no-sandbox', '--version'], {
     env,
     encoding: 'utf8',
