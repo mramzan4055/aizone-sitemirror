@@ -8,7 +8,9 @@ export async function register() {
   if (process.env.SITEMIRROR_EMBEDDED_WORKER === "false") return;
   try {
     const [{ startWorker }, { startBrowserSupervisor }] = await Promise.all([
+      // @ts-ignore
       import("./capture-service/src/queue.mjs"),
+      // @ts-ignore
       import("./capture-service/src/browser.mjs"),
     ]);
     await startWorker({ mode: "embedded" });
