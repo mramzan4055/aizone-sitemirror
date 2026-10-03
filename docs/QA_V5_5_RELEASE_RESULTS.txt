@@ -1,0 +1,41 @@
+AiZone SiteMirror V5.5 Release QA Results
+Date: 2026-10-03
+Release: 5.5.0
+
+Integrated dependency-light suite
+- Command: node --test capture-service/test/*.test.mjs
+- Result: 44/44 PASS
+
+Focused Figma + mock suite
+- Command: node --test capture-service/test/figma-v5.test.mjs capture-service/test/figma-plugin-mock.test.mjs
+- Result: 14/14 PASS
+
+Figma Master V2 protocol/static suite
+- Command: bash docs/figma-master-v2/starter-v2/tests/run-static-qa.sh
+- Result: 23/23 PASS
+- Static syntax: PASS
+- JSON/manifest policy: PASS
+- Offline-plugin network primitive scan: PASS
+
+Local Chromium lifecycle smoke
+- System Chromium launched once.
+- Context/page cycle 1 created, read and closed: PASS.
+- Browser remained connected: PASS.
+- Context/page cycle 2 created, read and closed: PASS.
+- Browser remained connected: PASS.
+
+Release-specific coverage
+- Hostinger EACCES/noexec executable-root detection.
+- Persistent runtime-root ordering and CHROMIUM_RUNTIME_DIR override.
+- chmod/preflight and versioned @sparticuz Chromium cache.
+- Warm keeper page + ephemeral per-capture contexts.
+- Crash force-restart/candidate rotation/checkpoint requeue.
+- next.config.mjs + next build --webpack.
+- Runtime externalization/output tracing for browser packages.
+- SMFIG/native-.fig distinction and explicit Figma import guide.
+- Ready manifest only with FIGMA_PLUGIN_ID; template otherwise.
+
+Environment limitation
+- Audit container Node is v22.16.0 while the project declares >=22.17.0.
+- A fresh npm ci could not complete in the audit sandbox because dependency retrieval hung; therefore a clean npm production build was not claimed as executed here.
+- The user's reported Hostinger/GitHub branch had already verified next build --webpack after the Next config/SWC fixes. The target Hostinger runtime remains the authoritative final browser-launch acceptance environment.

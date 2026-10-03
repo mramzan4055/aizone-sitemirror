@@ -1,0 +1,28 @@
+export type BrowserStatus = {
+  source?: string;
+  executablePath?: string;
+  extractionRoot?: string | null;
+  version?: string;
+  sandbox?: boolean;
+  launchProfile?: string;
+  launchMs?: number;
+  transport?: string;
+  connected?: boolean;
+  persistent?: boolean;
+  supervising?: boolean;
+  launching?: boolean;
+  totalRestarts?: number;
+  consecutiveFailures?: number;
+  lastError?: string | null;
+  keeperPage?: boolean;
+  sessionModel?: string;
+  executionRoots?: { target: string; label: string }[];
+};
+export function ensureBrowser(options?: { reason?: string }): Promise<{ browser: unknown; info?: BrowserStatus; reused: boolean }>;
+export const launchBrowser: typeof ensureBrowser;
+export function restartBrowser(reason?: string): Promise<{ browser: unknown; info?: BrowserStatus; reused: boolean }>;
+export function startBrowserSupervisor(options?: { prewarm?: boolean }): BrowserStatus | unknown;
+export function stopBrowserSupervisor(options?: { close?: boolean }): Promise<void>;
+export function testBrowser(): Promise<Record<string, unknown>>;
+export function browserStatus(): BrowserStatus | null;
+export function isBrowserCrashError(error: unknown): boolean;

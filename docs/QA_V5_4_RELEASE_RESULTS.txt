@@ -1,0 +1,27 @@
+AiZone SiteMirror V5.4 Release QA Results
+========================================
+Release: 5.4.0
+Focus: Hostinger/server Chromium launch compatibility and recovery without regressing V5.3 motion/fidelity features.
+
+Automated results
+-----------------
+- Integrated capture/API/security/lifecycle/motion/Figma suite: 40/40 PASS
+- Focused Figma + mock Figma suite: 14/14 PASS
+- Figma master protocol suite: 23/23 PASS
+- Figma master static JS checks: PASS
+- JSON + manifest policy checks: PASS
+- Offline Figma plugin network primitive scan: PASS
+
+V5.4 Chromium coverage
+----------------------
+- Preserves @sparticuz/chromium serverless process flags, including --single-process and --no-zygote.
+- Full process environment inheritance at launch.
+- Automatic /tmp -> persistent DATA_DIR extraction fallback.
+- Automatic bundled AL2023 compatibility-library launch profile.
+- Executable preflight diagnostics for loader/permission/architecture failures.
+- Forced browser replacement after crash and bounded per-job recovery (default: 3 attempts).
+- Repeated early browser failures rotate the cached Chromium candidate instead of pinning a bad binary.
+
+Open deployment gate
+--------------------
+A real Hostinger launch must still be verified on the target account because this local audit container cannot reproduce Hostinger's kernel/cgroup/runtime policy. Use Node 24 on the target host and run the documented browser doctor/staging capture gate after deployment.

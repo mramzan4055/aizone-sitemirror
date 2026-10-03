@@ -1,0 +1,16 @@
+{
+  "name": "SiteMirror Figma Engine v5 (Offline)",
+  "id": "FIGMA_PLUGIN_ID_HERE",
+  "api": "1.0.0",
+  "editorType": [
+    "figma"
+  ],
+  "main": "code.js",
+  "ui": "ui.html",
+  "documentAccess": "dynamic-page",
+  "networkAccess": {
+    "allowedDomains": [
+      "none"
+    ]
+  }
+}

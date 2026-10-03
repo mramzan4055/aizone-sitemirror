@@ -1,0 +1,38 @@
+AiZone SiteMirror V5.5 — Hostinger Node.js Web App
+
+1) Use Node 24 in Hostinger.
+2) Deploy this project from ZIP or Git.
+3) Build command: npm run build
+   (package.json runs: next build --webpack)
+4) Start command: npm start
+5) Environment variables:
+
+   ADMIN_PASSWORD=<8+ character strong password>
+   DATA_DIR=/home/<your-account>/sitemirror-data
+   CHROMIUM_KEEPALIVE=true
+   CHROMIUM_BUNDLED_MODE=auto
+   CHROMIUM_JOB_RECOVERY_ATTEMPTS=3
+
+Optional if you want to force an executable browser cache path:
+   CHROMIUM_RUNTIME_DIR=/home/<your-account>/sitemirror-runtime/chromium
+
+Do NOT force CHROMIUM_BUNDLED_MODE=tmp if Hostinger reports:
+   spawnSync /tmp/.../chromium EACCES
+V5.5 auto mode probes execution first and skips noexec roots.
+
+Figma one-time setup:
+   Register/create the SiteMirror development plugin in Figma Desktop,
+   obtain Figma's assigned plugin ID, then set:
+   FIGMA_PLUGIN_ID=<assigned id>
+After redeploy, generated figma-plugin-offline.zip contains a valid manifest.json.
+Without this variable, SiteMirror emits a setup template instead of a fake manifest.
+
+After deploy:
+- Open System Status.
+- Wait for the browser prewarm.
+- Click Test browser.
+- Confirm Chromium says Warm / supervised.
+- Run a 1-page capture.
+- Run a second capture later; Chromium should be reused while only contexts/tabs cycle.
+
+Detailed guide: docs/V5_5_HOSTINGER_NOEXEC_FIGMA.md
