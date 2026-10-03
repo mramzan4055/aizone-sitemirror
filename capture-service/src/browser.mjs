@@ -104,14 +104,31 @@ function resetBundledExtraction() {
 }
 
 async function sparticuzCandidate({ fresh = false } = {}) {
+  // Ensure @sparticuz/chromium activates its Amazon Linux 2023 shared library handling
+  process.env.AWS_EXECUTION_ENV ||= 'AWS_Lambda_nodejs22.x';
   const { default: Chromium, inflate } = await import('@sparticuz/chromium');
   const bin = sparticuzBin();
   if (!bin) throw new Error('Bundled Chromium files are missing from node_modules/@sparticuz/chromium/bin.');
   const target = bundledTarget();
-  if (fresh) resetBundledExtraction();
+  if (fresh || !existsSync(path.join(target, 'al2023')) || !existsSync(path.join(target, 'chromium'))) {
+    resetBundledExtraction();
+  }
   mkdirSync(target, { recursive: true });
   Chromium.setGraphicsMode = false;
   const executablePath = await withTmp(target, () => Chromium.executablePath(bin));
+
+  // Extract all bundled library archives into target
+  const tarFiles = ['al2023.tar.br', 'al2.tar.br', 'aws.tar.br', 'fonts.tar.br', 'swiftshader.tar.br'];
+  for (const tf of tarFiles) {
+    const full = path.join(bin, tf);
+    if (existsSync(full)) {
+      try {
+        await withTmp(target, () => inflate(full));
+      } catch (err) {
+        console.warn(`[SiteMirror] Failed to inflate ${tf}:`, err?.message || err);
+      }
+    }
+  }
 
   // The bundled fonts.conf hard-codes /tmp/fonts. Point fontconfig at the persistent
   // extraction directory, normal system fonts and DATA_DIR/fonts for user-supplied fonts.
@@ -121,22 +138,24 @@ async function sparticuzCandidate({ fresh = false } = {}) {
   mkdirSync(path.join(target, 'fonts'), { recursive: true });
   writeFileSync(path.join(target, 'fonts', 'fonts.conf'), `<?xml version="1.0"?>\n<!DOCTYPE fontconfig SYSTEM "fonts.dtd">\n<fontconfig>\n${dirs.map(d => `  <dir>${esc(d)}</dir>`).join('\n')}\n  <cachedir>${esc(path.join(target, 'fonts-cache'))}</cachedir>\n</fontconfig>\n`);
 
-  let libDir;
-  try {
-    const tarFile = ['al2023.tar.br', 'al2.tar.br', 'aws.tar.br'].find(f => existsSync(path.join(bin, f)));
-    if (tarFile) {
-      const extractedTar = await withTmp(target, () => inflate(path.join(bin, tarFile)));
-      libDir = path.join(extractedTar, 'lib');
-    }
-  } catch (err) {
-    console.warn('[SiteMirror] Could not pre-inflate bundled libs:', err?.message || err);
-  }
+  const ldDirs = [
+    path.join(target, 'al2023', 'lib'),
+    path.join(target, 'al2023'),
+    path.join(target, 'lib'),
+    path.join(target, 'swiftshader'),
+    path.join('/tmp', 'al2023', 'lib'),
+    path.join('/tmp', 'al2023'),
+    path.join('/tmp', 'lib'),
+    process.env.LD_LIBRARY_PATH,
+  ].filter(Boolean);
+  const ldLibraryPath = [...new Set(ldDirs)].join(':');
+  process.env.LD_LIBRARY_PATH = ldLibraryPath;
 
-  const bundledLibs = async () => libDir || path.join(await withTmp(target, () => inflate(path.join(bin, 'al2023.tar.br'))), 'lib');
-  const args = [...Chromium.args.filter(a => !a.startsWith('--headless')), '--no-sandbox', '--disable-setuid-sandbox', '--disable-dev-shm-usage', '--disable-gpu', '--no-zygote', '--single-process'];
+  const bundledLibs = async () => path.join(target, 'al2023', 'lib');
+  const args = [...Chromium.args.filter(a => !a.startsWith('--headless')), '--no-sandbox', '--disable-setuid-sandbox', '--disable-dev-shm-usage', '--disable-gpu', '--no-zygote', '--single-process', '--disable-software-rasterizer'];
   const env = {
     FONTCONFIG_PATH: path.join(target, 'fonts'),
-    ...(libDir ? { LD_LIBRARY_PATH: [libDir, path.join(target, 'lib'), process.env.LD_LIBRARY_PATH].filter(Boolean).join(':') } : {})
+    LD_LIBRARY_PATH: ldLibraryPath,
   };
   return { source: 'Bundled Chromium (@sparticuz/chromium)', executablePath, args, env, bundledLibs, forceNoSandbox: true, bundled: true };
 }
