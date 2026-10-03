@@ -178,7 +178,11 @@ async function sparticuzCandidate({ fresh = false, target, label = 'auto' } = {}
     }
   }
 
-  const args = Chromium.args.filter(arg => !UNSAFE_VENDOR_ARGS.has(arg));
+  const args = Chromium.args
+    .filter(arg => !UNSAFE_VENDOR_ARGS.has(arg))
+    .filter(arg => !arg.startsWith('--headless'))
+    .filter(Boolean);
+
   return {
     source: `Bundled Chromium (@sparticuz/chromium, ${label})`,
     executablePath,
@@ -256,7 +260,11 @@ async function tryLaunch(c, sandbox, extraEnv = {}) {
     // Playwright's pipe transport avoids fixed debugging ports and stale-port conflicts.
     // For @sparticuz/chromium, keep its serverless process-model args (notably
     // --single-process and --no-zygote) instead of stripping them.
-    args: [...new Set([...BASE_ARGS, ...(c.args || []), ...(sandbox ? [] : ['--no-sandbox', '--disable-setuid-sandbox'])])],
+    args: [...new Set([
+      ...BASE_ARGS,
+      ...(c.args || []),
+      ...(sandbox ? [] : ['--no-sandbox', '--disable-setuid-sandbox']),
+    ])],
   });
   return { browser, env };
 }
@@ -266,13 +274,15 @@ async function launchCandidate(c) {
   const sandboxOptions = c.forceNoSandbox ? [false] : mode === 'true' ? [true] : mode === 'false' ? [false] : [true, false];
   let lastError;
   for (const sandbox of sandboxOptions) {
-    const profiles = [{ name: 'native-libs', env: {} }];
+    const profiles = [];
     if (c.compatLibDir) {
+      const libPaths = [c.compatLibDir, c.extractionRoot, process.env.LD_LIBRARY_PATH].filter(Boolean).join(':');
       profiles.push({
         name: 'bundled-compat-libs',
-        env: { LD_LIBRARY_PATH: [c.compatLibDir, process.env.LD_LIBRARY_PATH].filter(Boolean).join(':') },
+        env: { LD_LIBRARY_PATH: libPaths },
       });
     }
+    profiles.push({ name: 'native-libs', env: {} });
     for (const profile of profiles) {
       try {
         const { browser, env } = await tryLaunch(c, sandbox, profile.env);
@@ -281,9 +291,7 @@ async function launchCandidate(c) {
         return { browser, sandbox, env, profile: profile.name };
       } catch (e) {
         lastError = e;
-        // A preflight with native libraries can fail before Playwright sees Chromium. Retry the
-        // compatibility library profile even when the error text does not expose the missing .so.
-        if (profile.name === 'native-libs' && c.compatLibDir) continue;
+        // Retry remaining profiles
       }
     }
   }
@@ -292,9 +300,10 @@ async function launchCandidate(c) {
 
 const firstLine = e => {
   const lines = String(e?.message || e).split('\n').map(line => line.trim()).filter(line => line && !/^=+$/.test(line));
-  const important = lines.filter(line => /error while loading shared libraries|cannot open shared object|GLIBC|FATAL|zygote|sandbox|permission denied|operation not permitted|cannot execute|exec format|out of memory|oom|killed|sigkill|preflight failed/i.test(line));
-  const generic = lines.filter(line => !/^Browser logs:?$/i.test(line) && !/^Call log:?$/i.test(line) && !/^<launching>/i.test(line));
-  return [...new Set([...important, ...generic])].slice(0, 5).join(' | ').slice(0, 1400);
+  const important = lines.filter(line => /error while loading shared libraries|cannot open shared object|GLIBC|FATAL|zygote|sandbox|permission denied|operation not permitted|cannot execute|exec format|out of memory|oom|killed|sigkill|preflight failed|Target page, context or browser has been closed|failed to launch/i.test(line));
+  const generic = lines.filter(line => !/^Browser logs:?$/i.test(line) && !/^Call log:?$/i.test(line) && !/^<launching>/i.test(line) && !/^<launched>/i.test(line));
+  const selected = important.length > 0 ? important : generic;
+  return [...new Set(selected)].slice(0, 5).join(' | ').slice(0, 1400) || String(e?.message || e).slice(0, 400);
 };
 const connected = browser => !!browser && browser.isConnected?.() !== false;
 
