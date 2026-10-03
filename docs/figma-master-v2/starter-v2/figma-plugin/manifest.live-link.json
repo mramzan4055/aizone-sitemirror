@@ -1,0 +1,13 @@
+{
+  "name": "SiteMirror Figma Importer v2 (Local Live Link)",
+  "id": "REPLACE_WITH_SEPARATE_FIGMA_PLUGIN_ID",
+  "api": "1.0.0",
+  "editorType": ["figma"],
+  "main": "code.js",
+  "ui": "ui.html",
+  "documentAccess": "dynamic-page",
+  "networkAccess": {
+    "allowedDomains": ["http://127.0.0.1:47653", "ws://127.0.0.1:47653"],
+    "reasoning": "Optional SiteMirror Live Link communicates only with a user-approved bridge on the same machine. No external internet service is used."
+  }
+}

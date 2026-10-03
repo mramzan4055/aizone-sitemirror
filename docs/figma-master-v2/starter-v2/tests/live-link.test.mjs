@@ -1,0 +1,5 @@
+import test from 'node:test'; import assert from 'node:assert/strict';
+import { signEnvelope, verifyEnvelope, newPairingSecret, LIVE_PROTOCOL, LIVE_VERSION } from '../src/live-link/protocol.mjs';
+
+test('signed live-link message verifies and replay is rejected',()=>{const secret=newPairingSecret();const env=signEnvelope({protocol:LIVE_PROTOCOL,version:LIVE_VERSION,sessionId:'s',seq:1,type:'REVISION_AVAILABLE',projectId:'p',revision:2,payloadHash:'abc',payload:{}},secret);const one=verifyEnvelope(env,secret,{sessionId:'s',projectId:'p',lastSeq:0});assert.equal(one.ok,true);const two=verifyEnvelope(env,secret,one.nextState);assert.equal(two.ok,false);assert.match(two.errors.join(','),/replayed/)});
+test('tamper invalidates MAC',()=>{const secret=newPairingSecret();const env=signEnvelope({protocol:LIVE_PROTOCOL,version:LIVE_VERSION,sessionId:'s',seq:1,type:'REVISION_AVAILABLE',projectId:'p',revision:2,payload:{}},secret);env.revision=3;assert.equal(verifyEnvelope(env,secret,{sessionId:'s',projectId:'p',lastSeq:0}).ok,false)});

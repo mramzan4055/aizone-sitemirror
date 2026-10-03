@@ -1,0 +1,31 @@
+{
+  "name": "@aizone/sitemirror-capture",
+  "version": "5.3.0",
+  "private": true,
+  "description": "SiteMirror V5.3 capture engine with source-first motion recovery, resilient retries, richer responsive selection and reliable SMFIG v2 export.",
+  "type": "module",
+  "engines": {
+    "node": ">=22.17.0"
+  },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env src/server.mjs",
+    "worker": "node --env-file-if-exists=.env src/worker.mjs",
+    "doctor": "node --env-file-if-exists=.env src/doctor.mjs",
+    "test": "node --test test/*.test.mjs",
+    "test:acceptance": "node test/acceptance.mjs",
+    "browser:install": "playwright install --with-deps chromium",
+    "test:figma": "node --test test/figma-v5.test.mjs"
+  },
+  "dependencies": {
+    "@sparticuz/chromium": "153.0.0",
+    "cheerio": "1.1.2",
+    "jszip": "3.10.1",
+    "parse-srcset": "1.0.2",
+    "pixelmatch": "7.1.0",
+    "playwright": "1.63.0",
+    "pngjs": "7.0.0",
+    "postcss": "8.5.6",
+    "postcss-value-parser": "4.2.0",
+    "robots-parser": "3.0.1"
+  }
+}

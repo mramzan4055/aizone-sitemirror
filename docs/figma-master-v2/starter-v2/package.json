@@ -1,0 +1,11 @@
+{
+  "name": "sitemirror-figma-engine-master-v2-starter",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "check": "node --check src/shared/stable-id.mjs && node --check src/shared/validate-ir.mjs && node --check src/shared/bundle.mjs && node --check src/shared/reimport-plan.mjs && node --check src/shared/token-inference.mjs && node --check src/shared/fidelity-metrics.mjs && node --check src/live-link/protocol.mjs && node --check src/capture/stable-dom-id.js && node --check figma-plugin/code.js"
+  }
+}

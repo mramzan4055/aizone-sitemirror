@@ -1,0 +1,246 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sitemirror.local/schema/smfig-v2.schema.json",
+  "title": "SiteMirror SMFIG v2",
+  "type": "object",
+  "required": [
+    "format",
+    "version",
+    "engineVersion",
+    "projectId",
+    "captureRevision",
+    "screens"
+  ],
+  "properties": {
+    "format": {
+      "const": "SITEMIRROR_FIGMA"
+    },
+    "version": {
+      "const": 2
+    },
+    "engineVersion": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "projectId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 240
+    },
+    "captureRevision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "createdAt": {
+      "type": "string"
+    },
+    "environment": {
+      "type": "object"
+    },
+    "settings": {
+      "type": "object"
+    },
+    "tokens": {
+      "type": "object"
+    },
+    "assets": {
+      "type": "object"
+    },
+    "diagnostics": {
+      "type": "array"
+    },
+    "screens": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/screen"
+      },
+      "maxItems": 200
+    }
+  },
+  "$defs": {
+    "rect": {
+      "type": "object",
+      "required": [
+        "x",
+        "y",
+        "width",
+        "height"
+      ],
+      "properties": {
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        },
+        "width": {
+          "type": "number",
+          "minimum": 0
+        },
+        "height": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    },
+    "node": {
+      "type": "object",
+      "required": [
+        "captureId",
+        "kind",
+        "geometry",
+        "children"
+      ],
+      "properties": {
+        "captureId": {
+          "type": "string",
+          "pattern": "^node_[a-f0-9]{12,64}$"
+        },
+        "kind": {
+          "enum": [
+            "FRAME",
+            "TEXT",
+            "IMAGE",
+            "VECTOR",
+            "SHAPE",
+            "RASTER_FALLBACK",
+            "MEDIA"
+          ]
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 512
+        },
+        "source": {
+          "type": "object"
+        },
+        "geometry": {
+          "$ref": "#/$defs/rect"
+        },
+        "stacking": {
+          "type": "object"
+        },
+        "layout": {
+          "type": "object"
+        },
+        "sizing": {
+          "type": "object"
+        },
+        "paints": {
+          "type": "array"
+        },
+        "borders": {
+          "type": "object"
+        },
+        "effects": {
+          "type": "array"
+        },
+        "transform": {
+          "type": "object"
+        },
+        "clip": {
+          "type": "object"
+        },
+        "text": {
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "media": {
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "states": {
+          "type": "array"
+        },
+        "interactions": {
+          "type": "array"
+        },
+        "motion": {
+          "type": "array"
+        },
+        "design": {
+          "type": "object"
+        },
+        "qa": {
+          "type": "object",
+          "properties": {
+            "classification": {
+              "enum": [
+                "NATIVE_EXACT",
+                "NATIVE_WITH_TOLERANCE",
+                "APPROXIMATED_WARNED",
+                "RASTER_FALLBACK",
+                "SKIPPED_NONVISUAL",
+                "ERROR",
+                "UNKNOWN"
+              ]
+            }
+          }
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/node"
+          }
+        }
+      }
+    },
+    "screen": {
+      "type": "object",
+      "required": [
+        "captureId",
+        "route",
+        "viewport",
+        "root"
+      ],
+      "properties": {
+        "captureId": {
+          "type": "string",
+          "pattern": "^screen_[a-f0-9]{12,64}$"
+        },
+        "route": {
+          "type": "string",
+          "maxLength": 4096
+        },
+        "theme": {
+          "type": "string"
+        },
+        "state": {
+          "type": "string"
+        },
+        "viewport": {
+          "type": "object",
+          "required": [
+            "width",
+            "height"
+          ],
+          "properties": {
+            "width": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 20000
+            },
+            "height": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 20000
+            },
+            "dpr": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          }
+        },
+        "root": {
+          "$ref": "#/$defs/node"
+        }
+      }
+    }
+  }
+}
