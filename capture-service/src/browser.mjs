@@ -198,6 +198,37 @@ async function sparticuzCandidate({ fresh = false, targetDir = bundledTarget() }
   return { source: 'Bundled Chromium (@sparticuz/chromium)', executablePath, args, env, bundledLibs, forceNoSandbox: true, bundled: true };
 }
 
+let installRunning = false;
+async function ensurePlaywrightChromiumInstalled() {
+  if (installRunning) return null;
+  installRunning = true;
+  try {
+    process.env.PLAYWRIGHT_BROWSERS_PATH ||= path.join(dataDir(), '.browsers');
+    mkdirSync(process.env.PLAYWRIGHT_BROWSERS_PATH, { recursive: true });
+    const chromium = await playwrightChromium();
+    let managed;
+    try { managed = chromium.executablePath(); } catch {}
+    if (managed && existsSync(managed) && executable(managed)) return managed;
+
+    console.log('[SiteMirror] Installing Playwright Chromium browser to persistent storage...');
+    const res = spawnSync('npx', ['playwright', 'install', 'chromium'], {
+      env: { ...process.env, PLAYWRIGHT_BROWSERS_PATH: process.env.PLAYWRIGHT_BROWSERS_PATH },
+      timeout: 180000,
+      encoding: 'utf8',
+    });
+    if (res.status === 0) {
+      console.log('[SiteMirror] Playwright Chromium installed successfully.');
+      try { managed = chromium.executablePath(); } catch {}
+      if (managed && existsSync(managed)) return managed;
+    }
+  } catch (err) {
+    console.warn('[SiteMirror] Playwright auto-install failed:', err?.message || err);
+  } finally {
+    installRunning = false;
+  }
+  return null;
+}
+
 async function candidates() {
   const list = [];
   if (process.env.CHROMIUM_EXECUTABLE_PATH) list.push({ source: 'CHROMIUM_EXECUTABLE_PATH', executablePath: process.env.CHROMIUM_EXECUTABLE_PATH, args: [] });
@@ -210,6 +241,14 @@ async function candidates() {
   if (process.platform === 'linux' && process.env.SITEMIRROR_DISABLE_BUNDLED_CHROMIUM !== 'true') {
     list.push({ source: 'Bundled Chromium (@sparticuz/chromium)', lazy: () => sparticuzCandidate({ targetDir: bundledTarget() }) });
   }
+  list.push({
+    source: 'Playwright auto-installed Chromium',
+    lazy: async () => {
+      const p = await ensurePlaywrightChromiumInstalled();
+      if (!p) throw new Error('Playwright Chromium installation was not completed.');
+      return { source: 'Playwright managed Chromium', executablePath: p, args: [] };
+    },
+  });
   return list;
 }
 
