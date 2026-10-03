@@ -9,6 +9,7 @@ export async function register() {
   try {
     const [{ startWorker }, { startBrowserSupervisor }] = await Promise.all([
       import("./capture-service/src/queue.mjs"),
+      // @ts-ignore dynamic mjs import
       import("./capture-service/src/browser.mjs"),
     ]);
     await startWorker({ mode: "embedded" });

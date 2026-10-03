@@ -1,5 +1,3 @@
-import type { NextConfig } from "next";
-
 const dev = process.env.NODE_ENV === "development";
 
 // Content Security Policy for the dashboard itself. Captured sites are never rendered
@@ -20,7 +18,8 @@ const csp = [
 
 // Export a plain object (not a function): Hostinger's Next.js deploy requires it and
 // automatically switches the build to `output: "standalone"`.
-const nextConfig: NextConfig = {
+/** @type {import('next').NextConfig} */
+const nextConfig = {
   poweredByHeader: false,
   reactStrictMode: true,
   skipTrailingSlashRedirect: true,
