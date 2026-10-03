@@ -10,7 +10,7 @@
 //   2. Playwright-managed Chromium
 //   3. System Chrome / Chromium
 //   4. @sparticuz/chromium extracted into DATA_DIR/.chromium
-import { existsSync, mkdirSync, accessSync, writeFileSync, rmSync, constants } from 'node:fs';
+import { existsSync, mkdirSync, accessSync, writeFileSync, rmSync, chmodSync, readdirSync, constants } from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { dataDir, shared } from './config.mjs';
@@ -132,6 +132,25 @@ async function sparticuzCandidate({ fresh = false, targetDir = bundledTarget() }
     }
   }
 
+  // Ensure executable permissions (0o755) on chromium binary and unpacked shared libraries
+  try {
+    chmodSync(executablePath, 0o755);
+    const libFolder = path.join(target, 'al2023', 'lib');
+    if (existsSync(libFolder)) {
+      for (const f of readdirSync(libFolder)) {
+        try { chmodSync(path.join(libFolder, f), 0o755); } catch {}
+      }
+    }
+    const swiftFolder = path.join(target, 'swiftshader');
+    if (existsSync(swiftFolder)) {
+      for (const f of readdirSync(swiftFolder)) {
+        try { chmodSync(path.join(swiftFolder, f), 0o755); } catch {}
+      }
+    }
+  } catch (err) {
+    console.warn('[SiteMirror] Failed to chmod executable:', err?.message || err);
+  }
+
   // The bundled fonts.conf hard-codes /tmp/fonts. Point fontconfig at the persistent
   // extraction directory, normal system fonts and DATA_DIR/fonts for user-supplied fonts.
   const home = process.env.HOME || '';
@@ -155,9 +174,6 @@ async function sparticuzCandidate({ fresh = false, targetDir = bundledTarget() }
     path.join(target, 'al2023'),
     path.join(target, 'lib'),
     path.join(target, 'swiftshader'),
-    path.join('/tmp', 'al2023', 'lib'),
-    path.join('/tmp', 'al2023'),
-    path.join('/tmp', 'lib'),
     process.env.LD_LIBRARY_PATH,
   ].filter(Boolean);
   const ldLibraryPath = [...new Set(ldDirs)].join(':');
@@ -178,8 +194,7 @@ async function sparticuzCandidate({ fresh = false, targetDir = bundledTarget() }
     FONTCONFIG_PATH: path.join(target, 'fonts'),
     LD_LIBRARY_PATH: ldLibraryPath,
   };
-  const label = target === '/tmp' ? 'Bundled Chromium (/tmp)' : 'Bundled Chromium (persistent storage)';
-  return { source: label, executablePath, args, env, bundledLibs, forceNoSandbox: true, bundled: true };
+  return { source: 'Bundled Chromium (@sparticuz/chromium)', executablePath, args, env, bundledLibs, forceNoSandbox: true, bundled: true };
 }
 
 async function candidates() {
@@ -188,21 +203,22 @@ async function candidates() {
   try {
     const chromium = await playwrightChromium();
     const managed = chromium.executablePath();
-    if (managed && existsSync(managed)) list.push({ source: 'Playwright managed Chromium', executablePath: managed, args: [] });
+    if (managed && existsSync(managed) && executable(managed)) list.push({ source: 'Playwright managed Chromium', executablePath: managed, args: [] });
   } catch { /* not installed */ }
   for (const p of SYSTEM_PATHS) if (existsSync(/*turbopackIgnore: true*/ p) && executable(p)) list.push({ source: `System browser (${p})`, executablePath: p, args: [] });
   if (process.platform === 'linux' && process.env.SITEMIRROR_DISABLE_BUNDLED_CHROMIUM !== 'true') {
-    list.push({ source: 'Bundled Chromium (/tmp)', lazy: () => sparticuzCandidate({ targetDir: '/tmp' }) });
-    list.push({ source: 'Bundled Chromium (persistent storage)', lazy: () => sparticuzCandidate({ targetDir: bundledTarget() }) });
+    list.push({ source: 'Bundled Chromium (@sparticuz/chromium)', lazy: () => sparticuzCandidate({ targetDir: bundledTarget() }) });
   }
   return list;
 }
 
 async function tryLaunch(c, sandbox, extraEnv = {}) {
+  const tmpDir = path.join(dataDir(), '.tmp');
+  mkdirSync(tmpDir, { recursive: true });
   const env = {
     ...process.env,
     HOME: process.env.HOME || dataDir(),
-    TMPDIR: process.env.TMPDIR || '/tmp',
+    TMPDIR: tmpDir,
     ...(c.env || {}),
     ...extraEnv,
   };
