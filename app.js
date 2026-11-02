@@ -20,7 +20,7 @@ function isPortInUse(p) {
 }
 
 const captureServerScript = path.join(__dirname, 'capture-service', 'src', 'server.mjs');
-if (existsSync(captureServerScript) && !process.env.DISABLE_CAPTURE_API) {
+if (existsSync(captureServerScript) && !process.env.DISABLE_CAPTURE_API && !process.env.CAPTURE_SERVICE_URL && !process.env.VERCEL) {
   try {
     const inUse = await isPortInUse(4010);
     if (!inUse) {

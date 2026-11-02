@@ -1,0 +1,31 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "services": {
+    "app": {
+      "root": ".",
+      "framework": "nextjs",
+      "buildCommand": "pnpm exec next build",
+      "bindings": [
+        {
+          "type": "service",
+          "service": "capture-service",
+          "format": "url",
+          "env": "CAPTURE_SERVICE_URL"
+        }
+      ]
+    },
+    "capture-service": {
+      "root": "capture-service",
+      "runtime": "container",
+      "entrypoint": "Dockerfile.vercel"
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/(.*)",
+      "destination": {
+        "service": "app"
+      }
+    }
+  ]
+}

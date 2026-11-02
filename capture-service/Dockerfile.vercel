@@ -1,0 +1,20 @@
+# This HTTP service exposes the authenticated API, not the long-running worker.
+# Vercel containers have no persistent shared disk; reject capture writes for now.
+FROM node:24-bookworm-slim
+WORKDIR /app
+ENV NODE_ENV=production \
+    PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 \
+    API_BIND=0.0.0.0 \
+    PORT=3000 \
+    DATA_DIR=/tmp/sitemirror \
+    CAPTURE_READ_ONLY=true \
+    DISABLE_PREVIEW_LISTENER=true
+COPY package.json package-lock.json ./
+RUN npm ci --omit=dev
+COPY src ./src
+COPY migrations ./migrations
+RUN groupadd -r sitemirror && useradd -r -g sitemirror sitemirror \
+    && mkdir -p /tmp/sitemirror && chown -R sitemirror:sitemirror /tmp/sitemirror /app
+USER sitemirror
+EXPOSE 3000
+CMD ["node", "src/server.mjs"]
