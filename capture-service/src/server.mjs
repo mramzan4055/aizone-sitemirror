@@ -1,9 +1,11 @@
 import http from 'node:http';import fs from 'node:fs/promises';import path from 'node:path';import {timingSafeEqual} from 'node:crypto';import mime from 'mime-types';
 import {get,list,create,save,cancel,requeue,dataDir} from './store.mjs';import {normalize,policy,unsafeRoute} from './security.mjs';import {inside} from './paths.mjs';
 const key=process.env.CAPTURE_API_KEY;if(!key||key.length<32||key.startsWith('replace-'))throw new Error('Set CAPTURE_API_KEY to a random secret of at least 32 characters.');
-const previewOrigin=process.env.PREVIEW_ORIGIN||'http://localhost:4011';
+const readOnly=process.env.CAPTURE_READ_ONLY==='true';
+const disablePreviewListener=process.env.DISABLE_PREVIEW_LISTENER==='true';
+const previewOrigin=process.env.PREVIEW_ORIGIN||(disablePreviewListener?null:'http://localhost:4011');
 function auth(req){const a=Buffer.from(req.headers.authorization||''),b=Buffer.from('Bearer '+key);return a.length===b.length&&timingSafeEqual(a,b);}
-function present(p){const {lease,previewToken,...rest}=p;return {...rest,pages:p.pages.map(({text,...page})=>page),previewUrl:['ready','ready_with_warnings'].includes(p.status)?`${previewOrigin}/p/${p.id}/${previewToken}/index.html`:null};}
+function present(p){const {lease,previewToken,...rest}=p;return {...rest,pages:p.pages.map(({text,...page})=>page),previewUrl:previewOrigin&&['ready','ready_with_warnings'].includes(p.status)?`${previewOrigin}/p/${p.id}/${previewToken}/index.html`:null};}
 function json(res,status,data){res.writeHead(status,{'Content-Type':'application/json','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});res.end(JSON.stringify(data));}
 async function body(req){let s='';for await(const b of req){s+=b;if(s.length>65536)throw new Error('Request too large.');}return JSON.parse(s||'{}');}
 const clamp=(x,d,min,max)=>Math.max(min,Math.min(max,Number.isFinite(Number(x))?Math.floor(Number(x)):d));
@@ -12,8 +14,9 @@ const api=http.createServer(async(req,res)=>{try{
  if(!auth(req))return json(res,401,{error:'Invalid capture service credentials.'});
  const u=new URL(req.url,'http://api');const parts=u.pathname.split('/').filter(Boolean);
  if(parts[0]!=='api')return json(res,404,{error:'Not found'});
- if(parts[1]==='health'){let stamp=0;try{stamp=Number(await fs.readFile(path.join(dataDir,'worker-heartbeat'),'utf8'));}catch{}return json(res,200,{connected:true,workerOnline:Date.now()-stamp<30000,version:'1.0.0',previewOrigin});}
+ if(parts[1]==='health'){let stamp=0;try{stamp=Number(await fs.readFile(path.join(dataDir,'worker-heartbeat'),'utf8'));}catch{}return json(res,200,{connected:true,workerOnline:!readOnly&&Date.now()-stamp<30000,captureEnabled:!readOnly,version:'1.0.0',previewOrigin});}
  if(parts[1]!=='projects')return json(res,404,{error:'Not found'});
+ if(readOnly&&req.method!=='GET')return json(res,503,{error:'Capture writes are disabled until durable storage and a shared worker are configured.'});
  if(!parts[2]){
   if(req.method==='GET')return json(res,200,{projects:list().map(present)});
   if(req.method==='POST'){if(list().filter(p=>['queued','running'].includes(p.status)).length>=5)return json(res,429,{error:'Five captures are already queued. Please wait for one to finish.'});const b=await body(req);if(!b.permission)throw new Error('Confirm permission to copy this website.');const url=normalize(b.url);await policy(url);if(unsafeRoute.test(new URL(url).pathname+new URL(url).search))throw new Error('This route is excluded from capture.');const p=create({name:String(b.name||new URL(url).hostname).slice(0,100),url,settings:settings(b.settings),quick:!!b.quick});return json(res,201,present(p));}
@@ -38,4 +41,4 @@ const preview=http.createServer(async(req,res)=>{try{
  res.setHeader('Content-Type',mime.lookup(file)||'application/octet-stream');res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Referrer-Policy','no-referrer');res.setHeader('Access-Control-Allow-Origin','*');res.setHeader('Cache-Control','no-store');
  res.setHeader('Content-Security-Policy',"sandbox allow-scripts; default-src 'self' data: blob:; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'none'; frame-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'");
  res.end(req.method==='HEAD'?undefined:await fs.readFile(file));
- }catch{res.writeHead(404);res.end('Preview not available.');}});preview.listen(Number(process.env.PREVIEW_PORT||4011),process.env.API_BIND||'127.0.0.1',()=>console.log('Isolated preview ready'));
+ }catch{res.writeHead(404);res.end('Preview not available.');}});if(!disablePreviewListener)preview.listen(Number(process.env.PREVIEW_PORT||4011),process.env.API_BIND||'127.0.0.1',()=>console.log('Isolated preview ready'));
