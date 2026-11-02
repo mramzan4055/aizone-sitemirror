@@ -39,6 +39,10 @@ jobs:
         run: pnpm exec next build
         env:
           NEXT_TELEMETRY_DISABLED: '1'
+      - name: Verify Next.js routes manifest for Vercel
+        run: |
+          test -s .next/routes-manifest.json
+          node -e "const m=require('./.next/routes-manifest.json'); if (!m || typeof m.version !== 'number') process.exit(1)"
 
   capture-container-build:
     runs-on: ubuntu-latest
