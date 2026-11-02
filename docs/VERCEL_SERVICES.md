@@ -2,6 +2,10 @@
 
 This config applies to the **GitHub `main` dashboard repository** (Vinext/Next.js starter with an independent `capture-service`). It does **not** import the separately supplied v7.7.2 full-source ZIP into GitHub. The two codebases must not be silently treated as identical.
 
+## Confirmed configuration (2026-11-02)
+
+The owner confirmed: **source `main`**, names **`app` and `capture-service`**, public ingress **only to `app`**, and internal binding **`app` -> `capture-service` via `CAPTURE_SERVICE_URL`**. This confirms topology, **not production release**. Keep PR as draft, and do not merge if Git integration would trigger a production deployment.
+
 ## Service boundaries and routing
 
 | Service | Root | Build | Public ingress | Calls |
@@ -37,6 +41,14 @@ The dashboard proxy currently does not implement its own per-user authentication
 - [ ] Confirm public routes: `app` owns `/(.*)` and `/api/engine/*`; `capture-service` has **no** direct public rewrite.
 - [ ] Confirm binding: `app` → `capture-service` via `CAPTURE_SERVICE_URL`; no reverse binding.
 - [ ] Confirm which source is to deploy: GitHub `main` starter or independent v7.7.2 ZIP.
-- [ ] Vercel Services Next.js build + Node 24 container build pass.
+- [ ] GitHub Actions jobs `proxy-contract`, `dashboard-build`, and `capture-container-build` all pass on Node 24.
+- [ ] Vercel Services Next.js build + Node 24 container build pass in the actual Vercel environment.
 - [ ] `vercel dev -L` smoke tests pass.
 - [ ] Authentication, data persistence, worker, isolation and real Chromium captures pass before production release.
+
+### Production release hold
+
+This configuration is committed only to a **draft pull request**, not `main`.
+A connected GitHub-to-Vercel deployment can otherwise publish changes to the production branch automatically, so **do not merge this PR** before the owner explicitly authorizes promotion after all release gates pass. The read-only Docker API is a defense-in-depth measure, **not** a production deployment lock by itself. If Vercel already watches other branches, configure Deployment Protection to prevent unauthorized public access to previews.
+
+GitHub Actions `.github/workflows/vercel-services-pr.yml` performs Node 24 proxy contracts, native Next.js build, Node 24 backend Docker build, and an authenticated API-health / rejected-write smoke test. Even all-green CI does not certify internal binding routing: `vercel dev -L` and an actual Vercel **preview** deployment must be checked, with no secrets leaked into logs. No action in this repository automatically promotes the draft PR to `main`.

@@ -24,9 +24,9 @@ async function proxy(request: Request, context: { params: Promise<{path: string[
     const origin = request.headers.get('origin');
     if (origin) {
       try {
-        const originUrl = new URL(origin);
-        const host = request.headers.get('x-forwarded-host') || request.headers.get('host') || new URL(request.url).host;
-        if (origin !== new URL(request.url).origin && originUrl.host !== host) {
+        // Never authorize a cross-origin POST using client-supplied Host or
+        // X-Forwarded-Host headers. The request URL is Next.js's canonical URL.
+        if (new URL(origin).origin !== new URL(request.url).origin) {
           return Response.json({error:'Invalid origin'}, {status:403});
         }
       } catch {

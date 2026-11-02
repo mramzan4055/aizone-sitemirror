@@ -84,3 +84,43 @@ test('POST projects is forwarded through app, not exposed as a public service ro
     assert.deepEqual(seen,{url:'https://internal.example/api/projects',method:'POST',body});
   });
 });
+
+
+test('forged forwarded host never bypasses POST origin protection', async () => {
+  await withProxyEnvironment({CAPTURE_SERVICE_URL:'https://internal.example/',CAPTURE_API_KEY:'test-secret'},async()=>{
+    globalThis.fetch=()=>{throw Error('Unexpected fetch')};
+    const res=await POST(new Request('https://app.example/api/engine/projects',{
+      method:'POST',headers:{origin:'https://evil.example','x-forwarded-host':'evil.example',host:'evil.example'},body:'{}'
+    }),context('projects'));
+    assert.equal(res.status,403);
+  });
+});
+
+test('unknown capture route is rejected without invoking internal service', async () => {
+  await withProxyEnvironment({CAPTURE_SERVICE_URL:'https://internal.example/',CAPTURE_API_KEY:'test-secret'},async()=>{
+    globalThis.fetch=()=>{throw Error('Unexpected fetch')};
+    const res=await GET(new Request('https://app.example/api/engine/admin'),context('admin'));
+    assert.equal(res.status,404);
+  });
+});
+
+test('backend redirect is not followed or exposed', async () => {
+  await withProxyEnvironment({CAPTURE_SERVICE_URL:'https://internal.example/',CAPTURE_API_KEY:'test-secret'},async()=>{
+    globalThis.fetch=async()=>new Response(null,{status:302,headers:{Location:'https://evil.example'}});
+    const res=await GET(new Request('https://app.example/api/engine/health'),context('health'));
+    assert.equal(res.status,502);
+    assert.equal(res.headers.get('Location'),null);
+  });
+});
+
+test('bound API does not expose preview listener and rejects oversized writes', async () => {
+  await withProxyEnvironment({CAPTURE_SERVICE_URL:'https://internal.example/',CAPTURE_API_KEY:'test-secret'},async()=>{
+    globalThis.fetch=()=>{throw Error('Unexpected fetch')};
+    const preview=await GET(new Request('https://app.example/api/engine/p/a1/a2/index.html'),context('p','a1','a2','index.html'));
+    assert.equal(preview.status,503);
+    const post=await POST(new Request('https://app.example/api/engine/projects',{
+      method:'POST',headers:{origin:'https://app.example'},body:'x'.repeat(65537)
+    }),context('projects'));
+    assert.equal(post.status,413);
+  });
+});

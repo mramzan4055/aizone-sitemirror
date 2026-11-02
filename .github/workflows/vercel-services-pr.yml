@@ -1,0 +1,68 @@
+name: Vercel Services acceptance gates
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  proxy-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Verify service routing, proxy and request security
+        run: |
+          npm run test:vercel
+          node --check capture-service/src/server.mjs
+          node --check app.js
+
+  dashboard-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.25.0
+          run_install: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: pnpm
+      - name: Install dashboard dependencies from lockfile
+        run: pnpm install --frozen-lockfile
+      - name: Build native Next.js dashboard
+        run: pnpm exec next build
+        env:
+          NEXT_TELEMETRY_DISABLED: '1'
+
+  capture-container-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build container with Node 24
+        run: docker build -f capture-service/Dockerfile.vercel -t sitemirror-capture-review ./capture-service
+      - name: Smoke test authenticated health and blocked writes
+        shell: bash
+        run: |
+          set -euo pipefail
+          key="$(openssl rand -hex 32)"
+          docker run --rm -d --name sitemirror-capture-review \
+            -p 127.0.0.1:4010:3000 -e "CAPTURE_API_KEY=$key" sitemirror-capture-review
+          trap 'docker rm -f sitemirror-capture-review >/dev/null 2>&1 || true' EXIT
+          health=''
+          for i in $(seq 1 30); do
+            if health="$(curl -fsS -H "Authorization: Bearer $key" http://127.0.0.1:4010/api/health 2>/dev/null)"; then break; fi
+            sleep 1
+          done
+          test -n "$health"
+          printf '%s' "$health" | node -e "let x='';process.stdin.on('data',d=>x+=d);process.stdin.on('end',()=>{const a=JSON.parse(x);if(a.captureEnabled!==false||a.workerOnline!==false)process.exit(1)})"
+          status="$(curl -sS -o /dev/null -w '%{http_code}' \
+            -H "Authorization: Bearer $key" -H 'Content-Type: application/json' \
+            -X POST -d '{"url":"https://example.com","permission":true}' \
+            http://127.0.0.1:4010/api/projects)"
+          test "$status" = 503
