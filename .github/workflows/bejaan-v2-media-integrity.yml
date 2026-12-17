@@ -1,0 +1,94 @@
+name: Bejaan V2 video and media integrity
+on:
+  push:
+    branches: [bejaan-resorts-v2-website]
+    paths:
+      - '.github/workflows/bejaan-v2-media-integrity.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  verify-and-repair:
+    if: github.ref == 'refs/heads/bejaan-resorts-v2-website'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify downloaded LFS objects
+        run: git lfs fsck --objects HEAD
+      - name: Verify media and repair static hosted video sources
+        run: |
+          python -m pip install beautifulsoup4==4.12.3
+          python - <<'PY'
+          import hashlib, html, json, re
+          from pathlib import Path
+          from urllib.parse import urlsplit, unquote
+          from bs4 import BeautifulSoup
+          root = Path('bejaan-resorts/site').resolve()
+          media = []
+          for p in sorted(root.rglob('*.mp4')):
+              assert p.stat().st_size > 1024, f'Video not hydrated: {p}'
+              with p.open('rb') as f:
+                  assert b'ftyp' in f.read(128), f'Invalid MP4: {p}'
+                  f.seek(0)
+                  sha = hashlib.file_digest(f, 'sha256').hexdigest()
+              media.append({'path':str(p.relative_to(root)), 'bytes':p.stat().st_size,'sha256':sha})
+          assert len(media) == 8, f'Expected eight video files, got {len(media)}'
+          count = 0
+          fixes = 0
+          pages = sorted(root.rglob('*.html'))
+          assert len(pages) == 23
+          video_re = re.compile(r'<video\b[^>]*\bclass=["\'][^"\']*\belementor-background-video-hosted\b[^"\']*["\'][^>]*>', re.I)
+          for p in pages:
+              source = p.read_text(encoding='utf-8')
+              soup = BeautifulSoup(source, 'html.parser')
+              videos = soup.select('video.elementor-background-video-hosted')
+              matches = list(video_re.finditer(source))
+              assert len(matches) == len(videos), p
+              pairs = iter(videos)
+              def repair(match):
+                  global count, fixes
+                  tag = next(pairs)
+                  src = tag.get('src')
+                  if not src:
+                      for parent in tag.parents:
+                          try:
+                              settings = json.loads(parent.get('data-settings', '{}'))
+                          except (ValueError, TypeError):
+                              continue
+                          if settings.get('background_video_link'):
+                              src = settings['background_video_link']
+                              break
+                  assert src, f'Missing video URL in {p}'
+                  parsed = urlsplit(src)
+                  target = (p.parent / unquote(parsed.path)).resolve()
+                  assert not parsed.scheme and not parsed.netloc and target.is_relative_to(root) and target.is_file(), f'Unresolved local video: {p}: {src}'
+                  count += 1
+                  if tag.get('src'):
+                      return match.group(0)
+                  fixes += 1
+                  return match.group(0)[:-1] + ' src="' + html.escape(src, quote=True) + '">'
+              updated = video_re.sub(repair, source)
+              updated = re.sub(r'\A(?:\s*<!DOCTYPE\s+html\s*>)+\s*', '<!DOCTYPE html>\n', updated, flags=re.I)
+              if updated != source:
+                  p.write_text(updated, encoding='utf-8')
+          assert count >= 10, f'Expected at least ten hosted video nodes, got {count}'
+          report = {'website_files':sum(1 for p in root.rglob('*') if p.is_file()), 'pages':len(pages), 'hosted_video_nodes_verified':count,'video_src_attributes_added':fixes,'video_files':media,'limitations':'Static frontend; visual, animation and WordPress backend parity not certified.'}
+          Path('bejaan-resorts/QA/MEDIA-INTEGRITY.json').write_text(json.dumps(report, indent=2)+'\n',encoding='utf-8')
+          print(json.dumps(report, indent=2))
+          PY
+      - name: Commit verified video fixes only to the website branch
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- bejaan-resorts/site bejaan-resorts/QA/MEDIA-INTEGRITY.json
+          if ! git diff --cached --quiet; then
+            git commit -m 'fix(bejaan): restore hosted background video sources and verify LFS media'
+            git push origin HEAD:bejaan-resorts-v2-website
+          fi
