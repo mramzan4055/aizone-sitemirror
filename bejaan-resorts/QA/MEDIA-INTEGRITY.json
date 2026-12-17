@@ -1,0 +1,49 @@
+{
+  "website_files": 478,
+  "pages": 23,
+  "hosted_video_nodes_verified": 10,
+  "video_src_attributes_added": 10,
+  "video_files": [
+    {
+      "path": "wp-content/uploads/2025/05/chitral-animation_x264.mp4",
+      "bytes": 85690240,
+      "sha256": "621a84487da56b5392d7f408c513272266b888f9294fcaf5cd369feee6cfeb57"
+    },
+    {
+      "path": "wp-content/uploads/2025/06/Bejaan-Hotel-Chitral_1.mp4",
+      "bytes": 123145612,
+      "sha256": "7e151dff2deb9007309a42d3715278a39c522738d34348450626bd524046d368"
+    },
+    {
+      "path": "wp-content/uploads/2025/07/Bejaan-Header-video.mp4",
+      "bytes": 40077318,
+      "sha256": "da6ff585ea4386351a97e76a3acb4e9fd23446116442859c8e3047fbd9369e59"
+    },
+    {
+      "path": "wp-content/uploads/2025/07/mark.mp4",
+      "bytes": 1458862,
+      "sha256": "d5fb729cc73219dc42aefa627645639976aa6768d2f50b922733f8d28c6846c5"
+    },
+    {
+      "path": "wp-content/uploads/2025/07/misty-forest-2023-11-27-05-04-55-utc.mp4",
+      "bytes": 8016486,
+      "sha256": "7361e15e06bc77a2ec5cbe89c97ccae205e6c0fcc8e2b7d5b6e83e6e90698eff"
+    },
+    {
+      "path": "wp-content/uploads/2025/07/river.mp4",
+      "bytes": 2999791,
+      "sha256": "02d9e0598fe67d1e611473bc56454f09973e2bdc41821cc921ee5e85d62dc4c4"
+    },
+    {
+      "path": "wp-content/uploads/2025/07/serenity-vid.mp4",
+      "bytes": 9413692,
+      "sha256": "d3d71464f18fe54d46dcaf9ea4954247f2383aa70d4e217dea4022b0b47034ef"
+    },
+    {
+      "path": "wp-content/uploads/2025/07/spa-vid.mp4",
+      "bytes": 15847883,
+      "sha256": "4057689c018819de9b71da9304e5d694725866f276a429b06401fb4cb6ed78a1"
+    }
+  ],
+  "limitations": "Static frontend; visual, animation and WordPress backend parity not certified."
+}
