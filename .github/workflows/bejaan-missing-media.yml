@@ -1,0 +1,33 @@
+name: Bejaan missing media QA extraction
+on:
+  push:
+    branches: [qa/bejaan-public-export]
+    paths:
+      - 'tools/bejaan/fetch_missing_media.py'
+      - 'tools/bejaan/extra_media_urls.txt'
+      - '.github/workflows/bejaan-missing-media.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  fetch-public-media:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install 'requests==2.32.3'
+      - name: Fetch missing public assets
+        run: python tools/bejaan/fetch_missing_media.py
+      - name: Upload media and failure report
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: BejaanMissingMedia
+          path: |
+            artifacts/bejaan-missing-media.zip
+            artifacts/bejaan-missing-media/EXTRA-MEDIA-REPORT.json
+          if-no-files-found: warn
+          retention-days: 7
