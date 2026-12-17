@@ -1,0 +1,163 @@
+{
+  "requested": 26,
+  "success": 26,
+  "failed": 0,
+  "results": [
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/05/chitral-animation_x264.mp4",
+      "status": "ok",
+      "bytes": 85690240,
+      "path": "wp-content/uploads/2025/05/chitral-animation_x264.mp4"
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/06/3d-rendering-business-meeting-room-office-building2.png",
+      "status": "ok",
+      "bytes": 2778847,
+      "path": "wp-content/uploads/2025/06/3d-rendering-business-meeting-room-office-building2.png"
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/06/Bejaan-Hotel-Chitral_1.mp4",
+      "status": "ok",
+      "bytes": 123145612,
+      "path": "wp-content/uploads/2025/06/Bejaan-Hotel-Chitral_1.mp4"
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/06/Night-C.png",
+      "status": "ok",
+      "bytes": 3073012,
+      "path": "wp-content/uploads/2025/06/Night-C.png"
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/06/img1.png",
+      "status": "ok",
+      "bytes": 4474277,
+      "path": "wp-content/uploads/2025/06/img1.png"
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/06/new-img16.png",
+      "status": "ok",
+      "bytes": 3064532,
+      "path": "wp-content/uploads/2025/06/new-img16.png"
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/06/new-img2.png",
+      "status": "ok",
+      "bytes": 1375345,
+      "path": "wp-content/uploads/2025/06/new-img2.png"
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/06/new.png",
+      "status": "ok",
+      "bytes": 2755343,
+      "path": "wp-content/uploads/2025/06/new.png"
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/07/misty-forest-2023-11-27-05-04-55-utc.mp4",
+      "status": "ok",
+      "bytes": 8016486,
+      "path": "wp-content/uploads/2025/07/misty-forest-2023-11-27-05-04-55-utc.mp4"
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/07/serenity-vid.mp4",
+      "status": "ok",
+      "bytes": 9413692,
+      "path": "wp-content/uploads/2025/07/serenity-vid.mp4"
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/07/spa-vid.mp4",
+      "status": "ok",
+      "bytes": 15847883,
+      "path": "wp-content/uploads/2025/07/spa-vid.mp4"
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/11/44-scaled.jpg",
+      "status": "ok",
+      "bytes": 373763,
+      "path": "wp-content/uploads/2025/11/44-scaled.jpg"
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/11/45-scaled.jpg",
+      "status": "ok",
+      "bytes": 388174,
+      "path": "wp-content/uploads/2025/11/45-scaled.jpg"
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/11/46-scaled.jpg",
+      "status": "ok",
+      "bytes": 448725,
+      "path": "wp-content/uploads/2025/11/46-scaled.jpg"
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/11/49-scaled.jpg",
+      "status": "ok",
+      "bytes": 350029,
+      "path": "wp-content/uploads/2025/11/49-scaled.jpg"
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/11/50-scaled.jpg",
+      "status": "ok",
+      "bytes": 260226,
+      "path": "wp-content/uploads/2025/11/50-scaled.jpg"
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/11/51-scaled.jpg",
+      "status": "ok",
+      "bytes": 315337,
+      "path": "wp-content/uploads/2025/11/51-scaled.jpg"
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/11/54-scaled.jpg",
+      "status": "ok",
+      "bytes": 271782,
+      "path": "wp-content/uploads/2025/11/54-scaled.jpg"
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/11/CHITRAL-RENDERS-BINDER-3.10.25-35-scaled.jpg",
+      "status": "ok",
+      "bytes": 465173,
+      "path": "wp-content/uploads/2025/11/CHITRAL-RENDERS-BINDER-3.10.25-35-scaled.jpg"
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/11/CHITRAL-RENDERS-BINDER-3.10.25-36-scaled.jpg",
+      "status": "ok",
+      "bytes": 372063,
+      "path": "wp-content/uploads/2025/11/CHITRAL-RENDERS-BINDER-3.10.25-36-scaled.jpg"
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/11/CHITRAL-RENDERS-BINDER-3.10.25-37-scaled.jpg",
+      "status": "ok",
+      "bytes": 381572,
+      "path": "wp-content/uploads/2025/11/CHITRAL-RENDERS-BINDER-3.10.25-37-scaled.jpg"
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/11/CHITRAL-RENDERS-BINDER-3.10.25-38-scaled.jpg",
+      "status": "ok",
+      "bytes": 393225,
+      "path": "wp-content/uploads/2025/11/CHITRAL-RENDERS-BINDER-3.10.25-38-scaled.jpg"
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/11/CHITRAL-RENDERS-BINDER-3.10.25-39-scaled.jpg",
+      "status": "ok",
+      "bytes": 351375,
+      "path": "wp-content/uploads/2025/11/CHITRAL-RENDERS-BINDER-3.10.25-39-scaled.jpg"
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/11/CHITRAL-RENDERS-BINDER-3.10.25-40-1-scaled.jpg",
+      "status": "ok",
+      "bytes": 310633,
+      "path": "wp-content/uploads/2025/11/CHITRAL-RENDERS-BINDER-3.10.25-40-1-scaled.jpg"
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/11/CHITRAL-RENDERS-BINDER-3.10.25-40-scaled.jpg",
+      "status": "ok",
+      "bytes": 310633,
+      "path": "wp-content/uploads/2025/11/CHITRAL-RENDERS-BINDER-3.10.25-40-scaled.jpg"
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/11/CHITRAL-RENDERS-BINDER-3.10.25-5-scaled.jpg",
+      "status": "ok",
+      "bytes": 342495,
+      "path": "wp-content/uploads/2025/11/CHITRAL-RENDERS-BINDER-3.10.25-5-scaled.jpg"
+    }
+  ]
+}

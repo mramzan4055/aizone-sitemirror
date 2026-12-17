@@ -1,0 +1,3183 @@
+{
+  "target": "https://bejaanresorts.com/",
+  "captured_at": "2026-12-17T07:24:43.242808+00:00",
+  "scope": "public front-end only; no PHP, database, WordPress admin, server secrets, or working contact form backend",
+  "stats": {
+    "pages_captured": 23,
+    "assets_captured": 429,
+    "assets_bytes": 210576325,
+    "candidate_pages": 24,
+    "errors": 86
+  },
+  "pages": [
+    {
+      "url": "https://bejaanresorts.com/",
+      "local_path": "index.html",
+      "status": 200,
+      "html_bytes": 448614,
+      "title": "Luxury 5 Star Resort and Hotel in Pakistan | Bejaan Resorts"
+    },
+    {
+      "url": "https://bejaanresorts.com/about/",
+      "local_path": "about/index.html",
+      "status": 200,
+      "html_bytes": 392204,
+      "title": "Our Story - Bejaan"
+    },
+    {
+      "url": "https://bejaanresorts.com/accommodation/",
+      "local_path": "accommodation/index.html",
+      "status": 200,
+      "html_bytes": 408689,
+      "title": "Luxury Hotel Deals in Pakistan | Bejaan"
+    },
+    {
+      "url": "https://bejaanresorts.com/banquets/",
+      "local_path": "banquets/index.html",
+      "status": 200,
+      "html_bytes": 376928,
+      "title": "Luxury Wedding Venue in Pakistan | Bejaan Resorts"
+    },
+    {
+      "url": "https://bejaanresorts.com/bejaan-resorts-and-south-air-strategic-partnership/",
+      "local_path": "bejaan-resorts-and-south-air-strategic-partnership/index.html",
+      "status": 200,
+      "html_bytes": 401803,
+      "title": "Bejaan Resorts and South Air Announce Strategic Partnership to Strengthen Air Connectivity and Promote Tourism in Chitral - Bejaan"
+    },
+    {
+      "url": "https://bejaanresorts.com/bejaan-shop/",
+      "local_path": "bejaan-shop/index.html",
+      "status": 200,
+      "html_bytes": 413447,
+      "title": "Bejaan Shop - Bejaan"
+    },
+    {
+      "url": "https://bejaanresorts.com/blogs/",
+      "local_path": "blogs/index.html",
+      "status": 200,
+      "html_bytes": 378595,
+      "title": "Blogs - Bejaan"
+    },
+    {
+      "url": "https://bejaanresorts.com/business-and-events/",
+      "local_path": "business-and-events/index.html",
+      "status": 200,
+      "html_bytes": 377659,
+      "title": "Conference Hotel in Pakistan | Bejaan Resorts"
+    },
+    {
+      "url": "https://bejaanresorts.com/category/blog/",
+      "local_path": "category/blog/index.html",
+      "status": 200,
+      "html_bytes": 378840,
+      "title": "Blog - Bejaan"
+    },
+    {
+      "url": "https://bejaanresorts.com/contact/",
+      "local_path": "contact/index.html",
+      "status": 200,
+      "html_bytes": 384947,
+      "title": "Contact - Bejaan"
+    },
+    {
+      "url": "https://bejaanresorts.com/corporate-events/",
+      "local_path": "corporate-events/index.html",
+      "status": 200,
+      "html_bytes": 421452,
+      "title": "Corporate Event Hotel in Pakistan | Bejaan Resorts"
+    },
+    {
+      "url": "https://bejaanresorts.com/csr-initiatives/",
+      "local_path": "csr-initiatives/index.html",
+      "status": 200,
+      "html_bytes": 395287,
+      "title": "CSR Initiatives - Bejaan"
+    },
+    {
+      "url": "https://bejaanresorts.com/dining/",
+      "local_path": "dining/index.html",
+      "status": 200,
+      "html_bytes": 406191,
+      "title": "Luxury Restaurant in Pakistan | Bejaan"
+    },
+    {
+      "url": "https://bejaanresorts.com/elementor-2462/",
+      "local_path": "elementor-2462/index.html",
+      "status": 200,
+      "html_bytes": 404812,
+      "title": "Elementor #2462 - Bejaan"
+    },
+    {
+      "url": "https://bejaanresorts.com/experiences/",
+      "local_path": "experiences/index.html",
+      "status": 200,
+      "html_bytes": 377003,
+      "title": "Romantic Dinner in Pakistan | Bejaan Resort Experiences"
+    },
+    {
+      "url": "https://bejaanresorts.com/festivals/",
+      "local_path": "festivals/index.html",
+      "status": 200,
+      "html_bytes": 417301,
+      "title": "Luxury Buffet in Pakistan | Festivals at Bejaan Resorts"
+    },
+    {
+      "url": "https://bejaanresorts.com/hello-world/",
+      "local_path": "hello-world/index.html",
+      "status": 200,
+      "html_bytes": 389004,
+      "title": "Hello world! - Bejaan"
+    },
+    {
+      "url": "https://bejaanresorts.com/in-nature/",
+      "local_path": "in-nature/index.html",
+      "status": 200,
+      "html_bytes": 411924,
+      "title": "Mountain View Resort in Pakistan | Bejaan Resorts"
+    },
+    {
+      "url": "https://bejaanresorts.com/metform-form/new-form-1761653816/",
+      "local_path": "metform-form/new-form-1761653816/index.html",
+      "status": 200,
+      "html_bytes": 297473,
+      "title": "New Form # 1761653816 - Bejaan"
+    },
+    {
+      "url": "https://bejaanresorts.com/news-media/",
+      "local_path": "news-media/index.html",
+      "status": 200,
+      "html_bytes": 386370,
+      "title": "News & Media - Bejaan"
+    },
+    {
+      "url": "https://bejaanresorts.com/sections/",
+      "local_path": "sections/index.html",
+      "status": 200,
+      "html_bytes": 417855,
+      "title": "Sections - Bejaan"
+    },
+    {
+      "url": "https://bejaanresorts.com/sustainability-commitment/",
+      "local_path": "sustainability-commitment/index.html",
+      "status": 200,
+      "html_bytes": 376244,
+      "title": "Sustainability Commitment - Bejaan"
+    },
+    {
+      "url": "https://bejaanresorts.com/wellness-leisure/",
+      "local_path": "wellness-leisure/index.html",
+      "status": 200,
+      "html_bytes": 405298,
+      "title": "Luxury Spa in Pakistan | Wellness at Bejaan Resorts"
+    }
+  ],
+  "assets": [
+    {
+      "url": "https://bejaanresorts.com/category/blog/feed/",
+      "local_path": "category/blog/feed",
+      "bytes": 10030,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/comments/feed/",
+      "local_path": "comments/feed",
+      "bytes": 711,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/feed/",
+      "local_path": "feed",
+      "bytes": 9990,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/hello-world/feed/",
+      "local_path": "hello-world/feed",
+      "bytes": 733,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/litespeed/css/0984bc5d4d704c0e182f693fde2185c6.css?ver=17ec1",
+      "local_path": "wp-content/litespeed/css/0984bc5d4d704c0e182f693fde2185c6.css",
+      "bytes": 34908,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/litespeed/css/099c2590f871f958033114a76220f04f.css?ver=240d4",
+      "local_path": "wp-content/litespeed/css/099c2590f871f958033114a76220f04f.css",
+      "bytes": 9760,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/litespeed/css/0ba9ae24198c957b77b49319d513f259.css?ver=73688",
+      "local_path": "wp-content/litespeed/css/0ba9ae24198c957b77b49319d513f259.css",
+      "bytes": 59595,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/litespeed/css/105f67b3f291e64bc4a8229b860f669c.css?ver=d96ac",
+      "local_path": "wp-content/litespeed/css/105f67b3f291e64bc4a8229b860f669c.css",
+      "bytes": 14711,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/litespeed/css/12045858d487a8ae56337b554a5ee03c.css?ver=45ade",
+      "local_path": "wp-content/litespeed/css/12045858d487a8ae56337b554a5ee03c.css",
+      "bytes": 214,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/litespeed/css/13bdbad852e3e76313ff6a97e5847a7a.css?ver=80f5e",
+      "local_path": "wp-content/litespeed/css/13bdbad852e3e76313ff6a97e5847a7a.css",
+      "bytes": 35565,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/litespeed/css/18b6260305b3bdc5100c937971d28906.css?ver=7bd39",
+      "local_path": "wp-content/litespeed/css/18b6260305b3bdc5100c937971d28906.css",
+      "bytes": 130,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/litespeed/css/1c6df716953f870be76c3e88a69a326f.css?ver=249fd",
+      "local_path": "wp-content/litespeed/css/1c6df716953f870be76c3e88a69a326f.css",
+      "bytes": 10255,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/litespeed/css/21856859eedbe5780a73182bac79be0f.css?ver=3d828",
+      "local_path": "wp-content/litespeed/css/21856859eedbe5780a73182bac79be0f.css",
+      "bytes": 2341,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/litespeed/css/21c816037c7f4bf7007d0a246863afb4.css?ver=af1ee",
+      "local_path": "wp-content/litespeed/css/21c816037c7f4bf7007d0a246863afb4.css",
+      "bytes": 37873,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/litespeed/css/237c86e63e8331fc4b497e8e16e19915.css?ver=6821a",
+      "local_path": "wp-content/litespeed/css/237c86e63e8331fc4b497e8e16e19915.css",
+      "bytes": 12160,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/litespeed/css/23ff2c290afea417edfa042963dcfcbb.css?ver=9ab8b",
+      "local_path": "wp-content/litespeed/css/23ff2c290afea417edfa042963dcfcbb.css",
+      "bytes": 34251,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/litespeed/css/2498788e4ec7d74319957e2f36fd5071.css?ver=657c9",
+      "local_path": "wp-content/litespeed/css/2498788e4ec7d74319957e2f36fd5071.css",
+      "bytes": 20939,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/litespeed/css/24bfd9e4de795ac5cacd4c44ce3b9765.css?ver=16f50",
+      "local_path": "wp-content/litespeed/css/24bfd9e4de795ac5cacd4c44ce3b9765.css",
+      "bytes": 4745,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/litespeed/css/2da1eb13c618be91a2d830060f7929a1.css?ver=03134",
+      "local_path": "wp-content/litespeed/css/2da1eb13c618be91a2d830060f7929a1.css",
+      "bytes": 59384,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/litespeed/css/3034ff16bd46f230e8c546990ff1735a.css?ver=bad5d",
+      "local_path": "wp-content/litespeed/css/3034ff16bd46f230e8c546990ff1735a.css",
+      "bytes": 995,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/litespeed/css/3053573c4fd1a6cfec4713bf6dfb31de.css?ver=47b77",
+      "local_path": "wp-content/litespeed/css/3053573c4fd1a6cfec4713bf6dfb31de.css",
+      "bytes": 37392,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/litespeed/css/3275f888e6b23c5a6e2b79dc95663ae2.css?ver=a929e",
+      "local_path": "wp-content/litespeed/css/3275f888e6b23c5a6e2b79dc95663ae2.css",
+      "bytes": 139,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/litespeed/css/3bba0fdda060c2b19e3a22c8897cf530.css?ver=8e809",
+      "local_path": "wp-content/litespeed/css/3bba0fdda060c2b19e3a22c8897cf530.css",
+      "bytes": 115718,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/litespeed/css/3d78dc83d20515d554c4a45df3500bb0.css?ver=e4d56",
+      "local_path": "wp-content/litespeed/css/3d78dc83d20515d554c4a45df3500bb0.css",
+      "bytes": 4258,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/litespeed/css/3ea0ab344da74beb4b4e4203917e7cc0.css?ver=c76d5",
+      "local_path": "wp-content/litespeed/css/3ea0ab344da74beb4b4e4203917e7cc0.css",
+      "bytes": 5855,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/litespeed/css/47e7dfa6a0cdb552effbc2c54e79d22e.css?ver=388a8",
+      "local_path": "wp-content/litespeed/css/47e7dfa6a0cdb552effbc2c54e79d22e.css",
+      "bytes": 22726,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/litespeed/css/48105ef4c410ecbc6c325cd1957702fb.css?ver=8c57c",
+      "local_path": "wp-content/litespeed/css/48105ef4c410ecbc6c325cd1957702fb.css",
+      "bytes": 5814,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/litespeed/css/4fb5f7fc5e41f736ec0527b162519d52.css?ver=f56bf",
+      "local_path": "wp-content/litespeed/css/4fb5f7fc5e41f736ec0527b162519d52.css",
+      "bytes": 54666,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/litespeed/css/5144b262df1bba4f71d9dc1db70afeff.css?ver=3624f",
+      "local_path": "wp-content/litespeed/css/5144b262df1bba4f71d9dc1db70afeff.css",
+      "bytes": 155,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/litespeed/css/52e9782ff6a6301547651b31db4c1276.css?ver=66d95",
+      "local_path": "wp-content/litespeed/css/52e9782ff6a6301547651b31db4c1276.css",
+      "bytes": 7256,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/litespeed/css/53c6b326d73302d92de2f0592778bb1b.css?ver=d161e",
+      "local_path": "wp-content/litespeed/css/53c6b326d73302d92de2f0592778bb1b.css",
+      "bytes": 5945,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/litespeed/css/5990b7abcd680776f23adc0beafbafad.css?ver=ddace",
+      "local_path": "wp-content/litespeed/css/5990b7abcd680776f23adc0beafbafad.css",
+      "bytes": 14200,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/litespeed/css/5f561cb6708fb6199f3f1019aa3d675a.css?ver=0c998",
+      "local_path": "wp-content/litespeed/css/5f561cb6708fb6199f3f1019aa3d675a.css",
+      "bytes": 3297,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/litespeed/css/60fdd7baef3d265f321880262e293957.css?ver=94a27",
+      "local_path": "wp-content/litespeed/css/60fdd7baef3d265f321880262e293957.css",
+      "bytes": 16833,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/litespeed/css/61a57a64cc7709750e160a2554a54c10.css?ver=6d31a",
+      "local_path": "wp-content/litespeed/css/61a57a64cc7709750e160a2554a54c10.css",
+      "bytes": 60262,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/litespeed/css/68bc941afdc68ad0fadc8e0dd3f41e49.css?ver=74432",
+      "local_path": "wp-content/litespeed/css/68bc941afdc68ad0fadc8e0dd3f41e49.css",
+      "bytes": 3742,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/litespeed/css/6a7bc12793252f0b3c84833eca0eb0ad.css?ver=4dc13",
+      "local_path": "wp-content/litespeed/css/6a7bc12793252f0b3c84833eca0eb0ad.css",
+      "bytes": 22757,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/litespeed/css/720b87a82ac4c8b7277c4bd36fe5767e.css?ver=f3c59",
+      "local_path": "wp-content/litespeed/css/720b87a82ac4c8b7277c4bd36fe5767e.css",
+      "bytes": 26642,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/litespeed/css/7305ed8a30b2e9610fea4e383b7d1756.css?ver=615cf",
+      "local_path": "wp-content/litespeed/css/7305ed8a30b2e9610fea4e383b7d1756.css",
+      "bytes": 162,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/litespeed/css/73df174682994d5e20bd3aaf357a8e7d.css?ver=a1b25",
+      "local_path": "wp-content/litespeed/css/73df174682994d5e20bd3aaf357a8e7d.css",
+      "bytes": 10492,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/litespeed/css/86f3e0dfe44db331736e557c06344d41.css?ver=0b7da",
+      "local_path": "wp-content/litespeed/css/86f3e0dfe44db331736e557c06344d41.css",
+      "bytes": 153,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/litespeed/css/8c31e19b2a2859749ada24dc734d51fb.css?ver=1f133",
+      "local_path": "wp-content/litespeed/css/8c31e19b2a2859749ada24dc734d51fb.css",
+      "bytes": 50043,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/litespeed/css/92ea0083b666a949228a07495a019770.css?ver=2ae1d",
+      "local_path": "wp-content/litespeed/css/92ea0083b666a949228a07495a019770.css",
+      "bytes": 6797,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/litespeed/css/943ca383b8df083ea67daeb7c006cbd7.css?ver=f548a",
+      "local_path": "wp-content/litespeed/css/943ca383b8df083ea67daeb7c006cbd7.css",
+      "bytes": 29768,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/litespeed/css/94c5d6ebbbf73df7b566dfce3758e9c7.css?ver=17cd3",
+      "local_path": "wp-content/litespeed/css/94c5d6ebbbf73df7b566dfce3758e9c7.css",
+      "bytes": 16934,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/litespeed/css/a2431bc290cf34e330e11ec4cfce1247.css?ver=2e95f",
+      "local_path": "wp-content/litespeed/css/a2431bc290cf34e330e11ec4cfce1247.css",
+      "bytes": 16471,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/litespeed/css/a810e584f12d127272bd20ca67eb268a.css?ver=8b21a",
+      "local_path": "wp-content/litespeed/css/a810e584f12d127272bd20ca67eb268a.css",
+      "bytes": 27401,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/litespeed/css/aca88981eebb8655c3579f3c5167f585.css?ver=c8f5d",
+      "local_path": "wp-content/litespeed/css/aca88981eebb8655c3579f3c5167f585.css",
+      "bytes": 11562,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/litespeed/css/b3bd8e89ef04b52ab3b0d57a15036500.css?ver=09600",
+      "local_path": "wp-content/litespeed/css/b3bd8e89ef04b52ab3b0d57a15036500.css",
+      "bytes": 778,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/litespeed/css/bcd8ee8c49d0cdd4ba281ca01d9b8556.css?ver=d7fbd",
+      "local_path": "wp-content/litespeed/css/bcd8ee8c49d0cdd4ba281ca01d9b8556.css",
+      "bytes": 19499,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/litespeed/css/c378f6ba09af578f38c833ad23fc494e.css?ver=06dea",
+      "local_path": "wp-content/litespeed/css/c378f6ba09af578f38c833ad23fc494e.css",
+      "bytes": 11557,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/litespeed/css/c3be9e612baf8fc4af612de8af4c0864.css?ver=8f0f4",
+      "local_path": "wp-content/litespeed/css/c3be9e612baf8fc4af612de8af4c0864.css",
+      "bytes": 560,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/litespeed/css/c55205bce667f5d812354fd1353e7389.css?ver=02c72",
+      "local_path": "wp-content/litespeed/css/c55205bce667f5d812354fd1353e7389.css",
+      "bytes": 26702,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/litespeed/css/c5990b16e08ea64a631eb98e08f316ab.css?ver=da81c",
+      "local_path": "wp-content/litespeed/css/c5990b16e08ea64a631eb98e08f316ab.css",
+      "bytes": 35892,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/litespeed/css/cbe046f6d44d65ba384a8cc0d2024398.css?ver=28a7b",
+      "local_path": "wp-content/litespeed/css/cbe046f6d44d65ba384a8cc0d2024398.css",
+      "bytes": 22472,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/litespeed/css/d026a17938c5380cc610572fdda43f40.css?ver=46a5a",
+      "local_path": "wp-content/litespeed/css/d026a17938c5380cc610572fdda43f40.css",
+      "bytes": 5110,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/litespeed/css/d25f001840640aedea614592e026e358.css?ver=1b7bb",
+      "local_path": "wp-content/litespeed/css/d25f001840640aedea614592e026e358.css",
+      "bytes": 7535,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/litespeed/css/d4ed80ec22cbf2080fac6bda927d0a58.css?ver=14397",
+      "local_path": "wp-content/litespeed/css/d4ed80ec22cbf2080fac6bda927d0a58.css",
+      "bytes": 143174,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/litespeed/css/e98118686f4837bb6c62ecb3a3f95f70.css?ver=d01a1",
+      "local_path": "wp-content/litespeed/css/e98118686f4837bb6c62ecb3a3f95f70.css",
+      "bytes": 33574,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/litespeed/css/eb7568886ca1a3337d9dfd6082955d6f.css?ver=df48c",
+      "local_path": "wp-content/litespeed/css/eb7568886ca1a3337d9dfd6082955d6f.css",
+      "bytes": 25345,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/litespeed/css/f0e34e2b6dc676fa15ef2b40eadf4818.css?ver=5b07b",
+      "local_path": "wp-content/litespeed/css/f0e34e2b6dc676fa15ef2b40eadf4818.css",
+      "bytes": 27346,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/litespeed/css/f1635bc909e85c6815314cd94eeca41a.css?ver=ff787",
+      "local_path": "wp-content/litespeed/css/f1635bc909e85c6815314cd94eeca41a.css",
+      "bytes": 224953,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/litespeed/css/f830afb029952ecaeb080efb6a927b21.css?ver=c6858",
+      "local_path": "wp-content/litespeed/css/f830afb029952ecaeb080efb6a927b21.css",
+      "bytes": 3303,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/litespeed/css/f8ab0c98754e13666d2cd378bd023dbb.css?ver=2e42a",
+      "local_path": "wp-content/litespeed/css/f8ab0c98754e13666d2cd378bd023dbb.css",
+      "bytes": 5486,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/litespeed/css/f94a49c4961bc08d71abedf98d482d79.css?ver=349f2",
+      "local_path": "wp-content/litespeed/css/f94a49c4961bc08d71abedf98d482d79.css",
+      "bytes": 6713,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/litespeed/css/f989364572e8cf0ed22a53a46b5f13ad.css?ver=82a58",
+      "local_path": "wp-content/litespeed/css/f989364572e8cf0ed22a53a46b5f13ad.css",
+      "bytes": 1243,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/litespeed/css/f9b28da694db11f2cb0c15be6a9f9739.css?ver=8c4df",
+      "local_path": "wp-content/litespeed/css/f9b28da694db11f2cb0c15be6a9f9739.css",
+      "bytes": 11142,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/litespeed/css/ffd4766d2002ce4638b11e6c4ae92c57.css?ver=42cde",
+      "local_path": "wp-content/litespeed/css/ffd4766d2002ce4638b11e6c4ae92c57.css",
+      "bytes": 71790,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/litespeed/js/1415bab7fc23cf151a4faa2f74aca0aa.js?ver=1101c",
+      "local_path": "wp-content/litespeed/js/1415bab7fc23cf151a4faa2f74aca0aa.js",
+      "bytes": 1611416,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/litespeed/js/1af39efbb4df96b99d3ee69538d463f4.js?ver=1101c",
+      "local_path": "wp-content/litespeed/js/1af39efbb4df96b99d3ee69538d463f4.js",
+      "bytes": 1462217,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/litespeed/js/216005d9f0d93e8cb22aa4b325dbfcc6.js?ver=1101c",
+      "local_path": "wp-content/litespeed/js/216005d9f0d93e8cb22aa4b325dbfcc6.js",
+      "bytes": 1611432,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/litespeed/js/2eab4acb8ef977ebd252949920db6311.js?ver=1101c",
+      "local_path": "wp-content/litespeed/js/2eab4acb8ef977ebd252949920db6311.js",
+      "bytes": 1605874,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/litespeed/js/5a9dafe3a30691e367e11519d3fcb635.js?ver=1101c",
+      "local_path": "wp-content/litespeed/js/5a9dafe3a30691e367e11519d3fcb635.js",
+      "bytes": 1462620,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/litespeed/js/5af7860e55577d484adaaef6fde5eedc.js?ver=1101c",
+      "local_path": "wp-content/litespeed/js/5af7860e55577d484adaaef6fde5eedc.js",
+      "bytes": 1468706,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/litespeed/js/5f12dfc603930a6d2a2fae6649ec4e53.js?ver=1101c",
+      "local_path": "wp-content/litespeed/js/5f12dfc603930a6d2a2fae6649ec4e53.js",
+      "bytes": 1611442,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/litespeed/js/87d643a3c866866d6afe7fc2e17cba4d.js?ver=1101c",
+      "local_path": "wp-content/litespeed/js/87d643a3c866866d6afe7fc2e17cba4d.js",
+      "bytes": 1611429,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/litespeed/js/943837699f61c269fca30fcc13b6c408.js?ver=1101c",
+      "local_path": "wp-content/litespeed/js/943837699f61c269fca30fcc13b6c408.js",
+      "bytes": 1611397,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/litespeed/js/98e263a40611051b440a6b3f2f78b84b.js?ver=1101c",
+      "local_path": "wp-content/litespeed/js/98e263a40611051b440a6b3f2f78b84b.js",
+      "bytes": 1611413,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/litespeed/js/98fe634abefe64691967b9e9dda87e56.js?ver=1101c",
+      "local_path": "wp-content/litespeed/js/98fe634abefe64691967b9e9dda87e56.js",
+      "bytes": 1611428,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/litespeed/js/9916a272ada13d6b9855ef5349f82517.js?ver=1101c",
+      "local_path": "wp-content/litespeed/js/9916a272ada13d6b9855ef5349f82517.js",
+      "bytes": 1626787,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/litespeed/js/9e0309db53d3b75c184fbdd1d8957067.js?ver=1101c",
+      "local_path": "wp-content/litespeed/js/9e0309db53d3b75c184fbdd1d8957067.js",
+      "bytes": 1462242,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/litespeed/js/9ed31bdd20092710066e91e30693f0a9.js?ver=1101c",
+      "local_path": "wp-content/litespeed/js/9ed31bdd20092710066e91e30693f0a9.js",
+      "bytes": 1462236,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/litespeed/js/b11de9f624c208d09688123cf8744b55.js?ver=1101c",
+      "local_path": "wp-content/litespeed/js/b11de9f624c208d09688123cf8744b55.js",
+      "bytes": 1605865,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/litespeed/js/b6f6b4dc613e45c54ffd1975bf99d9a8.js?ver=1101c",
+      "local_path": "wp-content/litespeed/js/b6f6b4dc613e45c54ffd1975bf99d9a8.js",
+      "bytes": 1467683,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/litespeed/js/c1d3506d91e0f2fc1677e21ea0fdce89.js?ver=1101c",
+      "local_path": "wp-content/litespeed/js/c1d3506d91e0f2fc1677e21ea0fdce89.js",
+      "bytes": 1462197,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/litespeed/js/cac052da23ef0f30d09c57f7d5d0b32a.js?ver=1101c",
+      "local_path": "wp-content/litespeed/js/cac052da23ef0f30d09c57f7d5d0b32a.js",
+      "bytes": 1459506,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/litespeed/js/d83d8d02163b67cccb12a561bcb5bebc.js?ver=1101c",
+      "local_path": "wp-content/litespeed/js/d83d8d02163b67cccb12a561bcb5bebc.js",
+      "bytes": 1462248,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/litespeed/js/d95e2a49be8fad829cfd9e492cd69b5c.js?ver=1101c",
+      "local_path": "wp-content/litespeed/js/d95e2a49be8fad829cfd9e492cd69b5c.js",
+      "bytes": 1611391,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/litespeed/js/edebc6f2fefa34f6683458b5d1b21c31.js?ver=1101c",
+      "local_path": "wp-content/litespeed/js/edebc6f2fefa34f6683458b5d1b21c31.js",
+      "bytes": 1462466,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/litespeed/js/f59622445ee5095db018277be2f7fd41.js?ver=1101c",
+      "local_path": "wp-content/litespeed/js/f59622445ee5095db018277be2f7fd41.js",
+      "bytes": 1611395,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/litespeed/js/fcb322d3d247f032af422b8467a6561b.js?ver=1101c",
+      "local_path": "wp-content/litespeed/js/fcb322d3d247f032af422b8467a6561b.js",
+      "bytes": 1605862,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/plugins/elementor/assets/lib/font-awesome/webfonts/fa-brands-400.eot",
+      "local_path": "wp-content/plugins/elementor/assets/lib/font-awesome/webfonts/fa-brands-400.eot",
+      "bytes": 151556,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/plugins/elementor/assets/lib/font-awesome/webfonts/fa-brands-400.svg",
+      "local_path": "wp-content/plugins/elementor/assets/lib/font-awesome/webfonts/fa-brands-400.svg",
+      "bytes": 749223,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/plugins/elementor/assets/lib/font-awesome/webfonts/fa-brands-400.ttf",
+      "local_path": "wp-content/plugins/elementor/assets/lib/font-awesome/webfonts/fa-brands-400.ttf",
+      "bytes": 151368,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/plugins/elementor/assets/lib/font-awesome/webfonts/fa-brands-400.woff",
+      "local_path": "wp-content/plugins/elementor/assets/lib/font-awesome/webfonts/fa-brands-400.woff",
+      "bytes": 97804,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/plugins/elementor/assets/lib/font-awesome/webfonts/fa-brands-400.woff2",
+      "local_path": "wp-content/plugins/elementor/assets/lib/font-awesome/webfonts/fa-brands-400.woff2",
+      "bytes": 81612,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/plugins/elementor/assets/lib/font-awesome/webfonts/fa-regular-400.eot",
+      "local_path": "wp-content/plugins/elementor/assets/lib/font-awesome/webfonts/fa-regular-400.eot",
+      "bytes": 34034,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/plugins/elementor/assets/lib/font-awesome/webfonts/fa-regular-400.svg",
+      "local_path": "wp-content/plugins/elementor/assets/lib/font-awesome/webfonts/fa-regular-400.svg",
+      "bytes": 144714,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/plugins/elementor/assets/lib/font-awesome/webfonts/fa-regular-400.ttf",
+      "local_path": "wp-content/plugins/elementor/assets/lib/font-awesome/webfonts/fa-regular-400.ttf",
+      "bytes": 33736,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/plugins/elementor/assets/lib/font-awesome/webfonts/fa-regular-400.woff",
+      "local_path": "wp-content/plugins/elementor/assets/lib/font-awesome/webfonts/fa-regular-400.woff",
+      "bytes": 16276,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/plugins/elementor/assets/lib/font-awesome/webfonts/fa-regular-400.woff2",
+      "local_path": "wp-content/plugins/elementor/assets/lib/font-awesome/webfonts/fa-regular-400.woff2",
+      "bytes": 13276,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/plugins/elementor/assets/lib/font-awesome/webfonts/fa-solid-900.eot",
+      "local_path": "wp-content/plugins/elementor/assets/lib/font-awesome/webfonts/fa-solid-900.eot",
+      "bytes": 203030,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/plugins/elementor/assets/lib/font-awesome/webfonts/fa-solid-900.svg",
+      "local_path": "wp-content/plugins/elementor/assets/lib/font-awesome/webfonts/fa-solid-900.svg",
+      "bytes": 918991,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/plugins/elementor/assets/lib/font-awesome/webfonts/fa-solid-900.ttf",
+      "local_path": "wp-content/plugins/elementor/assets/lib/font-awesome/webfonts/fa-solid-900.ttf",
+      "bytes": 202744,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/plugins/elementor/assets/lib/font-awesome/webfonts/fa-solid-900.woff",
+      "local_path": "wp-content/plugins/elementor/assets/lib/font-awesome/webfonts/fa-solid-900.woff",
+      "bytes": 101652,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/plugins/elementor/assets/lib/font-awesome/webfonts/fa-solid-900.woff2",
+      "local_path": "wp-content/plugins/elementor/assets/lib/font-awesome/webfonts/fa-solid-900.woff2",
+      "bytes": 78196,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/05/8e0bb115-6bc9-4b79-ace4-a96584412bdf-2.png",
+      "local_path": "wp-content/uploads/2025/05/8e0bb115-6bc9-4b79-ace4-a96584412bdf-2.png",
+      "bytes": 2448973,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/05/8e0bb115-6bc9-4b79-ace4-a96584412bdf2.png",
+      "local_path": "wp-content/uploads/2025/05/8e0bb115-6bc9-4b79-ace4-a96584412bdf2.png",
+      "bytes": 3327318,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/05/BG2.png",
+      "local_path": "wp-content/uploads/2025/05/BG2.png",
+      "bytes": 3734006,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/05/MADE-Mirage-Bold-PERSONAL-USE.ttf",
+      "local_path": "wp-content/uploads/2025/05/MADE-Mirage-Bold-PERSONAL-USE.ttf",
+      "bytes": 59612,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/05/MADE-Mirage-Medium-PERSONAL-USE-1.ttf",
+      "local_path": "wp-content/uploads/2025/05/MADE-Mirage-Medium-PERSONAL-USE-1.ttf",
+      "bytes": 61316,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/05/MADE-Mirage-Medium-PERSONAL-USE.ttf",
+      "local_path": "wp-content/uploads/2025/05/MADE-Mirage-Medium-PERSONAL-USE.ttf",
+      "bytes": 61316,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/05/MADE-Mirage-Regular-PERSONAL-USE.ttf",
+      "local_path": "wp-content/uploads/2025/05/MADE-Mirage-Regular-PERSONAL-USE.ttf",
+      "bytes": 59564,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/05/MADE-Mirage-Thin-PERSONAL-USE.ttf",
+      "local_path": "wp-content/uploads/2025/05/MADE-Mirage-Thin-PERSONAL-USE.ttf",
+      "bytes": 62328,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/05/Room-B2-02.png",
+      "local_path": "wp-content/uploads/2025/05/Room-B2-02.png",
+      "bytes": 2674602,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/05/Room-B2-022-150x150.png",
+      "local_path": "wp-content/uploads/2025/05/Room-B2-022-150x150.png",
+      "bytes": 15747,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/05/Room-B2-022-300x300.png",
+      "local_path": "wp-content/uploads/2025/05/Room-B2-022-300x300.png",
+      "bytes": 54808,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/05/Room-B2-022-768x768.png",
+      "local_path": "wp-content/uploads/2025/05/Room-B2-022-768x768.png",
+      "bytes": 337885,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/05/Room-B2-022.png",
+      "local_path": "wp-content/uploads/2025/05/Room-B2-022.png",
+      "bytes": 2141659,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/05/Updated-Bejaan-Logo-e1792694056883-1024x366.png",
+      "local_path": "wp-content/uploads/2025/05/Updated-Bejaan-Logo-e1792694056883-1024x366.png",
+      "bytes": 42576,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/05/Updated-Bejaan-Logo-e1792694056883-300x107.png",
+      "local_path": "wp-content/uploads/2025/05/Updated-Bejaan-Logo-e1792694056883-300x107.png",
+      "bytes": 10108,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/05/Updated-Bejaan-Logo-e1792694056883-768x274.png",
+      "local_path": "wp-content/uploads/2025/05/Updated-Bejaan-Logo-e1792694056883-768x274.png",
+      "bytes": 30205,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/05/Updated-Bejaan-Logo-e1792694056883.png",
+      "local_path": "wp-content/uploads/2025/05/Updated-Bejaan-Logo-e1792694056883.png",
+      "bytes": 13139,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/05/attractive-young-woman-black-swimsuit-is-relaxing-pool.png",
+      "local_path": "wp-content/uploads/2025/05/attractive-young-woman-black-swimsuit-is-relaxing-pool.png",
+      "bytes": 1599129,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/05/bejaan-resorts-1420x1536.png",
+      "local_path": "wp-content/uploads/2025/05/bejaan-resorts-1420x1536.png",
+      "bytes": 38848,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/05/bejaan-resorts-1893x2048.png",
+      "local_path": "wp-content/uploads/2025/05/bejaan-resorts-1893x2048.png",
+      "bytes": 110453,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/05/bejaan-resorts-277x300.png",
+      "local_path": "wp-content/uploads/2025/05/bejaan-resorts-277x300.png",
+      "bytes": 6673,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/05/bejaan-resorts-768x831.png",
+      "local_path": "wp-content/uploads/2025/05/bejaan-resorts-768x831.png",
+      "bytes": 19639,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/05/bejaan-resorts-946x1024.png",
+      "local_path": "wp-content/uploads/2025/05/bejaan-resorts-946x1024.png",
+      "bytes": 24507,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/05/bejaan-resorts.png",
+      "local_path": "wp-content/uploads/2025/05/bejaan-resorts.png",
+      "bytes": 284009,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/05/img1-1024x1024.png",
+      "local_path": "wp-content/uploads/2025/05/img1-1024x1024.png",
+      "bytes": 515630,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/05/img1-150x150.png",
+      "local_path": "wp-content/uploads/2025/05/img1-150x150.png",
+      "bytes": 15324,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/05/img1-1536x1536.png",
+      "local_path": "wp-content/uploads/2025/05/img1-1536x1536.png",
+      "bytes": 1152931,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/05/img1-300x300.png",
+      "local_path": "wp-content/uploads/2025/05/img1-300x300.png",
+      "bytes": 52199,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/05/img1-768x768.png",
+      "local_path": "wp-content/uploads/2025/05/img1-768x768.png",
+      "bytes": 296887,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/05/img1.png",
+      "local_path": "wp-content/uploads/2025/05/img1.png",
+      "bytes": 4474277,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/05/img2-1024x1024.png",
+      "local_path": "wp-content/uploads/2025/05/img2-1024x1024.png",
+      "bytes": 511411,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/05/img2-150x150.png",
+      "local_path": "wp-content/uploads/2025/05/img2-150x150.png",
+      "bytes": 16483,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/05/img2-1536x1536.png",
+      "local_path": "wp-content/uploads/2025/05/img2-1536x1536.png",
+      "bytes": 1115260,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/05/img2-300x300.png",
+      "local_path": "wp-content/uploads/2025/05/img2-300x300.png",
+      "bytes": 55257,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/05/img2-768x768.png",
+      "local_path": "wp-content/uploads/2025/05/img2-768x768.png",
+      "bytes": 301866,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/05/img2.png",
+      "local_path": "wp-content/uploads/2025/05/img2.png",
+      "bytes": 4623629,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/05/img3-1024x1024.png",
+      "local_path": "wp-content/uploads/2025/05/img3-1024x1024.png",
+      "bytes": 523129,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/05/img3-150x150.png",
+      "local_path": "wp-content/uploads/2025/05/img3-150x150.png",
+      "bytes": 16117,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/05/img3-1536x1536.png",
+      "local_path": "wp-content/uploads/2025/05/img3-1536x1536.png",
+      "bytes": 1128836,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/05/img3-300x300.png",
+      "local_path": "wp-content/uploads/2025/05/img3-300x300.png",
+      "bytes": 54611,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/05/img3-768x768.png",
+      "local_path": "wp-content/uploads/2025/05/img3-768x768.png",
+      "bytes": 306246,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/05/img3.png",
+      "local_path": "wp-content/uploads/2025/05/img3.png",
+      "bytes": 4600623,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/05/man-standing-cliff-with-fog-overlay-texture3-scaled.png",
+      "local_path": "wp-content/uploads/2025/05/man-standing-cliff-with-fog-overlay-texture3-scaled.png",
+      "bytes": 1945479,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/05/man-standing-cliff-with-fog-overlay-texture8-scaled.png",
+      "local_path": "wp-content/uploads/2025/05/man-standing-cliff-with-fog-overlay-texture8-scaled.png",
+      "bytes": 1906963,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/05/man-standing-cliff-with-fog-overlay-texturejj-1152x1536.png",
+      "local_path": "wp-content/uploads/2025/05/man-standing-cliff-with-fog-overlay-texturejj-1152x1536.png",
+      "bytes": 975485,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/05/man-standing-cliff-with-fog-overlay-texturejj-225x300.png",
+      "local_path": "wp-content/uploads/2025/05/man-standing-cliff-with-fog-overlay-texturejj-225x300.png",
+      "bytes": 49759,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/05/man-standing-cliff-with-fog-overlay-texturejj-768x1024.png",
+      "local_path": "wp-content/uploads/2025/05/man-standing-cliff-with-fog-overlay-texturejj-768x1024.png",
+      "bytes": 453285,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/05/man-standing-cliff-with-fog-overlay-texturejj-scaled.png",
+      "local_path": "wp-content/uploads/2025/05/man-standing-cliff-with-fog-overlay-texturejj-scaled.png",
+      "bytes": 1992135,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/05/man-standing-cliff-with-fog-overlay-texturekl-225x300.png",
+      "local_path": "wp-content/uploads/2025/05/man-standing-cliff-with-fog-overlay-texturekl-225x300.png",
+      "bytes": 45755,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/05/man-standing-cliff-with-fog-overlay-texturekl-768x1024.png",
+      "local_path": "wp-content/uploads/2025/05/man-standing-cliff-with-fog-overlay-texturekl-768x1024.png",
+      "bytes": 440262,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/05/man-standing-cliff-with-fog-overlay-texturekl-scaled.png",
+      "local_path": "wp-content/uploads/2025/05/man-standing-cliff-with-fog-overlay-texturekl-scaled.png",
+      "bytes": 2260021,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/05/new-logo-e1792588675930-1024x342.png",
+      "local_path": "wp-content/uploads/2025/05/new-logo-e1792588675930-1024x342.png",
+      "bytes": 21409,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/05/new-logo-e1792588675930-300x100.png",
+      "local_path": "wp-content/uploads/2025/05/new-logo-e1792588675930-300x100.png",
+      "bytes": 5340,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/05/new-logo-e1792588675930-768x257.png",
+      "local_path": "wp-content/uploads/2025/05/new-logo-e1792588675930-768x257.png",
+      "bytes": 15670,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/05/new-logo-e1792588675930.png",
+      "local_path": "wp-content/uploads/2025/05/new-logo-e1792588675930.png",
+      "bytes": 13349,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/06/02-1-300x180.jpg",
+      "local_path": "wp-content/uploads/2025/06/02-1-300x180.jpg",
+      "bytes": 19625,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/06/02-1-768x461.jpg",
+      "local_path": "wp-content/uploads/2025/06/02-1-768x461.jpg",
+      "bytes": 91502,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/06/02-1.jpg",
+      "local_path": "wp-content/uploads/2025/06/02-1.jpg",
+      "bytes": 115723,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/06/20180708_103941.webp",
+      "local_path": "wp-content/uploads/2025/06/20180708_103941.webp",
+      "bytes": 400642,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/06/45-Imagetue-may-12-2020-5-15-am35046-1024x683.jpg",
+      "local_path": "wp-content/uploads/2025/06/45-Imagetue-may-12-2020-5-15-am35046-1024x683.jpg",
+      "bytes": 115361,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/06/45-Imagetue-may-12-2020-5-15-am35046-300x200.jpg",
+      "local_path": "wp-content/uploads/2025/06/45-Imagetue-may-12-2020-5-15-am35046-300x200.jpg",
+      "bytes": 14409,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/06/45-Imagetue-may-12-2020-5-15-am35046-768x512.jpg",
+      "local_path": "wp-content/uploads/2025/06/45-Imagetue-may-12-2020-5-15-am35046-768x512.jpg",
+      "bytes": 71651,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/06/45-Imagetue-may-12-2020-5-15-am35046.jpg",
+      "local_path": "wp-content/uploads/2025/06/45-Imagetue-may-12-2020-5-15-am35046.jpg",
+      "bytes": 281013,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/06/652076206286a4061adfc53a_Screenshot-from-2023-10-06-23-03-20-1024x681.png",
+      "local_path": "wp-content/uploads/2025/06/652076206286a4061adfc53a_Screenshot-from-2023-10-06-23-03-20-1024x681.png",
+      "bytes": 343305,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/06/652076206286a4061adfc53a_Screenshot-from-2023-10-06-23-03-20-300x199.png",
+      "local_path": "wp-content/uploads/2025/06/652076206286a4061adfc53a_Screenshot-from-2023-10-06-23-03-20-300x199.png",
+      "bytes": 32407,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/06/652076206286a4061adfc53a_Screenshot-from-2023-10-06-23-03-20-768x511.png",
+      "local_path": "wp-content/uploads/2025/06/652076206286a4061adfc53a_Screenshot-from-2023-10-06-23-03-20-768x511.png",
+      "bytes": 192807,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/06/652076206286a4061adfc53a_Screenshot-from-2023-10-06-23-03-20.png",
+      "local_path": "wp-content/uploads/2025/06/652076206286a4061adfc53a_Screenshot-from-2023-10-06-23-03-20.png",
+      "bytes": 1911875,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/06/ANWAR-1-269x300.png",
+      "local_path": "wp-content/uploads/2025/06/ANWAR-1-269x300.png",
+      "bytes": 38656,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/06/ANWAR-1.png",
+      "local_path": "wp-content/uploads/2025/06/ANWAR-1.png",
+      "bytes": 329668,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/06/Banquet-052-1024x1024.png",
+      "local_path": "wp-content/uploads/2025/06/Banquet-052-1024x1024.png",
+      "bytes": 622237,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/06/Banquet-052-150x150.png",
+      "local_path": "wp-content/uploads/2025/06/Banquet-052-150x150.png",
+      "bytes": 17216,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/06/Banquet-052-300x300.png",
+      "local_path": "wp-content/uploads/2025/06/Banquet-052-300x300.png",
+      "bytes": 59521,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/06/Banquet-052-768x768.png",
+      "local_path": "wp-content/uploads/2025/06/Banquet-052-768x768.png",
+      "bytes": 348612,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/06/Banquet-052.png",
+      "local_path": "wp-content/uploads/2025/06/Banquet-052.png",
+      "bytes": 3212775,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/06/Banquet-Cam-2DB-copy.png",
+      "local_path": "wp-content/uploads/2025/06/Banquet-Cam-2DB-copy.png",
+      "bytes": 2793867,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/06/Breakfast-room-01.png",
+      "local_path": "wp-content/uploads/2025/06/Breakfast-room-01.png",
+      "bytes": 2450200,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/06/Breathtaking-scenic-view-of-Shandur-Pass-1.webp",
+      "local_path": "wp-content/uploads/2025/06/Breathtaking-scenic-view-of-Shandur-Pass-1.webp",
+      "bytes": 459572,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/06/PlusJakartaSans-Variable.ttf",
+      "local_path": "wp-content/uploads/2025/06/PlusJakartaSans-Variable.ttf",
+      "bytes": 178660,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/06/Polo2.jpg",
+      "local_path": "wp-content/uploads/2025/06/Polo2.jpg",
+      "bytes": 425781,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/06/Qaqlasht-3-300x181.webp",
+      "local_path": "wp-content/uploads/2025/06/Qaqlasht-3-300x181.webp",
+      "bytes": 11382,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/06/Qaqlasht-3-768x463.webp",
+      "local_path": "wp-content/uploads/2025/06/Qaqlasht-3-768x463.webp",
+      "bytes": 59460,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/06/Qaqlasht-3.webp",
+      "local_path": "wp-content/uploads/2025/06/Qaqlasht-3.webp",
+      "bytes": 66122,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/06/Qaqlasht-4.webp",
+      "local_path": "wp-content/uploads/2025/06/Qaqlasht-4.webp",
+      "bytes": 339974,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/06/Reception-Qjpg.png",
+      "local_path": "wp-content/uploads/2025/06/Reception-Qjpg.png",
+      "bytes": 2784962,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/06/Room-B2-02.png",
+      "local_path": "wp-content/uploads/2025/06/Room-B2-02.png",
+      "bytes": 2674602,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/06/Shandur-Pass-Polo-Thetravelboss.com_.jpg",
+      "local_path": "wp-content/uploads/2025/06/Shandur-Pass-Polo-Thetravelboss.com_.jpg",
+      "bytes": 63783,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/06/Shandur-Polo-Festival-1-1.webp",
+      "local_path": "wp-content/uploads/2025/06/Shandur-Polo-Festival-1-1.webp",
+      "bytes": 199350,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/06/Shandur-Polo-Festival-1.webp",
+      "local_path": "wp-content/uploads/2025/06/Shandur-Polo-Festival-1.webp",
+      "bytes": 22220,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/06/Shandur-Polo-Festival2_11zon.webp",
+      "local_path": "wp-content/uploads/2025/06/Shandur-Polo-Festival2_11zon.webp",
+      "bytes": 100532,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/06/Shandur-Polo-Festivals_kahtours.jpg",
+      "local_path": "wp-content/uploads/2025/06/Shandur-Polo-Festivals_kahtours.jpg",
+      "bytes": 132478,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/06/Shandur-Polo-ground-para-glaiding.webp",
+      "local_path": "wp-content/uploads/2025/06/Shandur-Polo-ground-para-glaiding.webp",
+      "bytes": 21780,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/06/Snow-trekking-1024x768.avif",
+      "local_path": "wp-content/uploads/2025/06/Snow-trekking-1024x768.avif",
+      "bytes": 94845,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/06/Snow-trekking-300x225.avif",
+      "local_path": "wp-content/uploads/2025/06/Snow-trekking-300x225.avif",
+      "bytes": 14084,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/06/Snow-trekking-768x576.avif",
+      "local_path": "wp-content/uploads/2025/06/Snow-trekking-768x576.avif",
+      "bytes": 65471,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/06/Snow-trekking.avif",
+      "local_path": "wp-content/uploads/2025/06/Snow-trekking.avif",
+      "bytes": 84077,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/06/Waiting-Lounge-01.png",
+      "local_path": "wp-content/uploads/2025/06/Waiting-Lounge-01.png",
+      "bytes": 2116448,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/06/anwar-1024x349.png",
+      "local_path": "wp-content/uploads/2025/06/anwar-1024x349.png",
+      "bytes": 12366,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/06/anwar-1536x524.png",
+      "local_path": "wp-content/uploads/2025/06/anwar-1536x524.png",
+      "bytes": 19673,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/06/anwar-2048x699.png",
+      "local_path": "wp-content/uploads/2025/06/anwar-2048x699.png",
+      "bytes": 50177,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/06/anwar-300x102.png",
+      "local_path": "wp-content/uploads/2025/06/anwar-300x102.png",
+      "bytes": 3170,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/06/anwar-768x262.png",
+      "local_path": "wp-content/uploads/2025/06/anwar-768x262.png",
+      "bytes": 9015,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/06/beautiful-woman-relaxing-at-spa-young-lady-relaxi-2025-01-09-06-40-08-utc.png",
+      "local_path": "wp-content/uploads/2025/06/beautiful-woman-relaxing-at-spa-young-lady-relaxi-2025-01-09-06-40-08-utc.png",
+      "bytes": 1736664,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/06/big_249.webp",
+      "local_path": "wp-content/uploads/2025/06/big_249.webp",
+      "bytes": 279678,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/06/breakfast-set-table-1233x1536.png",
+      "local_path": "wp-content/uploads/2025/06/breakfast-set-table-1233x1536.png",
+      "bytes": 842684,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/06/breakfast-set-table-241x300.png",
+      "local_path": "wp-content/uploads/2025/06/breakfast-set-table-241x300.png",
+      "bytes": 45520,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/06/breakfast-set-table-768x957.png",
+      "local_path": "wp-content/uploads/2025/06/breakfast-set-table-768x957.png",
+      "bytes": 351499,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/06/breakfast-set-table-822x1024.png",
+      "local_path": "wp-content/uploads/2025/06/breakfast-set-table-822x1024.png",
+      "bytes": 400069,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/06/breakfast-set-table.png",
+      "local_path": "wp-content/uploads/2025/06/breakfast-set-table.png",
+      "bytes": 4314192,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/06/chart4-1345x1536.png",
+      "local_path": "wp-content/uploads/2025/06/chart4-1345x1536.png",
+      "bytes": 89631,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/06/chart4-1793x2048.png",
+      "local_path": "wp-content/uploads/2025/06/chart4-1793x2048.png",
+      "bytes": 212793,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/06/chart4-263x300.png",
+      "local_path": "wp-content/uploads/2025/06/chart4-263x300.png",
+      "bytes": 12072,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/06/chart4-768x877.png",
+      "local_path": "wp-content/uploads/2025/06/chart4-768x877.png",
+      "bytes": 46844,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/06/chart4-896x1024.png",
+      "local_path": "wp-content/uploads/2025/06/chart4-896x1024.png",
+      "bytes": 56619,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/06/chitral-pic4-1-240x300.png",
+      "local_path": "wp-content/uploads/2025/06/chitral-pic4-1-240x300.png",
+      "bytes": 55946,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/06/chitral-pic4-1.png",
+      "local_path": "wp-content/uploads/2025/06/chitral-pic4-1.png",
+      "bytes": 471099,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/06/environmental-conservation-garden-children.jpg",
+      "local_path": "wp-content/uploads/2025/06/environmental-conservation-garden-children.jpg",
+      "bytes": 145775,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/06/free-photo-of-man-walking-at-a-river-in-mountains-1-240x300.png",
+      "local_path": "wp-content/uploads/2025/06/free-photo-of-man-walking-at-a-river-in-mountains-1-240x300.png",
+      "bytes": 39032,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/06/free-photo-of-man-walking-at-a-river-in-mountains-1.png",
+      "local_path": "wp-content/uploads/2025/06/free-photo-of-man-walking-at-a-river-in-mountains-1.png",
+      "bytes": 356779,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/06/green-chitral2-246x300.png",
+      "local_path": "wp-content/uploads/2025/06/green-chitral2-246x300.png",
+      "bytes": 41399,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/06/green-chitral2.png",
+      "local_path": "wp-content/uploads/2025/06/green-chitral2.png",
+      "bytes": 940849,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/06/hiker-taking-rest-scaled.png",
+      "local_path": "wp-content/uploads/2025/06/hiker-taking-rest-scaled.png",
+      "bytes": 1328757,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/06/icon1-263x300.png",
+      "local_path": "wp-content/uploads/2025/06/icon1-263x300.png",
+      "bytes": 4099,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/06/icon1.png",
+      "local_path": "wp-content/uploads/2025/06/icon1.png",
+      "bytes": 25473,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/06/icon2-300x267.png",
+      "local_path": "wp-content/uploads/2025/06/icon2-300x267.png",
+      "bytes": 6324,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/06/icon2-768x683.png",
+      "local_path": "wp-content/uploads/2025/06/icon2-768x683.png",
+      "bytes": 17500,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/06/icon2.png",
+      "local_path": "wp-content/uploads/2025/06/icon2.png",
+      "bytes": 53934,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/06/icon3-263x300.png",
+      "local_path": "wp-content/uploads/2025/06/icon3-263x300.png",
+      "bytes": 7499,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/06/icon3.png",
+      "local_path": "wp-content/uploads/2025/06/icon3.png",
+      "bytes": 53458,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/06/icon4-150x150.png",
+      "local_path": "wp-content/uploads/2025/06/icon4-150x150.png",
+      "bytes": 2430,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/06/icon4-300x300.png",
+      "local_path": "wp-content/uploads/2025/06/icon4-300x300.png",
+      "bytes": 5162,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/06/icon4-768x768.png",
+      "local_path": "wp-content/uploads/2025/06/icon4-768x768.png",
+      "bytes": 13065,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/06/icon4.png",
+      "local_path": "wp-content/uploads/2025/06/icon4.png",
+      "bytes": 33649,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/06/man-looking-outside-modern-room-with-gray-curtains-hanging-lamp-150x150.png",
+      "local_path": "wp-content/uploads/2025/06/man-looking-outside-modern-room-with-gray-curtains-hanging-lamp-150x150.png",
+      "bytes": 14043,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/06/man-looking-outside-modern-room-with-gray-curtains-hanging-lamp-300x300.png",
+      "local_path": "wp-content/uploads/2025/06/man-looking-outside-modern-room-with-gray-curtains-hanging-lamp-300x300.png",
+      "bytes": 47988,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/06/man-looking-outside-modern-room-with-gray-curtains-hanging-lamp-768x768.png",
+      "local_path": "wp-content/uploads/2025/06/man-looking-outside-modern-room-with-gray-curtains-hanging-lamp-768x768.png",
+      "bytes": 282242,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/06/man-looking-outside-modern-room-with-gray-curtains-hanging-lamp.png",
+      "local_path": "wp-content/uploads/2025/06/man-looking-outside-modern-room-with-gray-curtains-hanging-lamp.png",
+      "bytes": 1178037,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/06/man-standing-cliff-with-fog-overlay-texture8b-1-225x300.png",
+      "local_path": "wp-content/uploads/2025/06/man-standing-cliff-with-fog-overlay-texture8b-1-225x300.png",
+      "bytes": 38366,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/06/man-standing-cliff-with-fog-overlay-texture8b-1-768x1024.png",
+      "local_path": "wp-content/uploads/2025/06/man-standing-cliff-with-fog-overlay-texture8b-1-768x1024.png",
+      "bytes": 351493,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/06/man-standing-cliff-with-fog-overlay-texture8b-1-scaled.png",
+      "local_path": "wp-content/uploads/2025/06/man-standing-cliff-with-fog-overlay-texture8b-1-scaled.png",
+      "bytes": 1950079,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/06/modern-fitness-center-with-gym-equipment-decoratio-2024-10-22-12-23-02-utc-1024x683.jpg",
+      "local_path": "wp-content/uploads/2025/06/modern-fitness-center-with-gym-equipment-decoratio-2024-10-22-12-23-02-utc-1024x683.jpg",
+      "bytes": 108281,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/06/modern-fitness-center-with-gym-equipment-decoratio-2024-10-22-12-23-02-utc-1536x1024.jpg",
+      "local_path": "wp-content/uploads/2025/06/modern-fitness-center-with-gym-equipment-decoratio-2024-10-22-12-23-02-utc-1536x1024.jpg",
+      "bytes": 220139,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/06/modern-fitness-center-with-gym-equipment-decoratio-2024-10-22-12-23-02-utc-2048x1365.jpg",
+      "local_path": "wp-content/uploads/2025/06/modern-fitness-center-with-gym-equipment-decoratio-2024-10-22-12-23-02-utc-2048x1365.jpg",
+      "bytes": 269118,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/06/modern-fitness-center-with-gym-equipment-decoratio-2024-10-22-12-23-02-utc-300x200.jpg",
+      "local_path": "wp-content/uploads/2025/06/modern-fitness-center-with-gym-equipment-decoratio-2024-10-22-12-23-02-utc-300x200.jpg",
+      "bytes": 14014,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/06/modern-fitness-center-with-gym-equipment-decoratio-2024-10-22-12-23-02-utc-768x512.jpg",
+      "local_path": "wp-content/uploads/2025/06/modern-fitness-center-with-gym-equipment-decoratio-2024-10-22-12-23-02-utc-768x512.jpg",
+      "bytes": 65735,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/06/new-icons4-1.svg",
+      "local_path": "wp-content/uploads/2025/06/new-icons4-1.svg",
+      "bytes": 98944,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/06/people-taking-part-high-protocol-event-1-150x150.jpg",
+      "local_path": "wp-content/uploads/2025/06/people-taking-part-high-protocol-event-1-150x150.jpg",
+      "bytes": 5807,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/06/people-taking-part-high-protocol-event-1-300x300.jpg",
+      "local_path": "wp-content/uploads/2025/06/people-taking-part-high-protocol-event-1-300x300.jpg",
+      "bytes": 14796,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/06/people-taking-part-high-protocol-event-1-768x768.jpg",
+      "local_path": "wp-content/uploads/2025/06/people-taking-part-high-protocol-event-1-768x768.jpg",
+      "bytes": 53022,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/06/people-taking-part-high-protocol-event-1.jpg",
+      "local_path": "wp-content/uploads/2025/06/people-taking-part-high-protocol-event-1.jpg",
+      "bytes": 95994,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/06/person-holding-lamb-ribs-dish.png",
+      "local_path": "wp-content/uploads/2025/06/person-holding-lamb-ribs-dish.png",
+      "bytes": 1725504,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/06/shandor-polo-300x140.jpg",
+      "local_path": "wp-content/uploads/2025/06/shandor-polo-300x140.jpg",
+      "bytes": 15607,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/06/shandor-polo.jpg",
+      "local_path": "wp-content/uploads/2025/06/shandor-polo.jpg",
+      "bytes": 93498,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/06/wmremove-transformed-3.jpeg",
+      "local_path": "wp-content/uploads/2025/06/wmremove-transformed-3.jpeg",
+      "bytes": 189822,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/07/003a5a53-9235-4bf1-8ed9-00a027e8afe9-150x150.png",
+      "local_path": "wp-content/uploads/2025/07/003a5a53-9235-4bf1-8ed9-00a027e8afe9-150x150.png",
+      "bytes": 5433,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/07/003a5a53-9235-4bf1-8ed9-00a027e8afe9-300x300.png",
+      "local_path": "wp-content/uploads/2025/07/003a5a53-9235-4bf1-8ed9-00a027e8afe9-300x300.png",
+      "bytes": 16421,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/07/003a5a53-9235-4bf1-8ed9-00a027e8afe9-768x768.png",
+      "local_path": "wp-content/uploads/2025/07/003a5a53-9235-4bf1-8ed9-00a027e8afe9-768x768.png",
+      "bytes": 84065,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/07/003a5a53-9235-4bf1-8ed9-00a027e8afe9.png",
+      "local_path": "wp-content/uploads/2025/07/003a5a53-9235-4bf1-8ed9-00a027e8afe9.png",
+      "bytes": 363711,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/07/36faf658-f9f8-4b5f-a9c5-592f241d8f6b-150x150.png",
+      "local_path": "wp-content/uploads/2025/07/36faf658-f9f8-4b5f-a9c5-592f241d8f6b-150x150.png",
+      "bytes": 3770,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/07/36faf658-f9f8-4b5f-a9c5-592f241d8f6b-300x300.png",
+      "local_path": "wp-content/uploads/2025/07/36faf658-f9f8-4b5f-a9c5-592f241d8f6b-300x300.png",
+      "bytes": 11573,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/07/36faf658-f9f8-4b5f-a9c5-592f241d8f6b-768x768.png",
+      "local_path": "wp-content/uploads/2025/07/36faf658-f9f8-4b5f-a9c5-592f241d8f6b-768x768.png",
+      "bytes": 64491,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/07/36faf658-f9f8-4b5f-a9c5-592f241d8f6b.png",
+      "local_path": "wp-content/uploads/2025/07/36faf658-f9f8-4b5f-a9c5-592f241d8f6b.png",
+      "bytes": 281023,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/07/5a80887f-b008-429f-8850-8e0794bd223c-150x150.png",
+      "local_path": "wp-content/uploads/2025/07/5a80887f-b008-429f-8850-8e0794bd223c-150x150.png",
+      "bytes": 3514,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/07/5a80887f-b008-429f-8850-8e0794bd223c-300x300.png",
+      "local_path": "wp-content/uploads/2025/07/5a80887f-b008-429f-8850-8e0794bd223c-300x300.png",
+      "bytes": 10519,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/07/5a80887f-b008-429f-8850-8e0794bd223c-768x768.png",
+      "local_path": "wp-content/uploads/2025/07/5a80887f-b008-429f-8850-8e0794bd223c-768x768.png",
+      "bytes": 52990,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/07/5a80887f-b008-429f-8850-8e0794bd223c.png",
+      "local_path": "wp-content/uploads/2025/07/5a80887f-b008-429f-8850-8e0794bd223c.png",
+      "bytes": 240181,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/07/85c3c66d-c0c0-4ac3-95fb-edafce3790f0-1024x1024.png",
+      "local_path": "wp-content/uploads/2025/07/85c3c66d-c0c0-4ac3-95fb-edafce3790f0-1024x1024.png",
+      "bytes": 67426,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/07/85c3c66d-c0c0-4ac3-95fb-edafce3790f0-150x150.png",
+      "local_path": "wp-content/uploads/2025/07/85c3c66d-c0c0-4ac3-95fb-edafce3790f0-150x150.png",
+      "bytes": 2696,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/07/85c3c66d-c0c0-4ac3-95fb-edafce3790f0-300x300.png",
+      "local_path": "wp-content/uploads/2025/07/85c3c66d-c0c0-4ac3-95fb-edafce3790f0-300x300.png",
+      "bytes": 7655,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/07/85c3c66d-c0c0-4ac3-95fb-edafce3790f0-768x768.png",
+      "local_path": "wp-content/uploads/2025/07/85c3c66d-c0c0-4ac3-95fb-edafce3790f0-768x768.png",
+      "bytes": 40923,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/07/85c3c66d-c0c0-4ac3-95fb-edafce3790f0.png",
+      "local_path": "wp-content/uploads/2025/07/85c3c66d-c0c0-4ac3-95fb-edafce3790f0.png",
+      "bytes": 235850,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/07/888ff2f3-01ff-4c43-b2f9-e408b0c16e87-1024x1024.png",
+      "local_path": "wp-content/uploads/2025/07/888ff2f3-01ff-4c43-b2f9-e408b0c16e87-1024x1024.png",
+      "bytes": 108892,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/07/888ff2f3-01ff-4c43-b2f9-e408b0c16e87-150x150.png",
+      "local_path": "wp-content/uploads/2025/07/888ff2f3-01ff-4c43-b2f9-e408b0c16e87-150x150.png",
+      "bytes": 2859,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/07/888ff2f3-01ff-4c43-b2f9-e408b0c16e87-300x300.png",
+      "local_path": "wp-content/uploads/2025/07/888ff2f3-01ff-4c43-b2f9-e408b0c16e87-300x300.png",
+      "bytes": 9395,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/07/888ff2f3-01ff-4c43-b2f9-e408b0c16e87-768x768.png",
+      "local_path": "wp-content/uploads/2025/07/888ff2f3-01ff-4c43-b2f9-e408b0c16e87-768x768.png",
+      "bytes": 60200,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/07/888ff2f3-01ff-4c43-b2f9-e408b0c16e87.png",
+      "local_path": "wp-content/uploads/2025/07/888ff2f3-01ff-4c43-b2f9-e408b0c16e87.png",
+      "bytes": 129030,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/07/9fa7e320-5c07-4b51-b542-fda49eae604b-150x150.png",
+      "local_path": "wp-content/uploads/2025/07/9fa7e320-5c07-4b51-b542-fda49eae604b-150x150.png",
+      "bytes": 3223,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/07/9fa7e320-5c07-4b51-b542-fda49eae604b-300x300.png",
+      "local_path": "wp-content/uploads/2025/07/9fa7e320-5c07-4b51-b542-fda49eae604b-300x300.png",
+      "bytes": 9624,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/07/9fa7e320-5c07-4b51-b542-fda49eae604b-768x768.png",
+      "local_path": "wp-content/uploads/2025/07/9fa7e320-5c07-4b51-b542-fda49eae604b-768x768.png",
+      "bytes": 50914,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/07/9fa7e320-5c07-4b51-b542-fda49eae604b.png",
+      "local_path": "wp-content/uploads/2025/07/9fa7e320-5c07-4b51-b542-fda49eae604b.png",
+      "bytes": 212507,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/07/BG2.png",
+      "local_path": "wp-content/uploads/2025/07/BG2.png",
+      "bytes": 3601299,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/07/Bejaan-Header-video.mp4",
+      "local_path": "wp-content/uploads/2025/07/Bejaan-Header-video.mp4",
+      "bytes": 40077318,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/07/IMG_6473.webp",
+      "local_path": "wp-content/uploads/2025/07/IMG_6473.webp",
+      "bytes": 83222,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/07/abc280d2-a7dd-44aa-907c-7a60535735ef-1024x1024.png",
+      "local_path": "wp-content/uploads/2025/07/abc280d2-a7dd-44aa-907c-7a60535735ef-1024x1024.png",
+      "bytes": 70337,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/07/abc280d2-a7dd-44aa-907c-7a60535735ef-150x150.png",
+      "local_path": "wp-content/uploads/2025/07/abc280d2-a7dd-44aa-907c-7a60535735ef-150x150.png",
+      "bytes": 2731,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/07/abc280d2-a7dd-44aa-907c-7a60535735ef-300x300.png",
+      "local_path": "wp-content/uploads/2025/07/abc280d2-a7dd-44aa-907c-7a60535735ef-300x300.png",
+      "bytes": 7943,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/07/abc280d2-a7dd-44aa-907c-7a60535735ef-768x768.png",
+      "local_path": "wp-content/uploads/2025/07/abc280d2-a7dd-44aa-907c-7a60535735ef-768x768.png",
+      "bytes": 41593,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/07/abc280d2-a7dd-44aa-907c-7a60535735ef.png",
+      "local_path": "wp-content/uploads/2025/07/abc280d2-a7dd-44aa-907c-7a60535735ef.png",
+      "bytes": 243867,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/07/c5b86d26-984f-4af2-b4b6-638b0f55a569-150x150.png",
+      "local_path": "wp-content/uploads/2025/07/c5b86d26-984f-4af2-b4b6-638b0f55a569-150x150.png",
+      "bytes": 3640,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/07/c5b86d26-984f-4af2-b4b6-638b0f55a569-300x300.png",
+      "local_path": "wp-content/uploads/2025/07/c5b86d26-984f-4af2-b4b6-638b0f55a569-300x300.png",
+      "bytes": 10314,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/07/c5b86d26-984f-4af2-b4b6-638b0f55a569-768x768.png",
+      "local_path": "wp-content/uploads/2025/07/c5b86d26-984f-4af2-b4b6-638b0f55a569-768x768.png",
+      "bytes": 56669,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/07/c5b86d26-984f-4af2-b4b6-638b0f55a569.png",
+      "local_path": "wp-content/uploads/2025/07/c5b86d26-984f-4af2-b4b6-638b0f55a569.png",
+      "bytes": 249226,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/07/carpet-weaver-2025-01-28-03-06-12-utc-210x300.png",
+      "local_path": "wp-content/uploads/2025/07/carpet-weaver-2025-01-28-03-06-12-utc-210x300.png",
+      "bytes": 38399,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/07/carpet-weaver-2025-01-28-03-06-12-utc-716x1024.png",
+      "local_path": "wp-content/uploads/2025/07/carpet-weaver-2025-01-28-03-06-12-utc-716x1024.png",
+      "bytes": 386884,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/07/carpet-weaver-2025-01-28-03-06-12-utc-768x1098.png",
+      "local_path": "wp-content/uploads/2025/07/carpet-weaver-2025-01-28-03-06-12-utc-768x1098.png",
+      "bytes": 441670,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/07/carpet-weaver-2025-01-28-03-06-12-utc.png",
+      "local_path": "wp-content/uploads/2025/07/carpet-weaver-2025-01-28-03-06-12-utc.png",
+      "bytes": 1667049,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/07/cheerful-women-in-bathrobes-drinking-juice-in-spa-2025-02-21-19-32-04-utc-1.png",
+      "local_path": "wp-content/uploads/2025/07/cheerful-women-in-bathrobes-drinking-juice-in-spa-2025-02-21-19-32-04-utc-1.png",
+      "bytes": 1967198,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/07/mark.mp4",
+      "local_path": "wp-content/uploads/2025/07/mark.mp4",
+      "bytes": 1458862,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/07/river.mp4",
+      "local_path": "wp-content/uploads/2025/07/river.mp4",
+      "bytes": 2999791,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/07/smiling-face-of-young-adult-woman-2025-04-22-01-17-30-utc-230x300.png",
+      "local_path": "wp-content/uploads/2025/07/smiling-face-of-young-adult-woman-2025-04-22-01-17-30-utc-230x300.png",
+      "bytes": 27899,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/07/smiling-face-of-young-adult-woman-2025-04-22-01-17-30-utc-768x1003.png",
+      "local_path": "wp-content/uploads/2025/07/smiling-face-of-young-adult-woman-2025-04-22-01-17-30-utc-768x1003.png",
+      "bytes": 269426,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/07/smiling-face-of-young-adult-woman-2025-04-22-01-17-30-utc-784x1024.png",
+      "local_path": "wp-content/uploads/2025/07/smiling-face-of-young-adult-woman-2025-04-22-01-17-30-utc-784x1024.png",
+      "bytes": 282553,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/07/smiling-face-of-young-adult-woman-2025-04-22-01-17-30-utc.png",
+      "local_path": "wp-content/uploads/2025/07/smiling-face-of-young-adult-woman-2025-04-22-01-17-30-utc.png",
+      "bytes": 1163207,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/07/spectacular-serving-of-breakfast-to-newlyweds-in-t-2024-10-20-09-58-07-utc-230x300.png",
+      "local_path": "wp-content/uploads/2025/07/spectacular-serving-of-breakfast-to-newlyweds-in-t-2024-10-20-09-58-07-utc-230x300.png",
+      "bytes": 36966,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/07/spectacular-serving-of-breakfast-to-newlyweds-in-t-2024-10-20-09-58-07-utc-768x1003.png",
+      "local_path": "wp-content/uploads/2025/07/spectacular-serving-of-breakfast-to-newlyweds-in-t-2024-10-20-09-58-07-utc-768x1003.png",
+      "bytes": 314542,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/07/spectacular-serving-of-breakfast-to-newlyweds-in-t-2024-10-20-09-58-07-utc-784x1024.png",
+      "local_path": "wp-content/uploads/2025/07/spectacular-serving-of-breakfast-to-newlyweds-in-t-2024-10-20-09-58-07-utc-784x1024.png",
+      "bytes": 323633,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/07/spectacular-serving-of-breakfast-to-newlyweds-in-t-2024-10-20-09-58-07-utc.png",
+      "local_path": "wp-content/uploads/2025/07/spectacular-serving-of-breakfast-to-newlyweds-in-t-2024-10-20-09-58-07-utc.png",
+      "bytes": 1098700,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/07/woman-from-behind-in-a-towel-massage-session-sun-2025-01-10-11-12-25-utc-1-230x300.png",
+      "local_path": "wp-content/uploads/2025/07/woman-from-behind-in-a-towel-massage-session-sun-2025-01-10-11-12-25-utc-1-230x300.png",
+      "bytes": 25227,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/07/woman-from-behind-in-a-towel-massage-session-sun-2025-01-10-11-12-25-utc-1-768x1003.png",
+      "local_path": "wp-content/uploads/2025/07/woman-from-behind-in-a-towel-massage-session-sun-2025-01-10-11-12-25-utc-1-768x1003.png",
+      "bytes": 235759,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/07/woman-from-behind-in-a-towel-massage-session-sun-2025-01-10-11-12-25-utc-1-784x1024.png",
+      "local_path": "wp-content/uploads/2025/07/woman-from-behind-in-a-towel-massage-session-sun-2025-01-10-11-12-25-utc-1-784x1024.png",
+      "bytes": 236838,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/07/woman-from-behind-in-a-towel-massage-session-sun-2025-01-10-11-12-25-utc-1.png",
+      "local_path": "wp-content/uploads/2025/07/woman-from-behind-in-a-towel-massage-session-sun-2025-01-10-11-12-25-utc-1.png",
+      "bytes": 915334,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/07/young-woman-relaxing-in-beautiful-pool-at-sunset-2024-11-18-20-16-25-utc-230x300.png",
+      "local_path": "wp-content/uploads/2025/07/young-woman-relaxing-in-beautiful-pool-at-sunset-2024-11-18-20-16-25-utc-230x300.png",
+      "bytes": 26005,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/07/young-woman-relaxing-in-beautiful-pool-at-sunset-2024-11-18-20-16-25-utc-768x1003.png",
+      "local_path": "wp-content/uploads/2025/07/young-woman-relaxing-in-beautiful-pool-at-sunset-2024-11-18-20-16-25-utc-768x1003.png",
+      "bytes": 242710,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/07/young-woman-relaxing-in-beautiful-pool-at-sunset-2024-11-18-20-16-25-utc-784x1024.png",
+      "local_path": "wp-content/uploads/2025/07/young-woman-relaxing-in-beautiful-pool-at-sunset-2024-11-18-20-16-25-utc-784x1024.png",
+      "bytes": 250490,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/07/young-woman-relaxing-in-beautiful-pool-at-sunset-2024-11-18-20-16-25-utc.png",
+      "local_path": "wp-content/uploads/2025/07/young-woman-relaxing-in-beautiful-pool-at-sunset-2024-11-18-20-16-25-utc.png",
+      "bytes": 788400,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/08/chart1-1345x1536.png",
+      "local_path": "wp-content/uploads/2025/08/chart1-1345x1536.png",
+      "bytes": 69967,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/08/chart1-1793x2048.png",
+      "local_path": "wp-content/uploads/2025/08/chart1-1793x2048.png",
+      "bytes": 169355,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/08/chart1-263x300.png",
+      "local_path": "wp-content/uploads/2025/08/chart1-263x300.png",
+      "bytes": 10017,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/08/chart1-768x877.png",
+      "local_path": "wp-content/uploads/2025/08/chart1-768x877.png",
+      "bytes": 36543,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/08/chart1-896x1024.png",
+      "local_path": "wp-content/uploads/2025/08/chart1-896x1024.png",
+      "bytes": 43175,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/08/chart1.png",
+      "local_path": "wp-content/uploads/2025/08/chart1.png",
+      "bytes": 429580,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/08/chart2-1345x1536.png",
+      "local_path": "wp-content/uploads/2025/08/chart2-1345x1536.png",
+      "bytes": 72992,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/08/chart2-1793x2048.png",
+      "local_path": "wp-content/uploads/2025/08/chart2-1793x2048.png",
+      "bytes": 169636,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/08/chart2-263x300.png",
+      "local_path": "wp-content/uploads/2025/08/chart2-263x300.png",
+      "bytes": 9862,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/08/chart2-768x877.png",
+      "local_path": "wp-content/uploads/2025/08/chart2-768x877.png",
+      "bytes": 37007,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/08/chart2-896x1024.png",
+      "local_path": "wp-content/uploads/2025/08/chart2-896x1024.png",
+      "bytes": 45366,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/08/chart2.png",
+      "local_path": "wp-content/uploads/2025/08/chart2.png",
+      "bytes": 440870,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/08/chart3-1345x1536.png",
+      "local_path": "wp-content/uploads/2025/08/chart3-1345x1536.png",
+      "bytes": 84036,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/08/chart3-1793x2048.png",
+      "local_path": "wp-content/uploads/2025/08/chart3-1793x2048.png",
+      "bytes": 191839,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/08/chart3-263x300.png",
+      "local_path": "wp-content/uploads/2025/08/chart3-263x300.png",
+      "bytes": 11114,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/08/chart3-768x877.png",
+      "local_path": "wp-content/uploads/2025/08/chart3-768x877.png",
+      "bytes": 41753,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/08/chart3-896x1024.png",
+      "local_path": "wp-content/uploads/2025/08/chart3-896x1024.png",
+      "bytes": 50847,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/08/chart3.png",
+      "local_path": "wp-content/uploads/2025/08/chart3.png",
+      "bytes": 516012,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/08/new-icons-1024x503.png",
+      "local_path": "wp-content/uploads/2025/08/new-icons-1024x503.png",
+      "bytes": 31017,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/08/new-icons-1536x754.png",
+      "local_path": "wp-content/uploads/2025/08/new-icons-1536x754.png",
+      "bytes": 49219,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/08/new-icons-2048x1006.png",
+      "local_path": "wp-content/uploads/2025/08/new-icons-2048x1006.png",
+      "bytes": 90811,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/08/new-icons-300x147.png",
+      "local_path": "wp-content/uploads/2025/08/new-icons-300x147.png",
+      "bytes": 5907,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/08/new-icons-768x377.png",
+      "local_path": "wp-content/uploads/2025/08/new-icons-768x377.png",
+      "bytes": 21677,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/08/new-icons-scaled.png",
+      "local_path": "wp-content/uploads/2025/08/new-icons-scaled.png",
+      "bytes": 86076,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/08/new-icons2-1024x458.png",
+      "local_path": "wp-content/uploads/2025/08/new-icons2-1024x458.png",
+      "bytes": 32248,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/08/new-icons2-1536x687.png",
+      "local_path": "wp-content/uploads/2025/08/new-icons2-1536x687.png",
+      "bytes": 50569,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/08/new-icons2-2048x916.png",
+      "local_path": "wp-content/uploads/2025/08/new-icons2-2048x916.png",
+      "bytes": 89263,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/08/new-icons2-300x134.png",
+      "local_path": "wp-content/uploads/2025/08/new-icons2-300x134.png",
+      "bytes": 5643,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/08/new-icons2-768x344.png",
+      "local_path": "wp-content/uploads/2025/08/new-icons2-768x344.png",
+      "bytes": 22017,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/08/new-icons2-scaled.png",
+      "local_path": "wp-content/uploads/2025/08/new-icons2-scaled.png",
+      "bytes": 85924,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/08/new-icons3-1-1024x501.png",
+      "local_path": "wp-content/uploads/2025/08/new-icons3-1-1024x501.png",
+      "bytes": 35005,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/08/new-icons3-1-1536x751.png",
+      "local_path": "wp-content/uploads/2025/08/new-icons3-1-1536x751.png",
+      "bytes": 57526,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/08/new-icons3-1-2048x1002.png",
+      "local_path": "wp-content/uploads/2025/08/new-icons3-1-2048x1002.png",
+      "bytes": 101939,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/08/new-icons3-1-300x147.png",
+      "local_path": "wp-content/uploads/2025/08/new-icons3-1-300x147.png",
+      "bytes": 6917,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/08/new-icons3-1-768x376.png",
+      "local_path": "wp-content/uploads/2025/08/new-icons3-1-768x376.png",
+      "bytes": 24386,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/08/new-icons3-1-scaled.png",
+      "local_path": "wp-content/uploads/2025/08/new-icons3-1-scaled.png",
+      "bytes": 97360,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/09/Restaurant-1024x576.jpg",
+      "local_path": "wp-content/uploads/2025/09/Restaurant-1024x576.jpg",
+      "bytes": 129923,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/09/Restaurant-1536x864.jpg",
+      "local_path": "wp-content/uploads/2025/09/Restaurant-1536x864.jpg",
+      "bytes": 263842,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/09/Restaurant-2048x1152.jpg",
+      "local_path": "wp-content/uploads/2025/09/Restaurant-2048x1152.jpg",
+      "bytes": 307751,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/09/Restaurant-300x169.jpg",
+      "local_path": "wp-content/uploads/2025/09/Restaurant-300x169.jpg",
+      "bytes": 15652,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/09/Restaurant-768x432.jpg",
+      "local_path": "wp-content/uploads/2025/09/Restaurant-768x432.jpg",
+      "bytes": 77886,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/09/Rock-bar-1024x576.jpg",
+      "local_path": "wp-content/uploads/2025/09/Rock-bar-1024x576.jpg",
+      "bytes": 116712,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/09/Rock-bar-1536x864.jpg",
+      "local_path": "wp-content/uploads/2025/09/Rock-bar-1536x864.jpg",
+      "bytes": 249317,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/09/Rock-bar-2048x1152.jpg",
+      "local_path": "wp-content/uploads/2025/09/Rock-bar-2048x1152.jpg",
+      "bytes": 295963,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/09/Rock-bar-300x169.jpg",
+      "local_path": "wp-content/uploads/2025/09/Rock-bar-300x169.jpg",
+      "bytes": 12233,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/09/Rock-bar-768x432.jpg",
+      "local_path": "wp-content/uploads/2025/09/Rock-bar-768x432.jpg",
+      "bytes": 67893,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/09/Untitled-1.png",
+      "local_path": "wp-content/uploads/2025/09/Untitled-1.png",
+      "bytes": 2034234,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/09/cropped-Site-icon-1-180x180.png",
+      "local_path": "wp-content/uploads/2025/09/cropped-Site-icon-1-180x180.png",
+      "bytes": 3800,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/09/cropped-Site-icon-1-192x192.png",
+      "local_path": "wp-content/uploads/2025/09/cropped-Site-icon-1-192x192.png",
+      "bytes": 4221,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/09/cropped-Site-icon-1-32x32.png",
+      "local_path": "wp-content/uploads/2025/09/cropped-Site-icon-1-32x32.png",
+      "bytes": 716,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/11/74-scaled.jpg",
+      "local_path": "wp-content/uploads/2025/11/74-scaled.jpg",
+      "bytes": 246770,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/11/SPA-Complex-01-scaled.jpg",
+      "local_path": "wp-content/uploads/2025/11/SPA-Complex-01-scaled.jpg",
+      "bytes": 304762,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2025/11/SPA-Complex-scaled.jpg",
+      "local_path": "wp-content/uploads/2025/11/SPA-Complex-scaled.jpg",
+      "bytes": 253342,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2026/08/DSC_6890.jpg-1024x681.jpeg",
+      "local_path": "wp-content/uploads/2026/08/DSC_6890.jpg-1024x681.jpeg",
+      "bytes": 103745,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2026/08/DSC_6890.jpg-1536x1022.jpeg",
+      "local_path": "wp-content/uploads/2026/08/DSC_6890.jpg-1536x1022.jpeg",
+      "bytes": 191701,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2026/08/DSC_6890.jpg-2048x1363.jpeg",
+      "local_path": "wp-content/uploads/2026/08/DSC_6890.jpg-2048x1363.jpeg",
+      "bytes": 224848,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2026/08/DSC_6890.jpg-300x200.jpeg",
+      "local_path": "wp-content/uploads/2026/08/DSC_6890.jpg-300x200.jpeg",
+      "bytes": 15987,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2026/08/DSC_6890.jpg-768x511.jpeg",
+      "local_path": "wp-content/uploads/2026/08/DSC_6890.jpg-768x511.jpeg",
+      "bytes": 66971,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2026/08/DSC_7009-1024x681.jpeg",
+      "local_path": "wp-content/uploads/2026/08/DSC_7009-1024x681.jpeg",
+      "bytes": 139201,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2026/08/DSC_7009-1536x1022.jpeg",
+      "local_path": "wp-content/uploads/2026/08/DSC_7009-1536x1022.jpeg",
+      "bytes": 273850,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2026/08/DSC_7009-2048x1363.jpeg",
+      "local_path": "wp-content/uploads/2026/08/DSC_7009-2048x1363.jpeg",
+      "bytes": 319734,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2026/08/DSC_7009-300x200.jpeg",
+      "local_path": "wp-content/uploads/2026/08/DSC_7009-300x200.jpeg",
+      "bytes": 17494,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2026/08/DSC_7009-768x511.jpeg",
+      "local_path": "wp-content/uploads/2026/08/DSC_7009-768x511.jpeg",
+      "bytes": 85744,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2026/08/DSC_7009-scaled.jpeg",
+      "local_path": "wp-content/uploads/2026/08/DSC_7009-scaled.jpeg",
+      "bytes": 326418,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2026/08/DSC_7032.jpg-1024x681.jpeg",
+      "local_path": "wp-content/uploads/2026/08/DSC_7032.jpg-1024x681.jpeg",
+      "bytes": 115489,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2026/08/DSC_7032.jpg-1536x1022.jpeg",
+      "local_path": "wp-content/uploads/2026/08/DSC_7032.jpg-1536x1022.jpeg",
+      "bytes": 222990,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2026/08/DSC_7032.jpg-2048x1363.jpeg",
+      "local_path": "wp-content/uploads/2026/08/DSC_7032.jpg-2048x1363.jpeg",
+      "bytes": 262038,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2026/08/DSC_7032.jpg-300x200.jpeg",
+      "local_path": "wp-content/uploads/2026/08/DSC_7032.jpg-300x200.jpeg",
+      "bytes": 15637,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/2026/08/DSC_7032.jpg-768x511.jpeg",
+      "local_path": "wp-content/uploads/2026/08/DSC_7032.jpg-768x511.jpeg",
+      "bytes": 71863,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/elementor/thumbs/CHILAM-1-r7d3957l5rjror5h39wfhwz7l07xgumnijeoawsytc.png",
+      "local_path": "wp-content/uploads/elementor/thumbs/CHILAM-1-r7d3957l5rjror5h39wfhwz7l07xgumnijeoawsytc.png",
+      "bytes": 1269355,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/elementor/thumbs/DSC_6893.jpg-scaled-rs72709q5vmjiikxblxnwq1js8jv59w5bydca0xxt0.jpeg",
+      "local_path": "wp-content/uploads/elementor/thumbs/DSC_6893.jpg-scaled-rs72709q5vmjiikxblxnwq1js8jv59w5bydca0xxt0.jpeg",
+      "bytes": 69688,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/elementor/thumbs/DSC_6929.jpg-scaled-rs726sr0n7dnh0pu5f80tq8zkycphfuinfiwn7z2mi.jpeg",
+      "local_path": "wp-content/uploads/elementor/thumbs/DSC_6929.jpg-scaled-rs726sr0n7dnh0pu5f80tq8zkycphfuinfiwn7z2mi.jpeg",
+      "bytes": 117899,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/elementor/thumbs/Infinity-Pool-rc4mqlimtom6i2i0eeyzzgmnpl96ru9bc79ej5t9v8.jpeg",
+      "local_path": "wp-content/uploads/elementor/thumbs/Infinity-Pool-rc4mqlimtom6i2i0eeyzzgmnpl96ru9bc79ej5t9v8.jpeg",
+      "bytes": 69133,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/elementor/thumbs/Markhor-wild-goat2-r75s84q5ap6lwhf7h8pgadznhrs5wtavn9uzoklsg0.png",
+      "local_path": "wp-content/uploads/elementor/thumbs/Markhor-wild-goat2-r75s84q5ap6lwhf7h8pgadznhrs5wtavn9uzoklsg0.png",
+      "bytes": 403790,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/elementor/thumbs/Untitled-1-rb4hbufyto8g3fz8spziii6u0r6oob9om2nw5ykta8.png",
+      "local_path": "wp-content/uploads/elementor/thumbs/Untitled-1-rb4hbufyto8g3fz8spziii6u0r6oob9om2nw5ykta8.png",
+      "bytes": 256572,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/elementor/thumbs/aquatic-indulgence-2025-04-06-08-05-29-utc-r6owh93fu1vr37keuoaoxj0iqngbh5f79bawt3y5o4.png",
+      "local_path": "wp-content/uploads/elementor/thumbs/aquatic-indulgence-2025-04-06-08-05-29-utc-r6owh93fu1vr37keuoaoxj0iqngbh5f79bawt3y5o4.png",
+      "bytes": 267414,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/elementor/thumbs/brogh-r7d23042r5uz64d5624kpjt8t3xiddbvpygzqbads0.png",
+      "local_path": "wp-content/uploads/elementor/thumbs/brogh-r7d23042r5uz64d5624kpjt8t3xiddbvpygzqbads0.png",
+      "bytes": 1396293,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/elementor/thumbs/chitral-pic2-r6o8cpa7y1o1zrbyhjgjrmfikqypoll3hycerkg0n4.png",
+      "local_path": "wp-content/uploads/elementor/thumbs/chitral-pic2-r6o8cpa7y1o1zrbyhjgjrmfikqypoll3hycerkg0n4.png",
+      "bytes": 951113,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/elementor/thumbs/chitral-pic5b-r7jnj8uwyam7ya9p408uzpz4fqbxe5dr253st3c494.png",
+      "local_path": "wp-content/uploads/elementor/thumbs/chitral-pic5b-r7jnj8uwyam7ya9p408uzpz4fqbxe5dr253st3c494.png",
+      "bytes": 46132,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/elementor/thumbs/img1-r6oudk5f4wlyarzbl3026pfb5vhtp1lq9tl1ypto9c.png",
+      "local_path": "wp-content/uploads/elementor/thumbs/img1-r6oudk5f4wlyarzbl3026pfb5vhtp1lq9tl1ypto9c.png",
+      "bytes": 434206,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/elementor/thumbs/med-scaled-r8fzyhopj7a46bdikluxpc3ru9kguhiep9ltj1yat0.png",
+      "local_path": "wp-content/uploads/elementor/thumbs/med-scaled-r8fzyhopj7a46bdikluxpc3ru9kguhiep9ltj1yat0.png",
+      "bytes": 188729,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/elementor/thumbs/new-img16-r6ou715robo9o9gnp9fbvcq2njo28pou1ihnzji3gw.png",
+      "local_path": "wp-content/uploads/elementor/thumbs/new-img16-r6ou715robo9o9gnp9fbvcq2njo28pou1ihnzji3gw.png",
+      "bytes": 671132,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/elementor/thumbs/tirch-r7d1zudls7ja5aycm6yptuigxhi3hzscybj8ntz0ow.png",
+      "local_path": "wp-content/uploads/elementor/thumbs/tirch-r7d1zudls7ja5aycm6yptuigxhi3hzscybj8ntz0ow.png",
+      "bytes": 419122,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/elementor/thumbs/trout-r7d1xnf5u4j72251f8u20efr14b9jf2wngqgcl837k.png",
+      "local_path": "wp-content/uploads/elementor/thumbs/trout-r7d1xnf5u4j72251f8u20efr14b9jf2wngqgcl837k.png",
+      "bytes": 286970,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/elementor/thumbs/wellness-practices-self-care-world-health-day-scaled-r8fzuc8dcjliwbeltb996vthe013um134pvm823wac.jpg",
+      "local_path": "wp-content/uploads/elementor/thumbs/wellness-practices-self-care-world-health-day-scaled-r8fzuc8dcjliwbeltb996vthe013um134pvm823wac.jpg",
+      "bytes": 62595,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/elementor/thumbs/wmremove-transformed-1-r77dbcu3ofhlb4sp31ox7jt2pvfuqtiva05ym9wyh4.png",
+      "local_path": "wp-content/uploads/elementor/thumbs/wmremove-transformed-1-r77dbcu3ofhlb4sp31ox7jt2pvfuqtiva05ym9wyh4.png",
+      "bytes": 386946,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/elementor/thumbs/woman-latin-american-tourist-in-paihuano-of-elqui-2024-11-30-20-09-13-utc-1-ra5d845nqz6ksmldfmpceo8ohcejtgk7134cv3qubu.png",
+      "local_path": "wp-content/uploads/elementor/thumbs/woman-latin-american-tourist-in-paihuano-of-elqui-2024-11-30-20-09-13-utc-1-ra5d845nqz6ksmldfmpceo8ohcejtgk7134cv3qubu.png",
+      "bytes": 275491,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/elementor/thumbs/young-man-relaxing-in-the-sauna-and-watching-winte-2025-02-22-16-06-49-utc-r75pjlos8c9yozhl87r8ett6vp0uovua1xohcn1hys.jpg",
+      "local_path": "wp-content/uploads/elementor/thumbs/young-man-relaxing-in-the-sauna-and-watching-winte-2025-02-22-16-06-49-utc-r75pjlos8c9yozhl87r8ett6vp0uovua1xohcn1hys.jpg",
+      "bytes": 94649,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-content/uploads/rmp-menu/css/rmp-menu.css?ver=07.34.54",
+      "local_path": "wp-content/uploads/rmp-menu/css/rmp-menu.css",
+      "bytes": 0,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-includes/fonts/dashicons.eot?99ac726223c749443b642ce33df8b800",
+      "local_path": "wp-includes/fonts/dashicons.eot",
+      "bytes": 56564,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-includes/fonts/dashicons.ttf?99ac726223c749443b642ce33df8b800",
+      "local_path": "wp-includes/fonts/dashicons.ttf",
+      "bytes": 56392,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-includes/js/dist/hooks.min.js?ver=f0f188028580e8dc1255",
+      "local_path": "wp-includes/js/dist/hooks.min.js",
+      "bytes": 5107,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-includes/js/dist/i18n.min.js?ver=1dfe7db3940c23ea9216",
+      "local_path": "wp-includes/js/dist/i18n.min.js",
+      "bytes": 5791,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-includes/js/jquery/jquery.min.js?ver=3.7.1",
+      "local_path": "wp-includes/js/jquery/jquery.min.js",
+      "bytes": 87553,
+      "status": 200
+    },
+    {
+      "url": "https://bejaanresorts.com/wp-json/",
+      "local_path": "wp-json",
+      "bytes": 412918,
+      "status": 200
+    },
+    {
+      "url": "https://fonts.gstatic.com/s/ibmplexsans/v23/zYXEKVElMYYaJe8bpLHnCwDKhdTEG46kmUZQCX598fQbM4jw8V78x9OWIhobQ5g6voc.ttf",
+      "local_path": "_external/fonts.gstatic.com/s/ibmplexsans/v23/zYXEKVElMYYaJe8bpLHnCwDKhdTEG46kmUZQCX598fQbM4jw8V78x9OWIhobQ5g6voc.ttf",
+      "bytes": 60420,
+      "status": 200
+    },
+    {
+      "url": "https://fonts.gstatic.com/s/ibmplexsans/v23/zYXEKVElMYYaJe8bpLHnCwDKhdTEG46kmUZQCX598fQbM4jw8V78x9OWIhp8RJg6voc.ttf",
+      "local_path": "_external/fonts.gstatic.com/s/ibmplexsans/v23/zYXEKVElMYYaJe8bpLHnCwDKhdTEG46kmUZQCX598fQbM4jw8V78x9OWIhp8RJg6voc.ttf",
+      "bytes": 60232,
+      "status": 200
+    },
+    {
+      "url": "https://fonts.gstatic.com/s/ibmplexsans/v23/zYXEKVElMYYaJe8bpLHnCwDKhdTEG46kmUZQCX598fQbM4jw8V78x9OWIhpFRJg6voc.ttf",
+      "local_path": "_external/fonts.gstatic.com/s/ibmplexsans/v23/zYXEKVElMYYaJe8bpLHnCwDKhdTEG46kmUZQCX598fQbM4jw8V78x9OWIhpFRJg6voc.ttf",
+      "bytes": 60384,
+      "status": 200
+    },
+    {
+      "url": "https://fonts.gstatic.com/s/ibmplexsans/v23/zYXEKVElMYYaJe8bpLHnCwDKhdTEG46kmUZQCX598fQbM4jw8V78x9OWIhqbQ5g6voc.ttf",
+      "local_path": "_external/fonts.gstatic.com/s/ibmplexsans/v23/zYXEKVElMYYaJe8bpLHnCwDKhdTEG46kmUZQCX598fQbM4jw8V78x9OWIhqbQ5g6voc.ttf",
+      "bytes": 60152,
+      "status": 200
+    },
+    {
+      "url": "https://fonts.gstatic.com/s/ibmplexsans/v23/zYXEKVElMYYaJe8bpLHnCwDKhdTEG46kmUZQCX598fQbM4jw8V78x9OWIhqbQpg6voc.ttf",
+      "local_path": "_external/fonts.gstatic.com/s/ibmplexsans/v23/zYXEKVElMYYaJe8bpLHnCwDKhdTEG46kmUZQCX598fQbM4jw8V78x9OWIhqbQpg6voc.ttf",
+      "bytes": 60320,
+      "status": 200
+    },
+    {
+      "url": "https://fonts.gstatic.com/s/ibmplexsans/v23/zYXEKVElMYYaJe8bpLHnCwDKhdTEG46kmUZQCX598fQbM4jw8V78x9OWIhqpQ5g6voc.ttf",
+      "local_path": "_external/fonts.gstatic.com/s/ibmplexsans/v23/zYXEKVElMYYaJe8bpLHnCwDKhdTEG46kmUZQCX598fQbM4jw8V78x9OWIhqpQ5g6voc.ttf",
+      "bytes": 60340,
+      "status": 200
+    },
+    {
+      "url": "https://fonts.gstatic.com/s/ibmplexsans/v23/zYXEKVElMYYaJe8bpLHnCwDKhdTEG46kmUZQCX598fQbM4jw8V78x9OWIhrFQ5g6voc.ttf",
+      "local_path": "_external/fonts.gstatic.com/s/ibmplexsans/v23/zYXEKVElMYYaJe8bpLHnCwDKhdTEG46kmUZQCX598fQbM4jw8V78x9OWIhrFQ5g6voc.ttf",
+      "bytes": 60352,
+      "status": 200
+    },
+    {
+      "url": "https://fonts.gstatic.com/s/ibmplexsans/v23/zYXGKVElMYYaJe8bpLHnCwDKr932-G7dytD-Dmu1swZSAXcomDVmadSD2FlDB6g9.ttf",
+      "local_path": "_external/fonts.gstatic.com/s/ibmplexsans/v23/zYXGKVElMYYaJe8bpLHnCwDKr932-G7dytD-Dmu1swZSAXcomDVmadSD2FlDB6g9.ttf",
+      "bytes": 56788,
+      "status": 200
+    },
+    {
+      "url": "https://fonts.gstatic.com/s/ibmplexsans/v23/zYXGKVElMYYaJe8bpLHnCwDKr932-G7dytD-Dmu1swZSAXcomDVmadSD6lhDB6g9.ttf",
+      "local_path": "_external/fonts.gstatic.com/s/ibmplexsans/v23/zYXGKVElMYYaJe8bpLHnCwDKr932-G7dytD-Dmu1swZSAXcomDVmadSD6lhDB6g9.ttf",
+      "bytes": 56696,
+      "status": 200
+    },
+    {
+      "url": "https://fonts.gstatic.com/s/ibmplexsans/v23/zYXGKVElMYYaJe8bpLHnCwDKr932-G7dytD-Dmu1swZSAXcomDVmadSD6llDB6g9.ttf",
+      "local_path": "_external/fonts.gstatic.com/s/ibmplexsans/v23/zYXGKVElMYYaJe8bpLHnCwDKr932-G7dytD-Dmu1swZSAXcomDVmadSD6llDB6g9.ttf",
+      "bytes": 56724,
+      "status": 200
+    },
+    {
+      "url": "https://fonts.gstatic.com/s/ibmplexsans/v23/zYXGKVElMYYaJe8bpLHnCwDKr932-G7dytD-Dmu1swZSAXcomDVmadSDDV5DB6g9.ttf",
+      "local_path": "_external/fonts.gstatic.com/s/ibmplexsans/v23/zYXGKVElMYYaJe8bpLHnCwDKr932-G7dytD-Dmu1swZSAXcomDVmadSDDV5DB6g9.ttf",
+      "bytes": 56684,
+      "status": 200
+    },
+    {
+      "url": "https://fonts.gstatic.com/s/ibmplexsans/v23/zYXGKVElMYYaJe8bpLHnCwDKr932-G7dytD-Dmu1swZSAXcomDVmadSDNF5DB6g9.ttf",
+      "local_path": "_external/fonts.gstatic.com/s/ibmplexsans/v23/zYXGKVElMYYaJe8bpLHnCwDKr932-G7dytD-Dmu1swZSAXcomDVmadSDNF5DB6g9.ttf",
+      "bytes": 56780,
+      "status": 200
+    },
+    {
+      "url": "https://fonts.gstatic.com/s/ibmplexsans/v23/zYXGKVElMYYaJe8bpLHnCwDKr932-G7dytD-Dmu1swZSAXcomDVmadSDallDB6g9.ttf",
+      "local_path": "_external/fonts.gstatic.com/s/ibmplexsans/v23/zYXGKVElMYYaJe8bpLHnCwDKr932-G7dytD-Dmu1swZSAXcomDVmadSDallDB6g9.ttf",
+      "bytes": 56828,
+      "status": 200
+    },
+    {
+      "url": "https://fonts.gstatic.com/s/ibmplexsans/v23/zYXGKVElMYYaJe8bpLHnCwDKr932-G7dytD-Dmu1swZSAXcomDVmadSDtFlDB6g9.ttf",
+      "local_path": "_external/fonts.gstatic.com/s/ibmplexsans/v23/zYXGKVElMYYaJe8bpLHnCwDKr932-G7dytD-Dmu1swZSAXcomDVmadSDtFlDB6g9.ttf",
+      "bytes": 56788,
+      "status": 200
+    }
+  ],
+  "failures": [
+    {
+      "type": "page",
+      "url": "https://bejaanresorts.com/contact-2/",
+      "error": "404 Client Error: Not Found for url: https://bejaanresorts.com/contact-2/"
+    },
+    {
+      "type": "asset",
+      "url": "https://bejaanresorts.com/",
+      "error": "Unexpected HTML body for asset"
+    },
+    {
+      "type": "asset",
+      "url": "https://bejaanresorts.com/?p=1",
+      "error": "Unexpected HTML body for asset"
+    },
+    {
+      "type": "asset",
+      "url": "https://bejaanresorts.com/?p=148",
+      "error": "Unexpected HTML body for asset"
+    },
+    {
+      "type": "asset",
+      "url": "https://bejaanresorts.com/?p=112",
+      "error": "Unexpected HTML body for asset"
+    },
+    {
+      "type": "asset",
+      "url": "https://bejaanresorts.com/?p=150",
+      "error": "Unexpected HTML body for asset"
+    },
+    {
+      "type": "asset",
+      "url": "https://bejaanresorts.com/?p=152",
+      "error": "Unexpected HTML body for asset"
+    },
+    {
+      "type": "asset",
+      "url": "https://bejaanresorts.com/?p=156",
+      "error": "Unexpected HTML body for asset"
+    },
+    {
+      "type": "asset",
+      "url": "https://bejaanresorts.com/?p=158",
+      "error": "Unexpected HTML body for asset"
+    },
+    {
+      "type": "asset",
+      "url": "https://bejaanresorts.com/?p=160",
+      "error": "Unexpected HTML body for asset"
+    },
+    {
+      "type": "asset",
+      "url": "https://bejaanresorts.com/?p=171",
+      "error": "Unexpected HTML body for asset"
+    },
+    {
+      "type": "asset",
+      "url": "https://bejaanresorts.com/?p=173",
+      "error": "Unexpected HTML body for asset"
+    },
+    {
+      "type": "asset",
+      "url": "https://bejaanresorts.com/?p=175",
+      "error": "Unexpected HTML body for asset"
+    },
+    {
+      "type": "asset",
+      "url": "https://bejaanresorts.com/?p=1856",
+      "error": "Unexpected HTML body for asset"
+    },
+    {
+      "type": "asset",
+      "url": "https://bejaanresorts.com/?p=2462",
+      "error": "Unexpected HTML body for asset"
+    },
+    {
+      "type": "asset",
+      "url": "https://bejaanresorts.com/?p=2472",
+      "error": "Unexpected HTML body for asset"
+    },
+    {
+      "type": "asset",
+      "url": "https://bejaanresorts.com/?p=1902",
+      "error": "Unexpected HTML body for asset"
+    },
+    {
+      "type": "asset",
+      "url": "https://bejaanresorts.com/?p=3754",
+      "error": "Unexpected HTML body for asset"
+    },
+    {
+      "type": "asset",
+      "url": "https://bejaanresorts.com/?p=4044",
+      "error": "Unexpected HTML body for asset"
+    },
+    {
+      "type": "asset",
+      "url": "https://bejaanresorts.com/?p=4051",
+      "error": "Unexpected HTML body for asset"
+    },
+    {
+      "type": "asset",
+      "url": "https://bejaanresorts.com/?p=551",
+      "error": "Unexpected HTML body for asset"
+    },
+    {
+      "type": "asset",
+      "url": "https://bejaanresorts.com/?p=487",
+      "error": "Unexpected HTML body for asset"
+    },
+    {
+      "type": "asset",
+      "url": "https://bejaanresorts.com/wp-json/oembed/1.0/embed?url=https%3A%2F%2Fbejaanresorts.com%2F",
+      "error": "[Errno 20] Not a directory: '/home/runner/work/aizone-sitemirror/aizone-sitemirror/artifacts/bejaan-export/site/wp-json/oembed/1.0'"
+    },
+    {
+      "type": "asset",
+      "url": "https://bejaanresorts.com/wp-json/oembed/1.0/embed?url=https%3A%2F%2Fbejaanresorts.com%2F&format=xml",
+      "error": "[Errno 20] Not a directory: '/home/runner/work/aizone-sitemirror/aizone-sitemirror/artifacts/bejaan-export/site/wp-json/oembed/1.0'"
+    },
+    {
+      "type": "asset",
+      "url": "https://bejaanresorts.com/wp-json/oembed/1.0/embed?url=https%3A%2F%2Fbejaanresorts.com%2Faccommodation%2F",
+      "error": "[Errno 20] Not a directory: '/home/runner/work/aizone-sitemirror/aizone-sitemirror/artifacts/bejaan-export/site/wp-json/oembed/1.0'"
+    },
+    {
+      "type": "asset",
+      "url": "https://bejaanresorts.com/wp-json/oembed/1.0/embed?url=https%3A%2F%2Fbejaanresorts.com%2Faccommodation%2F&format=xml",
+      "error": "[Errno 20] Not a directory: '/home/runner/work/aizone-sitemirror/aizone-sitemirror/artifacts/bejaan-export/site/wp-json/oembed/1.0'"
+    },
+    {
+      "type": "asset",
+      "url": "https://bejaanresorts.com/wp-json/oembed/1.0/embed?url=https%3A%2F%2Fbejaanresorts.com%2Fabout%2F&format=xml",
+      "error": "[Errno 20] Not a directory: '/home/runner/work/aizone-sitemirror/aizone-sitemirror/artifacts/bejaan-export/site/wp-json/oembed/1.0'"
+    },
+    {
+      "type": "asset",
+      "url": "https://bejaanresorts.com/wp-json/oembed/1.0/embed?url=https%3A%2F%2Fbejaanresorts.com%2Fabout%2F",
+      "error": "[Errno 20] Not a directory: '/home/runner/work/aizone-sitemirror/aizone-sitemirror/artifacts/bejaan-export/site/wp-json/oembed/1.0'"
+    },
+    {
+      "type": "asset",
+      "url": "https://bejaanresorts.com/wp-json/oembed/1.0/embed?url=https%3A%2F%2Fbejaanresorts.com%2Fbanquets%2F",
+      "error": "[Errno 20] Not a directory: '/home/runner/work/aizone-sitemirror/aizone-sitemirror/artifacts/bejaan-export/site/wp-json/oembed/1.0'"
+    },
+    {
+      "type": "asset",
+      "url": "https://bejaanresorts.com/wp-json/oembed/1.0/embed?url=https%3A%2F%2Fbejaanresorts.com%2Fbejaan-resorts-and-south-air-strategic-partnership%2F",
+      "error": "[Errno 20] Not a directory: '/home/runner/work/aizone-sitemirror/aizone-sitemirror/artifacts/bejaan-export/site/wp-json/oembed/1.0'"
+    },
+    {
+      "type": "asset",
+      "url": "https://bejaanresorts.com/wp-json/oembed/1.0/embed?url=https%3A%2F%2Fbejaanresorts.com%2Fbejaan-shop%2F&format=xml",
+      "error": "[Errno 20] Not a directory: '/home/runner/work/aizone-sitemirror/aizone-sitemirror/artifacts/bejaan-export/site/wp-json/oembed/1.0'"
+    },
+    {
+      "type": "asset",
+      "url": "https://bejaanresorts.com/wp-json/oembed/1.0/embed?url=https%3A%2F%2Fbejaanresorts.com%2Fbejaan-shop%2F",
+      "error": "[Errno 20] Not a directory: '/home/runner/work/aizone-sitemirror/aizone-sitemirror/artifacts/bejaan-export/site/wp-json/oembed/1.0'"
+    },
+    {
+      "type": "asset",
+      "url": "https://bejaanresorts.com/wp-json/oembed/1.0/embed?url=https%3A%2F%2Fbejaanresorts.com%2Fbejaan-resorts-and-south-air-strategic-partnership%2F&format=xml",
+      "error": "[Errno 20] Not a directory: '/home/runner/work/aizone-sitemirror/aizone-sitemirror/artifacts/bejaan-export/site/wp-json/oembed/1.0'"
+    },
+    {
+      "type": "asset",
+      "url": "https://bejaanresorts.com/wp-json/oembed/1.0/embed?url=https%3A%2F%2Fbejaanresorts.com%2Fbanquets%2F&format=xml",
+      "error": "[Errno 20] Not a directory: '/home/runner/work/aizone-sitemirror/aizone-sitemirror/artifacts/bejaan-export/site/wp-json/oembed/1.0'"
+    },
+    {
+      "type": "asset",
+      "url": "https://bejaanresorts.com/wp-json/oembed/1.0/embed?url=https%3A%2F%2Fbejaanresorts.com%2Fbusiness-and-events%2F",
+      "error": "[Errno 20] Not a directory: '/home/runner/work/aizone-sitemirror/aizone-sitemirror/artifacts/bejaan-export/site/wp-json/oembed/1.0'"
+    },
+    {
+      "type": "asset",
+      "url": "https://bejaanresorts.com/wp-json/oembed/1.0/embed?url=https%3A%2F%2Fbejaanresorts.com%2Fcorporate-events%2F",
+      "error": "[Errno 20] Not a directory: '/home/runner/work/aizone-sitemirror/aizone-sitemirror/artifacts/bejaan-export/site/wp-json/oembed/1.0'"
+    },
+    {
+      "type": "asset",
+      "url": "https://bejaanresorts.com/wp-json/oembed/1.0/embed?url=https%3A%2F%2Fbejaanresorts.com%2Fcontact%2F&format=xml",
+      "error": "[Errno 20] Not a directory: '/home/runner/work/aizone-sitemirror/aizone-sitemirror/artifacts/bejaan-export/site/wp-json/oembed/1.0'"
+    },
+    {
+      "type": "asset",
+      "url": "https://bejaanresorts.com/wp-json/oembed/1.0/embed?url=https%3A%2F%2Fbejaanresorts.com%2Fbusiness-and-events%2F&format=xml",
+      "error": "[Errno 20] Not a directory: '/home/runner/work/aizone-sitemirror/aizone-sitemirror/artifacts/bejaan-export/site/wp-json/oembed/1.0'"
+    },
+    {
+      "type": "asset",
+      "url": "https://bejaanresorts.com/wp-json/oembed/1.0/embed?url=https%3A%2F%2Fbejaanresorts.com%2Fcontact%2F",
+      "error": "[Errno 20] Not a directory: '/home/runner/work/aizone-sitemirror/aizone-sitemirror/artifacts/bejaan-export/site/wp-json/oembed/1.0'"
+    },
+    {
+      "type": "asset",
+      "url": "https://bejaanresorts.com/wp-json/oembed/1.0/embed?url=https%3A%2F%2Fbejaanresorts.com%2Fcorporate-events%2F&format=xml",
+      "error": "[Errno 20] Not a directory: '/home/runner/work/aizone-sitemirror/aizone-sitemirror/artifacts/bejaan-export/site/wp-json/oembed/1.0'"
+    },
+    {
+      "type": "asset",
+      "url": "https://bejaanresorts.com/wp-json/oembed/1.0/embed?url=https%3A%2F%2Fbejaanresorts.com%2Fcsr-initiatives%2F",
+      "error": "[Errno 20] Not a directory: '/home/runner/work/aizone-sitemirror/aizone-sitemirror/artifacts/bejaan-export/site/wp-json/oembed/1.0'"
+    },
+    {
+      "type": "asset",
+      "url": "https://bejaanresorts.com/wp-json/oembed/1.0/embed?url=https%3A%2F%2Fbejaanresorts.com%2Fcsr-initiatives%2F&format=xml",
+      "error": "[Errno 20] Not a directory: '/home/runner/work/aizone-sitemirror/aizone-sitemirror/artifacts/bejaan-export/site/wp-json/oembed/1.0'"
+    },
+    {
+      "type": "asset",
+      "url": "https://bejaanresorts.com/wp-json/oembed/1.0/embed?url=https%3A%2F%2Fbejaanresorts.com%2Fdining%2F",
+      "error": "[Errno 20] Not a directory: '/home/runner/work/aizone-sitemirror/aizone-sitemirror/artifacts/bejaan-export/site/wp-json/oembed/1.0'"
+    },
+    {
+      "type": "asset",
+      "url": "https://bejaanresorts.com/wp-json/oembed/1.0/embed?url=https%3A%2F%2Fbejaanresorts.com%2Fdining%2F&format=xml",
+      "error": "[Errno 20] Not a directory: '/home/runner/work/aizone-sitemirror/aizone-sitemirror/artifacts/bejaan-export/site/wp-json/oembed/1.0'"
+    },
+    {
+      "type": "asset",
+      "url": "https://bejaanresorts.com/wp-json/oembed/1.0/embed?url=https%3A%2F%2Fbejaanresorts.com%2Felementor-2462%2F",
+      "error": "[Errno 20] Not a directory: '/home/runner/work/aizone-sitemirror/aizone-sitemirror/artifacts/bejaan-export/site/wp-json/oembed/1.0'"
+    },
+    {
+      "type": "asset",
+      "url": "https://bejaanresorts.com/wp-json/oembed/1.0/embed?url=https%3A%2F%2Fbejaanresorts.com%2Felementor-2462%2F&format=xml",
+      "error": "[Errno 20] Not a directory: '/home/runner/work/aizone-sitemirror/aizone-sitemirror/artifacts/bejaan-export/site/wp-json/oembed/1.0'"
+    },
+    {
+      "type": "asset",
+      "url": "https://bejaanresorts.com/wp-json/oembed/1.0/embed?url=https%3A%2F%2Fbejaanresorts.com%2Ffestivals%2F",
+      "error": "[Errno 20] Not a directory: '/home/runner/work/aizone-sitemirror/aizone-sitemirror/artifacts/bejaan-export/site/wp-json/oembed/1.0'"
+    },
+    {
+      "type": "asset",
+      "url": "https://bejaanresorts.com/wp-json/oembed/1.0/embed?url=https%3A%2F%2Fbejaanresorts.com%2Fexperiences%2F",
+      "error": "[Errno 20] Not a directory: '/home/runner/work/aizone-sitemirror/aizone-sitemirror/artifacts/bejaan-export/site/wp-json/oembed/1.0'"
+    },
+    {
+      "type": "asset",
+      "url": "https://bejaanresorts.com/wp-json/oembed/1.0/embed?url=https%3A%2F%2Fbejaanresorts.com%2Fexperiences%2F&format=xml",
+      "error": "[Errno 20] Not a directory: '/home/runner/work/aizone-sitemirror/aizone-sitemirror/artifacts/bejaan-export/site/wp-json/oembed/1.0'"
+    },
+    {
+      "type": "asset",
+      "url": "https://bejaanresorts.com/wp-json/oembed/1.0/embed?url=https%3A%2F%2Fbejaanresorts.com%2Ffestivals%2F&format=xml",
+      "error": "[Errno 20] Not a directory: '/home/runner/work/aizone-sitemirror/aizone-sitemirror/artifacts/bejaan-export/site/wp-json/oembed/1.0'"
+    },
+    {
+      "type": "asset",
+      "url": "https://bejaanresorts.com/wp-json/oembed/1.0/embed?url=https%3A%2F%2Fbejaanresorts.com%2Fhello-world%2F",
+      "error": "[Errno 20] Not a directory: '/home/runner/work/aizone-sitemirror/aizone-sitemirror/artifacts/bejaan-export/site/wp-json/oembed/1.0'"
+    },
+    {
+      "type": "asset",
+      "url": "https://bejaanresorts.com/wp-json/oembed/1.0/embed?url=https%3A%2F%2Fbejaanresorts.com%2Fhello-world%2F&format=xml",
+      "error": "[Errno 20] Not a directory: '/home/runner/work/aizone-sitemirror/aizone-sitemirror/artifacts/bejaan-export/site/wp-json/oembed/1.0'"
+    },
+    {
+      "type": "asset",
+      "url": "https://bejaanresorts.com/wp-json/oembed/1.0/embed?url=https%3A%2F%2Fbejaanresorts.com%2Fin-nature%2F",
+      "error": "[Errno 20] Not a directory: '/home/runner/work/aizone-sitemirror/aizone-sitemirror/artifacts/bejaan-export/site/wp-json/oembed/1.0'"
+    },
+    {
+      "type": "asset",
+      "url": "https://bejaanresorts.com/wp-json/oembed/1.0/embed?url=https%3A%2F%2Fbejaanresorts.com%2Fin-nature%2F&format=xml",
+      "error": "[Errno 20] Not a directory: '/home/runner/work/aizone-sitemirror/aizone-sitemirror/artifacts/bejaan-export/site/wp-json/oembed/1.0'"
+    },
+    {
+      "type": "asset",
+      "url": "https://bejaanresorts.com/wp-json/oembed/1.0/embed?url=https%3A%2F%2Fbejaanresorts.com%2Fmetform-form%2Fnew-form-1761653816%2F&format=xml",
+      "error": "[Errno 20] Not a directory: '/home/runner/work/aizone-sitemirror/aizone-sitemirror/artifacts/bejaan-export/site/wp-json/oembed/1.0'"
+    },
+    {
+      "type": "asset",
+      "url": "https://bejaanresorts.com/wp-json/oembed/1.0/embed?url=https%3A%2F%2Fbejaanresorts.com%2Fmetform-form%2Fnew-form-1761653816%2F",
+      "error": "[Errno 20] Not a directory: '/home/runner/work/aizone-sitemirror/aizone-sitemirror/artifacts/bejaan-export/site/wp-json/oembed/1.0'"
+    },
+    {
+      "type": "asset",
+      "url": "https://bejaanresorts.com/wp-json/oembed/1.0/embed?url=https%3A%2F%2Fbejaanresorts.com%2Fnews-media%2F",
+      "error": "[Errno 20] Not a directory: '/home/runner/work/aizone-sitemirror/aizone-sitemirror/artifacts/bejaan-export/site/wp-json/oembed/1.0'"
+    },
+    {
+      "type": "asset",
+      "url": "https://bejaanresorts.com/wp-json/oembed/1.0/embed?url=https%3A%2F%2Fbejaanresorts.com%2Fsections%2F",
+      "error": "[Errno 20] Not a directory: '/home/runner/work/aizone-sitemirror/aizone-sitemirror/artifacts/bejaan-export/site/wp-json/oembed/1.0'"
+    },
+    {
+      "type": "asset",
+      "url": "https://bejaanresorts.com/wp-json/oembed/1.0/embed?url=https%3A%2F%2Fbejaanresorts.com%2Fnews-media%2F&format=xml",
+      "error": "[Errno 20] Not a directory: '/home/runner/work/aizone-sitemirror/aizone-sitemirror/artifacts/bejaan-export/site/wp-json/oembed/1.0'"
+    },
+    {
+      "type": "asset",
+      "url": "https://bejaanresorts.com/wp-json/oembed/1.0/embed?url=https%3A%2F%2Fbejaanresorts.com%2Fsustainability-commitment%2F",
+      "error": "[Errno 20] Not a directory: '/home/runner/work/aizone-sitemirror/aizone-sitemirror/artifacts/bejaan-export/site/wp-json/oembed/1.0'"
+    },
+    {
+      "type": "asset",
+      "url": "https://bejaanresorts.com/wp-json/oembed/1.0/embed?url=https%3A%2F%2Fbejaanresorts.com%2Fsections%2F&format=xml",
+      "error": "[Errno 20] Not a directory: '/home/runner/work/aizone-sitemirror/aizone-sitemirror/artifacts/bejaan-export/site/wp-json/oembed/1.0'"
+    },
+    {
+      "type": "asset",
+      "url": "https://bejaanresorts.com/wp-json/oembed/1.0/embed?url=https%3A%2F%2Fbejaanresorts.com%2Fsustainability-commitment%2F&format=xml",
+      "error": "[Errno 20] Not a directory: '/home/runner/work/aizone-sitemirror/aizone-sitemirror/artifacts/bejaan-export/site/wp-json/oembed/1.0'"
+    },
+    {
+      "type": "asset",
+      "url": "https://bejaanresorts.com/wp-json/oembed/1.0/embed?url=https%3A%2F%2Fbejaanresorts.com%2Fwellness-leisure%2F",
+      "error": "[Errno 20] Not a directory: '/home/runner/work/aizone-sitemirror/aizone-sitemirror/artifacts/bejaan-export/site/wp-json/oembed/1.0'"
+    },
+    {
+      "type": "asset",
+      "url": "https://bejaanresorts.com/wp-json/oembed/1.0/embed?url=https%3A%2F%2Fbejaanresorts.com%2Fwellness-leisure%2F&format=xml",
+      "error": "[Errno 20] Not a directory: '/home/runner/work/aizone-sitemirror/aizone-sitemirror/artifacts/bejaan-export/site/wp-json/oembed/1.0'"
+    },
+    {
+      "type": "asset",
+      "url": "https://bejaanresorts.com/wp-json/wp/v2/categories/1",
+      "error": "[Errno 20] Not a directory: '/home/runner/work/aizone-sitemirror/aizone-sitemirror/artifacts/bejaan-export/site/wp-json/wp/v2/categories'"
+    },
+    {
+      "type": "asset",
+      "url": "https://bejaanresorts.com/wp-json/wp/v2/pages/152",
+      "error": "[Errno 20] Not a directory: '/home/runner/work/aizone-sitemirror/aizone-sitemirror/artifacts/bejaan-export/site/wp-json/wp/v2/pages'"
+    },
+    {
+      "type": "asset",
+      "url": "https://bejaanresorts.com/wp-json/wp/v2/pages/112",
+      "error": "[Errno 20] Not a directory: '/home/runner/work/aizone-sitemirror/aizone-sitemirror/artifacts/bejaan-export/site/wp-json/wp/v2/pages'"
+    },
+    {
+      "type": "asset",
+      "url": "https://bejaanresorts.com/wp-json/wp/v2/pages/148",
+      "error": "[Errno 20] Not a directory: '/home/runner/work/aizone-sitemirror/aizone-sitemirror/artifacts/bejaan-export/site/wp-json/wp/v2/pages'"
+    },
+    {
+      "type": "asset",
+      "url": "https://bejaanresorts.com/wp-json/wp/v2/pages/150",
+      "error": "[Errno 20] Not a directory: '/home/runner/work/aizone-sitemirror/aizone-sitemirror/artifacts/bejaan-export/site/wp-json/wp/v2/pages'"
+    },
+    {
+      "type": "asset",
+      "url": "https://bejaanresorts.com/wp-json/wp/v2/pages/156",
+      "error": "[Errno 20] Not a directory: '/home/runner/work/aizone-sitemirror/aizone-sitemirror/artifacts/bejaan-export/site/wp-json/wp/v2/pages'"
+    },
+    {
+      "type": "asset",
+      "url": "https://bejaanresorts.com/wp-json/wp/v2/pages/160",
+      "error": "[Errno 20] Not a directory: '/home/runner/work/aizone-sitemirror/aizone-sitemirror/artifacts/bejaan-export/site/wp-json/wp/v2/pages'"
+    },
+    {
+      "type": "asset",
+      "url": "https://bejaanresorts.com/wp-json/wp/v2/pages/158",
+      "error": "[Errno 20] Not a directory: '/home/runner/work/aizone-sitemirror/aizone-sitemirror/artifacts/bejaan-export/site/wp-json/wp/v2/pages'"
+    },
+    {
+      "type": "asset",
+      "url": "https://bejaanresorts.com/wp-json/wp/v2/pages/175",
+      "error": "[Errno 20] Not a directory: '/home/runner/work/aizone-sitemirror/aizone-sitemirror/artifacts/bejaan-export/site/wp-json/wp/v2/pages'"
+    },
+    {
+      "type": "asset",
+      "url": "https://bejaanresorts.com/wp-json/wp/v2/pages/173",
+      "error": "[Errno 20] Not a directory: '/home/runner/work/aizone-sitemirror/aizone-sitemirror/artifacts/bejaan-export/site/wp-json/wp/v2/pages'"
+    },
+    {
+      "type": "asset",
+      "url": "https://bejaanresorts.com/wp-json/wp/v2/pages/171",
+      "error": "[Errno 20] Not a directory: '/home/runner/work/aizone-sitemirror/aizone-sitemirror/artifacts/bejaan-export/site/wp-json/wp/v2/pages'"
+    },
+    {
+      "type": "asset",
+      "url": "https://bejaanresorts.com/wp-json/wp/v2/pages/1856",
+      "error": "[Errno 20] Not a directory: '/home/runner/work/aizone-sitemirror/aizone-sitemirror/artifacts/bejaan-export/site/wp-json/wp/v2/pages'"
+    },
+    {
+      "type": "asset",
+      "url": "https://bejaanresorts.com/wp-json/wp/v2/pages/2462",
+      "error": "[Errno 20] Not a directory: '/home/runner/work/aizone-sitemirror/aizone-sitemirror/artifacts/bejaan-export/site/wp-json/wp/v2/pages'"
+    },
+    {
+      "type": "asset",
+      "url": "https://bejaanresorts.com/wp-json/wp/v2/pages/1902",
+      "error": "[Errno 20] Not a directory: '/home/runner/work/aizone-sitemirror/aizone-sitemirror/artifacts/bejaan-export/site/wp-json/wp/v2/pages'"
+    },
+    {
+      "type": "asset",
+      "url": "https://bejaanresorts.com/wp-json/wp/v2/pages/4044",
+      "error": "[Errno 20] Not a directory: '/home/runner/work/aizone-sitemirror/aizone-sitemirror/artifacts/bejaan-export/site/wp-json/wp/v2/pages'"
+    },
+    {
+      "type": "asset",
+      "url": "https://bejaanresorts.com/wp-json/wp/v2/pages/2472",
+      "error": "[Errno 20] Not a directory: '/home/runner/work/aizone-sitemirror/aizone-sitemirror/artifacts/bejaan-export/site/wp-json/wp/v2/pages'"
+    },
+    {
+      "type": "asset",
+      "url": "https://bejaanresorts.com/wp-json/wp/v2/pages/4051",
+      "error": "[Errno 20] Not a directory: '/home/runner/work/aizone-sitemirror/aizone-sitemirror/artifacts/bejaan-export/site/wp-json/wp/v2/pages'"
+    },
+    {
+      "type": "asset",
+      "url": "https://bejaanresorts.com/wp-json/wp/v2/posts/1",
+      "error": "[Errno 20] Not a directory: '/home/runner/work/aizone-sitemirror/aizone-sitemirror/artifacts/bejaan-export/site/wp-json/wp/v2/posts'"
+    },
+    {
+      "type": "asset",
+      "url": "https://bejaanresorts.com/wp-json/wp/v2/pages/551",
+      "error": "[Errno 20] Not a directory: '/home/runner/work/aizone-sitemirror/aizone-sitemirror/artifacts/bejaan-export/site/wp-json/wp/v2/pages'"
+    },
+    {
+      "type": "asset",
+      "url": "https://bejaanresorts.com/wp-json/wp/v2/pages/487",
+      "error": "[Errno 20] Not a directory: '/home/runner/work/aizone-sitemirror/aizone-sitemirror/artifacts/bejaan-export/site/wp-json/wp/v2/pages'"
+    },
+    {
+      "type": "asset",
+      "url": "https://bejaanresorts.com/xmlrpc.php?rsd",
+      "error": "Unexpected HTML body for asset"
+    },
+    {
+      "type": "asset",
+      "url": "https://bejaanresorts.com/wp-json/wp/v2/pages/88",
+      "error": "[Errno 20] Not a directory: '/home/runner/work/aizone-sitemirror/aizone-sitemirror/artifacts/bejaan-export/site/wp-json/wp/v2/pages'"
+    }
+  ]
+}

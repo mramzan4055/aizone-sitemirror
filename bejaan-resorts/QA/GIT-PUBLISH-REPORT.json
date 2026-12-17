@@ -1,0 +1,11 @@
+{
+  "pages": 23,
+  "css_files": 65,
+  "videos": 8,
+  "all_site_files": 478,
+  "recovered_media": 26,
+  "rewritten_html_links": 4251,
+  "original_capture_run": 50000444075,
+  "missing_media_run": 50023805634,
+  "limitation": "Static public frontend, not WordPress backend or verified pixel-perfect interactive copy."
+}
