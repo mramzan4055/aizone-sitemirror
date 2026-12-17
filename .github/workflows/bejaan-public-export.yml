@@ -1,0 +1,46 @@
+name: Bejaan Resorts public front-end archive (QA)
+on:
+  push:
+    branches:
+      - qa/bejaan-public-export
+    paths:
+      - '.github/workflows/bejaan-public-export.yml'
+      - 'tools/bejaan/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  archive-original:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install standard static exporter dependencies
+        run: python -m pip install -r tools/bejaan/requirements.txt
+      - name: Capture Bejaan public HTML, CSS, JS and assets
+        id: capture
+        timeout-minutes: 30
+        run: |
+          python tools/bejaan/mirror.py \
+            --output artifacts/bejaan-export \
+            --zip artifacts/BejaanResorts-All-Pages-Public-Frontend.zip \
+            --max-pages 80 --max-assets 2500 --workers 5 --max-single-mb 90
+      - name: Upload site archive and capture report even when partial
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: BejaanResorts-All-Pages-Public-Frontend
+          path: |
+            artifacts/BejaanResorts-All-Pages-Public-Frontend.zip
+            artifacts/bejaan-export/capture-report.json
+            artifacts/bejaan-export/pages.txt
+            artifacts/bejaan-export/README.txt
+          if-no-files-found: warn
+          retention-days: 14
