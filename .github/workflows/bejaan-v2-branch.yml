@@ -1,0 +1,80 @@
+name: Bejaan V2 website branch publisher
+on:
+  push:
+    branches: [bejaan-resorts-v2-website]
+    paths:
+      - '.github/workflows/bejaan-v2-branch.yml'
+      - 'tools/bejaan/publish_from_artifacts.py'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install HTML path repair parser
+        run: python -m pip install beautifulsoup4==4.12.3
+      - name: Download original capture artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: BejaanResorts-All-Pages-Public-Frontend
+          run-id: 50000444075
+          github-token: ${{ github.token }}
+          path: .qa-incoming/original
+      - name: Download recovered media artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: BejaanMissingMedia
+          run-id: 50023805634
+          github-token: ${{ github.token }}
+          path: .qa-incoming/media
+      - name: Assemble Bejaan public site
+        run: |
+          python tools/bejaan/publish_from_artifacts.py --base .qa-incoming/original \
+            --media .qa-incoming/media --output bejaan-resorts
+          test -s bejaan-resorts/site/index.html
+      - name: Configure Git LFS for video and large assets
+        run: |
+          git lfs version
+          git lfs install --local
+          git lfs track '*.mp4' '*.webm' '*.mov'
+          python - <<'PY'
+          from pathlib import Path
+          from subprocess import run
+          for p in Path('bejaan-resorts/site').rglob('*'):
+              if p.is_file() and p.stat().st_size > 80*1024*1024 and p.suffix.lower() not in {'.mp4','.webm','.mov'}:
+                  run(['git','lfs','track',str(p)],check=True)
+          PY
+      - name: Commit website files to this branch
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -f bejaan-resorts .gitattributes
+          git diff --cached --stat | tail -n 20
+          if git diff --cached --quiet; then
+            echo 'Nothing new to publish'
+          else
+            git commit -m 'site(bejaan): add 23-page V2 frontend with recovered media'
+            git push origin HEAD:bejaan-resorts-v2-website
+          fi
+      - name: Save QA report as workflow artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Bejaan-V2-Branch-Publish-Report
+          path: |
+            bejaan-resorts/QA/GIT-PUBLISH-REPORT.json
+            bejaan-resorts/QA/capture-report.json
+          if-no-files-found: warn
+          retention-days: 14
