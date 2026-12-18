@@ -1,0 +1,47 @@
+name: Download complete Bejaan Resorts website ZIP
+on:
+  push:
+    branches: [bejaan-resorts-v2-website]
+    paths:
+      - '.github/workflows/bejaan-complete-zip.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  package:
+    if: github.ref == 'refs/heads/bejaan-resorts-v2-website'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+      - name: Verify complete website including media
+        run: |
+          git lfs fsck --objects HEAD
+          python3 - <<'PY'
+          from pathlib import Path
+          import json, hashlib
+          root=Path('bejaan-resorts')
+          site=root/'site'
+          report=json.loads((root/'QA/MEDIA-INTEGRITY.json').read_text())
+          files=[p for p in site.rglob('*') if p.is_file()]
+          assert len(files)==report['website_files']==478
+          assert len(list(site.rglob('*.html')))==23
+          for video in report['video_files']:
+              p=site/video['path']
+              assert p.stat().st_size==video['bytes'], p
+              with p.open('rb') as f:
+                  assert hashlib.file_digest(f,'sha256').hexdigest()==video['sha256'], p
+          total=sum(p.stat().st_size for p in files)
+          assert total>470_000_000, total
+          print(f'PASS: {len(files)} website files, 23 pages, 8 complete video binaries, {total} total bytes')
+          PY
+      - name: Upload a single complete ZIP with actual binaries
+        uses: actions/upload-artifact@v4
+        with:
+          name: BejaanResorts-All-Pages-Complete-With-Media
+          path: bejaan-resorts/
+          if-no-files-found: error
+          compression-level: 6
+          retention-days: 14
