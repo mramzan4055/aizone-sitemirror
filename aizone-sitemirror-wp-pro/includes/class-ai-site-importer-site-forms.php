@@ -41,7 +41,7 @@ class AI_Site_Importer_Site_Forms {
     public static function connect( $content ) {
         $page_id = self::current_page();
         if ( ! AI_Site_Importer_Auto_SEO::managed( $page_id ) || false === stripos( $content, '<form' )
-            || ( isset( $_GET['ai_site_edit_mode'] ) && '1' === $_GET['ai_site_edit_mode'] && current_user_can( 'manage_options' ) ) ) {
+            || ( AI_Site_Importer_Access::canvas() ) ) {
             return $content;
         }
         $index = 0;

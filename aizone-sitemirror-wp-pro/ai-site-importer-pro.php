@@ -35,6 +35,12 @@ spl_autoload_register( static function ( $class ) {
         'AI_Site_Importer_Sections_Tools'       => 'includes/class-ai-site-importer-sections-tools.php',
         'AI_Site_Importer_Tools'                => 'includes/class-ai-site-importer-tools.php',
         'AI_Site_Importer_Screens'              => 'includes/class-ai-site-importer-screens.php',
+        'AI_Site_Importer_Html'                 => 'includes/class-ai-site-importer-html.php',
+        'AI_Site_Importer_Access'               => 'includes/class-ai-site-importer-access.php',
+        'AI_Site_Importer_Live'                 => 'includes/class-ai-site-importer-live.php',
+        'AI_Site_Importer_Site_Style'           => 'includes/class-ai-site-importer-site-style.php',
+        'AI_Site_Importer_Shop'                 => 'includes/class-ai-site-importer-shop.php',
+        'AI_Site_Importer_Texts'                => 'includes/class-ai-site-importer-texts.php',
         'AI_Site_Importer_Look'                 => 'includes/class-ai-site-importer-look.php',
         'AI_Site_Importer_Motion'               => 'includes/class-ai-site-importer-motion.php',
         'AI_Site_Importer_Site_Setup'           => 'includes/class-ai-site-importer-site-setup.php',
@@ -801,9 +807,7 @@ function ai_site_importer_strip_public_editor_state( $content ) {
         return $content;
     }
 
-    $is_edit_mode = isset( $_GET['ai_site_edit_mode'] )
-        && $_GET['ai_site_edit_mode'] === '1'
-        && current_user_can( 'manage_options' );
+    $is_edit_mode = AI_Site_Importer_Access::canvas();
     if ( $is_edit_mode ) {
         return $content;
     }
@@ -1041,25 +1045,39 @@ function ai_site_importer_render_imported_page() {
  *
  * @return string
  */
-// Only public WordPress values, escaped for text content. Never evaluate user-supplied PHP or shortcodes.
-function smwp_text_fields($id) {
-    return [
-        'title'=>wp_strip_all_tags(get_the_title($id)),
-        'site'=>get_bloginfo('name'),
-        'tagline'=>get_bloginfo('description'),
-        'date'=>get_the_date('', $id),
-        'modified'=>get_the_modified_date('', $id),
-        'year'=>wp_date('Y')
-    ];
+/**
+ * Before 15.9.0 a save could store scripts that WordPress prints at the end of
+ * the page anyway, so they ran twice. Leaves out exactly those: same handle,
+ * same file, and about to be printed by WordPress itself.
+ */
+function ai_site_importer_drop_saved_footer( $html ) {
+    if ( ! preg_match( '~<script\b[^>]*\bid=["\'][^"\']+-js["\']~', $html ) ) {
+        return $html;
+    }
+    $gone = array();
+    $html = preg_replace_callback( '~<script\b([^>]*)>\s*</script\s*>\s*~i', static function ( $m ) use ( &$gone ) {
+        $id  = (string) AI_Site_Importer_Html::attr( $m[1], 'id' );
+        $src = (string) AI_Site_Importer_Html::attr( $m[1], 'src' );
+        $h   = substr( $id, 0, -3 );
+        if ( '-js' !== substr( $id, -3 ) || '' === $src || empty( wp_scripts()->registered[ $h ]->src ) || ! ( wp_script_is( $h, 'enqueued' ) || wp_script_is( $h, 'done' ) ) ) {
+            return $m[0];
+        }
+        $path = static fn( $u ) => (string) wp_parse_url( $u, PHP_URL_PATH );
+        if ( $path( $src ) !== $path( wp_scripts()->registered[ $h ]->src ) ) {
+            return $m[0];
+        }
+        $gone[ $h ] = 1;
+        return '';
+    }, $html ) ?? $html;
+    foreach ( array_keys( $gone ) as $h ) {
+        $html = preg_replace( '~<script\b[^>]*\bid=["\']' . preg_quote( $h, '~' ) . '-js-(?:extra|before|after|translations)["\'][^>]*>.*?</script\s*>\s*~is', '', $html ) ?? $html;
+    }
+    return $html;
 }
 
-function smwp_live_fields($html,$id) {
-    if (strpos($html,'data-sm-field=')===false) return $html;
-    $values=smwp_text_fields($id);
-    return preg_replace_callback('~(<(h[1-6]|p|span|strong|em|a|small|button|label|li|div)\b[^<>]*?\sdata-sm-field="([a-z]+)"[^<>]*>)[^<]*(</\2\s*>)~i',
-        static function($m) use ($values) {
-            return isset($values[$m[3]]) ? $m[1].esc_html($values[$m[3]]).$m[4] : $m[0];
-        },$html) ?? $html;
+/** Kept for code that called it before 15.9.0. */
+function smwp_live_fields( $html, $id ) {
+    return AI_Site_Importer_Live::fill( $html, $id );
 }
 
 function ai_site_importer_render_document_body( $page_id, $post, $args ) {
@@ -1120,6 +1138,8 @@ function ai_site_importer_robots_noindex_tag() {
  *                                  inside that page's exact head and body tag.
  *                       extra_head - markup appended to the head.
  *                       title    - replaces the page's own <title>.
+ *                       about    - what the page is about when it only lends its
+ *                                  design: url, title, description, image.
  *                       noindex  - add a noindex tag and drop the borrowed
  *                                  page's canonical and social meta.
  *                       exit     - stop the request afterwards (default true).
@@ -1138,6 +1158,7 @@ function ai_site_importer_output_page_document( $page_id, $args = array() ) {
         'content'    => null,
         'extra_head' => '',
         'title'      => '',
+        'about'      => null,
         'noindex'    => false,
         'exit'       => true,
     ), $args );
@@ -1149,9 +1170,9 @@ function ai_site_importer_output_page_document( $page_id, $args = array() ) {
     // false lets the caller fall through to WordPress's default handling
     // (or a built-in design). Editors keep their access: edit mode, the
     // template preview screen, and WordPress's own preview.
-    $is_edit_mode_early = isset( $_GET['ai_site_edit_mode'] ) && '1' === $_GET['ai_site_edit_mode'] && current_user_can( 'manage_options' );
+    $is_edit_mode_early = AI_Site_Importer_Access::canvas();
     $can_view_unpublished = $is_edit_mode_early
-        || ( isset( $_GET['ais_preview_template'] ) && current_user_can( 'manage_options' ) )
+        || ( isset( $_GET['ais_preview_template'] ) && AI_Site_Importer_Access::full() )
         || ( ( is_preview() || isset( $_GET['preview'] ) ) && current_user_can( 'edit_post', $page_id ) );
     if ( 'publish' !== $post->post_status && ! $can_view_unpublished ) {
         unset( $GLOBALS['ai_site_importer_rendering_page_id'] );
@@ -1193,7 +1214,7 @@ function ai_site_importer_output_page_document( $page_id, $args = array() ) {
     remove_filter( 'the_content', 'wpautop' );
     remove_filter( 'the_content', 'wptexturize' );
 
-    $is_edit_mode = isset( $_GET['ai_site_edit_mode'] ) && $_GET['ai_site_edit_mode'] === '1' && current_user_can( 'manage_options' );
+    $is_edit_mode = AI_Site_Importer_Access::canvas();
 
     // A page holding a shortcode needs the asset pipeline this renderer
     // otherwise skips, and the plugins behind those shortcodes enqueue on
@@ -1212,6 +1233,9 @@ function ai_site_importer_output_page_document( $page_id, $args = array() ) {
     $body_html = AI_Site_Importer_Chrome::apply( $body_html, $page_id );
 
     if ( ! $is_edit_mode ) {
+        // v15.9.0: what this visitor may see, and the values of this page.
+        $body_html = AI_Site_Importer_Live::conditions( $body_html );
+        $body_html = AI_Site_Importer_Live::fill( $body_html, AI_Site_Importer_Live::context( $page_id ) );
         $body_html = AI_Site_Importer_Screens::pictures( $body_html );
     }
 
@@ -1222,6 +1246,8 @@ function ai_site_importer_output_page_document( $page_id, $args = array() ) {
         require_once AI_SITE_IMPORTER_PATH.'includes/studio-widgets.php';
         $smx_features = smx_prepare_document($body_html,$is_edit_mode);
     }
+
+    $body_html = AI_Site_Importer_Shop::fill( $body_html, $is_edit_mode );
 
     // These documents keep their stylesheets in the body, beside the markup
     // each one dresses, so the browser paints the first content long before
@@ -1265,6 +1291,10 @@ function ai_site_importer_output_page_document( $page_id, $args = array() ) {
     echo "<!DOCTYPE html>\n";
     echo "<html " . $html_attrs . ">\n";
     echo "<head>\n";
+    $scaled = ! $is_edit_mode && AI_Site_Importer_Site_Style::active();
+    if ( $scaled ) {
+        ob_start();
+    }
     echo "<meta charset=\"UTF-8\">\n";
 
     // Without this a phone renders the page at a notional 980px and scales
@@ -1288,7 +1318,7 @@ function ai_site_importer_output_page_document( $page_id, $args = array() ) {
     // template keeps the site's real stylesheets, fonts and scripts - the
     // tags that identify that page as itself have to come back out, or the
     // 404 claims to be the homepage to Google and to every share preview.
-    if ( $args['noindex'] ) {
+    if ( $args['noindex'] || $args['about'] ) {
         $head_content = ai_site_importer_safe_replace( '#<link\b[^>]*rel=["\']?(canonical|alternate|shortlink|prev|next)["\']?[^>]*>#is', '', $head_content );
         $head_content = ai_site_importer_safe_replace( '#<meta\b[^>]*(property=["\']og:|name=["\']twitter:|name=["\']description|name=["\']robots)[^>]*>#is', '', $head_content );
         $head_content = ai_site_importer_safe_replace( '#<script\b[^>]*application/ld\+json[^>]*>.*?</script\s*>#is', '', $head_content );
@@ -1304,6 +1334,10 @@ function ai_site_importer_output_page_document( $page_id, $args = array() ) {
     if ( class_exists( 'AI_Site_Importer_SEO' ) ) {
         if ( $live_seo_active ) {
             $head_content = AI_Site_Importer_SEO::strip_existing( $head_content );
+        } elseif ( $args['about'] ) {
+            // A product or article in a design of its own: its own address and name.
+            remove_action( 'wp_head', 'rel_canonical' );
+            $seo_tags = AI_Site_Importer_Templates::about_tags( $args['about'] );
         } elseif ( '' === $args['title'] && ! $args['noindex'] && AI_Site_Importer_SEO::has_data( $page_id ) ) {
             $head_content = AI_Site_Importer_SEO::strip_existing( $head_content );
             $seo_tags     = AI_Site_Importer_SEO::head_tags( $page_id );
@@ -1505,6 +1539,14 @@ function ai_site_importer_output_page_document( $page_id, $args = array() ) {
         echo '@media(hover:hover) and (prefers-reduced-motion:no-preference){[data-sm-hover]{transition:translate .18s,scale .18s,box-shadow .18s}[data-sm-hover="lift"]:hover{translate:0 -5px}[data-sm-hover="grow"]:hover{scale:1.04}[data-sm-hover="shadow"]:hover{box-shadow:0 10px 30px #10204024}}</style>';
     }
     if (isset($smx_features)) smx_assets($smx_features,$is_edit_mode);
+    echo AI_Site_Importer_Shop::css( $body_html, $is_edit_mode );
+    if ( $scaled ) {
+        // v15.9.0: the site-wide sizes, once every stylesheet of the page is known.
+        $printed = (string) ob_get_clean();
+        echo $printed . AI_Site_Importer_Site_Style::head( $printed );
+    } elseif ( $is_edit_mode ) {
+        echo '<script id="smwp-scale" type="application/json">' . wp_json_encode( AI_Site_Importer_Site_Style::get() ) . '</script>';
+    }
     echo "</head>\n";
     // v6.5.1: the Page node. The editor addresses page-level styles to
     // [data-ais-id="ais-page"]; the public <body> carries the same marker so
@@ -1525,7 +1567,7 @@ function ai_site_importer_output_page_document( $page_id, $args = array() ) {
         $body_html = strtr( $body_html, $args['tokens'] );
     }
 
-    echo $is_edit_mode ? $body_html : smwp_live_fields($body_html,$page_id);
+    echo ai_site_importer_drop_saved_footer( $body_html );
 
     if ( class_exists( 'AI_Site_Importer_Popups' ) ) {
         // A template borrowing this page's shell is not that page, so a popup
@@ -1534,7 +1576,10 @@ function ai_site_importer_output_page_document( $page_id, $args = array() ) {
     }
 
     if ( $is_edit_mode ) {
+        // v15.9.0: marked, so that saving never stores another plugin's scripts in the page.
+        echo '<i class="ai-editor-ui" id="smwp-foot" hidden></i>';
         wp_footer();
+        echo '<script class="ai-editor-ui">(function(n){while(n=n.nextSibling)if(n.nodeType===1&&!n.classList.contains("ai-editor-ui"))n.setAttribute("data-smwp-foot","")})(document.getElementById("smwp-foot"))</script>';
     } elseif ( $shortcode_mode ) {
         // wp_footer() rather than the scripts alone: form and review plugins
         // print templates and modals on that hook which their own JavaScript
@@ -1681,9 +1726,13 @@ function ai_site_importer_enqueue_iframe_assets() {
     $widget_source = (string) get_post_field('post_content',$page_id,'raw');
     if (isset($_GET['ai_site_edit_mode']) || preg_match('~ais-el-(tabs|accordion)|data-ais-global|ais-part:|<!-- wp:block|\[ais_~', $widget_source)) wp_enqueue_script( 'ai-site-widgets', AI_SITE_IMPORTER_URL . 'assets/js/widgets.js', array(), AI_SITE_IMPORTER_VERSION, true );
 
-    if ( isset( $_GET['ai_site_edit_mode'] ) && $_GET['ai_site_edit_mode'] === '1' && current_user_can( 'manage_options' ) ) {
+    if ( AI_Site_Importer_Access::content_canvas() ) {
+        wp_enqueue_script( 'smwp-words-frame', AI_SITE_IMPORTER_URL . 'assets/js/words-frame.js', array(), AI_SITE_IMPORTER_VERSION, true );
+    } elseif ( AI_Site_Importer_Access::canvas() ) {
         wp_enqueue_style( 'ai-site-editor-iframe-css', AI_SITE_IMPORTER_URL . 'assets/css/editor-iframe.css', array(), AI_SITE_IMPORTER_VERSION );
         wp_enqueue_script( 'ai-site-editor-iframe-elements-registry', AI_SITE_IMPORTER_URL . 'assets/js/editor-elements-registry.js', array(), AI_SITE_IMPORTER_VERSION, true );
+        wp_add_inline_script( 'ai-site-editor-iframe-elements-registry', 'window.smwpKit=' . wp_json_encode( AI_Site_Importer_Sections::added_rules() + array( 'shop' => AI_Site_Importer_Shop::on() ? AI_Site_Importer_Shop::editor_data() : null ) ) . ';', 'before' );
+        wp_enqueue_script( 'ai-site-editor-iframe-live', AI_SITE_IMPORTER_URL . 'assets/js/editor-iframe-live.js', array( 'ai-site-editor-iframe-screens' ), AI_SITE_IMPORTER_VERSION, true );
         wp_enqueue_script( 'ai-site-editor-iframe-js', AI_SITE_IMPORTER_URL . 'assets/js/editor-iframe.js', array( 'ai-site-editor-iframe-elements-registry' ), AI_SITE_IMPORTER_VERSION, true );
         wp_enqueue_script( 'ai-site-editor-iframe-screens', AI_SITE_IMPORTER_URL . 'assets/js/editor-iframe-screens.js', array( 'ai-site-editor-iframe-section' ), AI_SITE_IMPORTER_VERSION, true );
         wp_enqueue_script( 'ai-site-editor-iframe-section', AI_SITE_IMPORTER_URL . 'assets/js/editor-iframe-section.js', array( 'ai-site-editor-iframe-js' ), AI_SITE_IMPORTER_VERSION, true );
@@ -1728,7 +1777,7 @@ function ai_site_importer_init_front_end_features() {
         // needs cleaning back into something the parser will match.
         add_filter( 'the_content', array( 'AI_Site_Importer_Shortcodes', 'normalise_elements' ), 10 );
 
-        $editing = isset( $_GET['ai_site_edit_mode'] ) && '1' === $_GET['ai_site_edit_mode'] && current_user_can( 'manage_options' );
+        $editing = AI_Site_Importer_Access::canvas();
         if ( $editing ) {
             // A rendered contact form cannot be edited, and the shortcode the
             // user came to change would be nowhere on screen. Show the text.
@@ -1755,6 +1804,13 @@ function ai_site_importer_init_front_end_features() {
         AI_Site_Importer_Performance::register();
     }
     // v12.0.0: shared classes print on every page that shows them.
+    AI_Site_Importer_Access::register();
+    AI_Site_Importer_Live::register();
+    AI_Site_Importer_Site_Style::register();
+    AI_Site_Importer_Texts::register();
+    if ( AI_Site_Importer_Shop::on() ) {
+        AI_Site_Importer_Shop::register();
+    }
     AI_Site_Importer_Interact::register();
     AI_Site_Importer_Design::register();
     AI_Site_Importer_Screens::register();

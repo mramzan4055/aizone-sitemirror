@@ -71,14 +71,14 @@ JS;
         if ( ! $page_id ) {
             return;
         }
-        if ( isset( $_GET['ai_site_edit_mode'] ) && current_user_can( 'manage_options' ) ) {
+        if ( AI_Site_Importer_Access::canvas() ) {
             // Whatever the design or its scripts do, the canvas must scroll and
             // a loading screen must not cover what is being edited.
             echo '<style id="smwp-edit-scroll">html{overflow-y:auto!important}body{overflow:visible!important}'
                 . 'body :is(#preloader,#loader,.preloader,.page-preloader,.site-preloader,.page-loader,.site-loader,.loading-screen,.loader-wrapper,.splash-screen){display:none!important}</style>' . "\n";
             echo '<script id="smwp-edit-scroll-js">window.smwpEditing=1;["wheel","mousewheel","touchmove"].forEach(function(t){window.addEventListener(t,function(e){e.stopImmediatePropagation()},{capture:true,passive:true})});</script>' . "\n";
         }
-        if ( isset( $_GET['ai_site_edit_mode'] ) && current_user_can( 'manage_options' ) ) {
+        if ( AI_Site_Importer_Access::canvas() ) {
             echo '<script id="smwp-built-js">' . self::BUILT_JS . "</script>\n";
         }
         if ( isset( $_GET['ais_safe'], $_GET['ai_site_edit_mode'] ) ) {

@@ -27,7 +27,46 @@ class AI_Site_Importer_Sections {
         $fx     = class_exists( 'AI_Site_Importer_Sections_Effects' ) ? AI_Site_Importer_Sections_Effects::all() : array();
         $ix     = class_exists( 'AI_Site_Importer_Sections_Interact' ) ? AI_Site_Importer_Sections_Interact::all() : array();
         $tl     = class_exists( 'AI_Site_Importer_Sections_Tools' ) ? AI_Site_Importer_Sections_Tools::all() : array();
-        return array_merge( $extra, $motion, $fx, $ix, $tl, self::core_all() );
+        return array_merge( $extra, $motion, $fx, $ix, $tl, self::core_all(), array_map( static fn( $s ) => array( 'name' => $s['name'], 'category' => $s['group'], 'description' => $s['description'] ), self::added() ) );
+    }
+
+    private static $added = null;
+
+    /** Sections of WooCommerce, other plugins and themes. A broken entry is left out, not shown broken. */
+    public static function added() {
+        if ( null === self::$added ) {
+            self::$added = array();
+            /**
+             * Register your own sections. id => array( name, group, description, html, css, items, slots ).
+             * See DEVELOPERS.md.
+             */
+            foreach ( (array) apply_filters( 'smwp_sections', array() ) as $id => $s ) {
+                if ( is_array( $s ) && preg_match( '/^[a-z0-9][a-z0-9-]{1,40}$/', (string) $id ) && ! empty( $s['name'] ) && ! empty( $s['html'] ) ) {
+                    $s += array( 'group' => __( 'More', 'ai-site-importer' ), 'description' => '', 'css' => '' );
+                    if ( false === strpos( $s['html'], 'data-ais-section="' . $id . '"' ) ) {
+                        $s['html'] = preg_replace( '~<([a-z][a-z0-9-]*)~i', '<$1 data-ais-section="' . $id . '"', $s['html'], 1 );
+                    }
+                    self::$added[ $id ] = $s;
+                }
+            }
+        }
+        return self::$added;
+    }
+
+    /** Items and picture places of added sections, for the canvas. */
+    public static function added_rules() {
+        $out = array( 'items' => array(), 'slots' => array() );
+        foreach ( self::added() as $id => $s ) {
+            if ( isset( $s['items'][0], $s['items'][1] ) ) {
+                $out['items'][ $id ] = array( (string) $s['items'][0], (string) $s['items'][1], (object) ( $s['items'][2] ?? array() ) );
+            }
+            foreach ( isset( $s['slots'] ) && is_array( $s['slots'] ) ? $s['slots'] : array() as $slot ) {
+                if ( isset( $slot['sel'] ) && in_array( $slot['kind'] ?? '', array( 'face', 'logo', 'icon', 'fill' ), true ) ) {
+                    $out['slots'][] = array( 'kind' => $slot['kind'], 'label' => (string) ( $slot['label'] ?? 'Picture' ), 'sel' => (string) $slot['sel'] );
+                }
+            }
+        }
+        return $out;
     }
 
     public static function get( $id ) {
@@ -46,6 +85,9 @@ class AI_Site_Importer_Sections {
         }
         if ( ! $section ) {
             $section = self::core_get( $id );
+        }
+        if ( ! $section && isset( self::added()[ $id ] ) ) {
+            $section = array( 'category' => self::added()[ $id ]['group'] ) + self::added()[ $id ];
         }
         if ( ! $section ) {
             return null;
@@ -345,7 +387,10 @@ class AI_Site_Importer_Sections {
      * Ordered; every section lands in exactly one group.
      */
     public static function groups() {
-        return array( 'Headers and menus', 'Heroes', 'Features and services', 'About and story', 'Pricing and offers', 'Reviews and trust', 'Galleries and media', 'Team, FAQ and tabs', 'Contact, forms and CTA', 'Blog', 'Footers', 'Dividers and extras', 'Wireframes' );
+        $groups = array( 'Headers and menus', 'Heroes', 'Features and services', 'About and story', 'Pricing and offers', 'Reviews and trust', 'Galleries and media', 'Team, FAQ and tabs', 'Contact, forms and CTA', 'Blog', 'Footers', 'Dividers and extras', 'Wireframes' );
+        // New groups go before the last two, which are for finishing touches.
+        array_splice( $groups, -2, 0, array_values( array_unique( array_diff( array_column( self::added(), 'group' ), $groups ) ) ) );
+        return $groups;
     }
 
     private static function group_map() {

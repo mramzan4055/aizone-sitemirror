@@ -202,13 +202,13 @@ jQuery(function ($) {
         if (type.terms.length) {
             select('Category / tag', s.term, [['', 'All']].concat(type.terms.map(t => [t.value, t.label])), v => change('term', v)).appendTo($loop);
         }
-        select('Order', s.order, [['date', 'Newest first'], ['oldest', 'Oldest first'], ['title', 'Title A–Z'], ['menu', 'Menu order'], ['random', 'Random']], v => change('order', v)).appendTo($loop);
+        select('Order', s.order, [['date', 'Newest first'], ['oldest', 'Oldest first'], ['title', 'Title A–Z'], ['menu', 'Menu order'], ['random', 'Random']].concat(s.post === 'product' ? [['popular', 'Best selling first'], ['cheap', 'Lowest price first'], ['dear', 'Highest price first']] : []), v => change('order', v)).appendTo($loop);
         select('Items', s.count, [1, 2, 3, 4, 6, 8, 9, 12, 16, 24, 48].map(n => [n, n]), v => change('count', v)).appendTo($loop);
         select('Columns (desktop)', s.cols, [1, 2, 3, 4, 5, 6].map(n => [n, n]), v => change('cols', v)).appendTo($loop);
 
         const shown = s.show.split(',').filter(Boolean);
         const parts = [['image', 'Image'], ['title', 'Title'], ['date', 'Date'], ['excerpt', 'Excerpt'], ['button', 'Button']];
-        if (s.post === 'product') parts.splice(3, 0, ['price', 'Price']);
+        if (s.post === 'product') parts.splice(3, 0, ['price', 'Price'], ['cart', 'Add to cart'], ['sale', 'Sale badge']);
         const $checks = $('<div class="smwp-checks">').appendTo($loop);
         parts.forEach(([key, label]) => {
             const $box = $('<input type="checkbox">').val(key).prop('checked', shown.includes(key));

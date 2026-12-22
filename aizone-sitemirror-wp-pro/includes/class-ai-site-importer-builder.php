@@ -83,8 +83,8 @@ class AI_Site_Importer_Builder {
         return sprintf( '#%02x%02x%02x', $c[0], $c[1], $c[2] );
     }
 
-    public static function design_css() {
-        $d      = self::design();
+    public static function design_css( $d = null ) {
+        $d      = $d ?: self::design();
         $accent = strtolower( $d['accent'] );
         $ink    = strtolower( $d['ink'] );
         if ( '#ea580c' === $accent ) {
@@ -459,6 +459,10 @@ class AI_Site_Importer_Builder {
         $kind    = (string) ( $profile['kind'] ?? 'general' );
         $copy    = self::copy( (string) ( $profile['offer'] ?? '' ), (string) ( $profile['city'] ?? '' ), $kind );
         $layouts = self::layouts();
+        // A single ready section, such as the product page.
+        if ( ! isset( $layouts[ $layout ] ) && isset( AI_Site_Importer_Sections::added()[ $layout ] ) ) {
+            $layouts[ $layout ] = array( $title, '', array( $layout ), '' );
+        }
         if ( ! isset( $layouts[ $layout ] ) ) {
             $layout = 'blank';
         }

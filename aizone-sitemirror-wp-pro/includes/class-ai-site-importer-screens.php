@@ -64,7 +64,7 @@ class AI_Site_Importer_Screens {
 
     public static function ajax_save() {
         check_ajax_referer( 'ai_site_editor_save', 'nonce' );
-        if ( ! current_user_can( 'manage_options' ) ) {
+        if ( ! AI_Site_Importer_Access::full() ) {
             wp_send_json_error( array( 'message' => __( 'Only an administrator can change the screen sizes.', 'ai-site-importer' ) ), 403 );
         }
         $new = self::clean( array(

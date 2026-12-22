@@ -372,7 +372,7 @@ class AI_Site_Importer_Admin {
             'ai-site-importer',
             __( 'Edit Pages', 'ai-site-importer' ),
             __( 'Edit Pages', 'ai-site-importer' ),
-            'manage_options',
+            AI_Site_Importer_Access::any() ? 'read' : 'manage_options',
             'ai-site-editor',
             array( $this, 'render_editor_page' )
         );
@@ -3331,11 +3331,20 @@ class AI_Site_Importer_Admin {
         return get_post_meta( $post_id, '_ai_site_importer_page', true ) ? $post_id : 0;
     }
 
+    /** What WooCommerce and other plugins add to the Add panel and the canvas. */
+    public static function kit_data() {
+        return AI_Site_Importer_Sections::added_rules() + array( 'shop' => AI_Site_Importer_Shop::on() ? AI_Site_Importer_Shop::editor_data() : null );
+    }
+
     public function enqueue_editor_assets( $hook ) {
         // The editor shell locks the window (no scrolling, no admin menu), so its
         // assets load only when a page is really being edited. The page picker
         // and the "cannot edit this page" screen are ordinary admin screens.
         if ( isset( $_GET['page'] ) && $_GET['page'] === 'ai-site-editor' && self::editor_target_id() ) {
+            if ( AI_Site_Importer_Access::content_only() ) {
+                AI_Site_Importer_Access::enqueue_words( self::editor_target_id() );
+                return;
+            }
             wp_enqueue_media();
             wp_enqueue_style( 'ai-site-editor-css', AI_SITE_IMPORTER_URL . 'assets/css/editor.css', array(), AI_SITE_IMPORTER_VERSION );
             wp_enqueue_style( 'ai-site-editor-sections-css', AI_SITE_IMPORTER_URL . 'assets/css/editor-sections.css', array(), AI_SITE_IMPORTER_VERSION );
@@ -3378,8 +3387,15 @@ class AI_Site_Importer_Admin {
                     ),
                 )
             );
+            foreach ( array( 'live', 'site-style' ) as $file ) {
+                wp_enqueue_script( 'ai-site-editor-' . $file, AI_SITE_IMPORTER_URL . 'assets/js/editor-' . $file . '.js', array( 'jquery', 'ai-site-editor-screens-panel' ), AI_SITE_IMPORTER_VERSION, true );
+            }
+            wp_add_inline_script( 'ai-site-editor-elements-registry', 'window.smwpKit=' . wp_json_encode( self::kit_data() ) . ';', 'before' );
             wp_localize_script( 'ai-site-editor-js', 'aiSiteEditorData', array(
-                'fields' => smwp_text_fields(absint($_GET['post_id'] ?? 0)),
+                'conditions' => AI_Site_Importer_Live::editor_conditions(),
+                'site_style' => AI_Site_Importer_Site_Style::editor_data(),
+                'words_url'  => admin_url( 'admin.php?page=ai-site-editor&ais_words=1&post_id=' . absint( $_GET['post_id'] ?? 0 ) ),
+                'fields' => AI_Site_Importer_Live::choices(absint($_GET["post_id"] ?? 0)),
                 'today' => wp_date('Y-m-d'),
                 'screens' => AI_Site_Importer_Screens::get(),
                 'tools' => ['Form entries'=>admin_url('admin.php?page=ai-site-form-entries'),'Popups'=>admin_url('admin.php?page=ai-site-popups'),'Theme templates'=>admin_url('admin.php?page=ai-site-templates'),'Menus'=>admin_url('admin.php?page=ai-site-menus')],
@@ -3463,7 +3479,7 @@ class AI_Site_Importer_Admin {
      */
     public function ajax_get_section() {
         check_ajax_referer( 'ai_site_importer_admin', 'nonce' );
-        if ( ! current_user_can( 'edit_pages' ) ) {
+        if ( ! AI_Site_Importer_Access::full() ) {
             wp_send_json_error( array( 'message' => __( 'Not allowed.', 'ai-site-importer' ) ), 403 );
         }
         $id = isset( $_POST['section_id'] ) ? sanitize_key( wp_unslash( $_POST['section_id'] ) ) : '';
@@ -3496,7 +3512,7 @@ class AI_Site_Importer_Admin {
      */
     public function ajax_section_preview() {
         check_ajax_referer( 'ai_site_importer_admin', 'nonce' );
-        if ( ! current_user_can( 'edit_pages' ) ) {
+        if ( ! AI_Site_Importer_Access::full() ) {
             wp_send_json_error( array( 'message' => __( 'Not allowed.', 'ai-site-importer' ) ), 403 );
         }
         $id = isset( $_POST['section_id'] ) ? sanitize_key( wp_unslash( $_POST['section_id'] ) ) : '';
@@ -3512,7 +3528,7 @@ class AI_Site_Importer_Admin {
 
     public function ajax_save_page() {
         check_ajax_referer( 'ai_site_editor_save', 'nonce' );
-        if ( ! current_user_can( 'manage_options' ) ) {
+        if ( ! AI_Site_Importer_Access::full() ) {
             wp_send_json_error( array( 'message' => __( 'Forbidden.', 'ai-site-importer' ) ) );
         }
         $post_id = isset( $_POST['post_id'] ) ? intval( $_POST['post_id'] ) : 0;
@@ -3528,6 +3544,9 @@ class AI_Site_Importer_Admin {
         }
         if ( ! $post_id || ! in_array( get_post_type( $post_id ), array( 'page', 'post' ), true ) ) {
             wp_send_json_error( array( 'message' => __( 'Invalid page ID.', 'ai-site-importer' ) ) );
+        }
+        if ( ! AI_Site_Importer_Access::full( $post_id ) ) {
+            wp_send_json_error( array( 'message' => __( 'You cannot edit this page.', 'ai-site-importer' ) ), 403 );
         }
         // v15.6.0: never replace somebody else's work without asking.
         AI_Site_Importer_Drafts::guard( $post_id );
@@ -4718,7 +4737,7 @@ class AI_Site_Importer_Admin {
 
     public function ajax_save_design() {
         check_ajax_referer( 'ai_site_editor_save', 'nonce' );
-        if ( ! current_user_can( 'edit_posts' ) ) {
+        if ( ! AI_Site_Importer_Access::full() ) {
             wp_send_json_error( array( 'message' => __( 'Forbidden.', 'ai-site-importer' ) ) );
         }
         $name = isset( $_POST['name'] ) ? sanitize_text_field( wp_unslash( $_POST['name'] ) ) : '';
@@ -4761,7 +4780,7 @@ class AI_Site_Importer_Admin {
 
     public function ajax_get_designs() {
         check_ajax_referer( 'ai_site_editor_save', 'nonce' );
-        if ( ! current_user_can( 'edit_posts' ) ) {
+        if ( ! AI_Site_Importer_Access::full() ) {
             wp_send_json_error( array( 'message' => __( 'Forbidden.', 'ai-site-importer' ) ) );
         }
         $designs = $this->ais_get_designs();
@@ -4778,7 +4797,7 @@ class AI_Site_Importer_Admin {
 
     public function ajax_delete_design() {
         check_ajax_referer( 'ai_site_editor_save', 'nonce' );
-        if ( ! current_user_can( 'edit_posts' ) ) {
+        if ( ! AI_Site_Importer_Access::full() ) {
             wp_send_json_error( array( 'message' => __( 'Forbidden.', 'ai-site-importer' ) ) );
         }
         $id = isset( $_POST['id'] ) ? sanitize_text_field( wp_unslash( $_POST['id'] ) ) : '';
@@ -4811,7 +4830,7 @@ class AI_Site_Importer_Admin {
 
     public function ajax_save_global_styles() {
         check_ajax_referer( 'ai_site_editor_save', 'nonce' );
-        if ( ! current_user_can( 'manage_options' ) ) {
+        if ( ! AI_Site_Importer_Access::full() ) {
             wp_send_json_error( array( 'message' => __( 'Forbidden.', 'ai-site-importer' ) ) );
         }
 
@@ -4859,10 +4878,15 @@ class AI_Site_Importer_Admin {
         }
 
         update_option( 'ai_site_importer_global_styles', $sanitized, false );
+        if ( isset( $_POST['site_style'] ) ) {
+            AI_Site_Importer_Site_Style::save( wp_unslash( $_POST['site_style'] ) );
+        }
 
         wp_send_json_success( array(
             'message' => __( 'Global styles saved.', 'ai-site-importer' ),
             'css'     => ai_site_importer_render_global_styles_css( $sanitized ),
+            'design'  => AI_Site_Importer_Builder::design_css(),
+            'scale'   => AI_Site_Importer_Site_Style::get(),
         ) );
     }
 
@@ -8038,6 +8062,9 @@ class AI_Site_Importer_Admin {
         // last - it is a support tool, not a daily setting.
         $this->screen_open( __( 'The designs WordPress falls back to: 404s, search, your blog, archives and site-wide locks.', 'ai-site-importer' ) );
         $this->render_templates_card( $this->imported_page_list() );
+        if ( AI_Site_Importer_Shop::on() ) {
+            AI_Site_Importer_Shop::card();
+        }
         $this->card_blog();
         $this->card_parts();
         $this->card_template_diagnostics();
@@ -8072,6 +8099,7 @@ class AI_Site_Importer_Admin {
             </div>
         </div>
         <?php
+        AI_Site_Importer_Access::card();
         $this->card_status_overview();
         $this->card_sitemirror_migration_protection();
         $this->card_cache();
@@ -8214,7 +8242,7 @@ class AI_Site_Importer_Admin {
 
 
     public function render_editor_page() {
-        if ( ! current_user_can( 'manage_options' ) ) {
+        if ( ! AI_Site_Importer_Access::any() ) {
             wp_die( __( 'You do not have permission to access this page.', 'ai-site-importer' ) );
         }
         $post_id = isset( $_GET['post_id'] ) ? intval( $_GET['post_id'] ) : 0;
@@ -8240,6 +8268,10 @@ class AI_Site_Importer_Admin {
             'meta_key'       => '_ai_site_importer_page',
             'meta_value'     => '1',
         ) );
+        if ( AI_Site_Importer_Access::content_only() ) {
+            AI_Site_Importer_Access::render_words( $post_id, $editor_pages );
+            return;
+        }
         $edit_url = add_query_arg( 'ai_site_edit_mode', '1', get_permalink( $post_id ) );
         $safe     = isset( $_GET['safe'] ) ? (string) (int) $_GET['safe'] : '';
         // A configured site animates itself; with scripts running, a save would keep

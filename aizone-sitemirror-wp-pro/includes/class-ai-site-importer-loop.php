@@ -8,13 +8,17 @@ defined( 'ABSPATH' ) || exit;
 
 class AI_Site_Importer_Loop {
 
-    const SHOW  = array( 'image', 'title', 'date', 'price', 'excerpt', 'button' );
+    const SHOW  = array( 'image', 'title', 'date', 'price', 'excerpt', 'button', 'sale', 'cart' );
     const ORDER = array(
         'date'   => array( 'date', 'DESC' ),
         'oldest' => array( 'date', 'ASC' ),
         'title'  => array( 'title', 'ASC' ),
         'menu'   => array( 'menu_order', 'ASC' ),
         'random' => array( 'rand', 'DESC' ),
+        // Products only.
+        'popular' => array( 'total_sales', 'DESC' ),
+        'cheap'   => array( '_price', 'ASC' ),
+        'dear'    => array( '_price', 'DESC' ),
     );
     const ATTR  = '(?:\s+[^\s"\'<>/=]+(?:\s*=\s*(?:"[^"]*"|\'[^\']*\'|[^\s"\'>]+))?)*';
 
@@ -39,7 +43,9 @@ class AI_Site_Importer_Loop {
             }
         }
         $term = array();
-        if ( preg_match( '/^([a-z0-9_\-]+):([^:,]+)$/i', (string) ( $raw['term'] ?? '' ), $m ) && taxonomy_exists( $m[1] ) && is_taxonomy_viewable( $m[1] ) ) {
+        if ( in_array( $raw['term'] ?? '', array( 'only:sale', 'only:featured' ), true ) && 'product' === $type ) {
+            $term = explode( ':', $raw['term'] );
+        } elseif ( preg_match( '/^([a-z0-9_\-]+):([^:,]+)$/i', (string) ( $raw['term'] ?? '' ), $m ) && taxonomy_exists( $m[1] ) && is_taxonomy_viewable( $m[1] ) ) {
             $term = array( $m[1], sanitize_title( $m[2] ) );
         }
         return array(
@@ -66,8 +72,18 @@ class AI_Site_Importer_Loop {
             'ignore_sticky_posts' => true,
             'no_found_rows'       => true,
         );
+        if ( in_array( $s['order'], array( 'popular', 'cheap', 'dear' ), true ) ) {
+            $query['orderby']  = 'product' === $s['post'] ? 'meta_value_num' : 'date';
+            $query['meta_key'] = 'product' === $s['post'] ? self::ORDER[ $s['order'] ][0] : '';
+        }
         $tax = array();
-        if ( $s['term'] ) {
+        if ( $s['term'] && 'only' === $s['term'][0] ) {
+            if ( 'featured' === $s['term'][1] ) {
+                $tax[] = array( 'taxonomy' => 'product_visibility', 'field' => 'name', 'terms' => 'featured' );
+            } else {
+                $query['post__in'] = function_exists( 'wc_get_product_ids_on_sale' ) ? array_merge( array( 0 ), wc_get_product_ids_on_sale() ) : array( 0 );
+            }
+        } elseif ( $s['term'] ) {
             $tax[] = array( 'taxonomy' => $s['term'][0], 'field' => 'slug', 'terms' => $s['term'][1] );
         }
         if ( 'product' === $s['post'] && taxonomy_exists( 'product_visibility' ) ) {
@@ -94,21 +110,31 @@ class AI_Site_Importer_Loop {
         return $out;
     }
 
-    private static function card( WP_Post $p, array $s ) {
+    public static function card( WP_Post $p, array $s ) {
         $url   = esc_url( get_permalink( $p ) );
         $title = get_the_title( $p );
         $media = '';
         $body  = '';
+        $cart  = '';
+        $item  = 'product' === $p->post_type && function_exists( 'wc_get_product' ) ? wc_get_product( $p->ID ) : null;
         foreach ( $s['show'] as $part ) {
+            if ( 'sale' === $part ) {
+                $media .= $item && $item->is_on_sale() ? '<span class="smx-sale">' . esc_html__( 'Sale', 'ai-site-importer' ) . '</span>' : '';
+                continue;
+            }
+            if ( 'cart' === $part ) {
+                $cart = $item ? self::cart_button( $item ) : '';
+                continue;
+            }
             if ( 'image' === $part && has_post_thumbnail( $p ) ) {
-                $media = '<a class="smx-media" href="' . $url . '" tabindex="-1" aria-hidden="true">'
+                $media .= '<a class="smx-media" href="' . $url . '" tabindex="-1" aria-hidden="true">'
                     . get_the_post_thumbnail( $p, 'medium_large', array( 'loading' => 'lazy', 'decoding' => 'async' ) ) . '</a>';
             } elseif ( 'title' === $part ) {
                 $body .= '<h3><a href="' . $url . '">' . esc_html( $title ) . '</a></h3>';
             } elseif ( 'date' === $part ) {
                 $body .= '<time datetime="' . esc_attr( get_the_date( 'c', $p ) ) . '">' . esc_html( get_the_date( '', $p ) ) . '</time>';
-            } elseif ( 'price' === $part && function_exists( 'wc_get_product' ) && ( $product = wc_get_product( $p->ID ) ) ) {
-                $body .= '<div class="smx-price">' . wp_kses_post( $product->get_price_html() ) . '</div>';
+            } elseif ( 'price' === $part && $item ) {
+                $body .= '<div class="smx-price">' . wp_kses_post( $item->get_price_html() ) . '</div>';
             } elseif ( 'excerpt' === $part ) {
                 // Built by hand: get_the_excerpt() would run the_content again.
                 $text = '' !== $p->post_excerpt ? $p->post_excerpt : excerpt_remove_blocks( strip_shortcodes( $p->post_content ) );
@@ -129,7 +155,20 @@ class AI_Site_Importer_Loop {
         if ( in_array( 'button', $s['show'], true ) && '' !== $s['button'] ) {
             $body .= '<a class="smx-more" href="' . $url . '" aria-label="' . esc_attr( $s['button'] . ': ' . $title ) . '">' . esc_html( $s['button'] ) . '</a>';
         }
+        /** Add something of your own to each card, or change it. */
+        $body = (string) apply_filters( 'smwp_loop_card', $body . $cart, $p, $s );
         return '<article>' . $media . '<div class="smx-body">' . $body . '</div></article>';
+    }
+
+    /** WooCommerce's own button: "Add to cart", "Choose options" or "Read more", whichever is right. */
+    private static function cart_button( $item ) {
+        $keep               = $GLOBALS['product'] ?? null;
+        $GLOBALS['product'] = $item;
+        ob_start();
+        woocommerce_template_loop_add_to_cart();
+        $html               = trim( (string) ob_get_clean() );
+        $GLOBALS['product'] = $keep;
+        return '' === $html ? '' : '<div class="smx-cart">' . $html . '</div>';
     }
 
     /** Fill every Loop Grid section in a page body. */
@@ -169,6 +208,9 @@ class AI_Site_Importer_Loop {
                     $terms[] = array( 'value' => $tax->name . ':' . $term->slug, 'label' => $tax->labels->singular_name . ': ' . html_entity_decode( $term->name ) );
                 }
             }
+            if ( 'product' === $type->name && AI_Site_Importer_Shop::on() ) {
+                array_unshift( $terms, array( 'value' => 'only:sale', 'label' => __( 'Only products on sale', 'ai-site-importer' ) ), array( 'value' => 'only:featured', 'label' => __( 'Only featured products', 'ai-site-importer' ) ) );
+            }
             $types[] = array( 'name' => $type->name, 'label' => $type->labels->name, 'terms' => $terms );
         }
         return $types;
@@ -176,7 +218,10 @@ class AI_Site_Importer_Loop {
 
     public static function ajax_preview() {
         check_ajax_referer( 'ai_site_editor_save', 'nonce' );
-        if ( ! current_user_can( 'manage_options' ) ) {
+        if ( AI_Site_Importer_Shop::on() ) {
+            WC()->frontend_includes();
+        }
+        if ( ! AI_Site_Importer_Access::full() ) {
             wp_send_json_error( array( 'message' => 'Not allowed.' ), 403 );
         }
         $raw = isset( $_POST['settings'] ) ? json_decode( wp_unslash( $_POST['settings'] ), true ) : array();

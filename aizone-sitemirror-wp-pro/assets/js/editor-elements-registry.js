@@ -71,6 +71,7 @@
         { id: 'advanced', label: 'Advanced' }
     ];
 
+    ICONS.shopCart = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l1.2 13H4.8L6 7Z"></path><path d="M9 10V6a3 3 0 0 1 6 0v4"></path></svg>';
     ICONS.shortcode = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H6a2 2 0 0 0-2 2v4a2 2 0 0 1-2 2 2 2 0 0 1 2 2v4a2 2 0 0 0 2 2h2"></path><path d="M16 3h2a2 2 0 0 1 2 2v4a2 2 0 0 0 2 2 2 2 0 0 0-2 2v4a2 2 0 0 1-2 2h-2"></path></svg>';
 
     // ------------------------------------------------------------------
@@ -490,8 +491,18 @@
         html:()=>'<section data-smx="'+key+'"'+attrs+'>'+html+'</section>'
     }));
 
+    // v15.9.0: shop parts, only when the server says WooCommerce is active.
+    const shop=root.smwpKit&&root.smwpKit.shop;
+    if(shop){
+        AIS_ELEMENT_CATEGORIES.push({id:'shop',label:'Shop'});
+        shop.parts.forEach(([key,label])=>AIS_ELEMENT_REGISTRY.push({
+            type:'shop-'+key,label:label,category:'shop',icon:key==='cart'?ICONS.shopCart:key==='pictures'?ICONS.image:key==='products'||key==='related'?ICONS.column:key==='title'||key==='archive-title'?ICONS.heading:ICONS.pricing||ICONS.rect,allowedParents:null,
+            html:()=>'<div data-smx="shop" data-part="'+key+'"><div class="smx-shop"><p class="smx-placeholder">'+label+'</p></div></div>'
+        }));
+    }
+
     // Everyday building blocks first; specialised widgets after them.
-    const groupOrder=['basic','layout','media','content','forms','studio','patterns','advanced'];
+    const groupOrder=['basic','layout','media','content','forms','shop','studio','patterns','advanced'];
     AIS_ELEMENT_CATEGORIES.sort((a,b)=>groupOrder.indexOf(a.id)-groupOrder.indexOf(b.id));
 
     root.AIS_ELEMENT_CATEGORIES = AIS_ELEMENT_CATEGORIES;

@@ -3528,7 +3528,7 @@ jQuery(document).ready(function($) {
     $('#tab-elements .tab-hint').replaceWith('<h2 class="sm-title">Elements</h2>');
     $('#add-elements-search').attr({'placeholder':'Find a widget or section','aria-label':'Search elements'});
     const $cats=$('<div id="sm-filter"></div>').insertBefore('#add-elements-panel');
-    [['all','All'],['basic','Basic'],['layout','Layout'],['media','Media'],['content','Content'],['forms','Forms'],['studio','Studio'],['patterns','Quick blocks'],['advanced','Advanced']].forEach(([cat,label])=>{
+    [['all','All'],['basic','Basic'],['layout','Layout'],['media','Media'],['content','Content'],['forms','Forms'],['studio','Studio'],['patterns','Quick blocks'],['advanced','Advanced']].concat(window.smwpKit&&window.smwpKit.shop?[['shop','Shop']]:[]).forEach(([cat,label])=>{
         $('<button type="button">').attr('data-cat',cat).text(label).toggleClass('on',cat==='all').appendTo($cats);
     });
     function refreshGroups(){
@@ -3543,7 +3543,7 @@ jQuery(document).ready(function($) {
     $('#styles-no-selection').html('<h2 class="sm-title">Edit the page</h2><p>Select text, an image or a section on the canvas. You can also pick it from Layers.</p><button class="sm-mini" id="sm-find-layer">Open layers</button>');
     $('#sm-find-layer').on('click',()=>toggleNavigatorPanel(true));
     const $quick=$('<div id="sm-quick"><button data-do="copy">Copy style</button><button data-do="paste" disabled>Paste</button><button data-do="design">Save as template</button></div>').insertBefore('#styles-editor-form .sub-tabs');
-    const $field=$('<div id="sm-live"><label for="sm-field">Dynamic text</label><select id="sm-field"><option value="">Manual text</option><option value="title">Page title</option><option value="site">Site name</option><option value="tagline">Tagline</option><option value="date">Publish date</option><option value="modified">Last updated</option><option value="year">Current year</option></select></div>').insertBefore('#content-text-row');
+    const $field=$('<div id="sm-live"><label for="sm-field">Dynamic text</label><select id="sm-field"></select></div>').insertBefore('#content-text-row');
     const $effects=$('<div id="sm-effects"><label for="sm-motion">Hover effect</label><select id="sm-motion"><option value="">None</option><option value="lift">Lift</option><option value="grow">Grow</option><option value="shadow">Shadow</option></select><fieldset><legend>Hide on live site</legend></fieldset></div>').prependTo('#subtab-style');
     ['desktop','tablet','mobile'].forEach(key=>$effects.find('fieldset').append('<label><input type="checkbox" value="'+key+'">'+key+'</label>'));
     const $hide=$effects.find('fieldset').attr('id','sm-hide');
@@ -3661,9 +3661,8 @@ jQuery(document).ready(function($) {
     }
     $quick.on('click','button',function(){change(this.dataset.do);});
     $('#sm-field').on('change',function(){
-        const value=this.value, text=aiSiteEditorData.fields[value]||'';
-        if(value && !text){notice('Set this value in WordPress first');this.value=selectedElementInfo.studio.field;return;}
-        change('field',value,text);
+        const value=this.value, f=(aiSiteEditorData.fields.text||[]).find(x=>x[0]===value);
+        if(selectedElementInfo)sendToFrame({type:'sm-edit',id:selectedElementInfo.aisId,key:'field',value,text:f?f[3]:'',label:f?f[1]:''});
     });
     $('#sm-motion').on('change',function(){change('hover',this.value);});
     $hide.on('change','input',function(){

@@ -25,7 +25,7 @@ class AI_Site_Importer_Toolbar {
     }
 
     public static function nodes( $bar ) {
-        if ( ! current_user_can( 'manage_options' ) ) {
+        if ( ! AI_Site_Importer_Access::any() ) {
             return;
         }
         $id = self::page_id();
@@ -34,13 +34,16 @@ class AI_Site_Importer_Toolbar {
         }
         $bar->add_node( array(
             'id'    => 'smwp-edit',
-            'title' => '<span class="ab-icon dashicons dashicons-edit-page" style="top:2px"></span><span class="ab-label">Edit with SiteMirror</span>',
+            'title' => '<span class="ab-icon dashicons dashicons-edit-page" style="top:2px"></span><span class="ab-label">' . esc_html__( 'Edit with SiteMirror', 'ai-site-importer' ) . '</span>',
             'href'  => admin_url( 'admin.php?page=ai-site-editor&post_id=' . $id ),
         ) );
+        if ( ! current_user_can( 'manage_options' ) ) {
+            return;
+        }
         foreach ( array(
-            'smwp-chrome'    => array( 'Header & Footer', 'ai-site-chrome' ),
-            'smwp-all-pages' => array( 'All SiteMirror pages', 'ai-site-editor' ),
-            'smwp-menus'     => array( 'Menus', 'ai-site-menus' ),
+            'smwp-chrome'    => array( __( 'Header & Footer', 'ai-site-importer' ), 'ai-site-chrome' ),
+            'smwp-all-pages' => array( __( 'All SiteMirror pages', 'ai-site-importer' ), 'ai-site-editor' ),
+            'smwp-menus'     => array( __( 'Menus', 'ai-site-importer' ), 'ai-site-menus' ),
         ) as $node => $item ) {
             $bar->add_node( array(
                 'parent' => 'smwp-edit',

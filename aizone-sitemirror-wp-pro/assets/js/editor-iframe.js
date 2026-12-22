@@ -1773,7 +1773,9 @@
                 studio: {
                     textOnly: /^(H[1-6]|P|SPAN|STRONG|EM|A|SMALL|BUTTON|LABEL|LI|DIV)$/.test(selectedElement.tagName) && !selectedElement.children.length,
                     until:selectedElement.dataset.smUntil||'',
-                    field:selectedElement.dataset.smField||'', hide:selectedElement.dataset.smHide||'', hover:selectedElement.dataset.smHover||''
+                    field:selectedElement.dataset.smField||'', orElse:selectedElement.dataset.smElse||'', pic:selectedElement.dataset.smPic||'', link:(selectedElement.closest('a')||selectedElement).dataset.smLink||'', cond:selectedElement.dataset.smIf||'',
+                    shared:!!componentHost(selectedElement)&&componentHost(selectedElement)!==selectedElement,
+                    shop:(b=>b?{part:b.dataset.part||'',product:b.dataset.product||'',cols:b.dataset.cols||'',count:b.dataset.count||''}:null)(selectedElement.closest('[data-smx="shop"]')), hide:selectedElement.dataset.smHide||'', hover:selectedElement.dataset.smHover||''
                 },
                 animate: selectedElement.getAttribute('data-ais-animate') || '',
                 sticky: selectedElement.getAttribute('data-ais-sticky') === '1',
@@ -1832,7 +1834,8 @@
         window.parent.postMessage({
             type: 'ai-editor-global-selected',
             globalId: globalHost ? parseInt(globalHost.getAttribute('data-ais-global'), 10) || 0 : 0,
-            globalTitle: globalHost ? (globalHost.getAttribute('data-ais-global-title') || '') : ''
+            globalTitle: globalHost ? (globalHost.getAttribute('data-ais-global-title') || '') : '',
+            variant: globalHost ? (globalHost.getAttribute('data-ais-variant') || '') : ''
         }, window.location.origin);
 
         sendSectionContent();
@@ -1903,6 +1906,9 @@
     }
 
     function enableInlineEditing(element) {
+        if(element && element.closest('[data-smx="shop"]')){
+            window.parent.postMessage({type:'sm-shop-text'},location.origin);return;
+        }
         if(element && (element.closest('[data-sm-field]') || element.querySelector('[data-sm-field]'))){
             window.parent.postMessage({type:'sm-bound'},location.origin);return;
         }
@@ -3097,8 +3103,11 @@
     const COMPONENT_TEXT = /^(H[1-6]|P|LI|A|BUTTON|SPAN|LABEL|BLOCKQUOTE|SMALL|STRONG|EM|FIGCAPTION|TD|TH|DT|DD|DIV)$/;
 
     function emptyLoops(root) {
+        // What WordPress and other plugins print at the end of the page is theirs, not this page's.
+        root.querySelectorAll('[data-smwp-foot]').forEach(n => n.remove());
         const all = Array.from(root.querySelectorAll('section[data-smx="loop"] .smx-loop'));
         all.forEach(box => { box.innerHTML = ''; });
+        root.querySelectorAll('[data-smx="shop"]').forEach(box => { box.innerHTML = '<div class="smx-shop"></div>'; box.removeAttribute('data-smwp-ask'); box.removeAttribute('data-smwp-seen'); });
     }
 
     /** Give every text, link and image of a component a permanent field key. */
@@ -3827,12 +3836,15 @@
                 if(key==='design'){saveSelectedAsDesign();break;}
                 if(key==='field'){
                     if(el.children.length || !/^(H[1-6]|P|SPAN|STRONG|EM|A|SMALL|BUTTON|LABEL|LI|DIV)$/.test(el.tagName) ||
-                       !['','title','site','year','date','modified','tagline'].includes(data.value))break;
+                       !/^([a-z]+(:[A-Za-z0-9_-]{1,64})?)?$/.test(data.value))break;
                     pushHistory();
                     if(data.value){
                         el.dataset.smField=data.value;
-                        el.textContent=String(data.text||'');
-                    }else delete el.dataset.smField;
+                        if(!('smElse' in el.dataset))el.dataset.smElse='';
+                        el.textContent=String(data.text||el.dataset.smElse||'['+(data.label||data.value)+']');
+                    }else{
+                        delete el.dataset.smField;delete el.dataset.smElse;
+                    }
                 }else if(key==='until' && typeof data.value==='string' && (!data.value || /^\d{4}-\d{2}-\d{2}$/.test(data.value))){
                     pushHistory();
                     if(data.value)el.dataset.smUntil=data.value;else delete el.dataset.smUntil;
@@ -5466,6 +5478,8 @@
             type: 'ai-editor-extract-result',
             ok: true,
             uid: uid,
+            globalId: host ? parseInt( host.getAttribute( 'data-ais-global' ), 10 ) || 0 : 0,
+            variant: host ? host.getAttribute( 'data-ais-variant' ) || '' : '',
             html: clean.outerHTML,
             css: css
         }, window.location.origin );
@@ -5489,6 +5503,7 @@
         const ph = document.createElement( 'div' );
         ph.setAttribute( 'data-ais-global', String( data.globalId ) );
         ph.setAttribute( 'data-ais-global-title', data.globalTitle || '' );
+        if ( data.variant ) ph.setAttribute( 'data-ais-variant', data.variant );
         // Show exactly what was stored (wrapper and field keys included).
         ph.innerHTML = data.html || el.innerHTML;
         el.replaceWith( ph );
@@ -5759,6 +5774,10 @@
     };
 
     // Sections where a loose picture has no sensible place.
+    // Sections registered by WooCommerce, other plugins and themes.
+    const addedKit = window.smwpKit || {};
+    Object.keys(addedKit.items || {}).forEach(id => { if (!AIS_ITEMS[id]) AIS_ITEMS[id] = addedKit.items[id]; });
+    (addedKit.slots || []).forEach(s => AIS_SLOTS.push(s));
     const AIS_NO_PICTURE = /^(nav-|footer-|divider-|announcement|floating-|cookie|calm|marquee|tag-cloud|toc-spy|style-kit|hero-scene|hero-slider|hero-full|clip-reveal|before-after|container-scroll|video-|logos|client-grid|avatar-trust)/;
 
     function isSvgEl(el) {
@@ -5822,6 +5841,7 @@
             });
         });
         Array.from(root.querySelectorAll('img')).forEach(img => {
+            if (img.closest('[data-smx="shop"],.smx-loop')) return; // Product pictures live in the product.
             if (used.has(img) || img.closest('.ai-editor-ui')) return;
             const at = items.findIndex(it => it.contains(img));
             pictures.push(pictureRow(img, img.hasAttribute('data-ais-added') ? 'added' : 'img',
@@ -5893,7 +5913,8 @@
         itemRule: itemRule, sectionItems: sectionItems, sectionRootOf: sectionRootOf, componentHost: componentHost, slotKind: slotKind, isIconSvg: isIconSvg,
         copyItem: copyItem, removeItem: removeItem, moveItem: moveItem, settleItems: settleItems, partnersOf: partnersOf,
         fillSlot: fillSlot, addPicture: addPicture, stripEditor: stripEditor, freshIds: freshIds,
-        ensureAisId: ensureAisId, adoptNewMarkup: adoptNewMarkup, appendSectionCss: appendSectionCss
+        ensureAisId: ensureAisId, adoptNewMarkup: adoptNewMarkup, appendSectionCss: appendSectionCss,
+        byId: findByAisId, defaults: rememberComponentDefaults, storeProps: storeComponentProps, setPicture: setPicture
     };
 
     /** Ids inside a copy or a second insert must be new, and everything that points at them follows. */

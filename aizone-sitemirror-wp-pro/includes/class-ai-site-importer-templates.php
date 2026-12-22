@@ -35,6 +35,28 @@ class AI_Site_Importer_Templates {
      * grab an ordinary page, so the archive slot is assigned by hand.
      */
     public static function slots() {
+        $slots = self::core_slots();
+        if ( AI_Site_Importer_Shop::on() ) {
+            $slots['product'] = array(
+                'label'       => __( 'Product page (WooCommerce)', 'ai-site-importer' ),
+                'description' => __( 'The design every product wears. "Shop pages" below makes a ready one for you.', 'ai-site-importer' ),
+                'auto'        => array(),
+                'tokens'      => array(),
+            );
+            $slots['product_archive'] = array(
+                'label'       => __( 'Shop and categories (WooCommerce)', 'ai-site-importer' ),
+                'description' => __( 'The shop page and every product category and tag.', 'ai-site-importer' ),
+                'auto'        => array(),
+                'tokens'      => array(),
+            );
+        }
+        /**
+         * Add routes of your own: key => array( label, description, auto, tokens, "is" => callable that returns true on the route ).
+         */
+        return (array) apply_filters( 'smwp_template_slots', $slots );
+    }
+
+    private static function core_slots() {
         return array(
             '404' => array(
                 'label'       => __( 'Page Not Found (404)', 'ai-site-importer' ),
@@ -110,7 +132,9 @@ class AI_Site_Importer_Templates {
     }
 
     public static function save_settings( $input ) {
-        $sanitized = array();
+        // Designs of a switched-off plugin, such as WooCommerce, wait for it to come back.
+        $stored    = get_option( self::OPTION_KEY, array() );
+        $sanitized = array_filter( array_diff_key( is_array( $stored ) ? $stored : array(), self::defaults() ), 'is_scalar' );
         foreach ( self::defaults() as $key => $default ) {
             if ( 0 === strpos( $key, 'slot_' ) || 'builtin_chrome' === $key ) {
                 $sanitized[ $key ] = isset( $input[ $key ] ) ? absint( $input[ $key ] ) : 0;
@@ -353,7 +377,7 @@ class AI_Site_Importer_Templates {
      * checking maintenance mode means switching it on for real visitors.
      */
     public static function maybe_render_preview() {
-        if ( empty( $_GET['ais_preview_template'] ) || ! current_user_can( 'manage_options' ) ) {
+        if ( empty( $_GET['ais_preview_template'] ) || ! AI_Site_Importer_Access::full() ) {
             return;
         }
 
@@ -485,9 +509,27 @@ class AI_Site_Importer_Templates {
         $slot   = '';
         $status = 200;
 
-        if ( is_404() ) {
+        foreach ( self::slots() as $key => $config ) {
+            if ( isset( $config['is'] ) && is_callable( $config['is'] ) && call_user_func( $config['is'] ) ) {
+                $slot = sanitize_key( $key );
+                break;
+            }
+        }
+
+        if ( $slot ) {
+            // A route of another plugin was recognised.
+            $status = 200;
+        } elseif ( is_404() ) {
             $slot   = '404';
             $status = 404;
+        } elseif ( AI_Site_Importer_Shop::on() && ( is_product() || ( ( is_shop() || is_product_taxonomy() ) && ! ( is_search() && ! self::get_slot_page( 'product_archive' ) ) ) ) ) {
+            // Without a design of yours WooCommerce and the theme show it. The
+            // blog list used to answer here, without prices or a cart button.
+            $slot = is_product() ? 'product' : 'product_archive';
+            if ( ! self::get_slot_page( $slot ) ) {
+                return;
+            }
+            AI_Site_Importer_Shop::prepare();
         } elseif ( is_singular( 'post' ) ) {
             // An imported post renders itself; only a post written in
             // WordPress needs a design borrowed from the template.
@@ -519,8 +561,11 @@ class AI_Site_Importer_Templates {
             // unpublished slot page is never served publicly - fall through
             // to the built-in design below instead of leaking it.
             if ( ai_site_importer_output_page_document( $page_id, array(
-                'status'  => $status,
+                // A product is an ordinary page: only the odd routes send their own status.
+                'status'  => in_array( $slot, array( 'product', 'product_archive' ), true ) ? 0 : $status,
                 'tokens'  => self::tokens_for( $slot ),
+                'about'   => in_array( $slot, array( 'product', 'product_archive', 'single_post' ), true ) ? self::about() : null,
+                'title'   => in_array( $slot, array( 'product', 'product_archive', 'single_post' ), true ) ? wp_get_document_title() : '',
                 'noindex' => in_array( $slot, array( '404', 'search' ), true ),
             ) ) ) {
                 return;
@@ -612,6 +657,28 @@ class AI_Site_Importer_Templates {
         }
 
         return $tokens;
+    }
+
+    /** The product, article or category a design is showing, for search engines and shared links. */
+    private static function about() {
+        $id = is_singular() ? get_queried_object_id() : 0;
+        if ( $id ) {
+            $text = get_post_field( 'post_excerpt', $id ) ?: excerpt_remove_blocks( strip_shortcodes( get_post_field( 'post_content', $id ) ) );
+            return array( 'url' => get_permalink( $id ), 'title' => get_the_title( $id ), 'type' => 'product' === get_post_type( $id ) ? 'product' : 'article', 'image' => (string) get_the_post_thumbnail_url( $id, 'large' ), 'description' => post_password_required( $id ) ? '' : $text );
+        }
+        $term = get_queried_object();
+        $link = $term instanceof WP_Term ? get_term_link( $term ) : ( function_exists( 'wc_get_page_permalink' ) ? wc_get_page_permalink( 'shop' ) : home_url( '/' ) );
+        $page = max( 1, (int) get_query_var( 'paged' ) );
+        return array( 'url' => 1 < $page ? get_pagenum_link( $page, false ) : ( is_string( $link ) ? $link : home_url( '/' ) ), 'title' => AI_Site_Importer_Live::archive_title(), 'type' => 'website', 'image' => '', 'description' => $term instanceof WP_Term ? $term->description : '' );
+    }
+
+    public static function about_tags( array $a ) {
+        $text = wp_html_excerpt( trim( preg_replace( '/\s+/u', ' ', wp_strip_all_tags( $a['description'] ) ) ), 155, '…' );
+        $out  = '<link rel="canonical" href="' . esc_url( $a['url'] ) . '">' . "\n" . ( '' === $text ? '' : '<meta name="description" content="' . esc_attr( $text ) . '">' . "\n" );
+        foreach ( array( 'og:type' => $a['type'], 'og:site_name' => get_bloginfo( 'name' ), 'og:title' => wp_strip_all_tags( $a['title'] ), 'og:description' => $text, 'og:url' => $a['url'], 'og:image' => $a['image'] ) as $name => $value ) {
+            $out .= '' === (string) $value ? '' : '<meta property="' . $name . '" content="' . esc_attr( $value ) . '">' . "\n";
+        }
+        return $out;
     }
 
     private static function requested_path() {

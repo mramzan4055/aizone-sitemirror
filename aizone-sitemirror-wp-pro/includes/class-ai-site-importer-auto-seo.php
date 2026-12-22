@@ -80,7 +80,7 @@ class AI_Site_Importer_Auto_SEO {
         if ( '' === $description ) {
             $description = self::meta_in( $head, 'name', 'description' );
         }
-        if ( '' === $description && $post && preg_match( '#<p\b[^>]*>(.{40,}?)</p>#su', $post->post_content, $m ) ) {
+        if ( '' === $description && $post && preg_match( '#<p\b[^>]*>(.{40,}?)</p>#su', AI_Site_Importer_Live::for_guests( $post->post_content ), $m ) ) {
             $description = wp_html_excerpt( trim( preg_replace( '/\s+/u', ' ', wp_strip_all_tags( $m[1] ) ) ), 155, '…' );
         }
         $image = (string) get_post_meta( $page_id, '_smwp_seo_image', true );
@@ -124,7 +124,7 @@ class AI_Site_Importer_Auto_SEO {
 
     /** Replaces the imported file's frozen tags with ones that are true here and now. */
     public static function head( $head, $page_id, $args ) {
-        if ( ! self::managed( $page_id ) || self::seo_plugin_active() ) {
+        if ( ! empty( $args['about'] ) || ! self::managed( $page_id ) || self::seo_plugin_active() ) {
             return $head;
         }
         remove_action( 'wp_head', 'rel_canonical' );
@@ -243,7 +243,7 @@ class AI_Site_Importer_Auto_SEO {
             $webpage['description'] = $values['description'];
         }
 
-        $content = (string) get_post_field( 'post_content', $page_id );
+        $content = AI_Site_Importer_Live::for_guests( (string) get_post_field( 'post_content', $page_id ) );
         $clean   = static function ( $html ) {
             return trim( preg_replace( '/\s+/u', ' ', html_entity_decode( wp_strip_all_tags( $html ), ENT_QUOTES | ENT_HTML5, 'UTF-8' ) ) );
         };

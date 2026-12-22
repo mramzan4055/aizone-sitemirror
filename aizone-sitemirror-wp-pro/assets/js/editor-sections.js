@@ -85,9 +85,10 @@
         html += '<div id="ais-sec-global-bar" style="display:none;">'
             + '<div class="ais-sec__global-title"></div>'
             + '<div class="ais-sec__global-actions">'
+            + '<label class="ais-sec__version" hidden>Version on this page <select id="ais-global-version" class="style-control style-select"></select></label>'
             + '<button type="button" id="ais-global-detach-btn" class="code-btn">Detach (make local copy)</button>'
             + '</div>'
-            + '<p class="style-hint">This is a linked global section. Text edits inside it are not kept - to update it everywhere, select it and use "Save selected over it" in the Global Sections list. Detach to make this page\'s copy independent.</p>'
+            + '<p class="style-hint">This is a shared section. Words, pictures and links you change stay on this page only; the design is the same everywhere. To change the design, detach it, edit it, then press "Save selected over it" below.</p>'
             + '</div>';
 
         // Globals group.
@@ -114,6 +115,13 @@
             renderSections();
         });
         $('#ais-save-as-global-btn').on('click', saveSelectedAsGlobal);
+        $('#ais-global-version').on('change', function () {
+            var v = this.value;
+            ajax('ais_get_global', { id: selectedGlobalId, variant: v }).done(function (res) {
+                if (res && res.success) sendToFrame({ type: 'smwp-global-version', variant: v, html: res.data.global.html, css: res.data.global.css });
+                else toast('Could not load this version.', false);
+            }).fail(function () { toast('Could not load this version.', false); });
+        });
         $('#ais-global-detach-btn').on('click', function () {
             sendToFrame({ type: 'ai-editor-detach-global' });
         });
@@ -272,12 +280,44 @@
     /* ------------------------------------------------------------------
        Global sections
        ------------------------------------------------------------------ */
+    var globalsMore = {}, selectedVariant = '';
+
+    function showVersions() {
+        var m = globalsMore[selectedGlobalId], list = m && m.versions ? m.versions : {}, ids = Object.keys(list);
+        $('.ais-sec__version').prop('hidden', !ids.length);
+        $('#ais-global-version').html('<option value="">Main version</option>' + ids.map(function (k) { return '<option value="' + esc(k) + '">' + esc(list[k]) + '</option>'; }).join('')).val(selectedVariant);
+    }
+
+    function showUsed(id, title) {
+        ajax('ais_get_global', { id: id, used: 1 }).done(function (res) {
+            if (!res || !res.success) { toast('Could not load the list.', false); return; }
+            var d = document.createElement('dialog');
+            d.className = 'sm-ask';
+            d.innerHTML = '<h2></h2><div class="ais-used"></div><div class="sm-ask__row"><button type="button" class="sm-ask__btn is-primary">Close</button></div>';
+            d.querySelector('h2').textContent = title + ' is used on';
+            var box = d.querySelector('.ais-used');
+            res.data.used.forEach(function (u) {
+                var p = document.createElement('p'), a = document.createElement('a');
+                a.href = u.edit; a.target = '_blank'; a.rel = 'noopener'; a.textContent = u.title;
+                p.append(a, [u.popup ? ' (popup)' : '', u.draft ? ' (not live)' : '', u.version ? ', version: ' + u.version : ''].join(''));
+                box.appendChild(p);
+            });
+            if (!res.data.used.length) box.textContent = 'No page yet. Changes on the page you have open count after you press Save.';
+            d.querySelector('button').onclick = function () { d.close(); };
+            d.addEventListener('close', function () { d.remove(); });
+            document.body.appendChild(d);
+            d.showModal();
+        }).fail(function () { toast('Could not load the list.', false); });
+    }
+
     function loadGlobals() {
         var $list = $('#ais-globals-list');
         ajax('ais_list_globals', {}).done(function (res) {
             if (!res || !res.success) { $list.html('<p class="style-hint">Could not load global sections.</p>'); return; }
             var g = res.data.globals || {};
             var ids = Object.keys(g);
+            globalsMore = res.data.more || {};
+            showVersions();
             if (!ids.length) {
                 $list.html('<p class="style-hint">No global sections yet. Select any section on the page and save it as global above.</p>');
                 return;
@@ -286,9 +326,12 @@
             ids.forEach(function (id) {
                 html += '<div class="ais-sec__card ais-sec__card--global" data-global-id="' + esc(id) + '">'
                     + '<div class="ais-sec__card-name">' + esc(g[id]) + '</div>'
+                    + versionRow(id)
                     + '<div class="ais-sec__card-actions">'
                     + '<button type="button" class="code-btn is-primary ais-global-insert-btn" data-global-id="' + esc(id) + '">Insert</button>'
                     + '<button type="button" class="code-btn ais-global-edit-btn" data-global-id="' + esc(id) + '" data-global-title="' + esc(g[id]) + '">Save selected over it</button>'
+                    + '<button type="button" class="code-btn ais-global-new-btn" data-global-id="' + esc(id) + '" data-global-title="' + esc(g[id]) + '">Save selected as a version</button>'
+                    + '<button type="button" class="code-btn ais-global-used-btn" data-global-id="' + esc(id) + '" data-global-title="' + esc(g[id]) + '">Used on ' + ((globalsMore[id] || {}).used || 0) + '</button>'
                     + '<button type="button" class="code-btn ais-global-delete-btn" data-global-id="' + esc(id) + '">Delete</button>'
                     + '</div></div>';
             });
@@ -305,6 +348,21 @@
                 else toast((res && res.data && res.data.message) || 'Delete failed.', false);
             }); });
         });
+        $list.on('click', '.ais-global-used-btn', function () { showUsed($(this).data('global-id'), $(this).data('global-title')); });
+        $list.on('click', '.ais-global-new-btn', function () {
+            var id = $(this).data('global-id'), title = $(this).data('global-title');
+            askName('Name of the version', 'For example: dark, or short').then(function (name) {
+                if (!name) return;
+                pendingGlobalOverwrite = { id: id, title: title, variant: 'new', name: name };
+                sendToFrame({ type: 'ai-editor-extract-section' });
+            });
+        });
+        $list.on('click', '.ais-version-delete', function () {
+            var id = $(this).data('global-id'), v = $(this).data('variant');
+            smUI.confirm({ title: 'Delete this version?', text: 'Pages that use it show the main version instead.', yes: 'Delete version', danger: true }).then(function (ok) {
+                if (ok) ajax('ais_delete_global', { id: id, variant: v }).done(function () { toast('Version deleted.'); loadGlobals(); });
+            });
+        });
         $list.on('click', '.ais-global-edit-btn', function () {
             var id = $(this).data('global-id');
             pendingGlobalOverwrite = { id: id, title: $(this).data('global-title') };
@@ -313,6 +371,30 @@
     }
 
     var pendingGlobalOverwrite = null;
+
+    function versionRow(id) {
+        var v = (globalsMore[id] || {}).versions || {}, k = Object.keys(v);
+        if (!k.length) return '';
+        return '<div class="ais-sec__card-desc">Versions: ' + k.map(function (x) {
+            return '<span class="ais-ver">' + esc(v[x]) + ' <button type="button" class="ais-version-delete" data-global-id="' + esc(id) + '" data-variant="' + esc(x) + '" aria-label="Delete version ' + esc(v[x]) + '">&times;</button></span>';
+        }).join(' ') + '</div>';
+    }
+
+    function askName(title, hint) {
+        return new Promise(function (resolve) {
+            var d = document.createElement('dialog');
+            d.className = 'sm-ask';
+            d.innerHTML = '<form method="dialog"><h2></h2><p><input type="text" maxlength="60" class="style-control" style="width:100%"></p><div class="sm-ask__row"><button type="button" class="sm-ask__btn">Cancel</button><button value="yes" class="sm-ask__btn is-primary">Save</button></div></form>';
+            d.querySelector('h2').textContent = title;
+            var input = d.querySelector('input');
+            input.placeholder = hint;
+            input.setAttribute('aria-label', title);
+            d.querySelector('[type=button]').onclick = function () { d.close('no'); };
+            d.addEventListener('close', function () { resolve(d.returnValue === 'yes' ? input.value.trim() : ''); d.remove(); });
+            document.body.appendChild(d);
+            d.showModal();
+        });
+    }
 
     function insertGlobal(id) {
         toast('Loading global section...');
@@ -349,24 +431,27 @@
             pendingGlobalTitle = '';
             return;
         }
-        var title, gid;
+        var title, gid, variant = null;
         if (pendingGlobalOverwrite) {
+            // A version is replaced by itself, never by accident by the main one.
+            variant = pendingGlobalOverwrite.variant || (Number(data.globalId) === Number(pendingGlobalOverwrite.id) && data.variant) || null;
             title = pendingGlobalOverwrite.title;
             gid = pendingGlobalOverwrite.id;
         } else {
             title = pendingGlobalTitle;
             gid = 0;
         }
+        var versionName = pendingGlobalOverwrite && pendingGlobalOverwrite.name;
         pendingGlobalOverwrite = null;
         pendingGlobalTitle = '';
         $('#ais-global-title').val('');
 
-        ajax('ais_save_global', { title: title, html: data.html, css: data.css || '', id: gid }).done(function (res) {
+        ajax('ais_save_global', $.extend({ title: versionName || title, html: data.html, css: data.css || '', id: gid }, variant ? { variant: variant } : {})).done(function (res) {
             if (res && res.success) {
-                toast(gid ? 'Global section updated everywhere.' : 'Global section saved.');
+                toast(versionName ? 'Version saved. Choose it on any page where this section is used.' : gid ? 'Global section updated everywhere.' : 'Global section saved.');
                 loadGlobals();
                 // Swap the extracted element for a linked placeholder.
-                sendToFrame({ type: 'ai-editor-replace-with-global', uid: data.uid, html: data.html, globalId: res.data.id, globalTitle: res.data.title });
+                sendToFrame({ type: 'ai-editor-replace-with-global', uid: data.uid, html: data.html, globalId: res.data.id, globalTitle: res.data.title, variant: res.data.variant || '' });
             } else {
                 toast((res && res.data && res.data.message) || 'Could not save the global section.', false);
             }
@@ -509,6 +594,8 @@
         } else if (d.type === 'ai-editor-global-selected') {
             selectedGlobalId = d.globalId || 0;
             selectedGlobalTitle = d.globalTitle || '';
+            selectedVariant = d.variant || '';
+            showVersions();
             var $bar = $('#ais-sec-global-bar');
             if (selectedGlobalId) {
                 $bar.find('.ais-sec__global-title').text('Global: ' + selectedGlobalTitle);

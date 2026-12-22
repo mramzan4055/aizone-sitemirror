@@ -137,7 +137,7 @@ class AI_Site_Importer_Forms {
      */
     public static function enhance_forms( $content ) {
         // Do not persist transient submission fields when the canvas is saved.
-        if (isset($_GET['ai_site_edit_mode']) && $_GET['ai_site_edit_mode']==='1' && current_user_can('manage_options')) return $content;
+        if (AI_Site_Importer_Access::canvas()) return $content;
         if ( false === strpos( $content, 'data-ais-form-id' ) ) {
             return $content;
         }

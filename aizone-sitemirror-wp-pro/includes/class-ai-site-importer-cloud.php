@@ -156,7 +156,7 @@ class AI_Site_Importer_Cloud {
 
     public static function ajax_catalog() {
         check_ajax_referer( 'ai_site_importer_admin', 'nonce' );
-        if ( ! current_user_can( 'edit_pages' ) ) {
+        if ( ! AI_Site_Importer_Access::full() ) {
             wp_send_json_error( array( 'message' => __( 'Not allowed.', 'ai-site-importer' ) ), 403 );
         }
         $force = ! empty( $_POST['refresh'] );
@@ -179,7 +179,7 @@ class AI_Site_Importer_Cloud {
 
     public static function ajax_get_template() {
         check_ajax_referer( 'ai_site_importer_admin', 'nonce' );
-        if ( ! current_user_can( 'edit_pages' ) ) {
+        if ( ! AI_Site_Importer_Access::full() ) {
             wp_send_json_error( array( 'message' => __( 'Not allowed.', 'ai-site-importer' ) ), 403 );
         }
         $id = isset( $_POST['template_id'] ) ? sanitize_key( wp_unslash( $_POST['template_id'] ) ) : '';

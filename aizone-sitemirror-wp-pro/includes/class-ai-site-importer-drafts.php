@@ -31,7 +31,7 @@ class AI_Site_Importer_Drafts {
     private static function page() {
         check_ajax_referer( 'ai_site_editor_save', 'nonce' );
         $post_id = isset( $_POST['post_id'] ) ? absint( $_POST['post_id'] ) : 0;
-        if ( ! current_user_can( 'manage_options' ) || ! $post_id || ! current_user_can( 'edit_post', $post_id )
+        if ( ! AI_Site_Importer_Access::full() || ! $post_id || ! current_user_can( 'edit_post', $post_id )
             || ! in_array( get_post_type( $post_id ), array( 'page', 'post' ), true ) ) {
             wp_send_json_error( array( 'code' => 'forbidden', 'message' => __( 'You cannot edit this page.', 'ai-site-importer' ) ), 403 );
         }
@@ -145,7 +145,7 @@ class AI_Site_Importer_Drafts {
      * nothing, and another website cannot read the answer.
      */
     public static function ajax_session() {
-        if ( ! current_user_can( 'manage_options' ) ) {
+        if ( ! AI_Site_Importer_Access::full() ) {
             wp_send_json_error( array( 'code' => 'forbidden' ), 403 );
         }
         wp_send_json_success( array( 'nonces' => self::nonces() ) );
@@ -314,7 +314,7 @@ class AI_Site_Importer_Drafts {
 
     public static function ajax_guide() {
         check_ajax_referer( 'ai_site_editor_save', 'nonce' );
-        if ( ! current_user_can( 'manage_options' ) ) {
+        if ( ! AI_Site_Importer_Access::full() ) {
             wp_send_json_error( array( 'code' => 'forbidden' ), 403 );
         }
         update_user_meta( get_current_user_id(), 'smwp_guide_seen', 1 );

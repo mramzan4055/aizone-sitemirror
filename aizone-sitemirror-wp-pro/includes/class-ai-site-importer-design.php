@@ -166,7 +166,7 @@ class AI_Site_Importer_Design {
 
     private static function guard() {
         check_ajax_referer( 'ai_site_editor_save', 'nonce' );
-        if ( ! current_user_can( 'manage_options' ) ) {
+        if ( ! AI_Site_Importer_Access::full() ) {
             wp_send_json_error( array( 'message' => 'Not allowed.' ), 403 );
         }
     }
