@@ -67,7 +67,7 @@
 .smx-shop :is(.smx-row,.smx-list) .smx-media img{transition:transform .5s cubic-bezier(.2,.8,.2,1)}
 .smx-shop :is(.smx-row,.smx-list) article:hover .smx-media img{transform:scale(1.06)}
 .smx-shop :is(.smx-row,.smx-list) .smx-body{padding:10px 8px 12px;gap:5px}
-.smx-shop :is(.smx-row,.smx-list) h3{font:550 15px/1.35 var(--ais-font-body,inherit);letter-spacing:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:44px}.smx-shop :is(.smx-row,.smx-list) h3 a{display:block;min-height:44px}
+.smx-shop :is(.smx-row,.smx-list) h3{font:550 15px/1.35 var(--ais-font-body,inherit);letter-spacing:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:44px}.smx-shop .smx-body h3 a{display:block;min-height:44px}
 .smx-shop :is(.smx-row,.smx-list) h3 a:after{content:"";position:absolute;inset:0;z-index:0}
 .smx-shop :is(.smx-row,.smx-list) .smx-price{font-size:17px;font-weight:750;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 7px}
 .smx-shop :is(.smx-row,.smx-list) .smx-price del{order:2;font-size:14px;font-weight:400;opacity:1;color:#5d6a65;margin:0}

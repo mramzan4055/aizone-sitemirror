@@ -1820,7 +1820,7 @@
                     // would flatten them, so the panel warns instead.
                     hasChildren: hasElementChildren,
                     // Several parts and no words of its own: a box, not a text.
-                    isBox: hasElementChildren && !ownsDirectText(selectedElement) && selectedElement.children.length > 1,
+                    isBox: hasElementChildren && !ownsDirectText(selectedElement) && (selectedElement.children.length > 1 || selectedElement.hasAttribute('data-ais-global')),
                     collection: describeCollection(selectedElement),
                     isCustomHtml: selectedElement.getAttribute('data-ais-type') === 'custom-html',
                     innerHtml: selectedElement.getAttribute('data-ais-type') === 'custom-html' ? selectedElement.innerHTML : ''

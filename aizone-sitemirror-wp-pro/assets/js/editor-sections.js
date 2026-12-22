@@ -118,6 +118,7 @@
         $('#ais-global-version').on('change', function () {
             var v = this.value;
             ajax('ais_get_global', { id: selectedGlobalId, variant: v }).done(function (res) {
+                keepTab = !!(res && res.success);
                 if (res && res.success) sendToFrame({ type: 'smwp-global-version', variant: v, html: res.data.global.html, css: res.data.global.css });
                 else toast('Could not load this version.', false);
             }).fail(function () { toast('Could not load this version.', false); });
@@ -280,7 +281,7 @@
     /* ------------------------------------------------------------------
        Global sections
        ------------------------------------------------------------------ */
-    var globalsMore = {}, selectedVariant = '';
+    var globalsMore = {}, selectedVariant = '', keepTab = false;
 
     function showVersions() {
         var m = globalsMore[selectedGlobalId], list = m && m.versions ? m.versions : {}, ids = Object.keys(list);
@@ -596,6 +597,8 @@
             selectedGlobalTitle = d.globalTitle || '';
             selectedVariant = d.variant || '';
             showVersions();
+            // Another version was just chosen here, so this list stays open.
+            if (keepTab) { keepTab = false; setTimeout(function () { $('[data-tab="tab-sections"]').trigger('click'); }, 0); }
             var $bar = $('#ais-sec-global-bar');
             if (selectedGlobalId) {
                 $bar.find('.ais-sec__global-title').text('Global: ' + selectedGlobalTitle);

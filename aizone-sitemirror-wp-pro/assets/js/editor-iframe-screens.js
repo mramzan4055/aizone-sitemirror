@@ -249,6 +249,9 @@
             const r = n.getBoundingClientRect();
             for (let p = n; p && p !== document.body; p = p.parentElement) {
                 const s = css(p);
+                // Words in a row that slides, or shortened with dots on purpose, are not lost.
+                if (/auto|scroll/.test(s.overflowX + s.overflowY) && (p.scrollWidth > p.clientWidth + 1 || p.scrollHeight > p.clientHeight + 1)) break;
+                if (/^\d/.test(s.webkitLineClamp || '') || s.textOverflow === 'ellipsis') break;
                 if (!/hidden|clip/.test(s.overflowX + s.overflowY)) continue;
                 const b = p.getBoundingClientRect();
                 const range = document.createRange(); range.selectNodeContents(n);
