@@ -33,8 +33,12 @@
 .smx-strip a:hover span{transform:translateY(-3px) scale(1.06)}
 .smx-strip a:after{content:"";position:absolute;left:14px;right:14px;bottom:0;height:3px;border-radius:3px 3px 0 0;background:var(--ais-accent,#0b5d4b);transform:scaleX(0);transition:transform .25s}
 .smx-strip a:hover:after,.smx-strip a[aria-current]:after{transform:scaleX(1)}
-.ais-s-store-head [data-part=strip]{display:grid;grid-template-rows:1fr;transition:grid-template-rows .25s}.ais-s-store-head [data-part=strip]>.smx-shop{min-height:0;overflow:hidden}
-.ais-s-store-head.is-down [data-part=strip]{grid-template-rows:0fr}
+/* Going down hides the category row by cutting it off, so the page itself never moves. */
+.ais-s-store-head{animation:smx-strip-in .25s}
+.ais-s-store-head.is-down:not(:focus-within){clip-path:inset(0 0 calc(var(--smx-strip,0px) - 1px) 0);animation:smx-strip-out .25s}
+.ais-s-store-head.is-down .ais-s-store-head__in{box-shadow:0 1px #e4e8e6,-50vw 1px #e4e8e6,50vw 1px #e4e8e6}
+@keyframes smx-strip-in{from{clip-path:inset(0 0 var(--smx-strip,0px) 0)}to{clip-path:inset(0)}}
+@keyframes smx-strip-out{from{clip-path:inset(0)}}
 
 /* Banners */
 .smx-slides-nav{position:absolute;left:0;right:0;bottom:14px;display:flex;justify-content:center;align-items:center;gap:0;z-index:2;pointer-events:none}

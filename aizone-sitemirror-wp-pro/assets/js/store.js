@@ -85,7 +85,7 @@
 
     /* ---- Header gets smaller while scrolling down ---- */
     const head = q('.ais-s-store-head');
-    if (head) { let y = scrollY; addEventListener('scroll', () => { const d = scrollY - y; if (Math.abs(d) < 12) return; head.classList.toggle('is-down', d > 0 && scrollY > 260); y = scrollY; }, { passive: true }); }
+    if (head) { let y = scrollY; addEventListener('scroll', () => { const d = scrollY - y; if (Math.abs(d) < 12) return; const strip = q('.ais-s-store-head [data-part=strip]'); head.style.setProperty('--smx-strip', (strip ? strip.offsetHeight + 1 : 0) + 'px'); head.classList.toggle('is-down', d > 0 && scrollY > 260); y = scrollY; }, { passive: true }); }
 
     /* ---- Banners ---- */
     qa('[data-smx-slides]').forEach(box => {
