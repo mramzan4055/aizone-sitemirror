@@ -47,7 +47,7 @@
     });
 
     /* ---- Search as you type ---- */
-    qa('.smx-search').forEach(form => {
+    function suggest(root) { qa('.smx-search', root).forEach(form => {
         const input = q('input[type=search]', form), list = q('.smx-search__list', form); let timer, last = '', at = -1, ask = null;
         const hide = () => { list.hidden = true; at = -1; input.removeAttribute('aria-activedescendant'); };
         input.setAttribute('role', 'combobox'); input.setAttribute('aria-expanded', 'false');
@@ -81,7 +81,8 @@
             if (e.key === 'Enter' && at >= 0) { e.preventDefault(); links[at].click(); }
         });
         document.addEventListener('click', e => { if (!form.contains(e.target)) hide(); });
-    });
+    }); }
+    suggest(document);
 
     /* ---- Header gets smaller while scrolling down ---- */
     const head = q('.smx-hd');
@@ -120,6 +121,20 @@
         const rise = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return; rise.unobserve(e.target); Array.from(e.target.children).slice(0, 8).forEach((c, i) => { c.style.animationDelay = i * 45 + 'ms'; c.classList.add('smx-rise'); c.addEventListener('animationend', () => { c.classList.remove('smx-rise'); c.style.animationDelay = ''; }, { once: true }); }); }), { rootMargin: '0px 0px -8% 0px' });
         qa('.smx-row .smx-loop,.smx-cats,.smx-quad').forEach(n => { if (n.getBoundingClientRect().top > innerHeight) rise.observe(n); });
     }
+
+    /* ---- Menu, search button, countdown, show more ---- */
+    qa('.smx-allcats').forEach(d => { document.addEventListener('click', e => { if (d.open && !d.contains(e.target)) d.open = false; }); d.addEventListener('keydown', e => { if (e.key === 'Escape' && d.open) { d.open = false; q('summary', d).focus(); } }); });
+    qa('.smx-find').forEach(b => { let d = null; const t = b.parentElement.querySelector('template'); b.onclick = () => { if (!d) { const box = el('div', 'smx-findbox'); box.append(t.content.cloneNode(true)); d = drawer(T.search, box); d.classList.add('is-top'); suggest(d); } d.smx.open(); const i = q('input[type=search]', d); if (i) i.focus(); }; });
+    const clocks = qa('.smx-until[data-until]');
+    if (clocks.length) {
+        const two = n => String(n).padStart(2, '0'), tick = () => clocks.forEach(c => { let s = Math.max(0, Math.floor(c.dataset.until - Date.now() / 1000)); const d = Math.floor(s / 86400); s %= 86400; const parts = [[Math.floor(s / 3600), T.h], [Math.floor(s / 60) % 60, T.m], [s % 60, T.s]]; if (d) parts.unshift([d, T.d]); if (c.children.length !== parts.length) c.replaceChildren(...parts.map(() => { const n = el('span'); n.append(el('b'), el('small')); return n; })); parts.forEach((x, i) => { const n = c.children[i]; n.firstChild.textContent = i || !d ? two(x[0]) : x[0]; n.lastChild.textContent = x[1]; }); });
+        clocks.forEach(c => c.setAttribute('role', 'timer')); tick(); setInterval(tick, 1000);
+    }
+    document.addEventListener('click', e => {
+        const a = e.target.closest('.smx-grid__more'); if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); a.classList.add('is-busy');
+        const boxes = qa('[data-part=grid]'), at = boxes.indexOf(a.closest('[data-part=grid]'));
+        fetch(a.href, { credentials: 'same-origin' }).then(r => r.text()).then(t => { const box = qa('[data-part=grid]', new DOMParser().parseFromString(t, 'text/html'))[at], loop = q('.smx-loop', boxes[at]); if (!box) { location.href = a.href; return; } const next = q('.smx-grid__more', box), first = q('article', box); qa('article', box).forEach((n, i) => { const c = document.importNode(n, true); if (!still) { c.classList.add('smx-rise'); c.style.animationDelay = Math.min(i, 11) * 35 + 'ms'; c.addEventListener('animationend', () => { c.classList.remove('smx-rise'); c.style.animationDelay = ''; }, { once: true }); } loop.append(c); if (n === first) setTimeout(() => { const l = q('h3 a', c); if (l) l.focus({ preventScroll: true }); }, 60); }); if (next) { a.href = next.getAttribute('href'); a.classList.remove('is-busy'); } else a.remove(); hearts(); }).catch(() => { location.href = a.href; });
+    });
 
     /* ---- Saved items ---- */
     const KEY = 'smwp-saved', saved = () => store.get(KEY);
@@ -218,6 +233,11 @@
         });
     }
     steps(document); $(document.body).on('updated_wc_div updated_cart_totals', () => steps(document));
+
+    if (q('.woocommerce-cart-form')) {
+        document.body.classList.add('smx-auto'); let later = null;
+        $(document.body).on('change input', '.woocommerce-cart-form input.qty', () => { clearTimeout(later); later = setTimeout(() => { const b = q('.woocommerce-cart-form [name=update_cart]'); if (b) { b.disabled = false; b.click(); } }, 700); });
+    }
 
     /* ---- A product with its choices: on its page and in the quick view ---- */
     const say = t => { qa('.smx-say').forEach(n => n.remove()); const n = el('div', 'smx-say', t); n.setAttribute('role', 'status'); (qa('dialog[open]').pop() || document.body).append(n); setTimeout(() => n.remove(), 2200); };

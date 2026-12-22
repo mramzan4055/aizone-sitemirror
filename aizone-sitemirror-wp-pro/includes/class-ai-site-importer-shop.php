@@ -12,7 +12,7 @@ defined( 'ABSPATH' ) || exit;
 class AI_Site_Importer_Shop {
 
     /** Parts that need no product. */
-    const FREE = array( 'search', 'strip', 'cats', 'row', 'quad', 'filters', 'account', 'saved', 'recent', 'cart', 'archive-title', 'archive-text', 'products', 'notices' );
+    const FREE = array( 'search', 'strip', 'cats', 'row', 'quad', 'filters', 'account', 'saved', 'recent', 'catlist', 'menu', 'links', 'find', 'until', 'grid', 'cart', 'archive-title', 'archive-text', 'products', 'notices' );
 
     /** Set while a page with store parts is being filled: its product cards get a heart. */
     public static $hearts = false;
@@ -195,6 +195,12 @@ class AI_Site_Importer_Shop {
             case 'account':
             case 'saved':
             case 'recent':
+            case 'catlist':
+            case 'menu':
+            case 'links':
+            case 'find':
+            case 'until':
+            case 'grid':
                 echo AI_Site_Importer_Store::render( $part, $o, $editing ); // phpcs:ignore WordPress.Security.EscapeOutput
                 break;
             case 'highlights':
@@ -213,6 +219,9 @@ class AI_Site_Importer_Shop {
                 break;
             case 'price':
                 woocommerce_template_single_price();
+                if ( self::$hearts ) {
+                    echo AI_Site_Importer_Store::until( AI_Site_Importer_Store::sale_end( $p ) ); // phpcs:ignore WordPress.Security.EscapeOutput
+                }
                 if ( self::$hearts && AI_Site_Importer_Store::off( $p ) ) {
                     echo '<span class="smx-off">' . esc_html( sprintf( /* translators: %d: percent */ __( '%d%% off', 'ai-site-importer' ), AI_Site_Importer_Store::off( $p ) ) ) . '</span>';
                 }
@@ -310,7 +319,7 @@ class AI_Site_Importer_Shop {
         return is_shop() || is_product_taxonomy();
     }
 
-    private static function cards( array $products, array $o ) {
+    public static function cards( array $products, array $o ) {
         if ( ! $products ) {
             return '';
         }

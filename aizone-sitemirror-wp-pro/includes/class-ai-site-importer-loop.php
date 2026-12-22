@@ -130,6 +130,8 @@ class AI_Site_Importer_Loop {
             if ( 'image' === $part && has_post_thumbnail( $p ) ) {
                 $media .= '<a class="smx-media" href="' . $url . '" tabindex="-1" aria-hidden="true"' . ( $store && $item->get_gallery_image_ids() ? ' data-second="' . esc_url( (string) wp_get_attachment_image_url( $item->get_gallery_image_ids()[0], 'medium_large' ) ) . '"' : '' ) . '>'
                     . get_the_post_thumbnail( $p, 'medium_large', array( 'loading' => 'lazy', 'decoding' => 'async' ) ) . '</a>';
+            } elseif ( 'image' === $part && $store ) {
+                $media .= '<a class="smx-media is-bare" href="' . $url . '" tabindex="-1" aria-hidden="true"></a>';
             } elseif ( 'title' === $part ) {
                 $body .= '<h3><a href="' . $url . '">' . esc_html( $title ) . '</a></h3>';
             } elseif ( 'date' === $part ) {

@@ -42,6 +42,7 @@ spl_autoload_register( static function ( $class ) {
         'AI_Site_Importer_Shop'                 => 'includes/class-ai-site-importer-shop.php',
         'AI_Site_Importer_Store'                => 'includes/class-ai-site-importer-store.php',
         'AI_Site_Importer_Store_Product'                => 'includes/class-ai-site-importer-store-product.php',
+        'AI_Site_Importer_Store_Kits'                => 'includes/class-ai-site-importer-store-kits.php',
         'AI_Site_Importer_Products'                => 'includes/class-ai-site-importer-products.php',
         'AI_Site_Importer_Texts'                => 'includes/class-ai-site-importer-texts.php',
         'AI_Site_Importer_Look'                 => 'includes/class-ai-site-importer-look.php',

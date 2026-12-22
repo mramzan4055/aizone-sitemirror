@@ -55,7 +55,7 @@ class AI_Site_Importer_Products {
         return array(
             'add' => __( 'Add a product', 'ai-site-importer' ), 'edit' => __( 'Edit product', 'ai-site-importer' ), 'search' => __( 'Search by name or code', 'ai-site-importer' ), 'allcats' => __( 'All categories', 'ai-site-importer' ),
             'all' => __( 'All products', 'ai-site-importer' ), 'shown' => __( 'On the site', 'ai-site-importer' ), 'hidden' => __( 'Hidden', 'ai-site-importer' ), 'out' => __( 'Sold out', 'ai-site-importer' ), 'bin' => __( 'In the bin', 'ai-site-importer' ),
-            'pic' => __( 'Picture', 'ai-site-importer' ), 'name' => __( 'Name', 'ai-site-importer' ), 'price' => __( 'Price', 'ai-site-importer' ), 'sale' => __( 'Sale price', 'ai-site-importer' ), 'stock' => __( 'Stock', 'ai-site-importer' ), 'cat' => __( 'Category', 'ai-site-importer' ),
+            'pic' => __( 'Picture', 'ai-site-importer' ), 'name' => __( 'Name', 'ai-site-importer' ), 'price' => __( 'Price', 'ai-site-importer' ), 'sale' => __( 'Sale price', 'ai-site-importer' ), 'until' => __( 'Sale until (optional)', 'ai-site-importer' ), 'untilhint' => __( 'After this day the normal price returns by itself. A countdown appears on the product.', 'ai-site-importer' ), 'stock' => __( 'Stock', 'ai-site-importer' ), 'cat' => __( 'Category', 'ai-site-importer' ),
             'in' => __( 'In stock', 'ai-site-importer' ), 'outof' => __( 'Sold out', 'ai-site-importer' ), 'count' => __( 'Count them', 'ai-site-importer' ), 'howmany' => __( 'How many', 'ai-site-importer' ), 'editb' => __( 'Edit', 'ai-site-importer' ), 'copy' => __( 'Copy', 'ai-site-importer' ), 'view' => __( 'View', 'ai-site-importer' ), 'remove' => __( 'Remove', 'ai-site-importer' ), 'restore' => __( 'Put back', 'ai-site-importer' ),
             'removed' => __( 'Moved to the bin.', 'ai-site-importer' ), 'undo' => __( 'Undo', 'ai-site-importer' ), 'saved' => __( 'Saved.', 'ai-site-importer' ), 'copied' => __( 'Copied. The copy is hidden until you show it.', 'ai-site-importer' ), 'failed' => __( 'It could not be saved. Check that you are still logged in and try again.', 'ai-site-importer' ), 'none' => __( 'No product found.', 'ai-site-importer' ), 'first' => __( 'Your shop is empty. Add your first product.', 'ai-site-importer' ),
             'more' => __( 'Show more', 'ai-site-importer' ), 'choices' => __( 'choices', 'ai-site-importer' ), 'change' => __( 'Change picture', 'ai-site-importer' ), 'use' => __( 'Use', 'ai-site-importer' ), 'show' => __( 'Show on the site', 'ai-site-importer' ),
@@ -224,7 +224,16 @@ class AI_Site_Importer_Products {
         foreach ( array_filter( array_merge( array( $p->get_image_id() ), $p->get_gallery_image_ids() ) ) as $id ) {
             $pics[] = array( 'id' => (int) $id, 'img' => self::pic( $id, 'medium' ) );
         }
-        return self::row( $p ) + array( 'ok' => $ok, 'regular' => $p->is_type( 'variable' ) ? '' : $p->get_regular_price( 'edit' ), 'sku' => $p->get_sku( 'edit' ), 'catids' => $p->get_category_ids(), 'pics' => $pics, 'short' => $p->get_short_description( 'edit' ), 'desc' => $p->get_description( 'edit' ), 'points' => (string) $p->get_meta( AI_Site_Importer_Store_Product::HIGHLIGHTS ), 'specs' => $specs, 'kinds' => $kinds, 'combos' => $combos, 'with' => $with );
+        return self::row( $p ) + array( 'ok' => $ok, 'until' => self::end_of( $p ), 'regular' => $p->is_type( 'variable' ) ? '' : $p->get_regular_price( 'edit' ), 'sku' => $p->get_sku( 'edit' ), 'catids' => $p->get_category_ids(), 'pics' => $pics, 'short' => $p->get_short_description( 'edit' ), 'desc' => $p->get_description( 'edit' ), 'points' => (string) $p->get_meta( AI_Site_Importer_Store_Product::HIGHLIGHTS ), 'specs' => $specs, 'kinds' => $kinds, 'combos' => $combos, 'with' => $with );
+    }
+
+    private static function end_of( $p ) {
+        foreach ( $p->is_type( 'variable' ) ? array_filter( array_map( 'wc_get_product', $p->get_children() ) ) : array( $p ) as $x ) {
+            if ( $x->get_date_on_sale_to( 'edit' ) ) {
+                return $x->get_date_on_sale_to( 'edit' )->date( 'Y-m-d' );
+            }
+        }
+        return '';
     }
 
     /* ---- Writing -------------------------------------------------------------- */
@@ -245,7 +254,7 @@ class AI_Site_Importer_Products {
         }
     }
 
-    private static function put_price( $item, $price, $sale ) {
+    private static function put_price( $item, $price, $sale, $until = null ) {
         $price = self::price( $price );
         $sale  = self::price( $sale );
         if ( '' !== $sale && ( '' === $price || (float) $sale >= (float) $price ) ) {
@@ -253,6 +262,10 @@ class AI_Site_Importer_Products {
         }
         $item->set_regular_price( $price );
         $item->set_sale_price( $sale );
+        if ( null !== $until ) {
+            $item->set_date_on_sale_from( '' );
+            $item->set_date_on_sale_to( '' !== $sale && preg_match( '/^\d{4}-\d\d-\d\d$/', (string) $until ) ? $until . ' 23:59:59' : '' );
+        }
     }
 
     private static function pictures( $list ) {
@@ -377,7 +390,7 @@ class AI_Site_Importer_Products {
             }
             $item->set_default_attributes( count( $first ) === count( $terms ) ? $first : array() );
             if ( ! $terms ) {
-                self::put_price( $item, $d['regular'] ?? '', $d['sale'] ?? '' );
+                self::put_price( $item, $d['regular'] ?? '', $d['sale'] ?? '', $d['until'] ?? '' );
                 self::put_stock( $item, $d['stock'] ?? 'in' );
             }
         }
@@ -402,7 +415,7 @@ class AI_Site_Importer_Products {
                 $v->set_attributes( $two[0] );
                 $v->set_status( empty( $c['on'] ) ? 'private' : 'publish' );
                 if ( ! empty( $c['on'] ) ) {
-                    self::put_price( $v, $c['price'] ?? '', $c['sale'] ?? '' );
+                    self::put_price( $v, $c['price'] ?? '', $c['sale'] ?? '', $d['until'] ?? '' );
                 }
                 self::put_stock( $v, $c['stock'] ?? 'in' );
                 $face = absint( $c['pic'] ?? 0 );

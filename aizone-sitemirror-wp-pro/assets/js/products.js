@@ -93,7 +93,7 @@
         drawPics();
 
         /* name, price, category */
-        const name = text(p.name, { required: true, maxlength: '200' }), price = text(p.regular, { inputmode: 'decimal' }), sale = text(p.sale, { inputmode: 'decimal' }), sku = text(p.sku);
+        const name = text(p.name, { required: true, maxlength: '200' }), price = text(p.regular, { inputmode: 'decimal' }), sale = text(p.sale, { inputmode: 'decimal' }), sku = text(p.sku), until = h('input', { type: 'date', value: p.until || '', oninput: touch });
         const counted = typeof p.stock === 'number', many = h('input', { type: 'number', value: counted ? String(p.stock) : '10', min: '0', hidden: !counted, 'aria-label': T.howmany, oninput: touch });
         const stock = h('select', { onchange: () => { touch(); many.hidden = stock.value !== 'count'; } }, [['in', T.in], ['out', T.outof], ['count', T.count]].map(o => h('option', { value: o[0], selected: o[0] === (counted ? 'count' : p.stock) }, o[1])));
         const one = h('div', { class: 'smp-three' }, field(T.price + ' (' + D.money + ')', price), field(T.sale, sale), field(T.stock, h('div', { class: 'smp-both' }, stock, many)));
@@ -164,7 +164,7 @@
             h('div', { class: 'smp-body' },
                 p.ok ? null : h('p', { class: 'smp-warn' }, T.complex + ' ', h('a', { href: p.woo }, T.woo)),
                 card(T.pics, T.picshint, pics),
-                card(T.basics, '', field(T.name, name), p.ok ? one : null, h('div', { class: 'smp-f' }, h('span', {}, T.cat), catBox, h('div', { class: 'smp-both' }, newCat, h('button', { type: 'button', class: 'button', onclick: addCat }, T.addcat))), field(T.code, sku)),
+                card(T.basics, '', field(T.name, name), p.ok ? one : null, p.ok ? field(T.until, until, T.untilhint) : null, h('div', { class: 'smp-f' }, h('span', {}, T.cat), catBox, h('div', { class: 'smp-both' }, newCat, h('button', { type: 'button', class: 'button', onclick: addCat }, T.addcat))), field(T.code, sku)),
                 p.ok ? card(T.kinds, T.kindshint, kindBox, comboBox) : null,
                 card(T.words, '', field(T.short, short), field(T.points, points), h('div', { class: 'smp-f' }, h('label', { for: 'smp-desc' }, h('span', {}, T.long)), desc)),
                 card(T.specs, T.specshint, specBox),
@@ -190,7 +190,7 @@
             const lines = all.map(s => { const c = Object.assign({}, get(s)); if (at >= 0) c.pic = (use[at].values.find(v => v.name === s[at]) || {}).pic || 0; delete c.img; return c; });
             if (p.ok && (all.length ? !lines.some(c => c.on && String(c.price).trim()) : !price.value.trim())) return stop(T.noprice, all.length ? comboBox.querySelector('input') : price);
             const e = ed(); if (e && !e.isHidden()) e.save();
-            const data = { id: p.id, name: name.value, regular: price.value, sale: sale.value, stock: stock.value === 'count' ? Number(many.value || 0) : stock.value, sku: sku.value, catids: [...F.cats], pics: F.pics.map(x => x.id), short: short.value, desc: desc.value, points: points.value, specs: F.specs, kinds: use, combos: lines, with: F.with.map(x => x.id), show: show.checked };
+            const data = { id: p.id, name: name.value, regular: price.value, sale: sale.value, until: until.value, stock: stock.value === 'count' ? Number(many.value || 0) : stock.value, sku: sku.value, catids: [...F.cats], pics: F.pics.map(x => x.id), short: short.value, desc: desc.value, points: points.value, specs: F.specs, kinds: use, combos: lines, with: F.with.map(x => x.id), show: show.checked };
             save.disabled = next.disabled = true; d.classList.add('is-busy');
             call('save', { data: JSON.stringify(data) }).then(r => { D.kinds = r.kinds; D.cats = r.cats; fillCats(); dirty = false; end(); load().then(() => toast(T.saved, { act: T.view, do: () => window.open(r.row.url, '_blank', 'noopener') })); if (another) form(null); }).catch(x => { save.disabled = next.disabled = false; d.classList.remove('is-busy'); bad(x); });
         }
