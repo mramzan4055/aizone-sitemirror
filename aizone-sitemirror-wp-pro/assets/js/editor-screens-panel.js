@@ -71,7 +71,7 @@ jQuery(function ($) {
     // ------------------------------------------------------------------
     // Picture
     // ------------------------------------------------------------------
-    const SHAPES = [['', 'Own'], ['1/1', 'Square'], ['4/3', '4:3'], ['16/9', 'Wide'], ['3/4', 'Tall']];
+    const SHAPES = [['', 'Own', 'The picture\'s own shape'], ['1/1', 'Square', '1 to 1'], ['4/3', '4:3', '4 to 3, a little wider than high'], ['16/9', 'Wide', '16 to 9'], ['3/4', 'Tall', '3 to 4']];
     const $img = $('#image-controls-group');
     const $fitRow = $('#style-object-fit').closest('.style-row');
     $fitRow.children('label').text('How it fills its space');
@@ -167,7 +167,8 @@ jQuery(function ($) {
         post({ type: 'smwp-check-fix', items: items });
         smUI.toast('Fixed for phones. Other screens stay the same.', { tag: 'check', action: 'Undo', onAction: () => { post({ type: 'ai-editor-undo' }); setTimeout(() => { if (!$panel.prop('hidden')) run(); }, 300); } });
     });
-    $panel.on('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); $panel.find('[data-check=close]').trigger('click'); } });
+    // Before the editor's own Escape, which clears the selection.
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && $panel[0].contains(document.activeElement)) { e.preventDefault(); e.stopImmediatePropagation(); $panel.find('[data-check=close]').trigger('click'); } }, true);
 
     // ------------------------------------------------------------------
     // Screen sizes (Tools)
@@ -204,7 +205,7 @@ jQuery(function ($) {
     }
 
     window.smScreens = {
-        device: d => { device = d; showDevice(); if (info) show(info); },
+        device: d => { device = d; showDevice(); if (d !== 'mobile' && !$panel.prop('hidden')) { $panel.prop('hidden', true); result = null; } if (info) show(info); },
         info: show, result: render, openSizes: openSizes, check: run
     };
     showDevice();
