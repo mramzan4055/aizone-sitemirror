@@ -197,6 +197,14 @@ class AI_Site_Importer_Shop {
             case 'recent':
                 echo AI_Site_Importer_Store::render( $part, $o, $editing ); // phpcs:ignore WordPress.Security.EscapeOutput
                 break;
+            case 'highlights':
+            case 'specs':
+            case 'desc':
+            case 'reviews':
+            case 'together':
+            case 'share':
+                echo AI_Site_Importer_Store_Product::render( $part, $p, $editing ); // phpcs:ignore WordPress.Security.EscapeOutput
+                break;
             case 'cart':
                 echo self::cart(); // phpcs:ignore WordPress.Security.EscapeOutput
                 break;
@@ -240,7 +248,15 @@ class AI_Site_Importer_Shop {
                 }
                 break;
             case 'facts':
+                // "SKU: N/A" helps nobody.
+                $code = '' !== $p->get_sku() || array_filter( array_map( static fn( $id ) => get_post_meta( $id, '_sku', true ), $p->get_children() ) );
+                if ( ! $code ) {
+                    add_filter( 'wc_product_sku_enabled', '__return_false' );
+                }
                 woocommerce_template_single_meta();
+                if ( ! $code ) {
+                    remove_filter( 'wc_product_sku_enabled', '__return_false' );
+                }
                 break;
             case 'tabs':
                 woocommerce_output_product_data_tabs();
@@ -387,7 +403,7 @@ class AI_Site_Importer_Shop {
     private static function bare( $html, array $all, array $cuts ) {
         $out = array();
         foreach ( $all as $el ) {
-            if ( ! preg_match( '~data-ais-section="store-(?:row|cats|quads)"|class="[^"]*ais-s-store-quads__card~', $el['attrs'] ) ) {
+            if ( ! preg_match( '~data-ais-section="(?:store|bazaar|studio)-(?:row|cats|quads|flash|circles|edit)"|class="[^"]*(?:ais-s-store-quads__card|ais-s-store-product__card|smx-bare)~', $el['attrs'] ) ) {
                 continue;
             }
             $empty = 0;

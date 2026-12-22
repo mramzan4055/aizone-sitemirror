@@ -33,11 +33,11 @@ class AI_Site_Importer_Store {
             'account' => array( __( 'Account link', 'ai-site-importer' ), '' ),
             'saved'   => array( __( 'Saved items', 'ai-site-importer' ), '' ),
             'recent'  => array( __( 'Recently viewed', 'ai-site-importer' ), '' ),
-        );
+        ) + AI_Site_Importer_Store_Product::parts();
     }
 
     public static function uses( $html ) {
-        return (bool) preg_match( '~data-part="(?:search|strip|cats|row|quad|filters|saved|recent)"|ais-s-store-~', (string) $html );
+        return (bool) preg_match( '~data-part="(?:search|strip|cats|row|quad|filters|saved|recent|highlights|specs|desc|reviews|together|share)"|ais-s-store-~', (string) $html );
     }
 
     public static function assets( $editing = false ) {
@@ -47,13 +47,17 @@ class AI_Site_Importer_Store {
         }
         wp_enqueue_script( 'smwp-store', AI_SITE_IMPORTER_URL . 'assets/js/store.js', array( 'jquery' ), AI_SITE_IMPORTER_VERSION, true );
         wp_enqueue_script( 'wc-cart-fragments' );
+        wp_enqueue_script( 'wc-add-to-cart-variation' ); // Choices, also in the quick view of a card.
         wp_localize_script( 'smwp-store', 'smwpStore', array(
             'api'      => esc_url_raw( rest_url( 'wc/store/v1/products' ) ),
             'shop'     => self::search_url(),
             'cart'     => wc_get_cart_url(),
             'checkout' => wc_get_checkout_url(),
             'view'     => is_product() ? self::mini( wc_get_product( get_queried_object_id() ) ) : null,
+            'ajax'     => WC_AJAX::get_endpoint( 'add_to_cart' ),
+            'money'    => array( 'f' => html_entity_decode( get_woocommerce_price_format(), ENT_QUOTES, 'UTF-8' ), 's' => html_entity_decode( get_woocommerce_currency_symbol(), ENT_QUOTES, 'UTF-8' ), 'n' => wc_get_price_decimals(), 'd' => wc_get_price_decimal_separator(), 't' => wc_get_price_thousand_separator() ),
             'text'     => array(
+                'choose' => __( 'Choose', 'ai-site-importer' ), 'minus' => __( 'One less', 'ai-site-importer' ), 'plus' => __( 'One more', 'ai-site-importer' ), 'copied' => __( 'Link copied', 'ai-site-importer' ), 'from' => __( 'From', 'ai-site-importer' ), 'less' => __( 'Show less', 'ai-site-importer' ), 'more' => __( 'Show all', 'ai-site-importer' ), 'full' => __( 'Open the product page', 'ai-site-importer' ), 'off' => sprintf( /* translators: %s: percent */ __( '%s%% off', 'ai-site-importer' ), '{n}' ),
                 'cart' => __( 'Your cart', 'ai-site-importer' ), 'close' => __( 'Close', 'ai-site-importer' ), 'saved' => __( 'Saved items', 'ai-site-importer' ),
                 'none' => __( 'Nothing saved yet. Press the heart on a product.', 'ai-site-importer' ), 'save' => __( 'Save for later', 'ai-site-importer' ), 'unsave' => __( 'Remove from saved', 'ai-site-importer' ),
                 'all' => __( 'See all results', 'ai-site-importer' ), 'nothing' => __( 'No product found. Try another word.', 'ai-site-importer' ), 'added' => __( 'Added to your cart', 'ai-site-importer' ),
@@ -239,52 +243,59 @@ class AI_Site_Importer_Store {
             $all[ $id ] = $more + array( 'name' => $name, 'group' => $shop, 'description' => $about, 'html' => $html, 'css' => $css );
         };
         $s( 'store-head', __( 'Store: header with search and categories', 'ai-site-importer' ), __( 'Logo, large product search, account, saved items and cart, with your categories below.', 'ai-site-importer' ),
-            '<header class="ais-s-store-head" data-ais-section="store-head"><div class="ais-s-store-head__in"><a class="ais-s-store-head__logo" href="' . esc_url( home_url( '/' ) ) . '">' . $e( get_bloginfo( 'name' ) ) . '</a>' . self::box( 'search' ) . '<div class="ais-s-store-head__links">' . self::box( 'account' ) . self::box( 'saved' ) . self::box( 'cart' ) . '</div></div>' . self::box( 'strip' ) . '</header>',
-            '.ais-s-store-head{' . $base . ';background:#fff;position:sticky;top:0;z-index:60;border-bottom:1px solid #e4e8e6}.ais-s-store-head__in{' . $in . ';display:flex;align-items:center;gap:28px;padding-top:12px;padding-bottom:10px}.ais-s-store-head__logo{flex:none;display:inline-flex;align-items:center;min-height:44px;font:800 25px/1.1 var(--ais-font-heading,inherit);letter-spacing:-.035em;color:var(--ais-accent,#0b5d4b);text-decoration:none}.ais-s-store-head__links{display:flex;align-items:center;gap:6px;flex:none}@media(max-width:820px){.ais-s-store-head__in{flex-wrap:wrap;gap:8px 10px;padding:8px 14px}.ais-s-store-head__logo{font-size:21px;margin-right:auto}}' );
-        $slide = static fn( $bg, $small, $title, $text, $button, $a, $b ) => '<div class="ais-s-store-hero__slide" style="background:' . $bg . '"><div class="ais-s-store-hero__text"><span>' . $e( $small ) . '</span><h2>' . $e( $title ) . '</h2><p>' . $e( $text ) . '</p><a href="' . $url . '">' . $e( $button ) . '</a></div><div class="ais-s-store-hero__pics">' . self::pic( $a ) . self::pic( $b ) . '</div></div>';
+            '<header class="ais-s-store-head smx-hd" data-ais-section="store-head"><div class="ais-s-store-head__in smx-hd__in"><a class="ais-s-store-head__logo" href="' . esc_url( home_url( '/' ) ) . '">' . $e( get_bloginfo( 'name' ) ) . '</a>' . self::box( 'search' ) . '<div class="ais-s-store-head__links smx-hd__links">' . self::box( 'account' ) . self::box( 'saved' ) . self::box( 'cart' ) . '</div></div>' . self::box( 'strip' ) . '</header>',
+            '.ais-s-store-head{' . $base . ';background:#fff;position:sticky;top:0;z-index:60;border-bottom:1px solid var(--smx-line,#e4e8e6)}.ais-s-store-head__in{' . $in . ';display:flex;align-items:center;gap:28px;padding-top:12px;padding-bottom:10px}.ais-s-store-head__logo{flex:none;display:inline-flex;align-items:center;min-height:44px;font:800 25px/1.1 var(--ais-font-heading,inherit);letter-spacing:-.035em;color:var(--ais-accent,#0b5d4b);text-decoration:none}.ais-s-store-head__links{display:flex;align-items:center;gap:6px;flex:none}@media(max-width:820px){.ais-s-store-head__in{flex-wrap:wrap;gap:8px 10px;padding:8px 14px}.ais-s-store-head__logo{font-size:21px;margin-right:auto}}' );
+        $slide = static fn( $bg, $small, $title, $text, $button, $a, $b ) => '<div class="ais-s-store-hero__slide" style="background:' . $bg . '"><div class="ais-s-store-hero__text smx-ht"><span>' . $e( $small ) . '</span><h2>' . $e( $title ) . '</h2><p>' . $e( $text ) . '</p><a href="' . $url . '">' . $e( $button ) . '</a></div><div class="ais-s-store-hero__pics smx-hp">' . self::pic( $a ) . self::pic( $b ) . '</div></div>';
         $s( 'store-hero', __( 'Store: sliding banners', 'ai-site-importer' ), __( 'Large banners that change by themselves. Swipe, arrows and dots included.', 'ai-site-importer' ),
             '<section class="ais-s-store-hero" data-ais-section="store-hero"><div class="ais-s-store-hero__in" data-smx-slides><div class="ais-s-store-hero__track">'
             . $slide( 'linear-gradient(115deg,#0b5d4b,#12876c)', __( 'Mobiles and tablets', 'ai-site-importer' ), __( 'A new phone for a new year', 'ai-site-importer' ), __( 'Write one short line about your offer here.', 'ai-site-importer' ), __( 'Shop now', 'ai-site-importer' ), 'phone-max-cut', 'phone-one-cut' )
             . $slide( 'linear-gradient(115deg,#7a2e12,#c9552a)', __( 'Shoes and bags', 'ai-site-importer' ), __( 'Step out in something new', 'ai-site-importer' ), __( 'Write one short line about your offer here.', 'ai-site-importer' ), __( 'See the collection', 'ai-site-importer' ), 'backpack-green-cut', 'sneaker-cut' )
             . $slide( 'linear-gradient(115deg,#1d3b63,#3a6ea5)', __( 'Home', 'ai-site-importer' ), __( 'Make your room feel like yours', 'ai-site-importer' ), __( 'Write one short line about your offer here.', 'ai-site-importer' ), __( 'Shop home', 'ai-site-importer' ), 'lamp-cut', 'chair-cut' )
             . '</div></div></section>',
-            '.ais-s-store-hero{' . $base . ';background:#f2f4f3;padding:16px 0 8px}.ais-s-store-hero__in{' . $in . ';position:relative}.ais-s-store-hero__track{display:grid;grid-auto-flow:column;grid-auto-columns:100%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:22px}.ais-s-store-hero__track::-webkit-scrollbar{display:none}.ais-s-store-hero__slide{scroll-snap-align:start;scroll-snap-stop:always;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);align-items:center;min-height:380px;color:#fff;overflow:hidden}.ais-s-store-hero__text{padding:36px 20px 44px 72px}.ais-s-store-hero__text span{font-size:14px;font-weight:600;opacity:.9}.ais-s-store-hero__text h2{margin:10px 0 12px;font-family:var(--ais-font-heading,inherit);font-size:clamp(28px,4vw,52px);line-height:1.06;letter-spacing:-.03em;font-weight:800;text-wrap:balance}.ais-s-store-hero__text p{margin:0 0 24px;font-size:17px;opacity:.92;max-width:38ch}.ais-s-store-hero__text a{display:inline-flex;align-items:center;min-height:48px;padding:0 26px;border-radius:12px;background:#fff;color:#16201d;font-weight:700;text-decoration:none;transition:transform .2s}.ais-s-store-hero__text a:hover{transform:translateY(-2px)}.ais-s-store-hero__pics{position:relative;align-self:stretch;min-height:300px}.ais-s-store-hero__pics img{position:absolute;width:min(66%,400px);height:auto;aspect-ratio:1;object-fit:contain;filter:drop-shadow(0 26px 30px rgba(0,0,0,.28))}.ais-s-store-hero__pics img:first-child{right:4%;top:50%;transform:translateY(-50%)}.ais-s-store-hero__pics img:last-child{left:0;top:54%;transform:translateY(-46%) scale(.86)}@media(max-width:760px){.ais-s-store-hero{padding:10px 0 4px}.ais-s-store-hero__in{padding-left:14px;padding-right:14px}.ais-s-store-hero__track{border-radius:16px}.ais-s-store-hero__slide{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);min-height:212px}.ais-s-store-hero__text{padding:18px 0 30px 18px}.ais-s-store-hero__text h2{font-size:23px;margin:6px 0 8px}.ais-s-store-hero__text p{display:none}.ais-s-store-hero__text a{min-height:44px;padding:0 16px;font-size:14px;margin-top:4px}.ais-s-store-hero__pics{min-height:0}.ais-s-store-hero__pics img{width:86%}.ais-s-store-hero__pics img:last-child{display:none}}',
+            '.ais-s-store-hero{' . $base . ';background:var(--smx-bg,#f2f4f3);padding:16px 0 8px}.ais-s-store-hero__in{' . $in . ';position:relative}.ais-s-store-hero__track{display:grid;grid-auto-flow:column;grid-auto-columns:100%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:var(--smx-r,22px)}.ais-s-store-hero__track::-webkit-scrollbar{display:none}.ais-s-store-hero__slide{scroll-snap-align:start;scroll-snap-stop:always;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);align-items:center;min-height:380px;color:#fff;overflow:hidden}.ais-s-store-hero__text{padding:36px 20px 44px 72px}.ais-s-store-hero__text span{font-size:14px;font-weight:600;opacity:.9}.ais-s-store-hero__text h2{margin:10px 0 12px;font-family:var(--ais-font-heading,inherit);font-size:clamp(28px,4vw,52px);line-height:1.06;letter-spacing:-.03em;font-weight:800;text-wrap:balance}.ais-s-store-hero__text p{margin:0 0 24px;font-size:17px;opacity:.92;max-width:38ch}.ais-s-store-hero__text a{display:inline-flex;align-items:center;min-height:48px;padding:0 26px;border-radius:var(--smx-r3,12px);background:#fff;color:#16201d;font-weight:700;text-decoration:none;transition:transform .2s}.ais-s-store-hero__text a:hover{transform:translateY(-2px)}.ais-s-store-hero__pics{position:relative;align-self:stretch;min-height:300px}.ais-s-store-hero__pics img{position:absolute;width:min(66%,400px);height:auto;aspect-ratio:1;object-fit:contain;filter:drop-shadow(0 26px 30px rgba(0,0,0,.28))}.ais-s-store-hero__pics img:first-child{right:4%;top:50%;transform:translateY(-50%)}.ais-s-store-hero__pics img:last-child{left:0;top:54%;transform:translateY(-46%) scale(.86)}@media(max-width:760px){.ais-s-store-hero{padding:10px 0 4px}.ais-s-store-hero__in{padding-left:14px;padding-right:14px}.ais-s-store-hero__track{border-radius:var(--smx-r2,16px)}.ais-s-store-hero__slide{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);min-height:212px}.ais-s-store-hero__text{padding:18px 0 30px 18px}.ais-s-store-hero__text h2{font-size:23px;margin:6px 0 8px}.ais-s-store-hero__text p{display:none}.ais-s-store-hero__text a{min-height:44px;padding:0 16px;font-size:14px;margin-top:4px}.ais-s-store-hero__pics{min-height:0}.ais-s-store-hero__pics img{width:86%}.ais-s-store-hero__pics img:last-child{display:none}}',
             array( 'items' => array( '.ais-s-store-hero__slide', 'Banner' ) ) );
-        $panel = '{' . $base . ';background:#f2f4f3;padding:8px 0}';
+        $panel = '{' . $base . ';background:var(--smx-bg,#f2f4f3);padding:8px 0}';
         $card  = '{' . $in . '}';
-        $white = 'background:#fff;border-radius:22px;padding:24px 24px 22px';
+        $white = 'background:#fff;border-radius:var(--smx-r,22px);padding:24px 24px 22px';
         $h     = 'margin:0;font-family:var(--ais-font-heading,inherit);font-size:clamp(20px,2vw,26px);line-height:1.2;letter-spacing:-.02em;font-weight:750';
         $s( 'store-cats', __( 'Store: category tiles', 'ai-site-importer' ), __( 'Your product categories as tiles with pictures.', 'ai-site-importer' ),
             '<section class="ais-s-store-cats" data-ais-section="store-cats"><div class="ais-s-store-cats__in"><div class="ais-s-store-cats__card"><h2>' . $e( __( 'Shop by category', 'ai-site-importer' ) ) . '</h2>' . self::box( 'cats' ) . '</div></div></section>',
-            '.ais-s-store-cats' . $panel . '.ais-s-store-cats__in' . $card . '.ais-s-store-cats__card{' . $white . '}.ais-s-store-cats h2{' . $h . ';margin-bottom:18px}@media(max-width:760px){.ais-s-store-cats__in{padding-left:14px;padding-right:14px}.ais-s-store-cats__card{padding:18px 14px;border-radius:16px}}' );
+            '.ais-s-store-cats' . $panel . '.ais-s-store-cats__in' . $card . '.ais-s-store-cats__card{' . $white . '}.ais-s-store-cats h2{' . $h . ';margin-bottom:18px}@media(max-width:760px){.ais-s-store-cats__in{padding-left:14px;padding-right:14px}.ais-s-store-cats__card{padding:18px 14px;border-radius:var(--smx-r2,16px)}}' );
         $s( 'store-row', __( 'Store: sliding row of products', 'ai-site-importer' ), __( 'A heading, a link and products to slide through. Choose the products in Edit.', 'ai-site-importer' ),
             '<section class="ais-s-store-row" data-ais-section="store-row"><div class="ais-s-store-row__in"><div class="ais-s-store-row__card"><div class="ais-s-store-row__top"><h2>' . $e( __( 'On sale now', 'ai-site-importer' ) ) . '</h2><a href="' . esc_url( add_query_arg( 'smx_sale', 1, wc_get_page_permalink( 'shop' ) ) ) . '">' . $e( __( 'See all', 'ai-site-importer' ) ) . '</a></div>' . self::box( 'row', ' data-term="only:sale" data-order="date" data-count="12"' ) . '</div></div></section>',
-            '.ais-s-store-row' . $panel . '.ais-s-store-row__in' . $card . '.ais-s-store-row__card{' . $white . '}.ais-s-store-row__top{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:16px}.ais-s-store-row h2{' . $h . '}.ais-s-store-row__top a{display:inline-flex;align-items:center;min-height:44px;padding:0 4px;font-weight:650;font-size:15px;color:var(--ais-accent,#0b5d4b);text-decoration:none;white-space:nowrap}.ais-s-store-row__top a:hover{text-decoration:underline}@media(max-width:760px){.ais-s-store-row__in{padding-left:14px;padding-right:14px}.ais-s-store-row__card{padding:14px 0 16px 14px;border-radius:16px}.ais-s-store-row__top{padding-right:14px;margin-bottom:8px}}' );
+            '.ais-s-store-row' . $panel . '.ais-s-store-row__in' . $card . '.ais-s-store-row__card{' . $white . '}.ais-s-store-row__top{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:16px}.ais-s-store-row h2{' . $h . '}.ais-s-store-row__top a{display:inline-flex;align-items:center;min-height:44px;padding:0 4px;font-weight:650;font-size:15px;color:var(--ais-accent,#0b5d4b);text-decoration:none;white-space:nowrap}.ais-s-store-row__top a:hover{text-decoration:underline}@media(max-width:760px){.ais-s-store-row__in{padding-left:14px;padding-right:14px}.ais-s-store-row__card{padding:14px 0 16px 14px;border-radius:var(--smx-r2,16px)}.ais-s-store-row__top{padding-right:14px;margin-bottom:8px}}' );
         $quad = static fn( $title, $term ) => '<div class="ais-s-store-quads__card"><h2>' . $e( $title ) . '</h2>' . self::box( 'quad', ' data-term="product_cat:' . $term . '"' ) . '</div>';
         $s( 'store-quads', __( 'Store: boxes with four products', 'ai-site-importer' ), __( 'Three boxes, each with four products of one category.', 'ai-site-importer' ),
             '<section class="ais-s-store-quads" data-ais-section="store-quads"><div class="ais-s-store-quads__in">' . $quad( __( 'Sound for every day', 'ai-site-importer' ), 'audio' ) . $quad( __( 'Pack and go', 'ai-site-importer' ), 'shoes' ) . $quad( __( 'For your kitchen', 'ai-site-importer' ), 'kitchen' ) . '</div></section>',
-            '.ais-s-store-quads' . $panel . '.ais-s-store-quads__in{' . $in . ';display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.ais-s-store-quads__card{' . $white . '}.ais-s-store-quads h2{' . $h . ';margin-bottom:14px}@media(max-width:1000px){.ais-s-store-quads__in{grid-template-columns:minmax(0,1fr)}}@media(max-width:760px){.ais-s-store-quads__in{padding-left:14px;padding-right:14px;gap:12px}.ais-s-store-quads__card{padding:16px 14px;border-radius:16px}}',
+            '.ais-s-store-quads' . $panel . '.ais-s-store-quads__in{' . $in . ';display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.ais-s-store-quads__card{' . $white . '}.ais-s-store-quads h2{' . $h . ';margin-bottom:14px}@media(max-width:1000px){.ais-s-store-quads__in{grid-template-columns:minmax(0,1fr)}}@media(max-width:760px){.ais-s-store-quads__in{padding-left:14px;padding-right:14px;gap:12px}.ais-s-store-quads__card{padding:16px 14px;border-radius:var(--smx-r2,16px)}}',
             array( 'items' => array( '.ais-s-store-quads__card', 'Box' ) ) );
         $tile = static fn( $bg, $title, $text, $pic ) => '<a class="ais-s-store-promo__tile" href="' . $url . '" style="background:' . $bg . '"><div><h2>' . $e( $title ) . '</h2><p>' . $e( $text ) . '</p><span>' . $e( __( 'Shop now', 'ai-site-importer' ) ) . '</span></div>' . self::pic( $pic ) . '</a>';
         $s( 'store-promo', __( 'Store: two offer tiles', 'ai-site-importer' ), __( 'Two coloured tiles with a picture, for offers or categories.', 'ai-site-importer' ),
             '<section class="ais-s-store-promo" data-ais-section="store-promo"><div class="ais-s-store-promo__in">' . $tile( '#fde5d8', __( 'Work anywhere', 'ai-site-importer' ), __( 'Laptops, screens and keyboards', 'ai-site-importer' ), 'laptop-air-cut' ) . $tile( '#dcefe7', __( 'Listen better', 'ai-site-importer' ), __( 'Headphones, earbuds and speakers', 'ai-site-importer' ), 'headphones-cut' ) . '</div></section>',
-            '.ais-s-store-promo' . $panel . '.ais-s-store-promo__in{' . $in . ';display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.ais-s-store-promo__tile{display:grid;grid-template-columns:minmax(0,1fr) 44%;align-items:center;min-height:236px;border-radius:22px;padding:10px 14px 10px 34px;color:#16201d;text-decoration:none;overflow:hidden}.ais-s-store-promo__tile h2{margin:0 0 8px;font-family:var(--ais-font-heading,inherit);font-size:clamp(23px,2.6vw,34px);line-height:1.1;letter-spacing:-.025em;font-weight:800}.ais-s-store-promo__tile p{margin:0 0 16px;font-size:16px;opacity:.8}.ais-s-store-promo__tile span{font-weight:700;text-decoration:underline;text-underline-offset:5px}.ais-s-store-promo__tile img{width:100%;height:auto;aspect-ratio:1;object-fit:contain;transition:transform .45s cubic-bezier(.2,.8,.2,1)}.ais-s-store-promo__tile:hover img{transform:scale(1.07) rotate(-2deg)}@media(max-width:760px){.ais-s-store-promo__in{grid-template-columns:minmax(0,1fr);gap:12px;padding-left:14px;padding-right:14px}.ais-s-store-promo__tile{min-height:150px;padding-left:20px;border-radius:16px}.ais-s-store-promo__tile p{font-size:15px;margin-bottom:10px}}',
+            '.ais-s-store-promo' . $panel . '.ais-s-store-promo__in{' . $in . ';display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.ais-s-store-promo__tile{display:grid;grid-template-columns:minmax(0,1fr) 44%;align-items:center;min-height:236px;border-radius:var(--smx-r,22px);padding:10px 14px 10px 34px;color:#16201d;text-decoration:none;overflow:hidden}.ais-s-store-promo__tile h2{margin:0 0 8px;font-family:var(--ais-font-heading,inherit);font-size:clamp(23px,2.6vw,34px);line-height:1.1;letter-spacing:-.025em;font-weight:800}.ais-s-store-promo__tile p{margin:0 0 16px;font-size:16px;opacity:.8}.ais-s-store-promo__tile span{font-weight:700;text-decoration:underline;text-underline-offset:5px}.ais-s-store-promo__tile img{width:100%;height:auto;aspect-ratio:1;object-fit:contain;transition:transform .45s cubic-bezier(.2,.8,.2,1)}.ais-s-store-promo__tile:hover img{transform:scale(1.07) rotate(-2deg)}@media(max-width:760px){.ais-s-store-promo__in{grid-template-columns:minmax(0,1fr);gap:12px;padding-left:14px;padding-right:14px}.ais-s-store-promo__tile{min-height:150px;padding-left:20px;border-radius:var(--smx-r2,16px)}.ais-s-store-promo__tile p{font-size:15px;margin-bottom:10px}}',
             array( 'items' => array( '.ais-s-store-promo__tile', 'Tile' ) ) );
         $fact = static fn( $icon, $t, $p ) => '<li><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' . $icon . '</svg><div><strong>' . $e( $t ) . '</strong><span>' . $e( $p ) . '</span></div></li>';
         $s( 'store-facts', __( 'Store: delivery, returns and payment', 'ai-site-importer' ), __( 'Four short facts. Write your own rules here.', 'ai-site-importer' ),
             '<section class="ais-s-store-facts" data-ais-section="store-facts"><ul class="ais-s-store-facts__in">' . $fact( '<path d="M3 6h11v10H3zM14 10h4l3 3v3h-7z"/><circle cx="7.5" cy="17.5" r="1.8"/><circle cx="17.5" cy="17.5" r="1.8"/>', __( 'Delivery', 'ai-site-importer' ), __( 'Say how long it takes', 'ai-site-importer' ) ) . $fact( '<path d="M4 9h11a5 5 0 0 1 0 10H8"/><path d="M8 5 4 9l4 4"/>', __( 'Returns', 'ai-site-importer' ), __( 'Say what your rules are', 'ai-site-importer' ) ) . $fact( '<rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10.5h18M7 15h4"/>', __( 'Payment', 'ai-site-importer' ), __( 'Say how people can pay', 'ai-site-importer' ) ) . $fact( '<path d="M5 18v-6a7 7 0 0 1 14 0v6"/><path d="M5 13H3.5v5H6v-5zM19 13h1.5v5H18v-5z"/>', __( 'Help', 'ai-site-importer' ), __( 'Say where to reach you', 'ai-site-importer' ) ) . '</ul></section>',
-            '.ais-s-store-facts' . $panel . '.ais-s-store-facts__in{' . $in . ';display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;list-style:none;padding-top:0;padding-bottom:0}.ais-s-store-facts li{display:flex;gap:14px;align-items:center;background:#fff;border-radius:18px;padding:20px}.ais-s-store-facts svg{flex:none;color:var(--ais-accent,#0b5d4b)}.ais-s-store-facts strong{display:block;font-size:16px}.ais-s-store-facts span{font-size:14px;color:#56635e}@media(max-width:1000px){.ais-s-store-facts__in{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}}@media(max-width:760px){.ais-s-store-facts__in{padding-left:14px;padding-right:14px}.ais-s-store-facts li{padding:14px;gap:10px;border-radius:16px;align-items:flex-start;flex-direction:column}}',
+            '.ais-s-store-facts' . $panel . '.ais-s-store-facts__in{' . $in . ';display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;list-style:none;padding-top:0;padding-bottom:0}.ais-s-store-facts li{display:flex;gap:14px;align-items:center;background:#fff;border-radius:var(--smx-r2,18px);padding:20px}.ais-s-store-facts svg{flex:none;color:var(--ais-accent,#0b5d4b)}.ais-s-store-facts strong{display:block;font-size:16px}.ais-s-store-facts span{font-size:14px;color:#56635e}@media(max-width:1000px){.ais-s-store-facts__in{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}}@media(max-width:760px){.ais-s-store-facts__in{padding-left:14px;padding-right:14px}.ais-s-store-facts li{padding:14px;gap:10px;border-radius:var(--smx-r2,16px);align-items:flex-start;flex-direction:column}}',
             array( 'items' => array( '.ais-s-store-facts li', 'Fact' ) ) );
         $s( 'store-recent', __( 'Store: recently viewed', 'ai-site-importer' ), __( 'What this visitor looked at before. Shows itself only when there is something.', 'ai-site-importer' ),
             '<section class="ais-s-store-recent" data-ais-section="store-recent"><div class="ais-s-store-recent__in">' . self::box( 'recent' ) . '</div></section>',
-            '.ais-s-store-recent' . $panel . '.ais-s-store-recent__in' . $card . '.ais-s-store-recent .smx-recent{' . $white . '}.ais-s-store-recent h2{' . $h . ';margin-bottom:16px}.ais-s-store-recent:not(:has(.smx-recent:not([hidden]),.smx-placeholder)){padding:0}@media(max-width:760px){.ais-s-store-recent__in{padding-left:14px;padding-right:14px}.ais-s-store-recent .smx-recent{padding:14px 0 16px 14px;border-radius:16px}}' );
+            '.ais-s-store-recent' . $panel . '.ais-s-store-recent__in' . $card . '.ais-s-store-recent .smx-recent{' . $white . '}.ais-s-store-recent h2{' . $h . ';margin-bottom:16px}.ais-s-store-recent:not(:has(.smx-recent:not([hidden]),.smx-placeholder)){padding:0}@media(max-width:760px){.ais-s-store-recent__in{padding-left:14px;padding-right:14px}.ais-s-store-recent .smx-recent{padding:14px 0 16px 14px;border-radius:var(--smx-r2,16px)}}' );
         $s( 'store-list', __( 'Store: list page with filters', 'ai-site-importer' ), __( 'Filters on the left, sorted products on the right. For the shop and its categories.', 'ai-site-importer' ),
-            '<section class="ais-s-store-list" data-ais-section="store-list"><div class="ais-s-store-list__in"><aside class="ais-s-store-list__side">' . self::box( 'filters' ) . '</aside><div class="ais-s-store-list__main">' . self::box( 'notices' ) . self::box( 'crumbs' ) . self::box( 'archive-title' ) . self::box( 'archive-text' ) . self::box( 'products', ' data-cols="4"' ) . '</div></div></section>',
-            '.ais-s-store-list{' . $base . ';background:#f2f4f3;padding:16px 0 40px}.ais-s-store-list__in{' . $in . ';display:grid;grid-template-columns:270px minmax(0,1fr);gap:16px;align-items:start}.ais-s-store-list__side{background:#fff;border-radius:20px;padding:18px;position:sticky;top:150px;max-height:calc(100vh - 170px);overflow:auto;scrollbar-width:thin}.ais-s-store-list__main{background:#fff;border-radius:20px;padding:20px 22px 30px;min-width:0}.ais-s-store-list h1{margin:4px 0 6px;font-family:var(--ais-font-heading,inherit);font-size:clamp(24px,2.6vw,34px);line-height:1.15;letter-spacing:-.025em;font-weight:800}@media(max-width:1000px){.ais-s-store-list__in{grid-template-columns:minmax(0,1fr)}.ais-s-store-list__side{display:none}}@media(max-width:760px){.ais-s-store-list{padding:10px 0 28px}.ais-s-store-list__in{padding-left:0;padding-right:0}.ais-s-store-list__main{border-radius:0;padding:14px}}' );
-        $line = static fn( $t, $p ) => '<li><strong>' . $e( $t ) . '</strong> ' . $e( $p ) . '</li>';
-        $s( 'store-product', __( 'Store: product page', 'ai-site-importer' ), __( 'Pictures that stay beside the text, Add to cart and Buy now, details and related products.', 'ai-site-importer' ),
-            '<section class="ais-s-store-product" data-ais-section="store-product"><div class="ais-s-store-product__in"><div class="ais-s-store-product__card">' . self::box( 'notices' ) . '<div class="ais-s-store-product__top"><div class="ais-s-store-product__media">' . self::box( 'pictures' ) . '</div><div class="ais-s-store-product__info">' . self::box( 'crumbs' ) . self::box( 'title' ) . self::box( 'rating' ) . self::box( 'price' ) . self::box( 'short' ) . self::box( 'add' ) . '<ul class="ais-s-store-product__lines">' . $line( __( 'Delivery:', 'ai-site-importer' ), __( 'say how long it takes', 'ai-site-importer' ) ) . $line( __( 'Returns:', 'ai-site-importer' ), __( 'say what your rules are', 'ai-site-importer' ) ) . $line( __( 'Payment:', 'ai-site-importer' ), __( 'say how people can pay', 'ai-site-importer' ) ) . '</ul>' . self::box( 'facts' ) . self::box( 'tabs' ) . '</div></div></div><div class="ais-s-store-product__card is-more"><h2>' . $e( __( 'You may also like', 'ai-site-importer' ) ) . '</h2>' . self::box( 'related', ' data-count="10"' ) . '</div></div></section>',
-            '.ais-s-store-product{' . $base . ';background:#f2f4f3;padding:16px 0 8px}.ais-s-store-product__in{' . $in . ';display:grid;gap:16px}.ais-s-store-product__card{background:#fff;border-radius:22px;padding:28px;min-width:0}.ais-s-store-product__top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:48px;align-items:start}.ais-s-store-product__media{position:sticky;top:158px}.ais-s-store-product__info{display:grid;gap:14px;min-width:0}.ais-s-store-product h1{margin:0;font-family:var(--ais-font-heading,inherit);font-size:clamp(24px,2.7vw,36px);line-height:1.18;letter-spacing:-.025em;font-weight:750;text-wrap:balance}.ais-s-store-product h2{' . $h . ';margin-bottom:16px}.ais-s-store-product__lines{list-style:none;margin:6px 0;padding:16px 18px;border-radius:16px;background:#f2f4f3;display:grid;gap:9px;font-size:15px}@media(max-width:900px){.ais-s-store-product{padding:0}.ais-s-store-product__in{padding-left:0;padding-right:0;gap:10px}.ais-s-store-product__card{border-radius:0;padding:14px}.ais-s-store-product__card.is-more{padding-right:0}.ais-s-store-product__top{grid-template-columns:minmax(0,1fr);gap:18px}.ais-s-store-product__media{position:static}}' );
+            '<section class="ais-s-store-list smx-lp" data-ais-section="store-list"><div class="ais-s-store-list__in"><aside class="ais-s-store-list__side">' . self::box( 'filters' ) . '</aside><div class="ais-s-store-list__main smx-lp__main">' . self::box( 'notices' ) . self::box( 'crumbs' ) . self::box( 'archive-title' ) . self::box( 'archive-text' ) . self::box( 'products', ' data-cols="4"' ) . '</div></div></section>',
+            '.ais-s-store-list{' . $base . ';background:var(--smx-bg,#f2f4f3);padding:16px 0 40px}.ais-s-store-list__in{' . $in . ';display:grid;grid-template-columns:270px minmax(0,1fr);gap:16px;align-items:start}.ais-s-store-list__side{background:#fff;border-radius:var(--smx-r,22px);padding:18px;position:sticky;top:150px;max-height:calc(100vh - 170px);overflow:auto;scrollbar-width:thin}.ais-s-store-list__main{background:#fff;border-radius:var(--smx-r,22px);padding:20px 22px 30px;min-width:0}.ais-s-store-list h1{margin:4px 0 6px;font-family:var(--ais-font-heading,inherit);font-size:clamp(24px,2.6vw,34px);line-height:1.15;letter-spacing:-.025em;font-weight:800}@media(max-width:1000px){.ais-s-store-list__in{grid-template-columns:minmax(0,1fr)}.ais-s-store-list__side{display:none}}@media(max-width:760px){.ais-s-store-list{padding:10px 0 28px}.ais-s-store-list__in{padding-left:0;padding-right:0}.ais-s-store-list__main{border-radius:0;padding:14px}}' );
+        $svg  = static fn( $d ) => '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' . $d . '</svg>';
+        $line = static fn( $d, $t, $p ) => '<li>' . $svg( $d ) . '<span><strong>' . $e( $t ) . '</strong> ' . $e( $p ) . '</span></li>';
+        $lines = $line( '<path d="M3 6h11v10H3zM14 10h4l3 3v3h-7z"/><circle cx="7.5" cy="17.5" r="1.8"/><circle cx="17.5" cy="17.5" r="1.8"/>', __( 'Delivery', 'ai-site-importer' ), __( 'Say how long it takes', 'ai-site-importer' ) ) . $line( '<path d="M4 9h11a5 5 0 0 1 0 10H8"/><path d="M8 5 4 9l4 4"/>', __( 'Returns', 'ai-site-importer' ), __( 'Say what your rules are', 'ai-site-importer' ) ) . $line( '<rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10.5h18M7 15h4"/>', __( 'Payment', 'ai-site-importer' ), __( 'Say how people can pay', 'ai-site-importer' ) );
+        $part = static fn( $id, $title, $box ) => '<div class="ais-s-store-product__card" id="' . $id . '"><h2>' . $e( $title ) . '</h2>' . $box . '</div>';
+        $s( 'store-product', __( 'Store: product page', 'ai-site-importer' ), __( 'Pictures, choices with their own price, highlights, description, specifications, reviews and related products.', 'ai-site-importer' ),
+            '<section class="ais-s-store-product smx-pp" data-ais-section="store-product"><div class="ais-s-store-product__in"><div class="ais-s-store-product__card">' . self::box( 'notices' ) . '<div class="ais-s-store-product__top smx-pp__top"><div class="ais-s-store-product__media">' . self::box( 'pictures' ) . '</div><div class="ais-s-store-product__info"><div class="ais-s-store-product__path">' . self::box( 'crumbs' ) . self::box( 'share' ) . '</div>' . self::box( 'title' ) . self::box( 'rating' ) . self::box( 'price' ) . self::box( 'short' ) . self::box( 'add' ) . '<ul class="ais-s-store-product__lines">' . $lines . '</ul>' . self::box( 'highlights' ) . self::box( 'facts' ) . '</div></div></div>'
+            . $part( 'together', __( 'Buy it together', 'ai-site-importer' ), self::box( 'together' ) )
+            . '<div class="ais-s-store-product__two">' . $part( 'about', __( 'About this product', 'ai-site-importer' ), self::box( 'desc' ) ) . $part( 'specs', __( 'Specifications', 'ai-site-importer' ), self::box( 'specs' ) ) . '</div>'
+            . $part( 'reviews-part', __( 'Reviews', 'ai-site-importer' ), self::box( 'reviews' ) )
+            . '<div class="ais-s-store-product__card is-more smx-pp__more"><h2>' . $e( __( 'You may also like', 'ai-site-importer' ) ) . '</h2>' . self::box( 'related', ' data-count="10"' ) . '</div></div></section>',
+            '.ais-s-store-product{' . $base . ';background:var(--smx-bg,#f2f4f3);padding:16px 0 8px}.ais-s-store-product__in{' . $in . ';display:grid;gap:16px}.ais-s-store-product__card{background:#fff;border-radius:var(--smx-r,22px);padding:28px;min-width:0;scroll-margin-top:170px}.ais-s-store-product__top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:48px;align-items:start}.ais-s-store-product__media{position:sticky;top:158px}.ais-s-store-product__info{display:grid;gap:14px;min-width:0}.ais-s-store-product__path{display:flex;justify-content:space-between;align-items:center;gap:12px}.ais-s-store-product h1{margin:0;font-family:var(--ais-font-heading,inherit);font-size:clamp(24px,2.7vw,36px);line-height:1.18;letter-spacing:-.025em;font-weight:750;text-wrap:balance}.ais-s-store-product h2{' . $h . ';margin-bottom:18px}.ais-s-store-product__lines{list-style:none;margin:6px 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;font-size:14px;line-height:1.4}.ais-s-store-product__lines li{background:var(--smx-bg,#f2f4f3);border-radius:var(--smx-r2,16px);padding:14px}.ais-s-store-product__lines svg{display:block;color:var(--ais-accent,#0b5d4b);margin-bottom:8px}.ais-s-store-product__lines strong{display:block;font-size:15px}.ais-s-store-product__two{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;align-items:start}@media(max-width:900px){.ais-s-store-product{padding:0}.ais-s-store-product__in{padding-left:0;padding-right:0;gap:10px}.ais-s-store-product__card{border-radius:0;padding:16px 14px}.ais-s-store-product__card.is-more{padding-right:0}.ais-s-store-product__top{grid-template-columns:minmax(0,1fr);gap:18px}.ais-s-store-product__media{position:static}.ais-s-store-product__two{grid-template-columns:minmax(0,1fr);gap:10px}}@media(max-width:480px){.ais-s-store-product__lines{grid-template-columns:minmax(0,1fr);gap:8px}.ais-s-store-product__lines li{display:flex;gap:12px;align-items:center;padding:10px 14px}.ais-s-store-product__lines svg{margin:0}}' );
         $col = static function ( $title, $links ) use ( $e ) {
             $out = '<div><strong>' . $e( $title ) . '</strong>';
             foreach ( $links as $l ) {
@@ -297,10 +308,10 @@ class AI_Site_Importer_Store {
             . $col( __( 'Shop', 'ai-site-importer' ), array( array( __( 'All products', 'ai-site-importer' ), wc_get_page_permalink( 'shop' ) ), array( __( 'On sale', 'ai-site-importer' ), add_query_arg( 'smx_sale', 1, wc_get_page_permalink( 'shop' ) ) ) ) )
             . $col( __( 'Your order', 'ai-site-importer' ), array( array( __( 'Cart', 'ai-site-importer' ), wc_get_cart_url() ), array( __( 'Checkout', 'ai-site-importer' ), wc_get_checkout_url() ), array( __( 'My account', 'ai-site-importer' ), wc_get_page_permalink( 'myaccount' ) ) ) )
             . '<div><strong>' . $e( __( 'Contact', 'ai-site-importer' ) ) . '</strong><p>' . $e( __( 'Your phone number', 'ai-site-importer' ) ) . '</p><p>' . $e( __( 'Your email address', 'ai-site-importer' ) ) . '</p><p>' . $e( __( 'Your city', 'ai-site-importer' ) ) . '</p></div></div></footer>',
-            '.ais-s-store-foot{' . $base . ';background:#12211d;color:#dbe6e1;border-top:20px solid #f2f4f3;padding:52px 0 60px}.ais-s-store-foot__in{' . $in . ';display:grid;grid-template-columns:minmax(0,1.6fr) repeat(3,minmax(0,1fr));gap:36px}.ais-s-store-foot strong{display:block;margin-bottom:12px;color:#fff;font-size:15px}.ais-s-store-foot .is-about strong{font-size:22px;letter-spacing:-.03em}.ais-s-store-foot a{display:flex;align-items:center;min-height:44px;color:inherit;text-decoration:none;font-size:15px}.ais-s-store-foot a:hover{color:#fff;text-decoration:underline}.ais-s-store-foot p{margin:0;min-height:40px;font-size:15px;line-height:1.6}@media(max-width:820px){.ais-s-store-foot{padding:36px 0 110px}.ais-s-store-foot__in{grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 18px}.ais-s-store-foot .is-about{grid-column:1/-1}}' );
+            '.ais-s-store-foot{' . $base . ';background:#12211d;color:#dbe6e1;border-top:20px solid var(--smx-bg,#f2f4f3);padding:52px 0 60px}.ais-s-store-foot__in{' . $in . ';display:grid;grid-template-columns:minmax(0,1.6fr) repeat(3,minmax(0,1fr));gap:36px}.ais-s-store-foot strong{display:block;margin-bottom:12px;color:#fff;font-size:15px}.ais-s-store-foot .is-about strong{font-size:22px;letter-spacing:-.03em}.ais-s-store-foot a{display:flex;align-items:center;min-height:44px;color:inherit;text-decoration:none;font-size:15px}.ais-s-store-foot a:hover{color:#fff;text-decoration:underline}.ais-s-store-foot p{margin:0;min-height:40px;font-size:15px;line-height:1.6}@media(max-width:820px){.ais-s-store-foot{padding:36px 0 110px}.ais-s-store-foot__in{grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 18px}.ais-s-store-foot .is-about{grid-column:1/-1}}' );
         $s( 'store-page', __( 'Store: cart, checkout or account', 'ai-site-importer' ), __( 'A clean frame around the WooCommerce cart, checkout or account.', 'ai-site-importer' ),
-            '<section class="ais-s-store-page" data-ais-section="store-page"><div class="ais-s-store-page__in"><h1>' . $e( __( 'Your cart', 'ai-site-importer' ) ) . '</h1><div class="ais-s-store-page__body">[woocommerce_cart]</div></div></section>',
-            '.ais-s-store-page{' . $base . ';background:#f2f4f3;padding:28px 0 60px;min-height:52vh}.ais-s-store-page__in{' . $in . '}.ais-s-store-page h1{margin:0 0 18px;font-family:var(--ais-font-heading,inherit);font-size:clamp(26px,3vw,38px);letter-spacing:-.03em;font-weight:800}@media(max-width:760px){.ais-s-store-page{padding:18px 0 90px}.ais-s-store-page__in{padding-left:14px;padding-right:14px}}' );
+            '<section class="ais-s-store-page smx-cp" data-ais-section="store-page"><div class="ais-s-store-page__in"><h1>' . $e( __( 'Your cart', 'ai-site-importer' ) ) . '</h1><div class="ais-s-store-page__body smx-cp__body">[woocommerce_cart]</div></div></section>',
+            '.ais-s-store-page{' . $base . ';background:var(--smx-bg,#f2f4f3);padding:28px 0 60px;min-height:52vh}.ais-s-store-page__in{' . $in . '}.ais-s-store-page h1{margin:0 0 18px;font-family:var(--ais-font-heading,inherit);font-size:clamp(26px,3vw,38px);letter-spacing:-.03em;font-weight:800}@media(max-width:760px){.ais-s-store-page{padding:18px 0 90px}.ais-s-store-page__in{padding-left:14px;padding-right:14px}}' );
         return $all;
     }
 
@@ -370,9 +381,16 @@ class AI_Site_Importer_Store {
             self::categories( $data['categories'] );
         } elseif ( $step <= $last ) {
             foreach ( array_slice( $data['products'], ( $step - 1 ) * $per, $per ) as $i => $p ) {
-                self::product( $p, $data['categories'], ( $step - 1 ) * $per + $i );
+                self::product( $p, $data, ( $step - 1 ) * $per + $i );
             }
         } else {
+            foreach ( $data['together'] as $key => $with ) {
+                $item = wc_get_product( self::by_key( $key ) );
+                if ( $item && ! $item->get_cross_sell_ids() ) {
+                    $item->set_cross_sell_ids( array_filter( array_map( array( __CLASS__, 'by_key' ), $with ) ) );
+                    $item->save();
+                }
+            }
             $home = self::pages( $whole );
             wp_send_json_success( array( 'done' => true, 'say' => __( 'Your store is ready.', 'ai-site-importer' ), 'open' => get_permalink( $home ), 'edit' => admin_url( 'admin.php?page=ai-site-editor&post_id=' . $home ) ) );
         }
@@ -395,59 +413,143 @@ class AI_Site_Importer_Store {
             }
             $i++;
         }
-        if ( ! wc_attribute_taxonomy_id_by_name( 'colour' ) ) {
-            wc_create_attribute( array( 'name' => __( 'Colour', 'ai-site-importer' ), 'slug' => 'colour', 'type' => 'select', 'has_archives' => false ) );
-        }
+        self::attribute( 'colour', __( 'Colour', 'ai-site-importer' ) );
+        self::attribute( 'memory', __( 'Memory and storage', 'ai-site-importer' ) );
+        self::attribute( 'size', __( 'Size', 'ai-site-importer' ) );
     }
 
-    private static function product( array $p, array $cats, $n ) {
-        list( $pic, $name, $cat, $price, $sale, $colour ) = $p;
-        if ( get_posts( array( 'post_type' => 'product', 'post_status' => 'any', 'meta_key' => '_smwp_store_key', 'meta_value' => $pic, 'fields' => 'ids', 'numberposts' => 1 ) ) ) {
-            return;
-        }
-        $tax = 'pa_colour';
+    public static function attribute( $slug, $label ) {
+        return wc_attribute_taxonomy_id_by_name( $slug ) ?: wc_create_attribute( array( 'name' => $label, 'slug' => $slug, 'type' => 'select', 'order_by' => 'menu_order', 'has_archives' => false ) );
+    }
+
+    const DOTS = array( 'Blue' => '#2f6fde', 'Green' => '#2b8a6e', 'Black' => '#23272e', 'Red' => '#d64933', 'Purple' => '#9775fa', 'Grey' => '#adb5bd', 'Pink' => '#f3a6bd', 'White' => '#ffffff', 'Beige' => '#d8c3a5', 'Brown' => '#8a5a34', 'Yellow' => '#d3a03c' );
+
+    /** The value of a shop-wide attribute, made when it is new. */
+    public static function term( $attribute, $name, $colour = '' ) {
+        $tax = wc_attribute_taxonomy_name( $attribute );
         if ( ! taxonomy_exists( $tax ) ) {
             register_taxonomy( $tax, 'product' );
         }
-        $dots = array( 'Blue' => '#2f6fde', 'Green' => '#2b8a6e', 'Black' => '#23272e', 'Red' => '#d64933', 'Purple' => '#9775fa', 'Grey' => '#adb5bd', 'Pink' => '#f3a6bd', 'White' => '#ffffff', 'Beige' => '#d8c3a5', 'Brown' => '#8a5a34' );
-        $term = get_term_by( 'name', $colour, $tax );
+        $term = get_term_by( 'name', $name, $tax );
         if ( ! $term ) {
-            $made = wp_insert_term( $colour, $tax );
+            $made = wp_insert_term( $name, $tax );
             $term = is_wp_error( $made ) ? null : get_term( $made['term_id'] );
             if ( $term ) {
-                update_term_meta( $term->term_id, 'smwp_colour', $dots[ $colour ] ?? '' );
+                update_term_meta( $term->term_id, 'order', $term->term_id ); // Shown in the order they were made: S, M, L.
             }
         }
-        $c    = get_term_by( 'slug', $cat, 'product_cat' );
-        $item = new WC_Product_Simple();
-        $item->set_props( array(
+        if ( $term && '' !== $colour && ( ! get_term_meta( $term->term_id, 'smwp_colour', true ) ) ) {
+            update_term_meta( $term->term_id, 'smwp_colour', $colour );
+        }
+        return $term;
+    }
+
+    /** @param array $list attribute slug => array of terms, @param array $vary slugs that make variants */
+    public static function attributes( array $list, array $vary ) {
+        $out = array();
+        $n   = 0;
+        foreach ( $list as $slug => $terms ) {
+            $a = new WC_Product_Attribute();
+            $a->set_id( wc_attribute_taxonomy_id_by_name( $slug ) );
+            $a->set_name( wc_attribute_taxonomy_name( $slug ) );
+            $a->set_options( wp_list_pluck( $terms, 'term_id' ) );
+            $a->set_visible( true );
+            $a->set_variation( in_array( $slug, $vary, true ) );
+            $a->set_position( $n++ );
+            $out[] = $a;
+        }
+        return $out;
+    }
+
+    private static function by_key( $key ) {
+        $ids = get_posts( array( 'post_type' => 'product', 'post_status' => 'any', 'meta_key' => '_smwp_store_key', 'meta_value' => $key, 'fields' => 'ids', 'numberposts' => 1 ) );
+        return $ids ? (int) $ids[0] : 0;
+    }
+
+    private static function product( array $p, array $data, $n ) {
+        list( $pic, $name, $cat, $price, $sale, $colour ) = $p;
+        if ( self::by_key( $pic ) ) {
+            return;
+        }
+        $choices = $data['choices'][ $pic ] ?? array();
+        $more    = $data['details'][ $cat ];
+        $gallery = array_filter( array_map( static fn( $g ) => self::upload( $g . '.webp', $name ), $data['gallery'][ $pic ] ?? array() ) );
+        $text    = '';
+        foreach ( array_chunk( $more[2], 2 ) as $i => $two ) {
+            $text .= '<h3>' . esc_html( $two[0] ) . '</h3><p>' . esc_html( $two[1] ) . '</p>' . ( isset( $gallery[ $i ] ) ? wp_get_attachment_image( $gallery[ $i ], 'large', false, array( 'alt' => '' ) ) : '' ) . "\n";
+        }
+        $c     = get_term_by( 'slug', $cat, 'product_cat' );
+        $item  = $choices ? new WC_Product_Variable() : new WC_Product_Simple();
+        $terms = array();
+        foreach ( $choices ? $choices : array( 'colour' => array( $colour => 0 ) ) as $slug => $values ) {
+            foreach ( array_keys( $values ) as $v ) {
+                $terms[ $slug ][ $v ] = self::term( $slug, (string) $v, 'colour' === $slug ? self::DOTS[ $v ] ?? '' : '' );
+            }
+            $terms[ $slug ] = array_filter( $terms[ $slug ] );
+        }
+        $props = array(
             'name'              => $name,
             'status'            => 'publish',
-            'regular_price'     => self::money( $price ),
-            'sale_price'        => self::money( $sale ),
-            'short_description' => $cats[ $cat ][2],
-            'description'       => '<p>' . __( 'This is a sample product. Write here what it is made of, what is in the box and how to look after it.', 'ai-site-importer' ) . '</p>',
+            'short_description' => $data['categories'][ $cat ][2],
+            'description'       => $text . '<p><em>' . esc_html__( 'This is a sample product. Write your own description here.', 'ai-site-importer' ) . '</em></p>',
             'category_ids'      => $c ? array( $c->term_id ) : array(),
             'featured'          => 0 === $n % 5,
             'image_id'          => self::upload( $pic . '.webp', $name ),
+            'gallery_image_ids' => $gallery,
+            'attributes'        => self::attributes( $terms, array_keys( $choices ) ),
             'date_created'      => time() - $n * HOUR_IN_SECONDS,
-        ) );
-        if ( $term ) {
-            $a = new WC_Product_Attribute();
-            $a->set_id( wc_attribute_taxonomy_id_by_name( 'colour' ) );
-            $a->set_name( $tax );
-            $a->set_options( array( $term->term_id ) );
-            $a->set_visible( true );
-            $item->set_attributes( array( $a ) );
+        );
+        if ( ! $choices ) {
+            $props += array( 'regular_price' => self::money( $price ), 'sale_price' => self::money( $sale ) );
+        } else {
+            $props['default_attributes'] = array();
+            foreach ( $terms as $slug => $list ) {
+                $props['default_attributes'][ wc_attribute_taxonomy_name( $slug ) ] = reset( $list )->slug;
+            }
+            if ( 'laptop-air' === $pic ) {
+                $props['default_attributes']['pa_memory'] = $terms['memory']['16 GB + 512 GB']->slug;
+            }
         }
+        $item->set_props( $props );
         $item->update_meta_data( '_smwp_store_key', $pic );
+        $item->update_meta_data( AI_Site_Importer_Store_Product::HIGHLIGHTS, $more[0] );
+        $item->update_meta_data( AI_Site_Importer_Store_Product::SPECS, $more[1] );
         $id = $item->save();
+        if ( $choices ) {
+            $sets = array( array() );
+            foreach ( $choices as $slug => $values ) {
+                $next = array();
+                foreach ( $sets as $set ) {
+                    foreach ( $values as $v => $x ) {
+                        $next[] = $set + array( $slug => array( (string) $v, $x ) );
+                    }
+                }
+                $sets = $next;
+            }
+            foreach ( $sets as $k => $set ) {
+                $add  = 0;
+                $face = 0;
+                $attr = array();
+                foreach ( $set as $slug => $v ) {
+                    $attr[ wc_attribute_taxonomy_name( $slug ) ] = $terms[ $slug ][ $v[0] ]->slug;
+                    if ( is_string( $v[1] ) ) {
+                        $face = self::upload( $v[1] . '.webp', $name . ', ' . $v[0] );
+                    } else {
+                        $add += $v[1];
+                    }
+                }
+                $x = new WC_Product_Variation();
+                $x->set_props( array( 'parent_id' => $id, 'attributes' => $attr, 'regular_price' => self::money( $price + $add ), 'sale_price' => $sale ? self::money( $sale + $add ) : '', 'image_id' => $face, 'menu_order' => $k, 'status' => 'publish' ) );
+                $x->save();
+            }
+            WC_Product_Variable::sync( $id );
+        }
         update_post_meta( $id, self::SAMPLE, self::print_of( wc_get_product( $id ) ) );
     }
 
     /** What the shop owner would have changed to make a sample their own. */
     private static function print_of( $item ) {
-        return md5( wp_json_encode( array( $item->get_name(), $item->get_description(), $item->get_short_description(), (float) $item->get_regular_price(), (float) $item->get_sale_price(), $item->get_image_id(), $item->get_gallery_image_ids(), $item->get_sku(), $item->get_type() ) ) );
+        return md5( wp_json_encode( array( $item->get_name(), $item->get_description(), $item->get_short_description(), (float) $item->get_price(), (float) $item->get_regular_price(), $item->get_children(), $item->get_meta( AI_Site_Importer_Store_Product::HIGHLIGHTS ), $item->get_meta( AI_Site_Importer_Store_Product::SPECS ), $item->get_image_id(), $item->get_gallery_image_ids(), $item->get_sku(), $item->get_type() ) ) );
     }
 
     private static function page( $title, $slug, array $ids, $change = null ) {

@@ -84,8 +84,8 @@
     });
 
     /* ---- Header gets smaller while scrolling down ---- */
-    const head = q('.ais-s-store-head');
-    if (head) { let y = scrollY; addEventListener('scroll', () => { const d = scrollY - y; if (Math.abs(d) < 12) return; const strip = q('.ais-s-store-head [data-part=strip]'); head.style.setProperty('--smx-strip', (strip ? strip.offsetHeight + 1 : 0) + 'px'); head.classList.toggle('is-down', d > 0 && scrollY > 260); y = scrollY; }, { passive: true }); }
+    const head = q('.smx-hd');
+    if (head) { let y = scrollY; addEventListener('scroll', () => { const d = scrollY - y; if (Math.abs(d) < 12) return; const strip = q('.smx-hd [data-part=strip]'); head.style.setProperty('--smx-strip', (strip ? strip.offsetHeight + 1 : 0) + 'px'); head.classList.toggle('is-down', d > 0 && scrollY > 260); y = scrollY; }, { passive: true }); }
 
     /* ---- Banners ---- */
     qa('[data-smx-slides]').forEach(box => {
@@ -156,7 +156,7 @@
     if (S.view) store.set(SEEN, [S.view].concat(seen).slice(0, 16));
 
     /* ---- Filters without a reload ---- */
-    const form = q('.smx-filters-form'), main = q('.ais-s-store-list__main') || q('[data-part=products]');
+    const form = q('.smx-filters-form'), main = q('.smx-lp__main') || q('[data-part=products]');
     let wait = null, asking = null;
     function dual(root) {
         qa('.smx-price-range', root).forEach(r => {
@@ -176,7 +176,7 @@
     function load(url, push) {
         if (asking) asking.abort(); asking = new AbortController(); const box = q('.smx-list'); if (box) box.classList.add('is-busy');
         return fetch(url, { signal: asking.signal, credentials: 'same-origin' }).then(r => r.ok || r.status === 404 ? r.text() : Promise.reject()).then(t => {
-            const doc = new DOMParser().parseFromString(t, 'text/html'), now = q('.ais-s-store-list__main', doc) || q('[data-part=products]', doc);
+            const doc = new DOMParser().parseFromString(t, 'text/html'), now = q('.smx-lp__main', doc) || q('[data-part=products]', doc);
             if (!now) { location.href = url; return; }
             const swap = () => { main.innerHTML = now.innerHTML; const f = q('.smx-filters-form', doc); if (f && !form.contains(document.activeElement)) { form.innerHTML = f.innerHTML; form.action = f.getAttribute('action'); dual(form); } document.title = doc.title; ready(); hearts(); };
             if (push) history.pushState({ smx: 1 }, '', url);
@@ -205,30 +205,151 @@
         const later = ms => { clearTimeout(wait); wait = setTimeout(() => load(address(), true), ms); };
         form.addEventListener('change', e => { const k = e.target.dataset.filter; if (k) form.elements['filter_' + k].value = qa('input[data-filter="' + CSS.escape(k) + '"]:checked', form).map(i => i.value).join(','); later(e.target.type === 'checkbox' ? 60 : 250); });
         form.addEventListener('submit', e => { e.preventDefault(); load(address(), true); });
-        document.addEventListener('click', e => { const a = e.target.closest('[data-smx-go],.smx-filters-head a,.ais-s-store-list nav.woocommerce-pagination a'); if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); if (panel && panel.open) panel.smx.close(); load(a.href, true); });
+        document.addEventListener('click', e => { const a = e.target.closest('[data-smx-go],.smx-filters-head a,.smx-lp nav.woocommerce-pagination a'); if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); if (panel && panel.open) panel.smx.close(); load(a.href, true); });
         history.replaceState({ smx: 1 }, ''); addEventListener('popstate', e => { if (e.state && e.state.smx) load(location.href, false); });
     }
 
-    /* ---- Product page ---- */
-    const buy = q('.ais-s-store-product form.cart');
-    if (buy) {
-        const add = q('.single_add_to_cart_button', buy), now = q('.smx-buy', buy);
+    /* ---- Minus and plus beside a number ---- */
+    function steps(root) {
+        qa('.quantity:not(.has-steps)', root).forEach(box => {
+            const i = q('input.qty[type=number]', box); if (!i || i.readOnly) return;
+            const move = d => { const min = i.min === '' ? 0 : +i.min, max = i.max === '' ? Infinity : +i.max, step = +i.step || 1, v = Math.min(max, Math.max(min, (+i.value || 0) + d * step)); if (v === +i.value) return; i.value = v; $(i).trigger('change'); i.dispatchEvent(new Event('input', { bubbles: true })); };
+            [[-1, '−'], [1, '+']].forEach(x => { const b = el('button', '', x[1]); b.type = 'button'; b.setAttribute('aria-label', x[0] < 0 ? T.minus : T.plus); b.onclick = () => move(x[0]); if (x[0] < 0) i.before(b); else i.after(b); }); box.classList.add('has-steps');
+        });
+    }
+    steps(document); $(document.body).on('updated_wc_div updated_cart_totals', () => steps(document));
+
+    /* ---- A product with its choices: on its page and in the quick view ---- */
+    const say = t => { qa('.smx-say').forEach(n => n.remove()); const n = el('div', 'smx-say', t); n.setAttribute('role', 'status'); (qa('dialog[open]').pop() || document.body).append(n); setTimeout(() => n.remove(), 2200); };
+    const money = v => { const m = S.money, p = Math.abs(v).toFixed(m.n).split('.'); return m.f.replace('%1$s', m.s).replace('%2$s', p[0].replace(/\B(?=(\d{3})+(?!\d))/g, m.t) + (p[1] ? m.d + p[1] : '')); };
+    function product(root, quick) {
+        const buy = q('form.cart', root); if (!buy) return;
+        const vary = buy.classList.contains('variations_form'), priceBox = q('[data-part=price] .smx-shop', root), first = priceBox ? priceBox.innerHTML : '';
+        let choices = false; try { choices = vary ? JSON.parse(buy.dataset.product_variations) : false; } catch (e) { choices = false; }
+        const picks = qa('.smx-pick', buy).map(box => ({ box: box, select: box.parentElement.querySelector('select'), all: qa('button', box) }));
+        const now = () => { const o = {}; picks.forEach(p => { o[p.select.dataset.attribute_name || p.select.name] = p.select.value; }); return o; };
+        const fits = (v, want) => Object.keys(want).every(k => !want[k] || !(k in v.attributes) || v.attributes[k] === '' || v.attributes[k] === want[k]);
+        function paint() {
+            const have = now();
+            picks.forEach(p => {
+                const key = p.select.dataset.attribute_name || p.select.name, label = p.box.closest('tr') && q('th label', p.box.closest('tr')); let shown = '';
+                p.all.forEach(b => {
+                    const on = p.select.value === b.dataset.v, want = Object.assign({}, have, { [key]: b.dataset.v });
+                    b.setAttribute('aria-pressed', String(on)); if (on) shown = q('b', b).textContent;
+                    if (!choices) return;
+                    const list = choices.filter(v => fits(v, want) && v.is_purchasable !== false && v.is_in_stock);
+                    b.classList.toggle('is-off', !list.length);
+                    // A price on the button only where this choice changes it.
+                    const cheap = choices.filter(v => fits(v, want)).sort((x, y) => x.display_price - y.display_price)[0];
+                    b.smxPrice = cheap ? cheap.display_price : null; q('small', b).textContent = cheap && !b.classList.contains('has-pic') ? cheap.smx_price : '';
+                });
+                if (new Set(p.all.map(b => b.smxPrice)).size < 2) p.all.forEach(b => { q('small', b).textContent = ''; });
+                if (label) label.dataset.now = shown;
+            });
+        }
+        picks.forEach(p => p.all.forEach(b => b.addEventListener('click', () => {
+            const key = p.select.dataset.attribute_name || p.select.name, have = now(); let want = Object.assign({}, have, { [key]: b.dataset.v });
+            if (choices && !choices.some(v => fits(v, want) && v.is_in_stock)) {
+                // This one does not come with the other choices: take the nearest that exists.
+                const near = choices.filter(v => fits(v, { [key]: b.dataset.v })).sort((x, y) => (y.is_in_stock - x.is_in_stock) || Object.keys(have).filter(k => y.attributes[k] === have[k]).length - Object.keys(have).filter(k => x.attributes[k] === have[k]).length)[0];
+                if (near) Object.keys(want).forEach(k => { if (near.attributes[k]) want[k] = near.attributes[k]; });
+            }
+            // WooCommerce takes options out of the lists that do not fit; start from the full lists.
+            picks.forEach(x => { $(x.select).val(''); }); $(buy).trigger('check_variations');
+            picks.forEach(x => { $(x.select).val(want[x.select.dataset.attribute_name || x.select.name]); });
+            $(buy).trigger('woocommerce_variation_select_change').trigger('check_variations'); paint();
+        })));
+        if (vary) {
+            $(buy).on('found_variation', (e, v) => {
+                if (priceBox && v.price_html) { const old = q('.price', priceBox) || priceBox.appendChild(el('p', 'price')), t = document.createElement('template'); t.innerHTML = v.price_html; const inner = q('.price', t.content), next = inner ? inner.innerHTML : v.price_html; let off = q('.smx-off', priceBox); if (old.innerHTML !== next) { old.innerHTML = next; const w = priceBox.parentElement; w.classList.remove('is-new'); void w.offsetWidth; w.classList.add('is-new'); } if (v.smx_off) { if (!off) { off = el('span', 'smx-off'); priceBox.append(off); } off.textContent = T.off.replace('{n}', v.smx_off); } else if (off) off.remove(); }
+                const nail = q('.flex-control-thumbs img', root); if (nail && v.image && v.image.gallery_thumbnail_src) nail.src = v.image.gallery_thumbnail_src;
+                const pic = q('.smx-quick__pic', root); if (pic && v.image && v.image.src) pic.src = v.image.src;
+                if (!quick) { const u = new URL(location.href); Object.keys(v.attributes).forEach(k => { const val = now()[k]; if (val) u.searchParams.set(k, val); }); history.replaceState(history.state, '', u); }
+                const sum = q('.smx-together .is-this input', root); if (sum) { sum.dataset.price = v.display_price; sum.dispatchEvent(new Event('change', { bubbles: true })); }
+                paint();
+            }).on('reset_data', () => { if (priceBox && !picks.some(p => p.select.value)) priceBox.innerHTML = first; paint(); });
+            paint();
+        }
+        const add = q('.single_add_to_cart_button', buy), fast = q('.smx-buy', buy);
         buy.addEventListener('submit', e => {
             if (!window.fetch || (e.submitter && e.submitter.classList.contains('smx-buy')) || (add && add.classList.contains('disabled'))) return;
             e.preventDefault(); const d = new FormData(buy); if (add && add.name && !d.has(add.name)) d.append(add.name, add.value); add.classList.add('is-busy'); add.disabled = true;
             fetch(buy.action || location.href, { method: 'POST', body: d, credentials: 'same-origin' }).then(r => r.text()).then(t => {
                 const doc = new DOMParser().parseFromString(t, 'text/html'), err = q('.woocommerce-error', doc); add.disabled = false; add.classList.remove('is-busy');
                 if (err) { const n = el('p', 'smx-off', err.textContent.trim()); n.setAttribute('role', 'alert'); qa('.smx-off[role]', buy.parentElement).forEach(x => x.remove()); buy.after(n); return; }
+                if (quick) quick.close();
                 $(document.body).trigger('added_to_cart', [{}, '', $()]);
             }).catch(() => { add.disabled = false; buy.submit(); });
         });
-        if (add) {
-            const bar = el('div', 'smx-buybar'), a = el('button', '', add.textContent), b = el('button', '', now ? now.textContent : ''); a.type = b.type = 'button'; a.onclick = () => add.click(); b.onclick = () => now.click(); bar.append(a); if (now) bar.append(b); document.body.append(bar);
-            new IntersectionObserver(es => es.forEach(x => bar.classList.toggle('is-on', !x.isIntersecting && x.boundingClientRect.top < 0))).observe(buy);
+        if (fast) fast.addEventListener('click', e => { if (add && add.classList.contains('disabled')) { e.preventDefault(); add.click(); } });
+        return { form: buy, add: add, fast: fast };
+    }
+    const page = q('.smx-pp');
+    if (page) {
+        // WooCommerce looks for the pictures in the nearest ".product": make that the whole section, so a choice changes them.
+        qa('.smx-shop.product', page).forEach(n => n.classList.remove('product')); page.classList.add('product');
+        const one = product(page, null);
+        if (one && one.add) {
+            const bar = el('div', 'smx-buybar'), a = el('button', '', one.add.textContent), b = el('button', '', one.fast ? one.fast.textContent : ''); a.type = b.type = 'button'; a.onclick = () => one.add.click(); b.onclick = () => one.fast.click(); bar.append(a); if (one.fast) bar.append(b); document.body.append(bar);
+            new IntersectionObserver(es => es.forEach(x => bar.classList.toggle('is-on', !x.isIntersecting && x.boundingClientRect.top < 0))).observe(one.form);
+        }
+        // Long texts open on request.
+        qa('[data-part=desc] .smx-desc,[data-part=specs] .smx-specs', page).forEach(n => {
+            const max = innerWidth < 761 ? 420 : 620; if (n.scrollHeight < max + 160) return;
+            const b = el('button', 'smx-more', T.more); b.type = 'button'; b.setAttribute('aria-expanded', 'false'); n.classList.add('smx-fold', 'is-shut'); n.style.maxHeight = max + 'px'; n.after(b);
+            b.onclick = () => { const shut = n.classList.toggle('is-shut'); n.style.maxHeight = shut ? max + 'px' : ''; b.textContent = shut ? T.more : T.less; b.setAttribute('aria-expanded', String(!shut)); if (shut) n.scrollIntoView({ block: 'nearest' }); };
+        });
+        // Reviews
+        const write = q('.smx-rate__write', page), rev = q('.smx-reviews', page);
+        if (write && rev) {
+            const wrap = q('#review_form_wrapper', rev), list = q('#comments', rev); if (wrap && list) list.before(wrap);
+            write.onclick = () => { const on = rev.classList.toggle('is-writing'); write.setAttribute('aria-expanded', String(on)); if (on) { const f = q('p.stars a,textarea,input:not([type=hidden])', wrap || rev); if (f) f.focus({ preventScroll: true }); (wrap || rev).scrollIntoView({ block: 'center', behavior: still ? 'auto' : 'smooth' }); } };
+            if (!wrap && !q('.woocommerce-verification-required', rev)) write.hidden = true;
+            qa('.smx-rate__bars button', page).forEach(b => b.addEventListener('click', () => { const on = b.getAttribute('aria-pressed') !== 'true'; qa('.smx-rate__bars button', page).forEach(x => x.setAttribute('aria-pressed', String(on && x === b))); qa('ol.commentlist>li', rev).forEach(li => { const r = q('.star-rating .rating', li); li.hidden = on && (!r || r.textContent !== b.dataset.stars); }); }));
+        }
+        page.addEventListener('click', e => { const a = e.target.closest('.woocommerce-review-link'), to = q('#reviews-part', page) || rev; if (a && to) { e.preventDefault(); to.scrollIntoView({ behavior: still ? 'auto' : 'smooth' }); } });
+        // Buy it together
+        const set = q('.smx-together', page);
+        if (set && one) {
+            const total = q('strong', set), go = q('.button', set), sum = () => { total.textContent = money(qa('input:checked', set).reduce((t, i) => t + Number(i.dataset.price), 0)); };
+            set.addEventListener('change', sum);
+            go.onclick = () => {
+                if (one.add.classList.contains('disabled')) { one.add.click(); return; }
+                go.disabled = true; go.classList.add('is-busy');
+                qa('input:checked:not(:disabled)', set).reduce((p, i) => p.then(() => fetch(S.ajax, { method: 'POST', credentials: 'same-origin', body: new URLSearchParams({ product_id: i.value, quantity: 1 }) }).then(r => r.json()).then(r => { if (r.error) throw r; })), Promise.resolve()).then(() => one.add.click(), () => say(T.failed)).then(() => { go.disabled = false; go.classList.remove('is-busy'); });
+            };
         }
     }
+    document.addEventListener('click', e => {
+        const b = e.target.closest('.smx-share'); if (!b) return; const url = page ? location.href : b.dataset.url;
+        if (navigator.share && matchMedia('(pointer:coarse)').matches) { navigator.share({ title: b.dataset.title, url: url }).catch(() => {}); return; }
+        const done = () => say(T.copied); if (navigator.clipboard && isSecureContext) navigator.clipboard.writeText(url).then(done, () => {}); else { const i = el('input'); i.value = url; document.body.append(i); i.select(); document.execCommand('copy'); i.remove(); done(); }
+    });
+
+    /* ---- Cards: colours, second picture, choices without leaving the page ---- */
+    document.addEventListener('mouseover', e => {
+        const dot = e.target.closest('.smx-dots i[data-img]'), card = e.target.closest('.smx-loop article'); if (!card) return;
+        const media = q('.smx-media', card), img = media && q('img:not(.smx-second)', media);
+        if (dot && img) { if (!img.dataset.was) img.dataset.was = img.src; img.removeAttribute('srcset'); img.src = dot.dataset.img; qa('.smx-dots i', card).forEach(x => x.classList.toggle('is-on', x === dot)); const two = q('.smx-second', media); if (two) two.remove(); media.removeAttribute('data-second'); return; }
+        if (media && media.dataset.second && matchMedia('(hover:hover)').matches) { const two = el('img', 'smx-second'); two.alt = ''; two.onload = () => requestAnimationFrame(() => two.classList.add('is-in')); two.src = media.dataset.second; media.removeAttribute('data-second'); media.append(two); }
+    });
+    let quick = null;
+    document.addEventListener('click', e => {
+        const a = e.target.closest('.smx-cart a.product_type_variable'); if (!a || e.ctrlKey || e.metaKey || e.shiftKey || !safe(a.href) || !$.fn.wc_variation_form) return;
+        e.preventDefault();
+        if (quick) quick.remove();
+        quick = el('dialog', 'smx-quick'); const d = quick, x = el('button', 'smx-drawer__x', '×'), body = el('div'); x.type = 'button'; x.setAttribute('aria-label', T.close); x.onclick = () => d.close(); body.append(el('div', 'smx-wait')); d.append(x, body); d.setAttribute('aria-label', T.choose);
+        d.addEventListener('click', ev => { if (ev.target === d) d.close(); }); document.body.append(d); d.showModal();
+        fetch(a.href, { credentials: 'same-origin' }).then(r => r.ok ? r.text() : Promise.reject()).then(t => {
+            const doc = new DOMParser().parseFromString(t, 'text/html'), top = q('.smx-pp__top', doc); if (!top || !q('form.cart', top)) { location.href = a.href; return; }
+            const pics = q('[data-part=pictures]', top), im = pics && q('.woocommerce-product-gallery__image img', pics); if (pics) { pics.textContent = ''; if (im) { const n = el('img', 'smx-quick__pic'); n.src = safe(im.dataset.src || im.src); n.alt = ''; pics.append(n); } }
+            qa('script', top).forEach(n => n.remove()); body.textContent = ''; body.append(document.importNode(top, true));
+            const link = el('a', 'smx-quick__link', T.full); link.href = a.href; q('form.cart', body).after(link);
+            steps(body); const form = $(q('form.variations_form', body)); product(body, d); form.wc_variation_form();
+        }).catch(() => { location.href = a.href; });
+    });
     // The picture grows from the card into the product page.
-    const photo = q('.ais-s-store-product .woocommerce-product-gallery__image img'); if (photo) photo.style.viewTransitionName = 'smx-photo';
+    const photo = q('.smx-pp .woocommerce-product-gallery__image img'); if (photo) photo.style.viewTransitionName = 'smx-photo';
     document.addEventListener('click', e => { const a = e.target.closest('.smx-loop article a:not(.button)'), im = a && q('.smx-media img', a.closest('article')); if (im) { if (photo) photo.style.viewTransitionName = ''; im.style.viewTransitionName = 'smx-photo'; } }, true);
     addEventListener('pageshow', e => { if (e.persisted) { qa('.smx-media img').forEach(i => { i.style.viewTransitionName = ''; }); if (photo) photo.style.viewTransitionName = 'smx-photo'; } });
 })(jQuery);

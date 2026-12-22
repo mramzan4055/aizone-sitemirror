@@ -117,6 +117,7 @@ class AI_Site_Importer_Loop {
         $body  = '';
         $cart  = '';
         $item  = 'product' === $p->post_type && function_exists( 'wc_get_product' ) ? wc_get_product( $p->ID ) : null;
+        $store = $item && AI_Site_Importer_Shop::on() && AI_Site_Importer_Shop::$hearts;
         foreach ( $s['show'] as $part ) {
             if ( 'sale' === $part ) {
                 $media .= $item && $item->is_on_sale() ? '<span class="smx-sale">' . esc_html( AI_Site_Importer_Shop::on() && AI_Site_Importer_Store::off( $item ) ? '-' . AI_Site_Importer_Store::off( $item ) . '%' : __( 'Sale', 'ai-site-importer' ) ) . '</span>' : '';
@@ -127,14 +128,15 @@ class AI_Site_Importer_Loop {
                 continue;
             }
             if ( 'image' === $part && has_post_thumbnail( $p ) ) {
-                $media .= '<a class="smx-media" href="' . $url . '" tabindex="-1" aria-hidden="true">'
+                $media .= '<a class="smx-media" href="' . $url . '" tabindex="-1" aria-hidden="true"' . ( $store && $item->get_gallery_image_ids() ? ' data-second="' . esc_url( (string) wp_get_attachment_image_url( $item->get_gallery_image_ids()[0], 'medium_large' ) ) . '"' : '' ) . '>'
                     . get_the_post_thumbnail( $p, 'medium_large', array( 'loading' => 'lazy', 'decoding' => 'async' ) ) . '</a>';
             } elseif ( 'title' === $part ) {
                 $body .= '<h3><a href="' . $url . '">' . esc_html( $title ) . '</a></h3>';
             } elseif ( 'date' === $part ) {
                 $body .= '<time datetime="' . esc_attr( get_the_date( 'c', $p ) ) . '">' . esc_html( get_the_date( '', $p ) ) . '</time>';
             } elseif ( 'price' === $part && $item ) {
-                $body .= '<div class="smx-price">' . wp_kses_post( $item->get_price_html() ) . '</div>';
+                $body .= ( $store && $item->get_review_count() ? '<div class="smx-rated">' . AI_Site_Importer_Store_Product::stars( $item->get_average_rating() ) . '<small>(' . (int) $item->get_review_count() . ')</small></div>' : '' )
+                    . '<div class="smx-price">' . wp_kses_post( $store ? AI_Site_Importer_Store_Product::card_price( $item ) : $item->get_price_html() ) . '</div>' . ( $store ? AI_Site_Importer_Store_Product::dots( $item ) : '' );
             } elseif ( 'excerpt' === $part ) {
                 // Built by hand: get_the_excerpt() would run the_content again.
                 $text = '' !== $p->post_excerpt ? $p->post_excerpt : excerpt_remove_blocks( strip_shortcodes( $p->post_content ) );
