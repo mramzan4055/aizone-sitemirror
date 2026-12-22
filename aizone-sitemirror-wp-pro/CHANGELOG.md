@@ -8,6 +8,10 @@ A complete online store
 - **Try another design without losing anything.** Each design keeps its own pages, header, footer and colors. Choose an earlier one again and your changes are back.
 - **Choices with their own price.** Colour, size, or memory such as 6 GB + 128 GB, as buttons. A press changes the price, the picture and the stock, and the address keeps the choice, so it can be shared.
 - **A full product page.** Several pictures, highlights, description, specifications in groups, reviews with an overview and a form, "Buy it together", a share button, delivery and returns, related and recently viewed products.
+- **Orders**, a new screen. See who ordered what, call or write on WhatsApp, print a slip, mark an order as sent with courier and tracking number, delivered or cancelled. The customer gets an email.
+- **Track your order.** Customers fill in the order number and their email or phone, no account needed. Logged-in customers see the same steps in their account.
+- **Log in and create account** open from the side. The store switches on accounts in WooCommerce; ordering without an account stays possible.
+- **Contact page and 404 page** in the design of the store. Contact messages arrive in Form Entries and by email.
 - **Quick view.** Choose colour and size right on the home or list page.
 - **Products**, a new screen. Add, change, copy and remove products in one simple form. Prices, sale prices, stock and the picture can be changed right in the list. Removed products go to the bin and come back with Undo.
 - **Sale until.** Give a sale an end date. The normal price returns by itself and a countdown shows the real time left.
@@ -21,11 +25,13 @@ More control
 - **Who sees this.** Show a part only to people who are logged in or out, to a role, on some pages or in one language. The server takes it out, so others never receive it.
 - **Site style.** Round corners, spacing and text sizes for the whole website, with three sliders.
 - **Versions of a shared section.** One shared section can look different on some pages and keep the words of that page. "Used on" lists the pages.
+- **Next to other plugins.** Tested with Rank Math, Contact Form 7 and Elementor. A shared section can be placed on an Elementor page with the widget "SiteMirror section", or anywhere with `[smwp_section id="12"]`. Elementor no longer opens SiteMirror pages, where saving would replace the design.
 - The plugin can be translated, and the editor works from right to left.
 - For developers: your own sections, fields, conditions, template routes and product cards. See DEVELOPERS.md.
 
 Fixes
 
+- With Rank Math and a block theme, pages had no title for search engines. While Rank Math was installed but not set up, they had no search tags at all.
 - The scripts of other plugins in the footer could be stored in the page while editing and then ran twice.
 - Product pages and posts that wear a design had the search title and address of the design page.
 - Product pages could be shown in the design of the blog archive.

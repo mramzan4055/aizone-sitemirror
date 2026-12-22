@@ -13,6 +13,14 @@ class AI_Site_Importer_Together {
 
     public static function register() {
         add_filter( 'elementor/utils/is_post_support', array( __CLASS__, 'mine' ), 20, 2 );
+        // A saved link into Elementor leads to the right editor instead.
+        add_action( 'admin_action_elementor', static function () {
+            $id = absint( $_GET['post'] ?? 0 );
+            if ( $id && ! self::mine( true, $id ) ) {
+                wp_safe_redirect( admin_url( 'admin.php?page=ai-site-editor&post_id=' . $id ) );
+                exit;
+            }
+        }, 1 );
         add_shortcode( 'smwp_section', array( __CLASS__, 'shortcode' ) );
         add_action( 'elementor/widgets/register', static function ( $widgets ) {
             require_once AI_SITE_IMPORTER_PATH . 'includes/elementor-widget.php';

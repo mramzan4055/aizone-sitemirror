@@ -7,52 +7,52 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "X-Domain: ai-site-importer\n"
 
-#: ai-site-importer-pro.php:559
+#: ai-site-importer-pro.php:561
 msgid "This page was imported as a complete HTML document."
 msgstr ""
 
-#: ai-site-importer-pro.php:560
+#: ai-site-importer-pro.php:562
 msgid "SEO settings here save normally. Changes to the page content do not: the design is kept exactly as it is and is edited in the visual editor."
 msgstr ""
 
-#: ai-site-importer-pro.php:562
+#: ai-site-importer-pro.php:564
 msgid "Open the visual editor"
 msgstr ""
 
-#: ai-site-importer-pro.php:581
+#: ai-site-importer-pro.php:583
 msgid "Saved. Your SEO settings were stored, and the imported page design was kept exactly as it was."
 msgstr ""
 
-#: ai-site-importer-pro.php:583
+#: ai-site-importer-pro.php:585
 msgid "Edit the design in the visual editor"
 msgstr ""
 
-#: ai-site-importer-pro.php:619
+#: ai-site-importer-pro.php:621
 msgid "AI Zone SiteMirror: your shared header/footer needs attention."
 msgstr ""
 
-#: ai-site-importer-pro.php:625
+#: ai-site-importer-pro.php:627
 #, php-format
 msgid "&hellip;and %d more."
 msgstr ""
 
-#: ai-site-importer-pro.php:629
+#: ai-site-importer-pro.php:631
 msgid "Open Templates & repair"
 msgstr ""
 
-#: ai-site-importer-pro.php:630 assets/js/editor-main.js
+#: ai-site-importer-pro.php:632 assets/js/editor-main.js
 msgid "Dismiss"
 msgstr ""
 
-#: ai-site-importer-pro.php:639 includes/class-ai-site-importer-access.php:322 includes/class-ai-site-importer-cloud.php:144 includes/class-ai-site-importer-cloud.php:160 includes/class-ai-site-importer-cloud.php:183 includes/class-ai-site-importer-forms.php:405
+#: ai-site-importer-pro.php:641 includes/class-ai-site-importer-access.php:322 includes/class-ai-site-importer-cloud.php:144 includes/class-ai-site-importer-cloud.php:160 includes/class-ai-site-importer-cloud.php:183 includes/class-ai-site-importer-forms.php:405
 msgid "Not allowed."
 msgstr ""
 
-#: ai-site-importer-pro.php:1859 ai-site-importer-pro.php:1869 includes/classes/class-ai-site-importer-admin.php:8421
+#: ai-site-importer-pro.php:1872 ai-site-importer-pro.php:1882 includes/classes/class-ai-site-importer-admin.php:8421
 msgid "Powered by AI Zone"
 msgstr ""
 
-#: ai-site-importer-pro.php:1869 includes/classes/class-ai-site-importer-admin.php:325 includes/classes/class-ai-site-importer-admin.php:326 includes/classes/class-ai-site-importer-admin.php:7175 includes/classes/class-ai-site-importer-admin.php:8420
+#: ai-site-importer-pro.php:1882 includes/classes/class-ai-site-importer-admin.php:325 includes/classes/class-ai-site-importer-admin.php:326 includes/classes/class-ai-site-importer-admin.php:7175 includes/classes/class-ai-site-importer-admin.php:8420
 msgid "AI Zone SiteMirror"
 msgstr ""
 
@@ -92,7 +92,7 @@ msgstr ""
 msgid "Tablet"
 msgstr ""
 
-#: includes/class-ai-site-importer-access.php:290 includes/class-ai-site-importer-forms.php:78 includes/classes/class-ai-site-importer-admin.php:9461 assets/js/editor-design.js assets/js/editor-elements-registry.js assets/js/editor-main.js
+#: includes/class-ai-site-importer-access.php:290 includes/class-ai-site-importer-forms.php:78 includes/class-ai-site-importer-store.php:479 includes/classes/class-ai-site-importer-admin.php:9461 assets/js/editor-design.js assets/js/editor-elements-registry.js
 msgid "Phone"
 msgstr ""
 
@@ -104,7 +104,7 @@ msgstr ""
 msgid "View live"
 msgstr ""
 
-#: includes/class-ai-site-importer-access.php:295 includes/class-ai-site-importer-access.php:365 includes/class-ai-site-importer-products.php:68 includes/classes/class-ai-site-importer-admin.php:8370 includes/classes/class-ai-site-importer-admin.php:9427 assets/js/editor-main.js
+#: includes/class-ai-site-importer-access.php:295 includes/class-ai-site-importer-access.php:365 includes/class-ai-site-importer-orders.php:61 includes/class-ai-site-importer-products.php:68 includes/classes/class-ai-site-importer-admin.php:8370 includes/classes/class-ai-site-importer-admin.php:9427
 msgid "Save"
 msgstr ""
 
@@ -128,7 +128,7 @@ msgstr ""
 msgid "Administrators can always do everything. Give your client or staff \"Text and pictures only\": they can change words, pictures and links on every SiteMirror page, but not the design."
 msgstr ""
 
-#: includes/class-ai-site-importer-access.php:349 includes/class-ai-site-importer-auto-seo.php:485 includes/class-ai-site-importer-products.php:60 assets/js/editor-main.js assets/js/editor-sections.js
+#: includes/class-ai-site-importer-access.php:349 includes/class-ai-site-importer-auto-seo.php:485 includes/class-ai-site-importer-orders.php:62 includes/class-ai-site-importer-products.php:60 assets/js/editor-main.js assets/js/editor-sections.js
 msgid "Saved."
 msgstr ""
 
@@ -221,7 +221,7 @@ msgstr ""
 msgid "Open the setting"
 msgstr ""
 
-#: includes/class-ai-site-importer-block-parser.php:1682 includes/class-ai-site-importer-store-kits.php:91 includes/class-ai-site-importer-store-kits.php:101 includes/class-ai-site-importer-store.php:379 includes/classes/class-ai-site-importer-parser.php:201 includes/classes/class-ai-site-importer-parser.php:206
+#: includes/class-ai-site-importer-block-parser.php:1682 includes/class-ai-site-importer-store-kits.php:91 includes/class-ai-site-importer-store-kits.php:101 includes/class-ai-site-importer-store.php:413 includes/classes/class-ai-site-importer-parser.php:201 includes/classes/class-ai-site-importer-parser.php:206
 msgid "Home"
 msgstr ""
 
@@ -447,7 +447,7 @@ msgstr ""
 msgid "Template not found in the catalogue."
 msgstr ""
 
-#: includes/class-ai-site-importer-default-templates.php:597
+#: includes/class-ai-site-importer-default-templates.php:597 includes/class-ai-site-importer-store.php:771
 msgid "Page not found"
 msgstr ""
 
@@ -538,22 +538,22 @@ msgid "New contact form message"
 msgstr ""
 
 #: includes/class-ai-site-importer-forms.php:48
-msgid "Thank you! Your message has been sent. We will get back to you within one business day."
+msgid "Thank you! Your message has been sent. We will get back to you soon."
 msgstr ""
 
-#: includes/class-ai-site-importer-forms.php:50 includes/class-ai-site-importer-forms.php:66 includes/class-ai-site-importer-interact.php:43 includes/class-ai-site-importer-products.php:58 includes/classes/class-ai-site-importer-admin.php:6968 includes/classes/class-ai-site-importer-admin.php:7098
+#: includes/class-ai-site-importer-forms.php:50 includes/class-ai-site-importer-forms.php:66 includes/class-ai-site-importer-interact.php:43 includes/class-ai-site-importer-products.php:58 includes/class-ai-site-importer-store.php:480 includes/classes/class-ai-site-importer-admin.php:6968
 msgid "Name"
 msgstr ""
 
-#: includes/class-ai-site-importer-forms.php:51 includes/class-ai-site-importer-forms.php:61 includes/class-ai-site-importer-forms.php:67 includes/class-ai-site-importer-interact.php:44 assets/js/editor-elements-registry.js
+#: includes/class-ai-site-importer-forms.php:51 includes/class-ai-site-importer-forms.php:61 includes/class-ai-site-importer-forms.php:67 includes/class-ai-site-importer-interact.php:44 includes/class-ai-site-importer-orders.php:60 includes/class-ai-site-importer-store.php:479
 msgid "Email"
 msgstr ""
 
-#: includes/class-ai-site-importer-forms.php:52
+#: includes/class-ai-site-importer-forms.php:52 includes/class-ai-site-importer-store.php:480
 msgid "Subject"
 msgstr ""
 
-#: includes/class-ai-site-importer-forms.php:53 assets/js/editor-elements-registry.js assets/js/editor-iframe.js
+#: includes/class-ai-site-importer-forms.php:53 includes/class-ai-site-importer-store.php:480 assets/js/editor-elements-registry.js assets/js/editor-iframe.js
 msgid "Message"
 msgstr ""
 
@@ -914,7 +914,7 @@ msgstr ""
 msgid "Author name"
 msgstr ""
 
-#: includes/class-ai-site-importer-live.php:55 includes/class-ai-site-importer-products.php:58 includes/class-ai-site-importer-store.php:287
+#: includes/class-ai-site-importer-live.php:55 includes/class-ai-site-importer-products.php:58 includes/class-ai-site-importer-store.php:309
 msgid "Category"
 msgstr ""
 
@@ -958,7 +958,7 @@ msgstr ""
 msgid "Its category"
 msgstr ""
 
-#: includes/class-ai-site-importer-live.php:71
+#: includes/class-ai-site-importer-live.php:71 includes/class-ai-site-importer-store.php:483
 msgid "Home page"
 msgstr ""
 
@@ -996,6 +996,300 @@ msgstr ""
 
 #: includes/class-ai-site-importer-menus.php:670
 msgid "before restoring"
+msgstr ""
+
+#: includes/class-ai-site-importer-orders.php:23 includes/class-ai-site-importer-store-kits.php:89 includes/class-ai-site-importer-store-kits.php:133 includes/class-ai-site-importer-store.php:467 includes/class-ai-site-importer-store.php:483
+msgid "Track an order"
+msgstr ""
+
+#: includes/class-ai-site-importer-orders.php:42 includes/class-ai-site-importer-orders.php:67
+msgid "Orders"
+msgstr ""
+
+#: includes/class-ai-site-importer-orders.php:57 includes/class-ai-site-importer-orders.php:58
+msgid "To send"
+msgstr ""
+
+#: includes/class-ai-site-importer-orders.php:57
+msgid "On the way"
+msgstr ""
+
+#: includes/class-ai-site-importer-orders.php:57 includes/class-ai-site-importer-orders.php:283
+msgid "Delivered"
+msgstr ""
+
+#: includes/class-ai-site-importer-orders.php:57
+msgid "Not paid yet"
+msgstr ""
+
+#: includes/class-ai-site-importer-orders.php:57
+msgid "Cancelled"
+msgstr ""
+
+#: includes/class-ai-site-importer-orders.php:57
+msgid "All orders"
+msgstr ""
+
+#: includes/class-ai-site-importer-orders.php:57
+msgid "Order number, name, phone or email"
+msgstr ""
+
+#: includes/class-ai-site-importer-orders.php:58
+msgid "Orders today"
+msgstr ""
+
+#: includes/class-ai-site-importer-orders.php:58
+msgid "Last 7 days"
+msgstr ""
+
+#: includes/class-ai-site-importer-orders.php:58
+msgid "No orders here."
+msgstr ""
+
+#: includes/class-ai-site-importer-orders.php:58
+msgid "No orders yet. When a customer places one, it appears here and you get an email."
+msgstr ""
+
+#: includes/class-ai-site-importer-orders.php:58 includes/class-ai-site-importer-products.php:61 includes/class-ai-site-importer-store.php:243
+msgid "Show more"
+msgstr ""
+
+#: includes/class-ai-site-importer-orders.php:59 assets/js/editor-main.js
+msgid "Open"
+msgstr ""
+
+#: includes/class-ai-site-importer-orders.php:59
+msgid "Mark as sent"
+msgstr ""
+
+#: includes/class-ai-site-importer-orders.php:59
+msgid "Mark as delivered"
+msgstr ""
+
+#: includes/class-ai-site-importer-orders.php:59
+msgid "Cancel order"
+msgstr ""
+
+#: includes/class-ai-site-importer-orders.php:59
+msgid "Back to \"To send\""
+msgstr ""
+
+#: includes/class-ai-site-importer-orders.php:59
+msgid "Print slip"
+msgstr ""
+
+#: includes/class-ai-site-importer-orders.php:59 includes/class-ai-site-importer-products.php:68 includes/class-ai-site-importer-store.php:130 includes/classes/class-ai-site-importer-admin.php:8383 includes/classes/class-ai-site-importer-admin.php:9424 assets/js/editor-drafts.js
+msgid "Close"
+msgstr ""
+
+#: includes/class-ai-site-importer-orders.php:59 includes/class-ai-site-importer-products.php:69
+msgid "Open in WooCommerce"
+msgstr ""
+
+#: includes/class-ai-site-importer-orders.php:60 assets/js/editor-design.js assets/js/editor-live.js assets/js/editor-screens-panel.js
+msgid "Order"
+msgstr ""
+
+#: includes/class-ai-site-importer-orders.php:60
+msgid "What was ordered"
+msgstr ""
+
+#: includes/class-ai-site-importer-orders.php:60
+msgid "Customer"
+msgstr ""
+
+#: includes/class-ai-site-importer-orders.php:60
+msgid "Ordered without an account"
+msgstr ""
+
+#: includes/class-ai-site-importer-orders.php:60
+msgid "Has an account"
+msgstr ""
+
+#: includes/class-ai-site-importer-orders.php:60
+msgid "Call"
+msgstr ""
+
+#: includes/class-ai-site-importer-orders.php:60
+msgid "WhatsApp"
+msgstr ""
+
+#: includes/class-ai-site-importer-orders.php:60
+msgid "Deliver to"
+msgstr ""
+
+#: includes/class-ai-site-importer-orders.php:60 includes/class-ai-site-importer-store.php:391 includes/class-ai-site-importer-store.php:439
+msgid "Payment"
+msgstr ""
+
+#: includes/class-ai-site-importer-orders.php:60
+msgid "Message from the customer"
+msgstr ""
+
+#: includes/class-ai-site-importer-orders.php:60
+msgid "Total"
+msgstr ""
+
+#: includes/class-ai-site-importer-orders.php:61
+msgid "Courier (optional)"
+msgstr ""
+
+#: includes/class-ai-site-importer-orders.php:61
+msgid "Tracking number (optional)"
+msgstr ""
+
+#: includes/class-ai-site-importer-orders.php:61
+msgid "Tracking link (optional)"
+msgstr ""
+
+#: includes/class-ai-site-importer-orders.php:61
+msgid "Email the customer"
+msgstr ""
+
+#: includes/class-ai-site-importer-orders.php:61
+msgid "Send the parcel"
+msgstr ""
+
+#: includes/class-ai-site-importer-orders.php:61
+msgid "Cancel this order? The products go back into stock. A payment is not returned by itself."
+msgstr ""
+
+#: includes/class-ai-site-importer-orders.php:61
+msgid "Yes, cancel it"
+msgstr ""
+
+#: includes/class-ai-site-importer-orders.php:61
+msgid "Keep it"
+msgstr ""
+
+#: includes/class-ai-site-importer-orders.php:62
+msgid "Message to the customer"
+msgstr ""
+
+#: includes/class-ai-site-importer-orders.php:62
+msgid "Only for us"
+msgstr ""
+
+#: includes/class-ai-site-importer-orders.php:62 includes/class-ai-site-importer-products.php:63 includes/classes/class-ai-site-importer-admin.php:8403 assets/js/editor-main.js assets/js/editor-sections.js
+msgid "Add"
+msgstr ""
+
+#: includes/class-ai-site-importer-orders.php:62
+msgid "What happened"
+msgstr ""
+
+#: includes/class-ai-site-importer-orders.php:62
+msgid "It did not work. Check that you are still logged in and try again."
+msgstr ""
+
+#: includes/class-ai-site-importer-orders.php:62
+msgid "item"
+msgstr ""
+
+#: includes/class-ai-site-importer-orders.php:62
+msgid "items"
+msgstr ""
+
+#: includes/class-ai-site-importer-orders.php:62
+msgid "Code"
+msgstr ""
+
+#: includes/class-ai-site-importer-orders.php:67
+msgid "See who ordered what, send it, and give the tracking number. Customers follow their order on your website."
+msgstr ""
+
+#: includes/class-ai-site-importer-orders.php:67 includes/class-ai-site-importer-products.php:527
+msgid "Please switch on JavaScript."
+msgstr ""
+
+#: includes/class-ai-site-importer-orders.php:216
+msgid "This order was not found."
+msgstr ""
+
+#. translators: %s: order number
+#: includes/class-ai-site-importer-orders.php:235
+#, php-format
+msgid "Order %s is on its way."
+msgstr ""
+
+#. translators: %s: tracking number
+#: includes/class-ai-site-importer-orders.php:238
+#, php-format
+msgid "Tracking number: %s."
+msgstr ""
+
+#: includes/class-ai-site-importer-orders.php:276
+msgid "This order was refunded."
+msgstr ""
+
+#: includes/class-ai-site-importer-orders.php:276
+msgid "The payment of this order did not work."
+msgstr ""
+
+#: includes/class-ai-site-importer-orders.php:276
+msgid "This order was cancelled."
+msgstr ""
+
+#: includes/class-ai-site-importer-orders.php:280
+msgid "Order received"
+msgstr ""
+
+#: includes/class-ai-site-importer-orders.php:281
+msgid "Waiting for payment"
+msgstr ""
+
+#: includes/class-ai-site-importer-orders.php:281
+msgid "Being packed"
+msgstr ""
+
+#: includes/class-ai-site-importer-orders.php:282
+msgid "On its way"
+msgstr ""
+
+#: includes/class-ai-site-importer-orders.php:291
+msgid "Courier"
+msgstr ""
+
+#: includes/class-ai-site-importer-orders.php:291
+msgid "Tracking number"
+msgstr ""
+
+#: includes/class-ai-site-importer-orders.php:291 includes/class-ai-site-importer-orders.php:305
+msgid "Follow the parcel"
+msgstr ""
+
+#: includes/class-ai-site-importer-orders.php:314
+msgid "We found no order with these details. Check the number in your confirmation email, and use the email or phone you ordered with."
+msgstr ""
+
+#: includes/class-ai-site-importer-orders.php:321
+msgid "Too many tries. Please wait ten minutes and try again."
+msgstr ""
+
+#: includes/class-ai-site-importer-orders.php:349
+msgid "Order number"
+msgstr ""
+
+#: includes/class-ai-site-importer-orders.php:349
+msgid "For example 1024"
+msgstr ""
+
+#: includes/class-ai-site-importer-orders.php:349
+msgid "Email or phone"
+msgstr ""
+
+#: includes/class-ai-site-importer-orders.php:349
+msgid "The one you ordered with"
+msgstr ""
+
+#: includes/class-ai-site-importer-orders.php:349
+msgid "Track"
+msgstr ""
+
+#. translators: %s: order number
+#: includes/class-ai-site-importer-orders.php:360
+#, php-format
+msgid "Order %s"
 msgstr ""
 
 #. translators: 1: site name, 2: page count, 3: import date
@@ -1246,7 +1540,7 @@ msgstr ""
 msgid "Share this article"
 msgstr ""
 
-#: includes/class-ai-site-importer-products.php:27 includes/class-ai-site-importer-products.php:527 includes/class-ai-site-importer-store.php:224 assets/js/editor-live.js
+#: includes/class-ai-site-importer-products.php:27 includes/class-ai-site-importer-products.php:527 includes/class-ai-site-importer-store.php:246 assets/js/editor-live.js
 msgid "Products"
 msgstr ""
 
@@ -1266,11 +1560,11 @@ msgstr ""
 msgid "Search by name or code"
 msgstr ""
 
-#: includes/class-ai-site-importer-products.php:56 includes/class-ai-site-importer-store.php:201
+#: includes/class-ai-site-importer-products.php:56 includes/class-ai-site-importer-store.php:223
 msgid "All categories"
 msgstr ""
 
-#: includes/class-ai-site-importer-products.php:57 includes/class-ai-site-importer-shop.php:64 includes/class-ai-site-importer-store-kits.php:89 includes/class-ai-site-importer-store-kits.php:133 includes/class-ai-site-importer-store.php:199 includes/class-ai-site-importer-store.php:287
+#: includes/class-ai-site-importer-products.php:57 includes/class-ai-site-importer-shop.php:64 includes/class-ai-site-importer-store-kits.php:89 includes/class-ai-site-importer-store-kits.php:133 includes/class-ai-site-importer-store.php:221 includes/class-ai-site-importer-store.php:309
 msgid "All products"
 msgstr ""
 
@@ -1294,7 +1588,7 @@ msgstr ""
 msgid "Picture"
 msgstr ""
 
-#: includes/class-ai-site-importer-products.php:58 includes/class-ai-site-importer-store.php:297 assets/js/editor-design.js assets/js/editor-iframe.js
+#: includes/class-ai-site-importer-products.php:58 includes/class-ai-site-importer-store.php:319 assets/js/editor-design.js assets/js/editor-iframe.js
 msgid "Price"
 msgstr ""
 
@@ -1314,7 +1608,7 @@ msgstr ""
 msgid "Stock"
 msgstr ""
 
-#: includes/class-ai-site-importer-products.php:59 includes/class-ai-site-importer-shop.php:152 includes/class-ai-site-importer-store.php:313
+#: includes/class-ai-site-importer-products.php:59 includes/class-ai-site-importer-shop.php:152 includes/class-ai-site-importer-store.php:335
 msgid "In stock"
 msgstr ""
 
@@ -1364,10 +1658,6 @@ msgstr ""
 
 #: includes/class-ai-site-importer-products.php:60
 msgid "Your shop is empty. Add your first product."
-msgstr ""
-
-#: includes/class-ai-site-importer-products.php:61 includes/class-ai-site-importer-store.php:221
-msgid "Show more"
 msgstr ""
 
 #: includes/class-ai-site-importer-products.php:61
@@ -1426,10 +1716,6 @@ msgstr ""
 msgid "New category"
 msgstr ""
 
-#: includes/class-ai-site-importer-products.php:63 includes/classes/class-ai-site-importer-admin.php:8403 assets/js/editor-main.js assets/js/editor-sections.js
-msgid "Add"
-msgstr ""
-
 #: includes/class-ai-site-importer-products.php:64
 msgid "Choices for the customer"
 msgstr ""
@@ -1458,7 +1744,7 @@ msgstr ""
 msgid "Type a value and press Enter"
 msgstr ""
 
-#: includes/class-ai-site-importer-products.php:64 includes/class-ai-site-importer-products.php:91 includes/class-ai-site-importer-store.php:541
+#: includes/class-ai-site-importer-products.php:64 includes/class-ai-site-importer-products.php:91 includes/class-ai-site-importer-store.php:587
 msgid "Colour"
 msgstr ""
 
@@ -1502,7 +1788,7 @@ msgstr ""
 msgid "Full description"
 msgstr ""
 
-#: includes/class-ai-site-importer-products.php:66 includes/class-ai-site-importer-store-kits.php:142 includes/class-ai-site-importer-store-kits.php:180 includes/class-ai-site-importer-store.php:419
+#: includes/class-ai-site-importer-products.php:66 includes/class-ai-site-importer-store-kits.php:142 includes/class-ai-site-importer-store-kits.php:180 includes/class-ai-site-importer-store.php:453
 msgid "Specifications"
 msgstr ""
 
@@ -1522,7 +1808,7 @@ msgstr ""
 msgid "Add a row"
 msgstr ""
 
-#: includes/class-ai-site-importer-products.php:67 includes/class-ai-site-importer-store-kits.php:142 includes/class-ai-site-importer-store-product.php:28 includes/class-ai-site-importer-store.php:418
+#: includes/class-ai-site-importer-products.php:67 includes/class-ai-site-importer-store-kits.php:142 includes/class-ai-site-importer-store-product.php:28 includes/class-ai-site-importer-store.php:452
 msgid "Buy it together"
 msgstr ""
 
@@ -1536,10 +1822,6 @@ msgstr ""
 
 #: includes/class-ai-site-importer-products.php:68
 msgid "Save and add another"
-msgstr ""
-
-#: includes/class-ai-site-importer-products.php:68 includes/class-ai-site-importer-store.php:117 includes/classes/class-ai-site-importer-admin.php:8383 includes/classes/class-ai-site-importer-admin.php:9424 assets/js/editor-drafts.js assets/js/editor-main.js
-msgid "Close"
 msgstr ""
 
 #: includes/class-ai-site-importer-products.php:68
@@ -1567,10 +1849,6 @@ msgid "Fill in a price. Without one nobody can buy it."
 msgstr ""
 
 #: includes/class-ai-site-importer-products.php:69
-msgid "Open in WooCommerce"
-msgstr ""
-
-#: includes/class-ai-site-importer-products.php:69
 msgid "This product has settings that only WooCommerce can change. Name, pictures and texts can be changed here."
 msgstr ""
 
@@ -1578,11 +1856,11 @@ msgstr ""
 msgid "Give every choice at least one value, or take it out."
 msgstr ""
 
-#: includes/class-ai-site-importer-products.php:91 includes/class-ai-site-importer-store-product.php:181 includes/class-ai-site-importer-store.php:543 includes/classes/class-ai-site-importer-admin.php:8807
+#: includes/class-ai-site-importer-products.php:91 includes/class-ai-site-importer-store-product.php:181 includes/class-ai-site-importer-store.php:589 includes/classes/class-ai-site-importer-admin.php:8807
 msgid "Size"
 msgstr ""
 
-#: includes/class-ai-site-importer-products.php:91 includes/class-ai-site-importer-store.php:542
+#: includes/class-ai-site-importer-products.php:91 includes/class-ai-site-importer-store.php:588
 msgid "Memory and storage"
 msgstr ""
 
@@ -1598,15 +1876,11 @@ msgstr ""
 msgid "Add, change and remove what you sell. Prices, stock and pictures can be changed right in the list."
 msgstr ""
 
-#: includes/class-ai-site-importer-products.php:527
-msgid "Please switch on JavaScript."
-msgstr ""
-
 #: includes/class-ai-site-importer-screens.php:68
 msgid "Only an administrator can change the screen sizes."
 msgstr ""
 
-#: includes/class-ai-site-importer-sections.php:45
+#: includes/class-ai-site-importer-sections.php:50
 msgid "More"
 msgstr ""
 
@@ -1646,7 +1920,7 @@ msgstr ""
 msgid "Description, details and reviews"
 msgstr ""
 
-#: includes/class-ai-site-importer-shop.php:45 includes/class-ai-site-importer-shop.php:277
+#: includes/class-ai-site-importer-shop.php:45 includes/class-ai-site-importer-shop.php:280
 msgid "Related products"
 msgstr ""
 
@@ -1670,7 +1944,7 @@ msgstr ""
 msgid "Shop messages"
 msgstr ""
 
-#: includes/class-ai-site-importer-shop.php:80 includes/class-ai-site-importer-shop.php:123 includes/class-ai-site-importer-shop.php:287 includes/class-ai-site-importer-store-kits.php:72 includes/class-ai-site-importer-store-kits.php:133 includes/class-ai-site-importer-store.php:363
+#: includes/class-ai-site-importer-shop.php:80 includes/class-ai-site-importer-shop.php:123 includes/class-ai-site-importer-shop.php:290 includes/class-ai-site-importer-store-kits.php:72 includes/class-ai-site-importer-store-kits.php:133 includes/class-ai-site-importer-store.php:397
 msgid "Shop"
 msgstr ""
 
@@ -1682,7 +1956,7 @@ msgstr ""
 msgid "Pictures beside name, price and Add to cart, with description, reviews and related products below."
 msgstr ""
 
-#: includes/class-ai-site-importer-shop.php:90 includes/class-ai-site-importer-store-kits.php:143 includes/class-ai-site-importer-store.php:421
+#: includes/class-ai-site-importer-shop.php:90 includes/class-ai-site-importer-store-kits.php:143 includes/class-ai-site-importer-store.php:455
 msgid "You may also like"
 msgstr ""
 
@@ -1714,15 +1988,15 @@ msgstr ""
 msgid "Shop page"
 msgstr ""
 
-#: includes/class-ai-site-importer-shop.php:129 includes/class-ai-site-importer-store-kits.php:133 includes/class-ai-site-importer-store.php:433
+#: includes/class-ai-site-importer-shop.php:129 includes/class-ai-site-importer-store-kits.php:133 includes/class-ai-site-importer-store.php:467
 msgid "Cart"
 msgstr ""
 
-#: includes/class-ai-site-importer-shop.php:129 includes/class-ai-site-importer-store-kits.php:133 includes/class-ai-site-importer-store.php:433 includes/class-ai-site-importer-store.php:723
+#: includes/class-ai-site-importer-shop.php:129 includes/class-ai-site-importer-store-kits.php:133 includes/class-ai-site-importer-store.php:467 includes/class-ai-site-importer-store.php:777
 msgid "Checkout"
 msgstr ""
 
-#: includes/class-ai-site-importer-shop.php:129 includes/class-ai-site-importer-store-kits.php:133 includes/class-ai-site-importer-store.php:433 includes/class-ai-site-importer-store.php:723
+#: includes/class-ai-site-importer-shop.php:129 includes/class-ai-site-importer-store-kits.php:133 includes/class-ai-site-importer-store.php:467 includes/class-ai-site-importer-store.php:777
 msgid "My account"
 msgstr ""
 
@@ -1730,81 +2004,81 @@ msgstr ""
 msgid "Out of stock"
 msgstr ""
 
-#: includes/class-ai-site-importer-shop.php:177 includes/class-ai-site-importer-shop.php:338
+#: includes/class-ai-site-importer-shop.php:177 includes/class-ai-site-importer-shop.php:341
 msgid "Add a product in WooCommerce to see it here."
 msgstr ""
 
 #. translators: %d: percent
-#: includes/class-ai-site-importer-shop.php:226 includes/class-ai-site-importer-store.php:231
+#: includes/class-ai-site-importer-shop.php:229 includes/class-ai-site-importer-store.php:253
 #, php-format
 msgid "%d%% off"
 msgstr ""
 
-#: includes/class-ai-site-importer-shop.php:293
+#: includes/class-ai-site-importer-shop.php:296
 msgid "The text of the category appears here."
 msgstr ""
 
-#: includes/class-ai-site-importer-shop.php:309
+#: includes/class-ai-site-importer-shop.php:312
 msgid "nothing to show for this product"
 msgstr ""
 
 #. translators: %d: number of things in the cart
-#: includes/class-ai-site-importer-shop.php:362
+#: includes/class-ai-site-importer-shop.php:365
 #, php-format
 msgid "Cart, %d item"
 msgid_plural "Cart, %d items"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/class-ai-site-importer-shop.php:513 includes/class-ai-site-importer-store.php:717
+#: includes/class-ai-site-importer-shop.php:516 includes/class-ai-site-importer-store.php:765
 msgid "Product page design"
 msgstr ""
 
-#: includes/class-ai-site-importer-shop.php:513 includes/class-ai-site-importer-store.php:718
+#: includes/class-ai-site-importer-shop.php:516 includes/class-ai-site-importer-store.php:766
 msgid "Shop page design"
 msgstr ""
 
-#: includes/class-ai-site-importer-shop.php:531
+#: includes/class-ai-site-importer-shop.php:534
 msgid "Shop pages"
 msgstr ""
 
-#: includes/class-ai-site-importer-shop.php:532
+#: includes/class-ai-site-importer-shop.php:535
 msgid "One design for all products, and one for the shop and its categories. Nothing changes for visitors until you press \"Make it live\"."
 msgstr ""
 
-#: includes/class-ai-site-importer-shop.php:534
+#: includes/class-ai-site-importer-shop.php:537
 msgid "Product page"
 msgstr ""
 
-#: includes/class-ai-site-importer-shop.php:534
+#: includes/class-ai-site-importer-shop.php:537
 msgid "Shop and category pages"
 msgstr ""
 
-#: includes/class-ai-site-importer-shop.php:537
+#: includes/class-ai-site-importer-shop.php:540
 msgid "Your theme shows it"
 msgstr ""
 
-#: includes/class-ai-site-importer-shop.php:537
+#: includes/class-ai-site-importer-shop.php:540
 msgid "Your design is live"
 msgstr ""
 
-#: includes/class-ai-site-importer-shop.php:537
+#: includes/class-ai-site-importer-shop.php:540
 msgid "Your design is ready but not live yet"
 msgstr ""
 
-#: includes/class-ai-site-importer-shop.php:540
+#: includes/class-ai-site-importer-shop.php:543
 msgid "Start with a ready design"
 msgstr ""
 
-#: includes/class-ai-site-importer-shop.php:542
+#: includes/class-ai-site-importer-shop.php:545
 msgid "Edit design"
 msgstr ""
 
-#: includes/class-ai-site-importer-shop.php:543
+#: includes/class-ai-site-importer-shop.php:546
 msgid "Go back to the theme"
 msgstr ""
 
-#: includes/class-ai-site-importer-shop.php:543
+#: includes/class-ai-site-importer-shop.php:546
 msgid "Make it live"
 msgstr ""
 
@@ -1892,7 +2166,7 @@ msgstr ""
 msgid "Style for every day"
 msgstr ""
 
-#: includes/class-ai-site-importer-store-kits.php:83 includes/class-ai-site-importer-store.php:313 includes/class-ai-site-importer-store.php:432
+#: includes/class-ai-site-importer-store-kits.php:83 includes/class-ai-site-importer-store.php:335 includes/class-ai-site-importer-store.php:466
 msgid "On sale"
 msgstr ""
 
@@ -1906,10 +2180,6 @@ msgstr ""
 
 #: includes/class-ai-site-importer-store-kits.php:89
 msgid "One short line, such as your delivery rule"
-msgstr ""
-
-#: includes/class-ai-site-importer-store-kits.php:89
-msgid "Your orders"
 msgstr ""
 
 #: includes/class-ai-site-importer-store-kits.php:91 assets/js/editor-elements-registry.js
@@ -1932,7 +2202,7 @@ msgstr ""
 msgid "Your categories on the left, sliding banners, and two smaller offers."
 msgstr ""
 
-#: includes/class-ai-site-importer-store-kits.php:99 includes/class-ai-site-importer-store.php:378
+#: includes/class-ai-site-importer-store-kits.php:99 includes/class-ai-site-importer-store.php:412
 msgid "Shoes and bags"
 msgstr ""
 
@@ -1960,7 +2230,7 @@ msgstr ""
 msgid "A softer place to sit"
 msgstr ""
 
-#: includes/class-ai-site-importer-store-kits.php:101 includes/class-ai-site-importer-store.php:379
+#: includes/class-ai-site-importer-store-kits.php:101 includes/class-ai-site-importer-store.php:413
 msgid "Shop home"
 msgstr ""
 
@@ -1996,11 +2266,11 @@ msgstr ""
 msgid "A heading and products close together, to slide through."
 msgstr ""
 
-#: includes/class-ai-site-importer-store-kits.php:113 includes/class-ai-site-importer-store.php:391 includes/class-ai-site-importer-store.php:711
+#: includes/class-ai-site-importer-store-kits.php:113 includes/class-ai-site-importer-store.php:425 includes/class-ai-site-importer-store.php:759
 msgid "On sale now"
 msgstr ""
 
-#: includes/class-ai-site-importer-store-kits.php:113 includes/class-ai-site-importer-store.php:391
+#: includes/class-ai-site-importer-store-kits.php:113 includes/class-ai-site-importer-store.php:425
 msgid "See all"
 msgstr ""
 
@@ -2012,7 +2282,7 @@ msgstr ""
 msgid "Your categories as round pictures."
 msgstr ""
 
-#: includes/class-ai-site-importer-store-kits.php:116 includes/class-ai-site-importer-store.php:184 includes/class-ai-site-importer-store.php:197 includes/class-ai-site-importer-store.php:202
+#: includes/class-ai-site-importer-store-kits.php:116 includes/class-ai-site-importer-store.php:206 includes/class-ai-site-importer-store.php:219 includes/class-ai-site-importer-store.php:224
 msgid "Categories"
 msgstr ""
 
@@ -2024,7 +2294,7 @@ msgstr ""
 msgid "Three coloured tiles side by side."
 msgstr ""
 
-#: includes/class-ai-site-importer-store-kits.php:120 includes/class-ai-site-importer-store.php:400
+#: includes/class-ai-site-importer-store-kits.php:120 includes/class-ai-site-importer-store.php:434
 msgid "Work anywhere"
 msgstr ""
 
@@ -2040,7 +2310,7 @@ msgstr ""
 msgid "Kettles, mugs, pans"
 msgstr ""
 
-#: includes/class-ai-site-importer-store-kits.php:120 includes/class-ai-site-importer-store.php:395
+#: includes/class-ai-site-importer-store-kits.php:120 includes/class-ai-site-importer-store.php:429
 msgid "Pack and go"
 msgstr ""
 
@@ -2060,23 +2330,23 @@ msgstr ""
 msgid "More to discover"
 msgstr ""
 
-#: includes/class-ai-site-importer-store-kits.php:133 includes/class-ai-site-importer-store.php:433
+#: includes/class-ai-site-importer-store-kits.php:133 includes/class-ai-site-importer-store.php:467
 msgid "Your order"
 msgstr ""
 
-#: includes/class-ai-site-importer-store-kits.php:134 includes/class-ai-site-importer-store.php:434 assets/js/editor-elements-registry.js includes/class-ai-site-importer-chrome.php includes/class-ai-site-importer-builder.php
+#: includes/class-ai-site-importer-store-kits.php:133 includes/class-ai-site-importer-store-kits.php:134 includes/class-ai-site-importer-store.php:467 includes/class-ai-site-importer-store.php:468 includes/class-ai-site-importer-store.php:770 assets/js/editor-elements-registry.js
 msgid "Contact"
 msgstr ""
 
-#: includes/class-ai-site-importer-store-kits.php:134 includes/class-ai-site-importer-store.php:434 includes/class-ai-site-importer-chrome.php
+#: includes/class-ai-site-importer-store-kits.php:134 includes/class-ai-site-importer-store.php:468 includes/class-ai-site-importer-store.php:479 includes/class-ai-site-importer-chrome.php
 msgid "Your phone number"
 msgstr ""
 
-#: includes/class-ai-site-importer-store-kits.php:134 includes/class-ai-site-importer-store.php:434 includes/class-ai-site-importer-chrome.php
+#: includes/class-ai-site-importer-store-kits.php:134 includes/class-ai-site-importer-store.php:468 includes/class-ai-site-importer-store.php:479 includes/class-ai-site-importer-chrome.php
 msgid "Your email address"
 msgstr ""
 
-#: includes/class-ai-site-importer-store-kits.php:134 includes/class-ai-site-importer-store.php:434 includes/class-ai-site-importer-chrome.php
+#: includes/class-ai-site-importer-store-kits.php:134 includes/class-ai-site-importer-store.php:468 includes/class-ai-site-importer-chrome.php
 msgid "Your city"
 msgstr ""
 
@@ -2088,7 +2358,7 @@ msgstr ""
 msgid "A light footer with columns of links."
 msgstr ""
 
-#: includes/class-ai-site-importer-store-kits.php:136 includes/class-ai-site-importer-store.php:431
+#: includes/class-ai-site-importer-store-kits.php:136 includes/class-ai-site-importer-store.php:465
 msgid "One or two lines about your shop."
 msgstr ""
 
@@ -2100,11 +2370,11 @@ msgstr ""
 msgid "Pictures, choices, and a box with delivery and returns beside them."
 msgstr ""
 
-#: includes/class-ai-site-importer-store-kits.php:142 includes/class-ai-site-importer-store-kits.php:180 includes/class-ai-site-importer-store.php:419
+#: includes/class-ai-site-importer-store-kits.php:142 includes/class-ai-site-importer-store-kits.php:180 includes/class-ai-site-importer-store.php:453
 msgid "About this product"
 msgstr ""
 
-#: includes/class-ai-site-importer-store-kits.php:142 includes/class-ai-site-importer-store-kits.php:181 includes/class-ai-site-importer-store.php:420
+#: includes/class-ai-site-importer-store-kits.php:142 includes/class-ai-site-importer-store-kits.php:181 includes/class-ai-site-importer-store.php:454
 msgid "Reviews"
 msgstr ""
 
@@ -2132,7 +2402,7 @@ msgstr ""
 msgid "Say in one line what your brand stands for."
 msgstr ""
 
-#: includes/class-ai-site-importer-store-kits.php:153 includes/class-ai-site-importer-store.php:378
+#: includes/class-ai-site-importer-store-kits.php:153 includes/class-ai-site-importer-store.php:412
 msgid "See the collection"
 msgstr ""
 
@@ -2335,7 +2605,7 @@ msgid "Share button"
 msgstr ""
 
 #. translators: %s: price
-#: includes/class-ai-site-importer-store-product.php:118 includes/class-ai-site-importer-store.php:116 includes/class-ai-site-importer-store.php:297
+#: includes/class-ai-site-importer-store-product.php:118 includes/class-ai-site-importer-store.php:129 includes/class-ai-site-importer-store.php:319
 msgid "From"
 msgstr ""
 
@@ -2395,445 +2665,525 @@ msgstr ""
 msgid "Add all to cart"
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:35
+#: includes/class-ai-site-importer-store.php:48
 msgid "Goes well with your cart"
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:39
+#: includes/class-ai-site-importer-store.php:52
 msgid "Your cart is empty"
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:39
+#: includes/class-ai-site-importer-store.php:52
 msgid "Things you add appear here."
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:42
+#: includes/class-ai-site-importer-store.php:55 includes/class-ai-site-importer-store.php:483
 msgid "Popular in the shop"
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:77
+#: includes/class-ai-site-importer-store.php:90
 msgid "Product search"
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:78
+#: includes/class-ai-site-importer-store.php:91
 msgid "Category strip"
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:79
+#: includes/class-ai-site-importer-store.php:92
 msgid "Category tiles"
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:80
+#: includes/class-ai-site-importer-store.php:93
 msgid "Sliding row of products"
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:81
+#: includes/class-ai-site-importer-store.php:94
 msgid "Box with four products"
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:82
+#: includes/class-ai-site-importer-store.php:95
 msgid "Shop: filters"
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:83
+#: includes/class-ai-site-importer-store.php:96
 msgid "Account link"
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:84 includes/class-ai-site-importer-store.php:117
+#: includes/class-ai-site-importer-store.php:97 includes/class-ai-site-importer-store.php:130
 msgid "Saved items"
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:85 includes/class-ai-site-importer-store.php:235
+#: includes/class-ai-site-importer-store.php:98 includes/class-ai-site-importer-store.php:257
 msgid "Recently viewed"
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:86
+#: includes/class-ai-site-importer-store.php:99
 msgid "Category list"
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:87
+#: includes/class-ai-site-importer-store.php:100
 msgid "Menu with all categories"
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:88
+#: includes/class-ai-site-importer-store.php:101
 msgid "Category names as links"
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:89
+#: includes/class-ai-site-importer-store.php:102
 msgid "Search button"
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:90
+#: includes/class-ai-site-importer-store.php:103
 msgid "Countdown to the end of the sale"
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:91
+#: includes/class-ai-site-importer-store.php:104
 msgid "Products with \"Show more\""
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:116 assets/js/editor-elements-registry.js assets/js/editor-screens-panel.js
+#: includes/class-ai-site-importer-store.php:129 assets/js/editor-elements-registry.js assets/js/editor-screens-panel.js
 msgid "Choose"
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:116 includes/class-ai-site-importer-store.php:170 includes/class-ai-site-importer-store.php:204 includes/class-ai-site-importer-templates.php:694 assets/js/editor-elements-registry.js
+#: includes/class-ai-site-importer-store.php:129 includes/class-ai-site-importer-store.php:183 includes/class-ai-site-importer-store.php:226 includes/class-ai-site-importer-templates.php:694 assets/js/editor-elements-registry.js
 msgid "Search"
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:116
+#: includes/class-ai-site-importer-store.php:129
 msgid "days"
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:116
+#: includes/class-ai-site-importer-store.php:129
 msgid "hours"
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:116
+#: includes/class-ai-site-importer-store.php:129
 msgid "min"
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:116
+#: includes/class-ai-site-importer-store.php:129
 msgid "sec"
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:116
+#: includes/class-ai-site-importer-store.php:129
 msgid "One less"
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:116
+#: includes/class-ai-site-importer-store.php:129
 msgid "One more"
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:116
+#: includes/class-ai-site-importer-store.php:129
 msgid "Link copied"
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:116
+#: includes/class-ai-site-importer-store.php:129 includes/class-ai-site-importer-store.php:188 assets/js/editor-drafts.js
+msgid "Log in"
+msgstr ""
+
+#: includes/class-ai-site-importer-store.php:129
+msgid "Create account"
+msgstr ""
+
+#: includes/class-ai-site-importer-store.php:129
 msgid "Show less"
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:116
+#: includes/class-ai-site-importer-store.php:129
 msgid "Show all"
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:116
+#: includes/class-ai-site-importer-store.php:129
 msgid "Open the product page"
 msgstr ""
 
 #. translators: %s: percent
-#: includes/class-ai-site-importer-store.php:116
+#: includes/class-ai-site-importer-store.php:129
 #, php-format
 msgid "%s%% off"
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:117 includes/class-ai-site-importer-store.php:437 includes/class-ai-site-importer-store.php:723 includes/class-ai-site-importer-store.php:724
+#: includes/class-ai-site-importer-store.php:130 includes/class-ai-site-importer-store.php:471 includes/class-ai-site-importer-store.php:777 includes/class-ai-site-importer-store.php:778
 msgid "Your cart"
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:118
+#: includes/class-ai-site-importer-store.php:131
 msgid "Nothing saved yet. Press the heart on a product."
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:118 includes/class-ai-site-importer-store.php:137
+#: includes/class-ai-site-importer-store.php:131 includes/class-ai-site-importer-store.php:150
 msgid "Save for later"
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:118
+#: includes/class-ai-site-importer-store.php:131
 msgid "Remove from saved"
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:119
+#: includes/class-ai-site-importer-store.php:132
 msgid "See all results"
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:119
+#: includes/class-ai-site-importer-store.php:132
 msgid "No product found. Try another word."
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:119
+#: includes/class-ai-site-importer-store.php:132
 msgid "Added to your cart"
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:120 includes/class-ai-site-importer-store.php:314
+#: includes/class-ai-site-importer-store.php:133 includes/class-ai-site-importer-store.php:336
 msgid "Filters"
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:120 includes/class-ai-site-importer-store.php:314
+#: includes/class-ai-site-importer-store.php:133 includes/class-ai-site-importer-store.php:336
 msgid "Show products"
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:120
+#: includes/class-ai-site-importer-store.php:133
 msgid "It could not be added. Please try again."
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:170
+#: includes/class-ai-site-importer-store.php:183
 msgid "Search for products"
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:172
+#: includes/class-ai-site-importer-store.php:191
+msgid "Your orders"
+msgstr ""
+
+#: includes/class-ai-site-importer-store.php:191
+msgid "Addresses"
+msgstr ""
+
+#: includes/class-ai-site-importer-store.php:191
+msgid "Your details"
+msgstr ""
+
+#: includes/class-ai-site-importer-store.php:194
 msgid "Account"
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:172 assets/js/editor-drafts.js
-msgid "Log in"
+#: includes/class-ai-site-importer-store.php:194
+msgid "Log out"
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:174 includes/classes/class-ai-site-importer-admin.php:8367 assets/js/editor-main.js assets/js/editor-sections.js
+#: includes/class-ai-site-importer-store.php:196 includes/classes/class-ai-site-importer-admin.php:8367 assets/js/editor-main.js assets/js/editor-sections.js
 msgid "Saved"
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:184 includes/class-ai-site-importer-store.php:388
+#: includes/class-ai-site-importer-store.php:206 includes/class-ai-site-importer-store.php:422
 msgid "Shop by category"
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:208
+#: includes/class-ai-site-importer-store.php:230
 msgid "A countdown appears here when a sale has an end date."
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:235
+#: includes/class-ai-site-importer-store.php:257
 msgid "Recently viewed: each visitor sees their own products here."
 msgstr ""
 
 #. translators: %s: date
-#: includes/class-ai-site-importer-store.php:258
+#: includes/class-ai-site-importer-store.php:280
 #, php-format
 msgid "Until %s"
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:297
+#: includes/class-ai-site-importer-store.php:319
 msgid "To"
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:313
+#: includes/class-ai-site-importer-store.php:335
 msgid "Show only"
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:314
+#: includes/class-ai-site-importer-store.php:336
 msgid "Clear all"
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:335
+#: includes/class-ai-site-importer-store.php:357
 msgid "Buy now"
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:357 includes/class-ai-site-importer-store.php:405
+#: includes/class-ai-site-importer-store.php:391 includes/class-ai-site-importer-store.php:439
 msgid "Delivery"
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:357 includes/class-ai-site-importer-store.php:405
+#: includes/class-ai-site-importer-store.php:391 includes/class-ai-site-importer-store.php:439
 msgid "Say how long it takes"
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:357 includes/class-ai-site-importer-store.php:405
+#: includes/class-ai-site-importer-store.php:391 includes/class-ai-site-importer-store.php:439
 msgid "Returns"
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:357 includes/class-ai-site-importer-store.php:405
+#: includes/class-ai-site-importer-store.php:391 includes/class-ai-site-importer-store.php:439
 msgid "Say what your rules are"
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:357 includes/class-ai-site-importer-store.php:405
-msgid "Payment"
-msgstr ""
-
-#: includes/class-ai-site-importer-store.php:357 includes/class-ai-site-importer-store.php:405
+#: includes/class-ai-site-importer-store.php:391 includes/class-ai-site-importer-store.php:439
 msgid "Say how people can pay"
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:371
+#: includes/class-ai-site-importer-store.php:405
 msgid "Store: header with search and categories"
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:371
+#: includes/class-ai-site-importer-store.php:405
 msgid "Logo, large product search, account, saved items and cart, with your categories below."
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:375
+#: includes/class-ai-site-importer-store.php:409
 msgid "Store: sliding banners"
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:375
+#: includes/class-ai-site-importer-store.php:409
 msgid "Large banners that change by themselves. Swipe, arrows and dots included."
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:377
+#: includes/class-ai-site-importer-store.php:411
 msgid "Mobiles and tablets"
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:377
+#: includes/class-ai-site-importer-store.php:411
 msgid "A new phone for a new year"
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:377 includes/class-ai-site-importer-store.php:378 includes/class-ai-site-importer-store.php:379
+#: includes/class-ai-site-importer-store.php:411 includes/class-ai-site-importer-store.php:412 includes/class-ai-site-importer-store.php:413
 msgid "Write one short line about your offer here."
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:377 includes/class-ai-site-importer-store.php:398
+#: includes/class-ai-site-importer-store.php:411 includes/class-ai-site-importer-store.php:432
 msgid "Shop now"
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:378
+#: includes/class-ai-site-importer-store.php:412
 msgid "Step out in something new"
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:379
+#: includes/class-ai-site-importer-store.php:413
 msgid "Make your room feel like yours"
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:387
+#: includes/class-ai-site-importer-store.php:421
 msgid "Store: category tiles"
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:387
+#: includes/class-ai-site-importer-store.php:421
 msgid "Your product categories as tiles with pictures."
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:390
+#: includes/class-ai-site-importer-store.php:424
 msgid "Store: sliding row of products"
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:390
+#: includes/class-ai-site-importer-store.php:424
 msgid "A heading, a link and products to slide through. Choose the products in Edit."
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:394
+#: includes/class-ai-site-importer-store.php:428
 msgid "Store: boxes with four products"
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:394
+#: includes/class-ai-site-importer-store.php:428
 msgid "Three boxes, each with four products of one category."
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:395
+#: includes/class-ai-site-importer-store.php:429
 msgid "Sound for every day"
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:395
+#: includes/class-ai-site-importer-store.php:429
 msgid "For your kitchen"
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:399
+#: includes/class-ai-site-importer-store.php:433
 msgid "Store: two offer tiles"
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:399
+#: includes/class-ai-site-importer-store.php:433
 msgid "Two coloured tiles with a picture, for offers or categories."
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:400
+#: includes/class-ai-site-importer-store.php:434
 msgid "Laptops, screens and keyboards"
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:400
+#: includes/class-ai-site-importer-store.php:434
 msgid "Listen better"
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:400
+#: includes/class-ai-site-importer-store.php:434
 msgid "Headphones, earbuds and speakers"
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:404
+#: includes/class-ai-site-importer-store.php:438
 msgid "Store: delivery, returns and payment"
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:404
+#: includes/class-ai-site-importer-store.php:438
 msgid "Four short facts. Write your own rules here."
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:405
+#: includes/class-ai-site-importer-store.php:439
 msgid "Help"
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:405
+#: includes/class-ai-site-importer-store.php:439
 msgid "Say where to reach you"
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:408
+#: includes/class-ai-site-importer-store.php:442
 msgid "Store: recently viewed"
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:408
+#: includes/class-ai-site-importer-store.php:442
 msgid "What this visitor looked at before. Shows itself only when there is something."
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:411
+#: includes/class-ai-site-importer-store.php:445
 msgid "Store: list page with filters"
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:411
+#: includes/class-ai-site-importer-store.php:445
 msgid "Filters on the left, sorted products on the right. For the shop and its categories."
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:416
+#: includes/class-ai-site-importer-store.php:450
 msgid "Store: product page"
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:416
+#: includes/class-ai-site-importer-store.php:450
 msgid "Pictures, choices with their own price, highlights, description, specifications, reviews and related products."
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:430
+#: includes/class-ai-site-importer-store.php:464
 msgid "Store: footer"
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:430
+#: includes/class-ai-site-importer-store.php:464
 msgid "Columns of links and your contact details."
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:436
+#: includes/class-ai-site-importer-store.php:470
 msgid "Store: cart, checkout or account"
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:436
+#: includes/class-ai-site-importer-store.php:470
 msgid "A clean frame around the WooCommerce cart, checkout or account."
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:494
+#: includes/class-ai-site-importer-store.php:474
+msgid "Store: track an order"
+msgstr ""
+
+#: includes/class-ai-site-importer-store.php:474
+msgid "A customer fills in the order number and the email or phone, and sees where the order is."
+msgstr ""
+
+#: includes/class-ai-site-importer-store.php:475 includes/class-ai-site-importer-store.php:768
+msgid "Track your order"
+msgstr ""
+
+#: includes/class-ai-site-importer-store.php:475
+msgid "You find the order number in your confirmation email."
+msgstr ""
+
+#: includes/class-ai-site-importer-store.php:478
+msgid "Store: contact page"
+msgstr ""
+
+#: includes/class-ai-site-importer-store.php:478
+msgid "A contact form beside your phone, WhatsApp, email and address. Messages arrive in Form Entries and by email."
+msgstr ""
+
+#: includes/class-ai-site-importer-store.php:479
+msgid "How can we help?"
+msgstr ""
+
+#: includes/class-ai-site-importer-store.php:479
+msgid "Say when you are open and how fast you usually answer."
+msgstr ""
+
+#: includes/class-ai-site-importer-store.php:479 assets/js/words.js
+msgid "Address"
+msgstr ""
+
+#: includes/class-ai-site-importer-store.php:479
+msgid "Your street and city"
+msgstr ""
+
+#: includes/class-ai-site-importer-store.php:479
+msgid "Where is my order?"
+msgstr ""
+
+#: includes/class-ai-site-importer-store.php:480 assets/js/editor-elements-registry.js
+msgid "Send message"
+msgstr ""
+
+#: includes/class-ai-site-importer-store.php:482
+msgid "Store: page not found"
+msgstr ""
+
+#: includes/class-ai-site-importer-store.php:482
+msgid "A friendly page for addresses that do not exist, with search, categories and popular products."
+msgstr ""
+
+#: includes/class-ai-site-importer-store.php:483
+msgid "This page is not here"
+msgstr ""
+
+#: includes/class-ai-site-importer-store.php:483
+msgid "The address may be old or mistyped. Search for a product, or start again from the shop."
+msgstr ""
+
+#: includes/class-ai-site-importer-store.php:540
 msgid "The sample products are in the Trash, where you can get them back for 30 days. Your pages, pictures and own products stay."
 msgstr ""
 
 #. translators: %d: number of products
-#: includes/class-ai-site-importer-store.php:497
+#: includes/class-ai-site-importer-store.php:543
 #, php-format
 msgid "%d sample that you had changed was kept."
 msgid_plural "%d samples that you had changed were kept."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/class-ai-site-importer-store.php:499
+#: includes/class-ai-site-importer-store.php:545
 msgid "Removing sample products…"
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:520
+#: includes/class-ai-site-importer-store.php:566
 msgid "Your store is ready."
 msgstr ""
 
 #. translators: 1: number of products so far, 2: all
-#: includes/class-ai-site-importer-store.php:523
+#: includes/class-ai-site-importer-store.php:569
 #, php-format
 msgid "%1$d of %2$d products"
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:523
+#: includes/class-ai-site-importer-store.php:569
 msgid "Categories are ready"
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:619
+#: includes/class-ai-site-importer-store.php:665
 msgid "This is a sample product. Write your own description here."
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:715
+#: includes/class-ai-site-importer-store.php:763
 msgid "Store"
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:782
+#: includes/class-ai-site-importer-store.php:841
 msgid "Open the store"
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:782
+#: includes/class-ai-site-importer-store.php:841
 msgid "Edit the home page"
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:786
+#: includes/class-ai-site-importer-store.php:845
 msgid "It stopped. Press the button again to go on where it stopped."
 msgstr ""
 
@@ -6315,6 +6665,34 @@ msgstr ""
 msgid "Imported Page"
 msgstr ""
 
+#: includes/elementor-widget.php:12
+msgid "SiteMirror section"
+msgstr ""
+
+#: includes/elementor-widget.php:28
+msgid "Choose a shared section"
+msgstr ""
+
+#: includes/elementor-widget.php:32 assets/js/editor-iframe.js assets/js/editor-main.js
+msgid "Section"
+msgstr ""
+
+#: includes/elementor-widget.php:33
+msgid "Shared section"
+msgstr ""
+
+#: includes/elementor-widget.php:34
+msgid "Words, pictures and colours are changed in the SiteMirror editor. The change then shows here too."
+msgstr ""
+
+#: includes/elementor-widget.php:34
+msgid "Edit in SiteMirror"
+msgstr ""
+
+#: includes/elementor-widget.php:42
+msgid "Choose a shared section on the left."
+msgstr ""
+
 #: assets/js/editor-design.js
 msgid "\" everywhere?"
 msgstr ""
@@ -6601,10 +6979,6 @@ msgstr ""
 
 #: assets/js/editor-sections.js
 msgid "Adding section..."
-msgstr ""
-
-#: assets/js/words.js
-msgid "Address"
 msgstr ""
 
 #: includes/class-ai-site-importer-sections-extra.php
@@ -8687,6 +9061,14 @@ msgstr ""
 msgid "Imran Khadim"
 msgstr ""
 
+#: assets/js/editor-sections.js
+msgid "In Elementor: add the widget \"SiteMirror section\" and choose it there."
+msgstr ""
+
+#: assets/js/editor-sections.js
+msgid "In the block editor or any other builder: add a Shortcode block with this text."
+msgstr ""
+
 #: includes/views/home.php
 msgid "Include public archives"
 msgstr ""
@@ -9439,10 +9821,6 @@ msgstr ""
 msgid "Only these roles (none ticked: all)"
 msgstr ""
 
-#: assets/js/editor-main.js
-msgid "Open"
-msgstr ""
-
 #: assets/js/editor-live.js
 msgid "Open \"text and pictures only\" view"
 msgstr ""
@@ -9477,10 +9855,6 @@ msgstr ""
 
 #: includes/class-ai-site-importer-sections-effects.php
 msgid "Orbit: items circling a centre"
-msgstr ""
-
-#: assets/js/editor-design.js assets/js/editor-live.js assets/js/editor-screens-panel.js
-msgid "Order"
 msgstr ""
 
 #: assets/js/editor-screens-panel.js
@@ -10267,10 +10641,6 @@ msgstr ""
 msgid "Seconds on each slide"
 msgstr ""
 
-#: assets/js/editor-iframe.js assets/js/editor-main.js
-msgid "Section"
-msgstr ""
-
 #: assets/js/editor-sections.js
 msgid "Section Library"
 msgstr ""
@@ -10337,10 +10707,6 @@ msgstr ""
 
 #: assets/js/editor-main.js
 msgid "Select this panel on the page"
-msgstr ""
-
-#: assets/js/editor-elements-registry.js
-msgid "Send message"
 msgstr ""
 
 #: includes/class-ai-site-importer-post-templates.php
@@ -11407,6 +11773,10 @@ msgstr ""
 msgid "Use as background"
 msgstr ""
 
+#: assets/js/editor-sections.js
+msgid "Use elsewhere"
+msgstr ""
+
 #: assets/js/words.js
 msgid "Use it"
 msgstr ""
@@ -11445,6 +11815,10 @@ msgstr ""
 
 #: assets/js/editor-main.js assets/js/words.js
 msgid "Use this picture"
+msgstr ""
+
+#: assets/js/editor-sections.js
+msgid "Use this section on other pages"
 msgstr ""
 
 #: assets/js/editor-sections.js
@@ -11883,7 +12257,7 @@ msgstr ""
 msgid "button button-primary"
 msgstr ""
 
-#: assets/js/products.js
+#: assets/js/orders.js assets/js/products.js
 msgid "button smp-more"
 msgstr ""
 

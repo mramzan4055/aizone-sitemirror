@@ -58,6 +58,22 @@ Select anything in the section and open Edit. **Pictures in this section** lists
 5. When you have your own products, press **Remove the sample products** under Build a Page. Samples that you changed are kept.
 6. Set up payment and delivery in WooCommerce, Settings, and place one test order.
 
+## Orders, customers and messages
+
+Orders are WooCommerce orders and stay in your website, also if you remove this plugin.
+
+- **Orders** shows what has to be sent. Open an order, fill in courier and tracking number if you have them, and press **Mark as sent**. Press **Mark as delivered** when it has arrived. **Cancel order** puts the products back into stock; a payment is not returned by itself.
+- **Customers** can order without an account. With an account they see their orders and addresses. Everyone can use the page **Track your order** with the order number and the email or phone of the order.
+- **Contact messages** are in **Form Entries** and are emailed to the address under Settings, General.
+- Emails are sent by your website. Many hosts need an SMTP plugin for this. Place a test order and check that the emails arrive.
+- Payment methods and delivery costs are set in WooCommerce, Settings.
+
+## Working with other plugins
+
+- **SEO plugins** such as Rank Math and Yoast: SiteMirror uses their titles and descriptions and does not print its own beside them.
+- **Form plugins** such as Contact Form 7: place their shortcode in a page with the Shortcode element.
+- **Elementor**: both can run on one website. A page is edited in the builder it was made with. To show a SiteMirror section on an Elementor page, save it as a shared section and use the widget **SiteMirror section**.
+
 Reviews are written by your customers. The plugin does not make any up. Press another design at any time: pages you changed are never replaced.
 
 ## Roles, dynamic content and who sees what

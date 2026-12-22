@@ -107,6 +107,10 @@ This text is printed as it is. Escape it yourself.
 
 Administrators always have both. The owner gives them to roles under More Tools. A role plugin can give the same capabilities. On a multisite network only super admins have `unfiltered_html`, so others get the small editor at most.
 
+## A shared section anywhere
+
+`[smwp_section id="12"]` prints shared section 12 with its styles on any page, also outside SiteMirror. In PHP: `AI_Site_Importer_Together::section( 12 )`.
+
 ## The head of the page
 
 `smwp_document_head` receives the finished head of an imported page: `( $head, $page_id, $args )`.
