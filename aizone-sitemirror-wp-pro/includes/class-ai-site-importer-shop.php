@@ -67,7 +67,7 @@ class AI_Site_Importer_Shop {
                 $terms[] = array( 'product_cat:' . $t->slug, $t->name );
             }
         }
-        return array( 'terms' => $terms, 'parts' => $out, 'products' => $products, 'free' => self::FREE );
+        return array( 'terms' => $terms, 'parts' => $out, 'products' => $products, 'free' => self::FREE, 'manage' => current_user_can( 'edit_products' ) ? AI_Site_Importer_Products::url() : '' );
     }
 
     private static function box( $part, $more = '' ) {

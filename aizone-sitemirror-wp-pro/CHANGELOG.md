@@ -1,5 +1,37 @@
 # Changelog
 
+## 15.9.0
+
+A complete online store
+
+- **Three ready store designs** under Build a Page, "Complete online stores": Everyday (calm, for any shop), Bazaar (busy marketplace) and Studio (quiet and premium, for one brand). One press makes the home page, list page with filters, product page, cart, checkout and account, with 45 sample products in 8 categories. All pictures were drawn for this plugin. Every part can be changed in the editor.
+- **Try another design without losing anything.** Each design keeps its own pages, header, footer and colors. Choose an earlier one again and your changes are back.
+- **Choices with their own price.** Colour, size, or memory such as 6 GB + 128 GB, as buttons. A press changes the price, the picture and the stock, and the address keeps the choice, so it can be shared.
+- **A full product page.** Several pictures, highlights, description, specifications in groups, reviews with an overview and a form, "Buy it together", a share button, delivery and returns, related and recently viewed products.
+- **Quick view.** Choose colour and size right on the home or list page.
+- **Products**, a new screen. Add, change, copy and remove products in one simple form. Prices, sale prices, stock and the picture can be changed right in the list. Removed products go to the bin and come back with Undo.
+- **Sale until.** Give a sale an end date. The normal price returns by itself and a countdown shows the real time left.
+- Search with suggestions, filters without reloading, saved items, a cart that opens from the side, and a cart page that counts by itself.
+- Works with WooCommerce. Without it nothing is loaded, and the store parts in your pages wait until it is back.
+
+More control
+
+- **Who can edit** (More Tools). Give a role full editing, or "Text and pictures only": a small editor in which words, pictures and links can be changed but the design cannot.
+- **Dynamic text, pictures and links.** Show the page title, a custom field, an ACF field or a product price. When a field is empty, what you typed is shown.
+- **Who sees this.** Show a part only to people who are logged in or out, to a role, on some pages or in one language. The server takes it out, so others never receive it.
+- **Site style.** Round corners, spacing and text sizes for the whole website, with three sliders.
+- **Versions of a shared section.** One shared section can look different on some pages and keep the words of that page. "Used on" lists the pages.
+- The plugin can be translated, and the editor works from right to left.
+- For developers: your own sections, fields, conditions, template routes and product cards. See DEVELOPERS.md.
+
+Fixes
+
+- The scripts of other plugins in the footer could be stored in the page while editing and then ran twice.
+- Product pages and posts that wear a design had the search title and address of the design page.
+- Product pages could be shown in the design of the blog archive.
+- "Check phone view" no longer reports words in a row that slides, or names shortened with dots on purpose.
+- The editor offered to replace a whole shared section with plain text when its frame was selected.
+
 ## 15.8.0
 
 Your site on every screen

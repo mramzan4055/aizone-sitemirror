@@ -176,6 +176,42 @@ if ( class_exists( 'WooCommerce' ) ) {
     t( 'no product: nothing', '' === $R( 'price' ) );
     $loop = AI_Site_Importer_Loop::render( array( 'post' => 'product', 'show' => 'image,sale,title,price,cart', 'count' => 48, 'term' => 'only:sale' ) );
     t( 'grid on sale with button', false !== strpos( $loop, 'add_to_cart_button' ) && false !== strpos( $loop, 'smx-sale' ), substr( $loop, 0, 300 ) );
+    $many = new WC_Product_Variable();
+    $size = AI_Site_Importer_Store::attribute( 'size', 'Size' );
+    $sm   = array( AI_Site_Importer_Store::term( 'size', 'QA small' ), AI_Site_Importer_Store::term( 'size', 'QA large' ) );
+    $many->set_props( array( 'name' => 'Test choices', 'status' => 'publish', 'attributes' => AI_Site_Importer_Store::attributes( array( 'size' => $sm ), array( 'size' ) ) ) );
+    $many->update_meta_data( '_smwp_specs', "Screen\nSize: 6 inch\nRatio: 16:9\nBattery\nPower: 5 W" );
+    $trash[] = $many->save();
+    foreach ( array( array( 0, 100, 80 ), array( 1, 300, 270 ) ) as $x ) {
+        $v = new WC_Product_Variation();
+        $v->set_props( array( 'parent_id' => $many->get_id(), 'attributes' => array( 'pa_size' => $sm[ $x[0] ]->slug ), 'regular_price' => $x[1], 'sale_price' => $x[2] ) );
+        $v->save();
+    }
+    WC_Product_Variable::sync( $many->get_id() );
+    $many = wc_get_product( $many->get_id() );
+    t( 'discount of one variant, not across variants', 20 === AI_Site_Importer_Store::off( $many ), AI_Site_Importer_Store::off( $many ) );
+    $sp = AI_Site_Importer_Store_Product::specs( $many );
+    t( 'specifications in groups', 3 === count( $sp ) && 'Screen' === $sp[1][0] && '16:9' === $sp[1][1][1][1], $sp );
+    AI_Site_Importer_Shop::$hearts = true;
+    $form = $R( 'add', array( 'product' => $many->get_id() ) );
+    t( 'choices are buttons, the list stays in the form', 2 === substr_count( $form, 'data-v=' ) && false !== strpos( $form, '<select' ), substr( $form, 0, 300 ) );
+    AI_Site_Importer_Shop::$hearts = false;
+    foreach ( AI_Site_Importer_Store_Kits::all() as $id => $k ) {
+        $need = array_merge( array_values( $k['parts'] ), $k['pages']['product'], $k['pages']['list'], array( $k['pages']['page'] ), array_map( static fn( $x ) => is_array( $x ) ? $x[0] : $x, AI_Site_Importer_Store_Kits::home( $id, static fn( $a, $b, $c = '', $d = '' ) => array( $d, array() ) ) ) );
+        $gone = array_filter( $need, static fn( $n ) => ! AI_Site_Importer_Sections::get( $n ) );
+        t( 'store design ' . $id . ' is complete', ! $gone && is_file( AI_SITE_IMPORTER_PATH . 'assets/store/kit-' . $id . '.webp' ), $gone );
+    }
+    $data = require AI_SITE_IMPORTER_PATH . 'includes/store-samples.php';
+    $lost = array();
+    foreach ( array_merge( array_column( $data['products'], 0 ), ...array_values( $data['gallery'] ) ) as $f ) {
+        if ( ! is_file( AI_SITE_IMPORTER_PATH . 'assets/store/' . $f . '.webp' ) ) {
+            $lost[] = $f;
+        }
+    }
+    t( 'every sample picture is there', ! $lost, $lost );
+    foreach ( $sm as $x ) {
+        wp_delete_term( $x->term_id, 'pa_size' );
+    }
     t( 'dynamic price', '' !== $L::text( 'product:price', $sale->get_id() ) && 0 === strpos( $L::text( 'product:sku', $sale->get_id() ), 'MUG-' ) );
 }
 

@@ -363,7 +363,7 @@
         fetch(a.href, { credentials: 'same-origin' }).then(r => r.ok ? r.text() : Promise.reject()).then(t => {
             const doc = new DOMParser().parseFromString(t, 'text/html'), top = q('.smx-pp__top', doc); if (!top || !q('form.cart', top)) { location.href = a.href; return; }
             const pics = q('[data-part=pictures]', top), im = pics && q('.woocommerce-product-gallery__image img', pics); if (pics) { pics.textContent = ''; if (im) { const n = el('img', 'smx-quick__pic'); n.src = safe(im.dataset.src || im.src); n.alt = ''; pics.append(n); } }
-            qa('script', top).forEach(n => n.remove()); body.textContent = ''; body.append(document.importNode(top, true));
+            qa('script', top).forEach(n => n.remove()); body.textContent = ''; body.className = 'smx-pp'; body.append(document.importNode(top, true));
             const link = el('a', 'smx-quick__link', T.full); link.href = a.href; q('form.cart', body).after(link);
             steps(body); const form = $(q('form.variations_form', body)); product(body, d); form.wc_variation_form();
         }).catch(() => { location.href = a.href; });

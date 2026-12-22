@@ -8040,6 +8040,8 @@ class AI_Site_Importer_Admin {
         $this->screen_open( __( 'Build pages from components, the way a page builder does.', 'ai-site-importer' ) );
         if ( AI_Site_Importer_Shop::on() ) {
             AI_Site_Importer_Store::card();
+        } else {
+            echo '<div class="importer-card" style="margin-bottom:20px"><div class="card-header"><h2>' . esc_html__( 'Complete online stores', 'ai-site-importer' ) . '</h2><span class="badge">WooCommerce</span></div><p style="color:#64748b;margin-top:0">' . esc_html__( 'Three ready store designs with products, choices, cart and checkout. They need the free WooCommerce plugin.', 'ai-site-importer' ) . '</p>' . ( current_user_can( 'install_plugins' ) ? '<p><a class="button button-primary" href="' . esc_url( admin_url( 'plugin-install.php?s=woocommerce&tab=search&type=term' ) ) . '">' . esc_html__( 'Get WooCommerce', 'ai-site-importer' ) . '</a></p>' : '' ) . '</div>';
         }
         AI_Site_Importer_Builder::render();
         $this->screen_close();

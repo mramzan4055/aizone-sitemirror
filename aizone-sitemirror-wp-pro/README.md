@@ -1,4 +1,4 @@
-# AI Zone SiteMirror WordPress Pro 15.8.0
+# AI Zone SiteMirror WordPress Pro 15.9.0
 
 Export the public front end of a WordPress website as clean HTML or as a SiteMirror migration package. The original editor, importer and repair tools are included.
 
@@ -45,6 +45,28 @@ Choose Desktop, Tablet or Mobile above the page. What you change in the Style ta
 
 Select anything in the section and open Edit. **Pictures in this section** lists every picture and every place that can take one. **The item list** (cards, slides, tabs, reviews and so on) adds, copies, reorders and removes items. Drag a row by its handle, drag the item on the page by **Move**, or use the arrow keys on the handle. **Add several pictures at once** makes one item per picture. In a shared (global) section, detach the page's copy first to change its items.
 
+## Make an online store
+
+1. Install and activate the free WooCommerce plugin, and choose your country and currency there.
+2. Open **AI Zone SiteMirror, Build a Page**. Under **Complete online stores** choose Everyday, Bazaar or Studio and press **Make this store**. Keep "whole website" ticked for a new website. Leave it off if your website already has a design; then only the shop pages are made.
+3. Open **Products**. Change the samples into your own products, or press **Add a product**.
+   - **Pictures**: add several at once, drag to change the order, or press the picture in the list to replace it.
+   - **Choices for the customer**: press **Add a choice**, for example Colour, Size or Memory and storage. Type a value and press Enter. A table with every combination appears, each with its own price, sale price and stock. The star marks what is chosen at first.
+   - **Sale until** ends a sale by itself.
+   - **Remove** moves a product to the bin. **Undo** brings it back.
+4. Open **Edit Pages** and change the words and banners of the store pages. Texts such as "Say how long it takes" are places for your own rules.
+5. When you have your own products, press **Remove the sample products** under Build a Page. Samples that you changed are kept.
+6. Set up payment and delivery in WooCommerce, Settings, and place one test order.
+
+Reviews are written by your customers. The plugin does not make any up. Press another design at any time: pages you changed are never replaced.
+
+## Roles, dynamic content and who sees what
+
+- **More Tools, Who can edit** gives a role full editing or "Text and pictures only".
+- Select a text, picture or link and choose **Dynamic** to follow a field. What you typed stays as the replacement for an empty field. SEO plugins read the stored text of a page, so they may see the replacement.
+- **Who sees this** is under Advanced in the Style tab. Page caches store one version for everybody. Exclude pages with login or role rules from the cache.
+- **Tools, Site style** changes corners, spacing and text sizes everywhere.
+
 ## Moving to a different domain
 
 Install on the new WordPress site with its public homepage URL configured. Open Import ZIP and select the matching format. SiteMirror uses the destination permalinks and uploads folder. Static recognition expects a complete SiteMirror folder with the runtime and robots.txt. Use Export for WP for hierarchy, menus and more complete metadata. Check the resulting sitemap at /sitemirror-sitemap.xml on a public site with working permalinks. The latest import supplies this index. WordPress refreshes its own rewrite rules where supported. Existing host rules, external APIs and old-host redirects require separate configuration. Check page visibility and replace placeholder links in newly inserted sections.
@@ -55,7 +77,7 @@ In the editor open Add Elements and search for Hero, FAQ, Feature, Pricing, Cont
 
 1. Back up the website. Let an existing export finish and keep copies of any ZIPs you need.
 2. If the standalone SiteMirror exporter is active, deactivate it first. The standalone and combined plugins share classes.
-3. In WordPress choose **Plugins → Add New Plugin → Upload Plugin**. Select **SiteMirror-15.8.0-WordPress.zip** directly. Choose **Replace current with uploaded** if prompted and activate the plugin.
+3. In WordPress choose **Plugins → Add New Plugin → Upload Plugin**. Select **SiteMirror-15.9.0-WordPress.zip** directly. Choose **Replace current with uploaded** if prompted and activate the plugin.
 4. Reload **AI Zone SiteMirror**. Version 10.0 supports saved jobs from 8.4 through 9.0 while their storage is available.
 
 Requires WordPress 6.0 or later, PHP 8.0 or later, PHP DOM/XML and ZIP, and a Linux-style private writable directory outside the web root. For custom storage define SMWP_EXPORT_DIR in wp-config.php as a private absolute directory. Exports and reports are stored outside the public site. The scheduled cleanup removes workspaces inactive for seven days when WordPress cron runs. Temporary directories can be cleared earlier by the host.

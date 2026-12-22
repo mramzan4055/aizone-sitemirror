@@ -118,12 +118,13 @@ jQuery(function ($) {
         if (!shop.free.includes(s.part)) add('Product', 'product', [['', 'The product of the page']].concat(shop.products));
         if (s.part === 'related' || s.part === 'products') add('Columns', 'cols', [['', '4']].concat([2, 3, 5, 6].map(n => [String(n), n])));
         if (s.part === 'related') add('How many', 'count', [['', '4']].concat([2, 3, 6, 8].map(n => [String(n), n])));
-        if (s.part === 'row' || s.part === 'quad') add('Products', 'term', shop.terms);
-        if (s.part === 'row') {
+        if (s.part === 'row' || s.part === 'quad' || s.part === 'grid') add('Products', 'term', shop.terms);
+        if (s.part === 'row' || s.part === 'grid') {
             add('Order', 'order', [['date', 'Newest first'], ['popular', 'Best selling first'], ['cheap', 'Lowest price first'], ['dear', 'Highest price first'], ['title', 'Title A–Z'], ['random', 'Random']]);
             add('How many', 'count', [6, 8, 10, 12, 16, 20, 24].map(n => [String(n), n]));
         }
-        $('<small>').text(s.part === 'cart' ? 'The number follows the visitor\'s cart. Put it in your header.' : 'WooCommerce fills this. Change names, prices and pictures in the product itself.').appendTo($shop);
+        $('<small>').text(s.part === 'cart' ? 'The number follows the visitor\'s cart. Put it in your header.' : 'WooCommerce fills this. Change names, prices and pictures in your products.').appendTo($shop);
+        if (s.part !== 'cart' && shop && shop.manage) $('<a>', { href: shop.manage, target: '_blank', rel: 'noopener', 'class': 'sm-shop-link' }).text('Open your products').appendTo($shop);
     }
 
     window.addEventListener('message', e => {
