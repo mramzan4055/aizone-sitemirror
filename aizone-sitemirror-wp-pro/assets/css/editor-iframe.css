@@ -625,7 +625,8 @@ html.ais-simple-editor-mode #ai-editor-floating-menu .btn-code {
 /* v15.6.0: hint on an empty page */
 #ai-editor-empty{display:grid!important;place-items:center!important;min-height:min(80vh,620px)!important;padding:24px!important;box-sizing:border-box!important;font-family:system-ui,-apple-system,"Segoe UI",sans-serif!important}
 #ai-editor-empty>div{display:flex!important;flex-direction:column!important;align-items:center!important;gap:10px!important;max-width:440px!important;padding:44px 32px!important;border:2px dashed #b6c4da!important;border-radius:18px!important;text-align:center!important;color:#334155!important;background:#fff!important}
-#ai-editor-empty strong{font-size:22px!important;color:#0f172a!important}
+#ai-editor-empty :is(strong,span){font-family:system-ui,-apple-system,"Segoe UI",sans-serif!important;text-align:center!important;color:#334155!important}
+#ai-editor-empty strong{font-weight:700!important;font-size:22px!important;color:#0f172a!important}
 #ai-editor-empty span{font-size:15px!important;line-height:1.55!important}
 #ai-editor-empty button{min-height:46px!important;margin-top:10px!important;padding:0 24px!important;border:0!important;border-radius:10px!important;background:#1763eb!important;color:#fff!important;font:600 15px system-ui,sans-serif!important;cursor:pointer!important}
 #ai-editor-empty button:hover{background:#1253c4!important}
