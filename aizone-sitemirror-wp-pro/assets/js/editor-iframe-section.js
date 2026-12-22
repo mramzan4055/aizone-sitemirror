@@ -231,7 +231,7 @@
                 for (let x = head; x && x !== root; x = x.parentElement) {
                     // Heading and arrows share one line: there is no room to turn it.
                     const up = css(x.parentElement);
-                    if (/flex/.test(up.display) && up.flexDirection === 'row' && css(x).flexGrow === '0' && css(x).flexBasis === 'auto' && x.parentElement.children.length > 1) P.align = '';
+                    if (/flex/.test(up.display) && up.flexDirection === 'row' && css(x).flexGrow === '0' && css(x).flexBasis === 'auto' && x.parentElement.children.length > 1 && x.offsetWidth < x.parentElement.clientWidth * .5) P.align = '';
                 }
                 if (P.align && head && P.align === 'l') { const pk = P.k.find(n => n.contains(head)); if (pk && css(pk).alignItems === 'center') P.align = 'c'; }
             }
