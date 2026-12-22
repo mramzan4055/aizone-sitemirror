@@ -38,7 +38,7 @@
     const cats = h('select', { 'aria-label': T.cat, onchange: e => { ask.cat = e.target.value; load(); } });
     const fillCats = () => { const v = cats.value; cats.replaceChildren(h('option', { value: '' }, T.allcats), ...D.cats.map(c => h('option', { value: String(c[0]) }, c[1] + ' (' + c[2] + ')'))); cats.value = v; };
     fillCats(); let wait;
-    const tabs = h('div', { class: 'smp-tabs', role: 'group' }, [['', T.all], ['shown', T.shown], ['hidden', T.hidden], ['out', T.out], ['bin', T.bin]].map(s => h('button', { type: 'button', 'aria-pressed': String(s[0] === ''), onclick: e => { ask.state = s[0]; tabs.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b === e.currentTarget))); load(); } }, s[1])));
+    const tabs = h('div', { class: 'smp-tabs', role: 'group' }, [['', T.all], ['shown', T.shown], ['hidden', T.hidden], ['low', T.low], ['out', T.out], ['bin', T.bin]].map(s => h('button', { type: 'button', 'aria-pressed': String(s[0] === ''), onclick: e => { ask.state = s[0]; tabs.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b === e.currentTarget))); load(); } }, s[1])));
     root.append(h('div', { class: 'smp-bar' }, h('input', { type: 'search', placeholder: T.search, 'aria-label': T.search, oninput: e => { clearTimeout(wait); wait = setTimeout(() => { ask.word = e.target.value; load(); }, 250); } }), cats, D.pub ? h('button', { type: 'button', class: 'button button-primary smp-add', onclick: () => form(null) }, icon(I.plus), T.add) : null), h('div', { class: 'smp-sub' }, tabs, count), list, more);
 
     function load(add) {

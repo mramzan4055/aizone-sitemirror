@@ -54,7 +54,7 @@ class AI_Site_Importer_Products {
     private static function texts() {
         return array(
             'add' => __( 'Add a product', 'ai-site-importer' ), 'edit' => __( 'Edit product', 'ai-site-importer' ), 'search' => __( 'Search by name or code', 'ai-site-importer' ), 'allcats' => __( 'All categories', 'ai-site-importer' ),
-            'all' => __( 'All products', 'ai-site-importer' ), 'shown' => __( 'On the site', 'ai-site-importer' ), 'hidden' => __( 'Hidden', 'ai-site-importer' ), 'out' => __( 'Sold out', 'ai-site-importer' ), 'bin' => __( 'In the bin', 'ai-site-importer' ),
+            'all' => __( 'All products', 'ai-site-importer' ), 'shown' => __( 'On the site', 'ai-site-importer' ), 'hidden' => __( 'Hidden', 'ai-site-importer' ), 'out' => __( 'Sold out', 'ai-site-importer' ), 'low' => __( 'Almost sold out', 'ai-site-importer' ), 'bin' => __( 'In the bin', 'ai-site-importer' ),
             'pic' => __( 'Picture', 'ai-site-importer' ), 'name' => __( 'Name', 'ai-site-importer' ), 'price' => __( 'Price', 'ai-site-importer' ), 'sale' => __( 'Sale price', 'ai-site-importer' ), 'until' => __( 'Sale until (optional)', 'ai-site-importer' ), 'untilhint' => __( 'After this day the normal price returns by itself. A countdown appears on the product.', 'ai-site-importer' ), 'stock' => __( 'Stock', 'ai-site-importer' ), 'cat' => __( 'Category', 'ai-site-importer' ),
             'in' => __( 'In stock', 'ai-site-importer' ), 'outof' => __( 'Sold out', 'ai-site-importer' ), 'count' => __( 'Count them', 'ai-site-importer' ), 'howmany' => __( 'How many', 'ai-site-importer' ), 'editb' => __( 'Edit', 'ai-site-importer' ), 'copy' => __( 'Copy', 'ai-site-importer' ), 'view' => __( 'View', 'ai-site-importer' ), 'remove' => __( 'Remove', 'ai-site-importer' ), 'restore' => __( 'Put back', 'ai-site-importer' ),
             'removed' => __( 'Moved to the bin.', 'ai-site-importer' ), 'undo' => __( 'Undo', 'ai-site-importer' ), 'saved' => __( 'Saved.', 'ai-site-importer' ), 'copied' => __( 'Copied. The copy is hidden until you show it.', 'ai-site-importer' ), 'failed' => __( 'It could not be saved. Check that you are still logged in and try again.', 'ai-site-importer' ), 'none' => __( 'No product found.', 'ai-site-importer' ), 'first' => __( 'Your shop is empty. Add your first product.', 'ai-site-importer' ),
@@ -142,11 +142,18 @@ class AI_Site_Importer_Products {
         if ( 'out' === $state ) {
             $args['meta_query'] = array( array( 'key' => '_stock_status', 'value' => 'outofstock' ) );
         }
+        if ( 'low' === $state ) {
+            // Choices are counted one by one, so their product is looked up as well.
+            global $wpdb;
+            $few = $wpdb->get_results( $wpdb->prepare( "SELECT p.ID, p.post_parent FROM {$wpdb->prefix}wc_product_meta_lookup l JOIN {$wpdb->posts} p ON p.ID = l.product_id WHERE l.stock_quantity > 0 AND l.stock_quantity <= %d", max( 1, (int) get_option( 'woocommerce_notify_low_stock_amount', 2 ) ) ) );
+            $args['post__in'] = array_merge( array( 0 ), array_map( static fn( $r ) => (int) ( $r->post_parent ?: $r->ID ), $few ) );
+        }
         $word = trim( sanitize_text_field( wp_unslash( $_POST['word'] ?? '' ) ) );
         if ( '' !== $word ) {
             $ids = get_posts( array( 's' => $word, 'search_columns' => array( 'post_title' ), 'posts_per_page' => 300, 'paged' => 1 ) + $args );
             $sku = get_posts( array( 'posts_per_page' => 50, 'paged' => 1, 'meta_query' => array( array( 'key' => '_sku', 'value' => $word, 'compare' => 'LIKE' ) ) ) + $args );
-            $args['post__in'] = array_merge( array( 0 ), $ids, $sku );
+            $both = array_merge( array( 0 ), $ids, $sku );
+            $args['post__in'] = $both; // Both searches already kept to the list above.
         }
         $q   = new WP_Query( $args );
         $out = array();

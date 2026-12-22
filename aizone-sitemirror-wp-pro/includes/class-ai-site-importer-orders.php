@@ -13,7 +13,7 @@ class AI_Site_Importer_Orders {
     const SENT = '_smwp_sent'; // array( time, courier, number, link )
 
     public static function register() {
-        add_action( 'admin_menu', array( __CLASS__, 'menu' ), 31 );
+        add_action( 'admin_menu', array( __CLASS__, 'menu' ), 30 );
         add_action( 'wp_ajax_smwp_orders', array( __CLASS__, 'ajax' ) );
         add_action( 'woocommerce_order_details_before_order_table', array( __CLASS__, 'in_account' ) );
         add_filter( 'woocommerce_my_account_my_orders_actions', array( __CLASS__, 'action' ), 10, 2 );
@@ -55,8 +55,9 @@ class AI_Site_Importer_Orders {
     private static function texts() {
         return array(
             'new' => __( 'To send', 'ai-site-importer' ), 'sent' => __( 'On the way', 'ai-site-importer' ), 'done' => __( 'Delivered', 'ai-site-importer' ), 'pay' => __( 'Not paid yet', 'ai-site-importer' ), 'off' => __( 'Cancelled', 'ai-site-importer' ), 'all' => __( 'All orders', 'ai-site-importer' ), 'search' => __( 'Order number, name, phone or email', 'ai-site-importer' ),
+            'month' => __( 'Last 30 days', 'ai-site-importer' ), 'sales' => __( 'Sales day by day and best sellers', 'ai-site-importer' ), 'perday' => __( 'Sales per day, last 30 days', 'ai-site-importer' ), 'best' => __( 'Best sellers, last 30 days', 'ai-site-importer' ), 'nosales' => __( 'Nothing sold in the last 30 days.', 'ai-site-importer' ), 'orders' => __( 'orders', 'ai-site-importer' ),
             'today' => __( 'Orders today', 'ai-site-importer' ), 'week' => __( 'Last 7 days', 'ai-site-importer' ), 'waiting' => __( 'To send', 'ai-site-importer' ), 'none' => __( 'No orders here.', 'ai-site-importer' ), 'first' => __( 'No orders yet. When a customer places one, it appears here and you get an email.', 'ai-site-importer' ), 'more' => __( 'Show more', 'ai-site-importer' ),
-            'open' => __( 'Open', 'ai-site-importer' ), 'marksent' => __( 'Mark as sent', 'ai-site-importer' ), 'markdone' => __( 'Mark as delivered', 'ai-site-importer' ), 'cancel' => __( 'Cancel order', 'ai-site-importer' ), 'back' => __( 'Back to "To send"', 'ai-site-importer' ), 'print' => __( 'Print slip', 'ai-site-importer' ), 'close' => __( 'Close', 'ai-site-importer' ), 'woo' => __( 'Open in WooCommerce', 'ai-site-importer' ),
+            'open' => __( 'Open', 'ai-site-importer' ), 'marksent' => __( 'Mark as sent', 'ai-site-importer' ), 'markpaid' => __( 'Payment received', 'ai-site-importer' ), 'markdone' => __( 'Mark as delivered', 'ai-site-importer' ), 'cancel' => __( 'Cancel order', 'ai-site-importer' ), 'back' => __( 'Back to "To send"', 'ai-site-importer' ), 'print' => __( 'Print slip', 'ai-site-importer' ), 'close' => __( 'Close', 'ai-site-importer' ), 'woo' => __( 'Open in WooCommerce', 'ai-site-importer' ),
             'order' => __( 'Order', 'ai-site-importer' ), 'items' => __( 'What was ordered', 'ai-site-importer' ), 'customer' => __( 'Customer', 'ai-site-importer' ), 'guest' => __( 'Ordered without an account', 'ai-site-importer' ), 'account' => __( 'Has an account', 'ai-site-importer' ), 'call' => __( 'Call', 'ai-site-importer' ), 'whatsapp' => __( 'WhatsApp', 'ai-site-importer' ), 'email' => __( 'Email', 'ai-site-importer' ), 'address' => __( 'Deliver to', 'ai-site-importer' ), 'paid' => __( 'Payment', 'ai-site-importer' ), 'note' => __( 'Message from the customer', 'ai-site-importer' ), 'total' => __( 'Total', 'ai-site-importer' ),
             'courier' => __( 'Courier (optional)', 'ai-site-importer' ), 'number' => __( 'Tracking number (optional)', 'ai-site-importer' ), 'link' => __( 'Tracking link (optional)', 'ai-site-importer' ), 'tell' => __( 'Email the customer', 'ai-site-importer' ), 'send' => __( 'Send the parcel', 'ai-site-importer' ), 'save' => __( 'Save', 'ai-site-importer' ), 'surecancel' => __( 'Cancel this order? The products go back into stock. A payment is not returned by itself.', 'ai-site-importer' ), 'yes' => __( 'Yes, cancel it', 'ai-site-importer' ), 'no' => __( 'Keep it', 'ai-site-importer' ),
             'write' => __( 'Message to the customer', 'ai-site-importer' ), 'private' => __( 'Only for us', 'ai-site-importer' ), 'add' => __( 'Add', 'ai-site-importer' ), 'history' => __( 'What happened', 'ai-site-importer' ), 'saved' => __( 'Saved.', 'ai-site-importer' ), 'failed' => __( 'It did not work. Check that you are still logged in and try again.', 'ai-site-importer' ), 'thing' => __( 'item', 'ai-site-importer' ), 'things' => __( 'items', 'ai-site-importer' ), 'code' => __( 'Code', 'ai-site-importer' ),
@@ -79,7 +80,8 @@ class AI_Site_Importer_Orders {
         if ( $o->get_meta( self::SENT ) ) {
             return 'sent';
         }
-        return 'pending' === $s || 'checkout-draft' === $s ? 'pay' : 'new';
+        // WooCommerce puts an order on hold while it waits for a bank transfer.
+        return in_array( $s, array( 'pending', 'checkout-draft', 'on-hold' ), true ) ? 'pay' : 'new';
     }
 
     private static function plain( $s ) {
@@ -142,13 +144,13 @@ class AI_Site_Importer_Orders {
         $a = array( 'type' => 'shop_order', 'orderby' => 'date', 'order' => 'DESC' );
         switch ( $step ) {
             case 'new':
-                return $a + array( 'status' => array( 'processing', 'on-hold' ), 'meta_query' => array( array( 'key' => self::SENT, 'compare' => 'NOT EXISTS' ) ) );
+                return $a + array( 'status' => array( 'processing' ), 'meta_query' => array( array( 'key' => self::SENT, 'compare' => 'NOT EXISTS' ) ) );
             case 'sent':
                 return $a + array( 'status' => array( 'processing', 'on-hold' ), 'meta_query' => array( array( 'key' => self::SENT, 'compare' => 'EXISTS' ) ) );
             case 'done':
                 return $a + array( 'status' => array( 'completed' ) );
             case 'pay':
-                return $a + array( 'status' => array( 'pending' ) );
+                return $a + array( 'status' => array( 'pending', 'on-hold' ), 'meta_query' => array( array( 'key' => self::SENT, 'compare' => 'NOT EXISTS' ) ) );
             case 'off':
                 return $a + array( 'status' => array( 'cancelled', 'refunded', 'failed' ) );
         }
@@ -181,6 +183,34 @@ class AI_Site_Importer_Orders {
         return array( count( $list ), self::plain( wc_price( array_sum( array_map( static fn( $o ) => (float) $o->get_total() - (float) $o->get_total_refunded(), $list ) ) ) ) );
     }
 
+    /** The last 30 days, day by day, and what sold best. */
+    private static function sales() {
+        $day  = ( new DateTime( 'today', wp_timezone() ) )->modify( '-29 days' );
+        $list = wc_get_orders( array( 'type' => 'shop_order', 'status' => array( 'processing', 'on-hold', 'completed' ), 'limit' => 1000, 'date_created' => '>=' . $day->getTimestamp() ) );
+        $days = array();
+        for ( $i = 0; $i < 30; $i++ ) {
+            $days[ $day->format( 'Y-m-d' ) ] = array( date_i18n( 'j M', strtotime( $day->format( 'Y-m-d' ) ) ), 0, 0 );
+            $day->modify( '+1 day' );
+        }
+        $best = array();
+        foreach ( $list as $o ) {
+            $d = $o->get_date_created() ? $o->get_date_created()->date( 'Y-m-d' ) : '';
+            if ( isset( $days[ $d ] ) ) {
+                $days[ $d ][1]++;
+                $days[ $d ][2] += (float) $o->get_total() - (float) $o->get_total_refunded();
+            }
+            foreach ( $o->get_items() as $i ) {
+                $id          = $i->get_product_id();
+                $best[ $id ] = array( $i->get_product_id() && get_post( $id ) ? get_the_title( $id ) : $i->get_name(), ( $best[ $id ][1] ?? 0 ) + $i->get_quantity() );
+            }
+        }
+        usort( $best, static fn( $a, $b ) => $b[1] <=> $a[1] );
+        return array(
+            'days' => array_map( static fn( $d ) => array( $d[0], $d[1], $d[2], self::plain( wc_price( $d[2] ) ) ), array_values( $days ) ),
+            'best' => array_map( static fn( $b ) => array( self::plain( $b[0] ), $b[1] ), array_slice( $best, 0, 5 ) ),
+        );
+    }
+
     public static function ajax() {
         check_ajax_referer( 'smwp_orders', 'nonce' );
         if ( ! self::can() ) {
@@ -208,8 +238,12 @@ class AI_Site_Importer_Orders {
                 }
                 $out['today'] = self::sum( 1 );
                 $out['week']  = self::sum( 7 );
+                $out['month'] = self::sum( 30 );
             }
             wp_send_json_success( $out );
+        }
+        if ( 'sales' === $do ) {
+            wp_send_json_success( self::sales() );
         }
         $o = wc_get_order( absint( $_POST['id'] ?? 0 ) );
         if ( ! $o instanceof WC_Order || ! current_user_can( 'edit_shop_order', $o->get_id() ) ) {
@@ -227,7 +261,7 @@ class AI_Site_Importer_Orders {
                     $s['time'] = $old['time'];
                 }
                 $o->update_meta_data( self::SENT, $s );
-                if ( 'pending' === $o->get_status() ) {
+                if ( in_array( $o->get_status(), array( 'pending', 'on-hold' ), true ) ) {
                     $o->set_status( 'processing' );
                 }
                 $o->save();
@@ -238,6 +272,11 @@ class AI_Site_Importer_Orders {
                 $say .= '' !== $s['number'] ? ' ' . sprintf( __( 'Tracking number: %s.', 'ai-site-importer' ), $s['number'] ) : '';
                 $say .= '' !== $link ? ' ' . $link : '';
                 $o->add_order_note( esc_html( $say ), $tell ? 1 : 0, true );
+                break;
+            case 'paid':
+                if ( 'pay' === self::step( $o ) ) {
+                    $o->payment_complete();
+                }
                 break;
             case 'done':
                 $o->update_status( 'completed', '', true );

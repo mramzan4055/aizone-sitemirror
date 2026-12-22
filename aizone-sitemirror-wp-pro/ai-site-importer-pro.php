@@ -46,6 +46,7 @@ spl_autoload_register( static function ( $class ) {
         'AI_Site_Importer_Store_Kits'                => 'includes/class-ai-site-importer-store-kits.php',
         'AI_Site_Importer_Products'                => 'includes/class-ai-site-importer-products.php',
         'AI_Site_Importer_Orders'                => 'includes/class-ai-site-importer-orders.php',
+        'AI_Site_Importer_Store_Setup'           => 'includes/class-ai-site-importer-store-setup.php',
         'AI_Site_Importer_Texts'                => 'includes/class-ai-site-importer-texts.php',
         'AI_Site_Importer_Look'                 => 'includes/class-ai-site-importer-look.php',
         'AI_Site_Importer_Motion'               => 'includes/class-ai-site-importer-motion.php',
@@ -1039,6 +1040,13 @@ function ai_site_importer_render_imported_page() {
         return;
     }
 
+    // Cart, checkout and account pages have work to do first: log out, save an
+    // address, load the payment methods. WooCommerce does that at 10.
+    if ( function_exists( 'is_checkout' ) && 20 !== $GLOBALS['wp_filter']['template_redirect']->current_priority() && ( is_cart() || is_checkout() || is_account_page() ) ) {
+        add_action( 'template_redirect', 'ai_site_importer_render_imported_page', 20 );
+        return;
+    }
+
     ai_site_importer_output_page_document( $page_id, array( 'use_loop' => true ) );
 }
 
@@ -1831,6 +1839,7 @@ function ai_site_importer_init_front_end_features() {
         AI_Site_Importer_Store_Product::register();
         AI_Site_Importer_Products::register();
         AI_Site_Importer_Orders::register();
+        AI_Site_Importer_Store_Setup::register();
     }
     AI_Site_Importer_Interact::register();
     AI_Site_Importer_Design::register();

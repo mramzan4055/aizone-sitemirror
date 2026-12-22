@@ -520,6 +520,11 @@ class AI_Site_Importer_Templates {
             // A route of another plugin was recognised.
             $status = 200;
         } elseif ( is_404() ) {
+            // First WordPress and other plugins may send an old address to the new one.
+            if ( 20 !== $GLOBALS['wp_filter']['template_redirect']->current_priority() ) {
+                add_action( 'template_redirect', array( __CLASS__, 'maybe_render_route' ), 20 );
+                return;
+            }
             $slot   = '404';
             $status = 404;
         } elseif ( AI_Site_Importer_Shop::on() && ( is_product() || ( ( is_shop() || is_product_taxonomy() ) && ! ( is_search() && ! self::get_slot_page( 'product_archive' ) ) ) ) ) {
