@@ -256,24 +256,40 @@
         [root].concat(all('[data-ais-lk]', root)).forEach(n => n.removeAttribute('data-ais-lk'));
     }
 
-    /** Puts the marks on the parts that the settings in use belong to. */
+    const SAME_MARKS = ['w', 'r', 'p', 'c'], LINE_MARKS = ['h', 'n', 'j', 'k', 'g', 'il', 'ic', 'ir'];
+
+    /**
+     * Puts the marks on the parts that the settings in use belong to.
+     *
+     * A row on a computer can be a stack on a phone, so the parts to line up
+     * are marked for each screen on its own (h, ht, hp) and only while that
+     * screen is in view. What was found on another screen stays.
+     */
     function mark(root, P) {
         const used = tokens(root.getAttribute('data-ais-look'));
         P = P || partsOf(root);
+        const here = SUFFIX[K.device()] || '';
+        const line = /^(?:h|n|j|k|g|il|ic|ir)([tp]?)$/;
+        const earlier = [root].concat(all('[data-ais-lk]', root)).map(n => [n, tokens(n.getAttribute('data-ais-lk'))]);
         clearMarks(root);
         if (!used.length) { root.removeAttribute('data-ais-look'); return; }
         const need = { edge: 'e', ink: 'tmx', acc: 'a', line: 'l', w: 'w', r: 'r' };
-        const letters = new Set();
+        const letters = new Set(), screens = new Set();
         used.forEach(u => {
+            const al = /^al([tp]?)-/.exec(u);
             if (need[u]) need[u].split('').forEach(c => letters.add(c));
             else if (/^p[tb]/.test(u)) letters.add('p');
             else if (/^cl/.test(u)) letters.add('c');
-            else if (/^al-/.test(u)) ['h', 'n', 'j', 'k', 'g', 'il', 'ic', 'ir'].forEach(c => letters.add(c));
+            else if (al) screens.add(al[1]);
         });
-        letters.forEach(c => P[c].forEach(n => {
-            const v = tokens(n.getAttribute('data-ais-lk'));
-            if (v.indexOf(c) === -1) n.setAttribute('data-ais-lk', v.concat(c).join(' '));
-        }));
+        const add = (n, t) => { const v = tokens(n.getAttribute('data-ais-lk')); if (v.indexOf(t) === -1) n.setAttribute('data-ais-lk', v.concat(t).join(' ')); };
+        letters.forEach(c => P[c].forEach(n => add(n, c)));
+        earlier.forEach(x => x[1].forEach(t => { if (SAME_MARKS.indexOf(t) !== -1 && letters.has(t)) add(x[0], t); }));
+        screens.forEach(s => {
+            const old = earlier.map(x => [x[0], x[1].filter(t => { const m = line.exec(t); return m && m[1] === s; })]).filter(x => x[1].length);
+            if (s === here || !old.length) LINE_MARKS.forEach(c => P[c].forEach(n => add(n, c + s)));
+            else old.forEach(x => x[1].forEach(t => add(x[0], t)));
+        });
     }
 
     const TONES = ['--ais-accent', '--ais-accent-dark', '--ais-accent-soft', '--ais-accent-line', '--ais-accent-ink', '--ais-accent-bright', '--ais-accent-rgb'];
@@ -356,7 +372,7 @@
         } else if (key === 'r') {
             hold(root, '--l-r', off ? '' : between(value, 0, 80) + 'px'); use(root, 'r', !off);
         } else if (key === 'al') {
-            ['l', 'c', 'r'].forEach(x => use(root, 'al-' + x, !off && x === value));
+            ['l', 'c', 'r'].forEach(x => use(root, 'al' + d + '-' + x, !off && x === value));
         } else return false;
         if (!/^(bg|ink|accent)$/.test(key)) colours(root, P);
         mark(root, P);
@@ -380,6 +396,9 @@
         const kind = P.kind;
         const plain = /^(divider|floating|cookie|calm)/.test(kind);
         const w = get('--l-w');
+        const alignOf = s => ['l', 'c', 'r'].find(x => has(root, 'al' + s + '-' + x)) || (s === 'p' ? alignOf('t') : s === 't' ? alignOf('') : '');
+        // Where a value for this screen comes from.
+        const from = (key, list) => { if (!d) return ''; const wider = d === 'p' ? [['t', 'tablet'], ['', 'computer']] : [['', 'computer']]; const hit = wider.find(x => list(x[0])); return hit ? hit[1] : 'design'; };
         return {
             device: dev,
             can: {
@@ -394,13 +413,14 @@
                 pt: num('pt' + d, follow(base, P.now.pt)), pb: num('pb' + d, follow(basb, P.now.pb)),
                 w: w === '100%' ? 'full' : w ? parseFloat(w) : '', wSeen: P.now.w,
                 r: num('r', P.now.r),
-                al: ['l', 'c', 'r'].find(x => has(root, 'al-' + x)) || P.align || '',
+                al: alignOf(d) || P.align || '',
                 cl: num('cl' + d, d === 't' ? num('cla', P.now.cl) : P.now.cl)
             },
             changed: {
                 bg: has(root, 'bg'), ink: has(root, 'own'), accent: !!get('--ais-accent'), pt: has(root, 'pt' + d), pb: has(root, 'pb' + d),
-                w: has(root, 'w'), r: has(root, 'r'), al: ['l', 'c', 'r'].some(x => has(root, 'al-' + x)), cl: has(root, 'cl' + d)
+                w: has(root, 'w'), r: has(root, 'r'), al: ['l', 'c', 'r'].some(x => has(root, 'al' + d + '-' + x)), cl: has(root, 'cl' + d)
             },
+            from: { pt: from('pt', s => has(root, 'pt' + s)), pb: from('pb', s => has(root, 'pb' + s)), cl: from('cl', s => has(root, 'cl' + s)), al: from('al', s => ['l', 'c', 'r'].some(x => has(root, 'al' + s + '-' + x))) },
             weak: get('--ais-accent') ? contrast(resolve(root, get('--ais-accent')), [255, 255, 255]) < 3 : false,
             faint: has(root, 'own') && contrast(resolve(root, get('--l-ink')), has(root, 'bg') ? resolve(root, get('--l-bg')) : P.base) < 4.5
         };
@@ -777,13 +797,13 @@
     const isSample = src => !src || /^data:image\/svg/i.test(src);
     function readPic(img) {
         const p = {};
-        ['src', 'srcset', 'alt', 'data-attachment-id', 'width', 'height', 'title'].forEach(a => { if (img.hasAttribute(a)) p[a] = img.getAttribute(a); });
+        ['src', 'srcset', 'alt', 'data-attachment-id', 'width', 'height', 'title', 'data-ais-phone', 'data-ais-phone-set', 'data-ais-phone-id'].forEach(a => { if (img.hasAttribute(a)) p[a] = img.getAttribute(a); });
         if (img.style.objectPosition) p.pos = img.style.objectPosition;
         return p;
     }
     function putPic(img, p) {
         ['src', 'srcset', 'sizes', 'alt', 'data-attachment-id', 'width', 'height', 'title'].forEach(a => img.removeAttribute(a));
-        ['src', 'srcset', 'alt', 'data-attachment-id', 'width', 'height', 'title'].forEach(a => { if (a in p) img.setAttribute(a, p[a]); });
+        ['src', 'srcset', 'alt', 'data-attachment-id', 'width', 'height', 'title', 'data-ais-phone', 'data-ais-phone-set', 'data-ais-phone-id'].forEach(a => { if (a in p) img.setAttribute(a, p[a]); });
         if (!('alt' in p)) img.setAttribute('alt', '');
         if (p.srcset) img.setAttribute('sizes', '(max-width: 767px) 100vw, ' + Math.max(40, Math.round(img.getBoundingClientRect().width) || 800) + 'px');
         if (p.pos) img.style.objectPosition = p.pos;

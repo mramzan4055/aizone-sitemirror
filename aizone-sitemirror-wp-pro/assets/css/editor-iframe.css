@@ -641,3 +641,7 @@ html.ais-simple-editor-mode #ai-editor-floating-menu .btn-code {
 .ais-item-grip.ai-editor-ui svg,.ais-item-grip.ai-editor-ui span{color:#fff!important;font:inherit!important;margin:0!important;flex:none!important}
 .ais-item-grip.ai-editor-ui{-webkit-user-drag:element!important}
 .ais-item-grip.ai-editor-ui *{-webkit-user-drag:auto!important;pointer-events:none!important}
+
+/* v15.8.0: nothing of the editor may be in the way while the phone view is checked */
+.sm-auditing,.sm-auditing *{scroll-behavior:auto!important}
+.sm-auditing .ai-editor-ui,.sm-auditing .ais-col-handle{display:none!important}

@@ -294,6 +294,7 @@ jQuery(document).ready(function($) {
 
         currentDevice = view;
         if (window.smSectionPanel) smSectionPanel.device(view);
+        if (window.smScreens) smScreens.device(view);
         fitSoon();
 
         // v6.5.1: tell the canvas which device the Styles panel is editing,
@@ -310,30 +311,32 @@ jQuery(document).ready(function($) {
     // the site's tablet breakpoint, which made "Desktop" show the phone
     // layout. In Desktop view the page is laid out at a real desktop width
     // and scaled down to fit, so what you edit is what a desktop visitor sees.
+    // v15.8.0: tablet and phone too. On a small laptop the tablet view was
+    // squeezed below the phone size and showed the phone layout instead.
     var VIRTUAL_DESKTOP = 1280;
     function fitDesktop() {
         var fr = $iframe[0], box = $frameContainer[0];
         if (!fr || !box) return;
-        if (currentDevice !== 'desktop') {
-            fr.style.width = ''; fr.style.height = ''; fr.style.transform = ''; fr.style.transformOrigin = '';
-            box.classList.remove('is-virtual');
-            return;
-        }
-        var par = box.parentNode, cs = window.getComputedStyle(par);
-        var w = par.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0);
+        var desktop = currentDevice === 'desktop';
+        var want = desktop ? VIRTUAL_DESKTOP : (window.smFrameWidth && window.smFrameWidth(currentDevice)) || (currentDevice === 'tablet' ? 768 : 390);
+        var par = box.parentNode, cs = window.getComputedStyle(par), bs = window.getComputedStyle(box);
+        var edge = desktop ? 0 : (parseFloat(bs.borderLeftWidth) || 0) + (parseFloat(bs.borderRightWidth) || 0);
+        var w = par.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0) - edge;
         var h = par.clientHeight - (parseFloat(cs.paddingTop) || 0) - (parseFloat(cs.paddingBottom) || 0);
-        if (!w || !h || w >= VIRTUAL_DESKTOP) {
-            fr.style.width = ''; fr.style.height = ''; fr.style.transform = ''; fr.style.transformOrigin = '';
+        if (!w || !h || (desktop && w >= VIRTUAL_DESKTOP)) {
+            fr.style.width = ''; fr.style.height = ''; fr.style.transform = ''; fr.style.transformOrigin = ''; box.style.width = '';
             box.classList.remove('is-virtual');
             return;
         }
-        var k = w / VIRTUAL_DESKTOP;
+        var k = Math.min(1, w / want);
+        box.style.width = desktop ? '' : Math.ceil(want * k) + (bs.boxSizing === 'border-box' ? edge : 0) + 'px';
         box.classList.add('is-virtual');
-        fr.style.width = VIRTUAL_DESKTOP + 'px';
-        fr.style.height = Math.ceil(h / k) + 'px';
+        fr.style.width = want + 'px';
+        fr.style.height = Math.ceil((desktop ? h : box.clientHeight || h) / k) + 'px';
         fr.style.transformOrigin = '0 0';
-        fr.style.transform = 'scale(' + k + ')';
+        fr.style.transform = k === 1 ? '' : 'scale(' + k + ')';
     }
+    $(document).on('sm-width', () => fitSoon());
     var fitBusy = false;
     function fitSoon() {
         if (fitBusy) return;
@@ -667,7 +670,7 @@ jQuery(document).ready(function($) {
         const pos = $(this).data('pos');
         $('#image-focal-grid button').removeClass('is-primary');
         $(this).addClass('is-primary');
-        sendStyleChange('object-position', pos);
+        smPicture('pos', pos);
     });
 
     function refreshSectionMedia() {
@@ -1427,7 +1430,7 @@ jQuery(document).ready(function($) {
 
     $('#style-object-fit').on('change', function() {
         const fitVal = $(this).val();
-        sendStyleChange('object-fit', fitVal);
+        smPicture('fit', fitVal);
     });
 
     function sendStyleChange(property, value) {
@@ -1816,6 +1819,14 @@ jQuery(document).ready(function($) {
 
             case 'ai-editor-changed-styles':
                 if (window.smSectionPanel) smSectionPanel.styles(data.styles);
+                break;
+
+            case 'ai-editor-screen-info':
+                if (window.smScreens) smScreens.info(data.info);
+                break;
+
+            case 'ai-editor-check-result':
+                if (window.smScreens) smScreens.result(data);
                 break;
 
             case 'ai-editor-design-changed':
@@ -2359,7 +2370,7 @@ jQuery(document).ready(function($) {
             }
         })();
 
-        $('#style-font-size').val(getNumeric(styles.fontSize));
+        $('#style-font-size').val(getNumeric(styles.fontSize)).attr('data-now', getNumeric(styles.fontSize));
         $('#style-font-size-unit').val(getUnit(styles.fontSize, 'px'));
         // v7.0.0: full typography read-back. Managed values overlay the
         // computed ones per device (see overlayDeviceStyles in the iframe).
@@ -3469,6 +3480,9 @@ jQuery(document).ready(function($) {
         $('<button type="button" class="sm-mini">Done</button>').css('float','right').on('click',()=>d[0].close()).appendTo(d);
         $('<h2>').text(title).appendTo(d);d[0].showModal();return d;
     }
+    window.smTool=tool;
+    window.smMedia={open:openMedia,toPic:toPic};
+    window.smUnsaved=()=>hasUnsavedChanges;
     tool('Show the short guide',startGuide);
     tool('SEO preview',()=>sendToFrame({type:'smx-check'}));
     tool('Widget library',()=>{
@@ -3532,6 +3546,7 @@ jQuery(document).ready(function($) {
     const $field=$('<div id="sm-live"><label for="sm-field">Dynamic text</label><select id="sm-field"><option value="">Manual text</option><option value="title">Page title</option><option value="site">Site name</option><option value="tagline">Tagline</option><option value="date">Publish date</option><option value="modified">Last updated</option><option value="year">Current year</option></select></div>').insertBefore('#content-text-row');
     const $effects=$('<div id="sm-effects"><label for="sm-motion">Hover effect</label><select id="sm-motion"><option value="">None</option><option value="lift">Lift</option><option value="grow">Grow</option><option value="shadow">Shadow</option></select><fieldset><legend>Hide on live site</legend></fieldset></div>').prependTo('#subtab-style');
     ['desktop','tablet','mobile'].forEach(key=>$effects.find('fieldset').append('<label><input type="checkbox" value="'+key+'">'+key+'</label>'));
+    const $hide=$effects.find('fieldset').attr('id','sm-hide');
     $effects.append('<details id="sm-dates"><summary>Schedule visibility</summary><label for="sm-until">Show through</label><input type="date" id="sm-until"><small>Uses the WordPress time zone. Leave blank to keep showing.</small></details>');
     $('#sm-until').on('change',function(){
         if(!this.validity.valid)return;
@@ -3637,7 +3652,7 @@ jQuery(document).ready(function($) {
         $('#sm-motion').val(st.hover||'');
         $('#sm-until').val(st.until||'');
         if(el.source!=='studio')$('#sm-dates').prop('open',!!st.until);
-        $effects.find('input').each(function(){this.checked=(st.hide||'').split(' ').includes(this.value);});
+        $hide.toggle(!el.isPage).find('input').each(function(){this.checked=(st.hide||'').split(' ').includes(this.value);});
         $effects.toggle(!el.isPage);$quick.toggle(!el.isPage);
         if(el.source!=='device' && el.source!=='studio' && el.source!=='insert' && window.innerWidth<=760)reveal();
     }
@@ -3651,8 +3666,8 @@ jQuery(document).ready(function($) {
         change('field',value,text);
     });
     $('#sm-motion').on('change',function(){change('hover',this.value);});
-    $effects.on('change','input',function(){
-        const hidden=$effects.find(':checked').map((i,e)=>e.value).get();
+    $hide.on('change','input',function(){
+        const hidden=$hide.find(':checked').map((i,e)=>e.value).get();
         if(hidden.length===3){this.checked=false;notice('Keep one device visible');return;}
         change('hide',hidden);
     });

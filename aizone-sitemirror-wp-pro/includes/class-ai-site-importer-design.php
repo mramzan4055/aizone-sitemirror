@@ -142,7 +142,7 @@ class AI_Site_Importer_Design {
                 $css .= '@media (max-width:' . $width . 'px){' . $blocks[ $part ] . '}';
             }
         }
-        return $css;
+        return AI_Site_Importer_Screens::css( $css );
     }
 
     public static function print_css() {

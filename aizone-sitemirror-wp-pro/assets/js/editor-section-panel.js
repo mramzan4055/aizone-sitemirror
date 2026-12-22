@@ -44,16 +44,22 @@
         if (c.accent) h += row('accent', 'Main color of this section', colour('accent', 'Main color'), '<p class="style-hint sm-warn" data-warn="weak" hidden>White words on this color are hard to read. Try a darker one.</p>');
         if (c.space) h += row('pt', 'Space above, on ' + on, slide('pt', 'Space above', 240)) + row('pb', 'Space below, on ' + on, slide('pb', 'Space below', 240));
         if (c.cl) h += row('cl', 'Side by side, on ' + on, buttons('cl', (l.device === 'mobile' ? [1, 2] : l.device === 'tablet' ? [1, 2, 3, 4] : [1, 2, 3, 4, 5, 6]).map(n => [String(n), String(n), n + (n === 1 ? ' in a row' : ' in each row')]), 'Side by side'));
-        if (c.al) h += row('al', 'Heading and text line up', buttons('al', [['l', 'Left'], ['c', 'Center'], ['r', 'Right']], 'Line up'));
+        if (c.al) h += row('al', 'Line up heading and text, on ' + on, buttons('al', [['l', 'Left'], ['c', 'Center'], ['r', 'Right']], 'Line up'));
         if (c.w) h += row('w', 'Content width', buttons('w', [['', 'Own'], ['860', 'Narrow'], ['1200', 'Normal'], ['1440', 'Wide'], ['full', 'Full']], 'Content width'));
         if (c.r) h += row('r', 'Rounded corners', slide('r', 'Rounded corners', 48));
-        if (c.space || c.cl) h += '<p class="style-hint">Spaces and columns are set for each screen. Change the screen above the page.</p>';
+        if (c.space || c.cl) h += '<p class="style-hint">Spaces, columns and line-up are set for each screen; colors, width and corners count on all. Change the screen above the page.</p>';
         return h;
     }
 
     function fillLook(l) {
         const $g = $('#section-look-group'), v = l.value;
         $g.find('.sm-dot').each(function () { this.hidden = !l.changed[$(this).data('reset')]; });
+        // On tablet and phone: is this value set here, or taken from a wider screen?
+        $g.find('.sm-field').each(function () {
+            const k = this.dataset.key, f = l.from && l.from[k], lab = $(this).find('.sm-field__top');
+            lab.find('.sm-from').remove();
+            if (f) lab.append($('<span class="sm-from">').text(l.changed[k] ? 'set here' : f === 'design' ? 'from the design' : 'from ' + f));
+        });
         const set = (key, val, code) => $g.find('input[data-look="' + key + '"]').each(function () {
             if (this === document.activeElement && this.type !== 'range') return;
             if (this.type === 'color') this.value = /^#[0-9a-f]{6}$/i.test(val) ? val : '#000000';
@@ -214,14 +220,15 @@
         ['#style-margin-top', ['margin']], ['#style-padding-top', ['padding']], ['#style-border-radius', ['border-radius', 'border-top-left-radius', 'border-top-right-radius', 'border-bottom-left-radius', 'border-bottom-right-radius', 'overflow']],
         ['#style-border-style,#style-border-width,#style-border-color', ['border-style', 'border-width', 'border-color', 'border-top', 'border-right', 'border-bottom', 'border-left']], ['#style-box-shadow-preset', ['box-shadow']],
         ['#style-width', ['width']], ['#style-height', ['height']], ['#style-max-width', ['max-width']], ['#style-min-height', ['min-height']], ['#style-display', ['display']],
-        ['#style-gap', ['gap', 'row-gap', 'column-gap']], ['#style-flex-direction', ['flex-direction']], ['#style-justify-content', ['justify-content']], ['#style-align-items', ['align-items']], ['#style-object-fit', ['object-fit']]
+        ['#style-gap', ['gap', 'row-gap', 'column-gap']], ['#style-flex-direction', ['flex-direction']], ['#style-justify-content', ['justify-content']], ['#style-align-items', ['align-items']], ['#style-object-fit', ['object-fit']],
+        ['#image-focal-grid', ['object-position']], ['#sm-shape-row .sm-seg', ['aspect-ratio']], ['#sm-order-group .sm-seg', ['order']]
     ];
     let state = { device: 'desktop', hover: false }, styles = {};
     const wide = p => (/^border-(top|right|bottom|left)$/.test(p) ? x => new RegExp('^' + p + '-(style|width|color)$').test(x) : x => x === p || (/^(margin|padding|background)$/.test(p) && x.indexOf(p + '-') === 0));
     function placeDots() {
         CONTROLS.forEach((c, i) => {
             let el = null;
-            c[0].split(',').some(sel => { el = document.querySelector('#subtab-style ' + sel); return !!el; });
+            c[0].split(',').some(sel => { el = document.querySelector('#subtab-style ' + sel) || document.querySelector('#image-controls-group ' + sel); return !!el; });
             const line = el && el.closest('.style-row, .box-model-container, .style-group');
             const lab = line && (line.matches('.style-group') ? line.querySelector('.style-group-title span') : line.querySelector('label') || (line.closest('.style-group') || line).querySelector('.style-group-title span'));
             if (!lab || lab.querySelector('.sm-dot[data-style="' + i + '"]')) return;
@@ -230,20 +237,36 @@
             b.title = 'Changed. Press to go back to the design\'s own.';
             b.setAttribute('aria-label', 'Reset: ' + lab.textContent.trim());
             lab.appendChild(b);
+            const f = document.createElement('button');
+            f.type = 'button'; f.className = 'sm-from'; f.hidden = true; f.dataset.from = i;
+            lab.appendChild(f);
         });
     }
     function showDots() {
         const now = styles[state.device + (state.hover ? ':hover' : '')] || [];
-        $('#subtab-style .sm-dot[data-style]').each(function () {
+        $('.sm-dot[data-style]').each(function () {
             const props = CONTROLS[+this.dataset.style][1];
             this.hidden = !now.some(p => props.some(q => wide(q)(p)));
+        });
+        // Set here, taken from a wider screen, or different on a smaller one.
+        const h = state.hover ? ':hover' : '', order = ['desktop', 'tablet', 'mobile'], here = order.indexOf(state.device);
+        $('.sm-from[data-from]').each(function () {
+            const props = CONTROLS[+this.dataset.from][1], on = d => (styles[d + h] || []).some(p => props.some(q => wide(q)(p)));
+            let text = '', go = '';
+            if (here > 0) {
+                if (on(state.device)) text = 'set here';
+                else { go = order.slice(0, here).reverse().find(on) || ''; text = go ? 'from ' + DEVICE[go] : ''; }
+            } else { const low = order.slice(1).filter(on); if (low.length) { go = low[0]; text = 'other on ' + low.map(d => DEVICE[d]).join(' and '); } }
+            this.hidden = !text; this.textContent = text; this.dataset.go = go; this.disabled = !go;
+            this.title = go ? 'Show the ' + DEVICE[go] + ' view' : 'This value is only for this screen';
         });
         const any = Object.keys(styles).length > 0;
         $('#style-reset-all').prop('hidden', !any);
         const other = Object.keys(styles).filter(k => k !== state.device + (state.hover ? ':hover' : ''));
         $('#style-reset-note').prop('hidden', !any || !other.length).text(other.length ? 'Also changed on: ' + other.map(k => (DEVICE[k.split(':')[0]] || k) + (/:hover/.test(k) ? ' (hover)' : '')).join(', ') : '');
     }
-    $(document).on('click', '#subtab-style .sm-dot[data-style]', function (e) {
+    $(document).on('click', '.sm-from[data-from]', function (e) { e.preventDefault(); e.stopPropagation(); if (this.dataset.go) $('.view-btn[data-view="' + this.dataset.go + '"]').trigger('click'); });
+    $(document).on('click', '.sm-dot[data-style]', function (e) {
         e.preventDefault(); e.stopPropagation();
         post({ type: 'ai-editor-style-reset', props: CONTROLS[+this.dataset.style][1], device: state.device, hover: state.hover });
     });

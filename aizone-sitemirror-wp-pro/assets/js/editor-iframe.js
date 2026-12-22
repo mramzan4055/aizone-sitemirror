@@ -825,7 +825,7 @@
                 for (let i = 0; i < cssEl.sheet.cssRules.length; i++) {
                     rules.push(cssEl.sheet.cssRules[i].cssText);
                 }
-                responsiveCss = rules.join('\n');
+                responsiveCss = storedSizes(rules.join('\n'));
             } catch (e) {
                 responsiveCss = cssEl.textContent || '';
             }
@@ -905,7 +905,7 @@
 
         // v6.5.1: put back the responsive CSS captured with the snapshot.
         let cssEl = document.getElementById('ais-responsive-styles');
-        const cssText = snapshot.responsiveCss || '';
+        const cssText = screenSizes(snapshot.responsiveCss || '');
         if (cssEl) {
             cssEl.textContent = cssText;
         } else if (cssText) {
@@ -3416,6 +3416,8 @@
         const data = event.data;
         if (!data || !data.type) return;
 
+        if (window.smKit && window.smKit.messages && window.smKit.messages[data.type]) { window.smKit.messages[data.type](data); return; }
+
         switch (data.type) {
             // The panel asks again in case it missed the first "ready".
             case 'ai-editor-ping':
@@ -4365,8 +4367,18 @@
     // markup from older saves (or from the imported HTML) can't override
     // the breakpoints either.
     // ------------------------------------------------------------------
-    const AIS_BREAKPOINTS = { tablet: 1024, mobile: 767 };
-    const AIS_LEGACY_BREAKPOINTS = { tablet: 900, mobile: 480 };
+    const AIS_BREAKPOINTS = Object.assign({ tablet: 1024, mobile: 767 }, window.smScreens || {});
+    // v15.8.0: with own screen sizes the server has already moved old rules.
+    const AIS_OWN_SIZES = AIS_BREAKPOINTS.tablet !== 1024 || AIS_BREAKPOINTS.mobile !== 767;
+    const AIS_LEGACY_BREAKPOINTS = AIS_OWN_SIZES ? { tablet: -1, mobile: -1 } : { tablet: 900, mobile: 480 };
+
+    /** Pages are always stored with 1024 and 767, whatever the sizes are today. */
+    function swapSizes(css, from, to) {
+        if (!AIS_OWN_SIZES) return css;
+        return css.replace(/\(max-width:\s*(\d+)px\)/g, (m, n) => +n === from.tablet ? '(max-width: ' + to.tablet + 'px)' : +n === from.mobile ? '(max-width: ' + to.mobile + 'px)' : m);
+    }
+    const storedSizes = css => swapSizes(css, AIS_BREAKPOINTS, { tablet: 1024, mobile: 767 });
+    const screenSizes = css => swapSizes(css, { tablet: 1024, mobile: 767 }, AIS_BREAKPOINTS);
     const AIS_DEVICE_ORDER = ['tablet', 'mobile'];
 
     function normalizeMediaText(t) {
@@ -4823,7 +4835,7 @@
     function serializeResponsiveStylesheet() {
         const el = document.getElementById('ais-responsive-styles');
         if (!el || !el.sheet) return '';
-        return Array.from(el.sheet.cssRules).map(r => r.cssText).join('\n');
+        return storedSizes(Array.from(el.sheet.cssRules).map(r => r.cssText).join('\n'));
     }
 
     /**
@@ -5256,7 +5268,7 @@
         if ( style.textContent.indexOf( marker ) !== -1 ) {
             // The page may hold this section's stylesheet from an older plugin
             // version. New markup needs the current one as well, once.
-            const latest = '/*ais-s:' + sectionId + '@1570*/';
+            const latest = '/*ais-s:' + sectionId + '@1580*/';
             if ( style.textContent.indexOf( css ) !== -1 || style.textContent.indexOf( latest ) !== -1 ) return;
             marker = latest;
         }
@@ -5852,6 +5864,7 @@
             if (content && kit.describe && !content.shared) Object.assign(content, kit.describe(sectionRootOf(selectedElement)));
             window.parent.postMessage({ type: 'ai-editor-section-content', content: content }, window.location.origin);
             sendChangedStyles();
+            if (kit.onRefresh) kit.onRefresh(selectedElement);
             if (kit.onSelect) kit.onSelect(selectedElement);
         }, 30);
     }
@@ -6229,6 +6242,7 @@
         const w = img.naturalWidth || img.width || 640, h = img.naturalHeight || img.height || 440;
         const ph = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="' + w + '" height="' + h + '"><rect width="100%" height="100%" fill="#e5eaf2"/><text x="50%" y="50%" text-anchor="middle" dominant-baseline="middle" font-family="Arial,sans-serif" font-size="22" fill="#64748b">Add an image</text></svg>');
         applyImageSource(img, ph, undefined);
+        ['data-ais-phone', 'data-ais-phone-set', 'data-ais-phone-id'].forEach(a => img.removeAttribute(a));
         img.removeAttribute('data-attachment-id');
         img.setAttribute('alt', '');
     }

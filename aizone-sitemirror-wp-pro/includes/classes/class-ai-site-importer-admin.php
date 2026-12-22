@@ -3352,6 +3352,7 @@ class AI_Site_Importer_Admin {
             ) );
             wp_enqueue_script( 'ai-site-editor-sections', AI_SITE_IMPORTER_URL . 'assets/js/editor-sections.js', array( 'jquery', 'ai-site-editor-js' ), AI_SITE_IMPORTER_VERSION, true );
             wp_enqueue_script( 'ai-site-editor-section-panel', AI_SITE_IMPORTER_URL . 'assets/js/editor-section-panel.js', array( 'jquery', 'ai-site-editor-ui', 'ai-site-editor-sections' ), AI_SITE_IMPORTER_VERSION, true );
+            wp_enqueue_script( 'ai-site-editor-screens-panel', AI_SITE_IMPORTER_URL . 'assets/js/editor-screens-panel.js', array( 'jquery', 'ai-site-editor-js', 'ai-site-editor-section-panel' ), AI_SITE_IMPORTER_VERSION, true );
             // v7.0.0: prebuilt section library REMOVED per user request
             // (2026-09-30). The Sections tab now only shows the user's own
             // Global Sections. $section_summaries stays empty.
@@ -3380,6 +3381,7 @@ class AI_Site_Importer_Admin {
             wp_localize_script( 'ai-site-editor-js', 'aiSiteEditorData', array(
                 'fields' => smwp_text_fields(absint($_GET['post_id'] ?? 0)),
                 'today' => wp_date('Y-m-d'),
+                'screens' => AI_Site_Importer_Screens::get(),
                 'tools' => ['Form entries'=>admin_url('admin.php?page=ai-site-form-entries'),'Popups'=>admin_url('admin.php?page=ai-site-popups'),'Theme templates'=>admin_url('admin.php?page=ai-site-templates'),'Menus'=>admin_url('admin.php?page=ai-site-menus')],
                 'ajax_url'      => admin_url( 'admin-ajax.php' ),
                 'post_id'       => isset( $_GET['post_id'] ) ? intval( $_GET['post_id'] ) : 0,
@@ -3918,7 +3920,7 @@ class AI_Site_Importer_Admin {
                 if ( preg_match( '/url\s*\(|expression\s*\(|javascript:|[<>]/i', $val ) ) {
                     continue;
                 }
-                if ( ! preg_match( '/^[a-zA-Z0-9#%.,()\-\s\/!\'"]*$/', $val ) ) {
+                if ( ! preg_match( '/^[a-zA-Z0-9#%.,()\-\s\/!\'"+*]*$/', $val ) ) {
                     continue;
                 }
 
@@ -3946,6 +3948,7 @@ class AI_Site_Importer_Admin {
             'video'      => '/<video\b[^>]*?\bsrc\s*=\s*["\']([^"\']+)["\']/i',
             'audio'      => '/<audio\b[^>]*?\bsrc\s*=\s*["\']([^"\']+)["\']/i',
             'poster'     => '/<video\b[^>]*?\bposter\s*=\s*["\']([^"\']+)["\']/i',
+            'phone'      => '/<img\b[^>]*?\bdata-ais-phone\s*=\s*["\']([^"\']+)["\']/i',
             'background' => '/url\(\s*["\']?([^"\'()]+\.(?:png|jpe?g|gif|webp|avif|svg|ico|bmp|mp4|m4v|webm|ogv|mov|mp3|m4a|wav|ogg))["\']?\s*\)/i',
         );
 

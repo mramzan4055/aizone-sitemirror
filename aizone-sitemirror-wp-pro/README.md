@@ -1,4 +1,4 @@
-# AI Zone SiteMirror WordPress Pro 15.7.0
+# AI Zone SiteMirror WordPress Pro 15.8.0
 
 Export the public front end of a WordPress website as clean HTML or as a SiteMirror migration package. The original editor, importer and repair tools are included.
 
@@ -31,6 +31,16 @@ Select anything in a section and open Edit. Under **Whole section**:
 - **Settings** appear when the section moves, counts or calculates.
 - A **dot** beside a setting means you changed it. Press the dot to go back. **Reset look** clears all of them. In the Style tab the dots work the same way for one part.
 
+## Tablet and phone
+
+Choose Desktop, Tablet or Mobile above the page. What you change in the Style tab then counts for that screen. Tablet values also count on phones until a phone has its own. The line under the screen buttons always says what you are changing.
+
+- **Check phone view** appears above the page in the Mobile view, and is also in Tools. It checks the page as it is in the editor. Look at the live page once on a real phone as well.
+- **Order** appears in the Style tab on tablet and phone when a part stands beside or above others. Keyboard and screen readers keep the order of the page, so use it for the look, not for the meaning.
+- **Another picture for phones** is under Content when a picture is selected.
+- **Grow with the screen** is under Typography, in the Desktop view.
+- **Tools, Screen sizes** is for the whole website. Ready-made designs may switch their own layout at another width.
+
 ## Pictures and items in a ready-made section
 
 Select anything in the section and open Edit. **Pictures in this section** lists every picture and every place that can take one. **The item list** (cards, slides, tabs, reviews and so on) adds, copies, reorders and removes items. Drag a row by its handle, drag the item on the page by **Move**, or use the arrow keys on the handle. **Add several pictures at once** makes one item per picture. In a shared (global) section, detach the page's copy first to change its items.
@@ -45,7 +55,7 @@ In the editor open Add Elements and search for Hero, FAQ, Feature, Pricing, Cont
 
 1. Back up the website. Let an existing export finish and keep copies of any ZIPs you need.
 2. If the standalone SiteMirror exporter is active, deactivate it first. The standalone and combined plugins share classes.
-3. In WordPress choose **Plugins → Add New Plugin → Upload Plugin**. Select **SiteMirror-15.7.0-WordPress.zip** directly. Choose **Replace current with uploaded** if prompted and activate the plugin.
+3. In WordPress choose **Plugins → Add New Plugin → Upload Plugin**. Select **SiteMirror-15.8.0-WordPress.zip** directly. Choose **Replace current with uploaded** if prompted and activate the plugin.
 4. Reload **AI Zone SiteMirror**. Version 10.0 supports saved jobs from 8.4 through 9.0 while their storage is available.
 
 Requires WordPress 6.0 or later, PHP 8.0 or later, PHP DOM/XML and ZIP, and a Linux-style private writable directory outside the web root. For custom storage define SMWP_EXPORT_DIR in wp-config.php as a private absolute directory. Exports and reports are stored outside the public site. The scheduled cleanup removes workspaces inactive for seven days when WordPress cron runs. Temporary directories can be cleared earlier by the host.

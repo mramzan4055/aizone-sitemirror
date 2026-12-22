@@ -453,7 +453,7 @@ class AI_Site_Importer_Popups {
         $previous = isset( $GLOBALS['ai_site_importer_rendering_page_id'] ) ? $GLOBALS['ai_site_importer_rendering_page_id'] : null;
         $GLOBALS['ai_site_importer_rendering_page_id'] = $popup->ID;
 
-        $content = $popup->post_content;
+        $content = AI_Site_Importer_Screens::pictures( $popup->post_content );
         $content = str_replace( array( '<!-- wp:html -->', '<!-- /wp:html -->' ), '', $content );
 
         if ( class_exists( 'AI_Site_Importer_Parts' ) ) {

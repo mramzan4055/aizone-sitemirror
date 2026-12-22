@@ -1,5 +1,27 @@
 # Changelog
 
+## 15.8.0
+
+Your site on every screen
+
+- **You always see which screen you are changing.** The Style tab says so in one line. Beside each setting it says "set here", "from computer" or "other on phone", and a press takes you to that screen.
+- **Check phone view** lists what is hard to use on a phone: parts wider than the screen, text under 12 px, buttons and links under 44 px, text that is cut off and parts that lie on top of each other. Press a result to select it. The first three can be fixed with one press, for phones only, and undone.
+- **Order on tablet and phone.** Put the picture above the text on a phone without changing the computer view.
+- **Pictures for each screen.** Shape, how it fills its space and the part that stays visible can differ on tablet and phone.
+- **Another picture for phones.** Good for wide pictures. A phone loads only its own picture.
+- **Grow with the screen.** Give a text its smallest and largest size, and it grows smoothly between them.
+- Heading and text of a section can line up differently on tablet and phone.
+- "Hide on the live site" is now at the top of the Style tab. Hidden parts stay visible in the editor, faded, on the screens where they are hidden.
+- **Screen sizes** (in Tools, for the whole website): choose up to which width a screen counts as a phone or a tablet. The usual 767 and 1024 px stay the default.
+- Choose the width of the tablet and phone view above the page.
+
+Fixes
+
+- On a small laptop the tablet view showed the phone layout, because it was squeezed below 768 px. Every view now has its real width and is scaled to fit.
+- Setting how a picture is cut on phone or tablet changed it on every screen.
+- Changing a date under "Schedule visibility" could also change which screens a part was hidden on.
+- Links and fields of 40 to 43 px in ten ready-made sections are now 44 px on phones, when you add the section anew.
+
 ## 15.7.0
 
 Full control of every section

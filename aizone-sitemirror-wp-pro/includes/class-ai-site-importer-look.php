@@ -23,7 +23,7 @@ class AI_Site_Importer_Look {
         if ( ! $editing && ! self::uses( $html ) ) {
             return '';
         }
-        return '<style id="ais-look-css">' . self::css() . '</style>';
+        return '<style id="ais-look-css">' . self::css( $editing ? null : $html ) . '</style>';
     }
 
     /**
@@ -58,12 +58,22 @@ class AI_Site_Importer_Look {
 
     /** A rule for marked parts of a section, or the section itself, when setting $t is in use. */
     private static function rule( $t, $mark, $css ) {
+        if ( null !== self::$used && ! isset( self::$used[ $t ] ) ) {
+            return '';
+        }
         $css = preg_replace( '/(;|$)/', '!important$1', rtrim( $css, ';' ) );
         $css = str_replace( ';;', ';', $css );
         return ':where([data-ais-look~=' . $t . '][data-ais-lk~=' . $mark . '],[data-ais-look~=' . $t . '] [data-ais-lk~=' . $mark . ']){' . $css . '}';
     }
 
-    public static function css() {
+    /** Settings in use on this page, or null for all of them (the editor). */
+    private static $used = null;
+
+    public static function css( $html = null ) {
+        self::$used = null;
+        if ( null !== $html && preg_match_all( '/\sdata-ais-look="([^"]*)"/', $html, $m ) ) {
+            self::$used = array_flip( preg_split( '/\s+/', implode( ' ', $m[1] ) ) );
+        }
         $r = '[data-ais-off]{display:none!important}'
             . ':where([data-ais-look~=bg]){background:var(--l-bg)!important}'
             . self::rule( 'ink', 't', 'color:var(--l-ink)' )
@@ -74,17 +84,22 @@ class AI_Site_Importer_Look {
             . self::rule( 'edge', 'e', 'box-shadow:0 0 0 1px var(--l-edge)' )
             . self::rule( 'w', 'w', 'max-width:var(--l-w)' )
             . self::rule( 'r', 'r', 'border-radius:var(--l-r)' );
+        $line_up = static function ( $on, $at ) {
+        $r = '';
         foreach ( array( 'l' => array( 'left', 'flex-start', '0', 'auto' ), 'c' => array( 'center', 'center', 'auto', 'auto' ), 'r' => array( 'right', 'flex-end', 'auto', '0' ) ) as $k => $v ) {
-            $r .= self::rule( 'al-' . $k, 'h', 'text-align:' . $v[0] )
-                . self::rule( 'al-' . $k, 'il', 'text-align:left' ) . self::rule( 'al-' . $k, 'ic', 'text-align:center' ) . self::rule( 'al-' . $k, 'ir', 'text-align:right' )
-                . self::rule( 'al-' . $k, 'n', 'margin-left:' . $v[2] . ';margin-right:' . $v[3] )
-                . self::rule( 'al-' . $k, 'j', 'justify-content:' . $v[1] )
-                . self::rule( 'al-' . $k, 'k', 'align-items:' . $v[1] )
-                . self::rule( 'al-' . $k, 'g', 'justify-items:' . $v[1] );
+            $r .= self::rule( $on . $k, 'h' . $at, 'text-align:' . $v[0] )
+                . self::rule( $on . $k, 'il' . $at, 'text-align:left' ) . self::rule( $on . $k, 'ic' . $at, 'text-align:center' ) . self::rule( $on . $k, 'ir' . $at, 'text-align:right' )
+                . self::rule( $on . $k, 'n' . $at, 'margin-left:' . $v[2] . ';margin-right:' . $v[3] )
+                . self::rule( $on . $k, 'j' . $at, 'justify-content:' . $v[1] )
+                . self::rule( $on . $k, 'k' . $at, 'align-items:' . $v[1] )
+                . self::rule( $on . $k, 'g' . $at, 'justify-items:' . $v[1] );
         }
+        return $r;
+        };
+        $r   .= $line_up( 'al-', '' );
         $side = array( 'pt' => 'top', 'pb' => 'bottom' );
-        $tab  = '';
-        $pho  = '';
+        $tab  = $line_up( 'alt-', 't' );
+        $pho  = $line_up( 'alp-', 'p' );
         foreach ( $side as $k => $s ) {
             // Set for computers only: tablets and phones follow in proportion.
             $r   .= self::rule( $k, 'p', "padding-$s:var(--l-$k)" );
