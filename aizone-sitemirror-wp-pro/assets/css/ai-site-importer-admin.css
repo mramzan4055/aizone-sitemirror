@@ -1,0 +1,705 @@
+/**
+ * AI Site Importer Pro - Admin Styles
+ */
+
+/* ── Wrapper ──────────────────────────────────────────── */
+
+.ai-site-importer-wrap {
+    max-width: 1100px;
+    margin-top: 20px;
+}
+
+.ai-site-importer-wrap h1 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 24px;
+    margin-bottom: 6px;
+}
+
+.ai-site-importer-wrap h1 .dashicons {
+    font-size: 28px;
+    width: 28px;
+    height: 28px;
+    color: #f97316;
+}
+
+.ai-site-importer-wrap > .description {
+    color: #646970;
+    margin-bottom: 20px;
+}
+
+/* ── Container ────────────────────────────────────────── */
+
+.ai-site-importer-container {
+    background: #fff;
+    border: 1px solid #c3c4c7;
+    border-radius: 4px;
+    margin-top: 12px;
+    box-shadow: 0 1px 1px rgba(0,0,0,.04);
+}
+
+/* ── Tabs ─────────────────────────────────────────────── */
+
+.ai-site-importer-tabs {
+    display: flex;
+    border-bottom: 1px solid #c3c4c7;
+    background: #f6f7f7;
+    border-radius: 4px 4px 0 0;
+    overflow: hidden;
+}
+
+.tab-btn {
+    padding: 12px 24px;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 600;
+    color: #50575e;
+    border-right: 1px solid #c3c4c7;
+    transition: all .15s ease;
+    flex: 1;
+    text-align: center;
+}
+
+.tab-btn:last-child {
+    border-right: none;
+}
+
+.tab-btn:hover {
+    background: #fff;
+    color: #ea580c;
+}
+
+.tab-btn.active {
+    background: #fff;
+    color: #1d2327;
+    box-shadow: inset 0 -2px 0 #f97316;
+}
+
+/* ── Tab Content ──────────────────────────────────────── */
+
+.ai-site-importer-tab-content {
+    display: none;
+    padding: 24px;
+}
+
+.ai-site-importer-tab-content.active {
+    display: block;
+}
+
+/* ── Form ─────────────────────────────────────────────── */
+
+.ai-site-importer-form .form-table th {
+    width: 180px;
+    padding: 15px 10px 15px 0;
+    font-weight: 600;
+    vertical-align: top;
+}
+
+.ai-site-importer-form .form-table td {
+    padding: 12px 10px;
+}
+
+.ai-site-importer-form input[type="url"],
+.ai-site-importer-form input[type="text"],
+.ai-site-importer-form input[type="number"],
+.ai-site-importer-form select {
+    width: 100%;
+    max-width: 500px;
+}
+
+.ai-site-importer-form input[type="file"] {
+    padding: 8px;
+    border: 2px dashed #c3c4c7;
+    border-radius: 4px;
+    background: #f6f7f7;
+    cursor: pointer;
+    transition: border-color .2s;
+    width: 100%;
+    max-width: 500px;
+}
+
+.ai-site-importer-form input[type="file"]:hover {
+    border-color: #f97316;
+}
+
+.ai-site-importer-form .description {
+    color: #646970;
+    font-style: italic;
+    font-size: 12px;
+    margin-top: 4px;
+}
+
+/* v6.10.0: URL + single-file import cards on the Import screen. */
+.ais-import-fields {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 14px;
+}
+.ais-import-fields input[type="url"],
+.ais-import-fields input[type="text"],
+.ais-import-fields select {
+    width: 100%;
+    max-width: 520px;
+    padding: 10px 12px;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    font-size: 14px;
+}
+.ais-import-fields input[type="file"] {
+    padding: 10px;
+    border: 2px dashed #c3c4c7;
+    border-radius: 8px;
+    background: #f6f7f7;
+    cursor: pointer;
+    width: 100%;
+    max-width: 520px;
+}
+.ais-import-fields input[type="file"]:hover {
+    border-color: #f97316;
+}
+.ais-import-fields .submit-btn {
+    align-self: flex-start;
+}
+.ais-import-note {
+    color: #646970;
+    font-size: 13px;
+    line-height: 1.6;
+    margin: 10px 0 0;
+}
+.ais-import-result {
+    margin-top: 14px;
+    padding: 12px 14px;
+    border-radius: 8px;
+    font-size: 14px;
+    line-height: 1.6;
+}
+.ais-import-result.success {
+    background: #ecfdf5;
+    border: 1px solid #a7f3d0;
+    color: #065f46;
+}
+.ais-import-result.error {
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    color: #991b1b;
+}
+.ais-import-result a {
+    font-weight: 600;
+}
+
+.ai-site-importer-form label input[type="checkbox"] {
+    margin-right: 6px;
+    vertical-align: middle;
+}
+
+.ai-site-importer-form label {
+    cursor: pointer;
+}
+
+/* ── Submit Button ────────────────────────────────────── */
+
+.ai-site-importer-form .submit {
+    padding-top: 16px;
+    border-top: 1px solid #f0f0f1;
+    margin-top: 12px;
+}
+
+.button-hero {
+    font-size: 16px !important;
+    padding: 0 24px !important;
+    height: 48px !important;
+    line-height: 46px !important;
+    border-radius: 4px !important;
+    transition: all .2s ease !important;
+}
+
+.button-hero .dashicons {
+    margin-right: 8px;
+    font-size: 20px;
+    width: 20px;
+    height: 20px;
+    vertical-align: middle;
+}
+
+.button-hero.loading {
+    opacity: .7;
+    cursor: wait;
+}
+
+.button-hero.loading::after {
+    content: '';
+    display: inline-block;
+    width: 18px;
+    height: 18px;
+    border: 3px solid rgba(255,255,255,.3);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: ai-spinner .6s linear infinite;
+    margin-left: 10px;
+    vertical-align: middle;
+}
+
+@keyframes ai-spinner {
+    to { transform: rotate(360deg); }
+}
+
+/* ── Progress Bar ─────────────────────────────────────── */
+
+.ai-site-importer-progress {
+    margin: 20px 0;
+    padding: 16px;
+    background: #f6f7f7;
+    border: 1px solid #c3c4c7;
+    border-radius: 4px;
+    animation: ai-fadeIn .3s ease;
+}
+
+.progress-bar {
+    width: 100%;
+    height: 8px;
+    background: #dcdcde;
+    border-radius: 4px;
+    overflow: hidden;
+    margin-bottom: 10px;
+}
+
+.progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #f97316, #ea580c);
+    border-radius: 4px;
+    transition: width .4s ease;
+}
+
+.progress-text {
+    font-size: 13px;
+    color: #50575e;
+    margin: 0;
+}
+
+/* ── Result Box ───────────────────────────────────────── */
+
+.ai-site-importer-result {
+    margin-top: 20px;
+    animation: ai-fadeIn .3s ease;
+}
+
+.ai-importer-success,
+.ai-importer-error {
+    padding: 20px;
+    border-radius: 4px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.ai-importer-success {
+    background: #d4edda;
+    border: 1px solid #c3e6cb;
+    color: #155724;
+}
+
+.ai-importer-error {
+    background: #f8d7da;
+    border: 1px solid #f5c6cb;
+    color: #721c24;
+}
+
+.ai-importer-success .dashicons,
+.ai-importer-error .dashicons {
+    font-size: 28px;
+    width: 28px;
+    height: 28px;
+    margin-right: 8px;
+    flex-shrink: 0;
+}
+
+.ai-importer-success h3,
+.ai-importer-error h3 {
+    margin: 0;
+    font-size: 16px;
+    display: flex;
+    align-items: center;
+}
+
+.ai-importer-success p,
+.ai-importer-error p {
+    margin: 2px 0;
+    font-size: 13px;
+}
+
+/* ── Import Actions ───────────────────────────────────── */
+
+.ai-importer-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 12px;
+    flex-wrap: wrap;
+}
+
+.ai-importer-actions .button {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.ai-importer-actions .button .dashicons {
+    font-size: 16px;
+    width: 16px;
+    height: 16px;
+}
+
+/* ── History Table ────────────────────────────────────── */
+
+.ai-site-importer-history-table {
+    margin-top: 20px;
+}
+
+/* ── Animations ───────────────────────────────────────── */
+
+@keyframes ai-fadeIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ── Responsive ───────────────────────────────────────── */
+
+@media screen and (max-width: 782px) {
+    .ai-site-importer-tabs {
+        flex-direction: column;
+    }
+
+    .tab-btn {
+        border-right: none;
+        border-bottom: 1px solid #c3c4c7;
+        text-align: left;
+        padding: 10px 16px;
+    }
+
+    .tab-btn:last-child {
+        border-bottom: none;
+    }
+
+    .tab-btn.active {
+        box-shadow: inset 3px 0 0 #f97316;
+    }
+
+    .ai-site-importer-form .form-table th {
+        width: auto;
+        display: block;
+        padding-bottom: 4px;
+    }
+
+    .ai-site-importer-form .form-table td {
+        display: block;
+    }
+
+    .button-hero {
+        width: 100%;
+        text-align: center;
+    }
+
+    .ai-importer-actions {
+        flex-direction: column;
+    }
+
+    .ai-importer-actions .button {
+        width: 100%;
+        text-align: center;
+        justify-content: center;
+    }
+}
+
+/* ── WordPress Core Overrides ─────────────────────────── */
+
+.ai-site-importer-wrap .notice {
+    margin: 12px 0;
+}
+
+.ai-site-importer-wrap .notice-success {
+    border-left-color: #00a32a;
+}
+
+/* ── AI Image Anchor Engine Styles ───────────────────── */
+.ai-image-anchor-panel {
+    background: #f8fafc;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    padding: 20px;
+    margin-top: 20px;
+}
+
+.ai-image-anchor-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+}
+
+.ai-image-anchor-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: #c2410c;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.ai-image-status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: rgba(16, 185, 129, 0.12);
+    color: #059669;
+    border: 1px solid rgba(16, 185, 129, 0.3);
+    font-size: 11px;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-weight: 600;
+}
+
+.ai-sync-btn {
+    background: rgba(249, 115, 22, 0.12);
+    color: #c2410c;
+    border: 1px solid rgba(249, 115, 22, 0.35);
+    border-radius: 6px;
+    padding: 5px 12px;
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.ai-sync-btn:hover {
+    background: rgba(249, 115, 22, 0.3);
+    color: #7c2d12;
+}
+
+
+/* v6.11.0: Import Entire Website card - discovery checklist + progress. */
+.ais-import-row {
+    display: flex;
+    gap: 12px;
+}
+.ais-import-row select {
+    flex: 1;
+    min-width: 0;
+}
+.ai-site-select-all {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    margin: 10px 0 8px;
+    cursor: pointer;
+}
+/* v6.12.0: "download media to Media Library" checkbox row on import cards */
+.ais-import-check {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    font-size: 13px;
+    line-height: 1.5;
+    color: #3c434a;
+    margin: 10px 0 0;
+    cursor: pointer;
+}
+.ais-import-check input[type="checkbox"] {
+    margin-top: 2px;
+    flex-shrink: 0;
+}
+.ai-site-page-list {
+    max-height: 320px;
+    overflow-y: auto;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    background: #fff;
+    margin-bottom: 6px;
+}
+.ai-site-page-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 9px 12px;
+    border-bottom: 1px solid #f0f0f1;
+    cursor: pointer;
+}
+.ai-site-page-item:last-child {
+    border-bottom: none;
+}
+.ai-site-page-item:hover {
+    background: #f6f7f7;
+}
+.ai-site-page-item input[type="checkbox"] {
+    margin-top: 3px;
+    flex-shrink: 0;
+}
+.ai-site-page-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: #1d2327;
+    line-height: 1.4;
+}
+.ai-site-page-url {
+    font-size: 12px;
+    color: #646970;
+    word-break: break-all;
+    line-height: 1.4;
+}
+.ai-site-page-depth {
+    margin-left: auto;
+    flex-shrink: 0;
+    font-size: 11px;
+    color: #646970;
+    background: #f0f0f1;
+    border-radius: 10px;
+    padding: 2px 8px;
+    white-space: nowrap;
+}
+.ai-site-progress-bar {
+    height: 10px;
+    background: #f0f0f1;
+    border-radius: 6px;
+    overflow: hidden;
+    margin: 12px 0 8px;
+}
+.ai-site-progress-fill {
+    height: 100%;
+    width: 0%;
+    background: #f97316;
+    border-radius: 6px;
+    transition: width 0.3s ease;
+}
+.ai-site-log {
+    max-height: 220px;
+    overflow-y: auto;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    background: #fafafa;
+    padding: 8px 12px;
+    font-size: 12.5px;
+    line-height: 1.7;
+    margin-top: 8px;
+}
+.ai-site-log .ok {
+    color: #065f46;
+}
+.ai-site-log .fail {
+    color: #b91c1c;
+}
+.ai-site-log a {
+    text-decoration: none;
+}
+
+/* ======================================================================
+   v8.1 - Simple customer workspace
+   ====================================================================== */
+.ais-simple-actions {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+}
+.ais-action-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-height: 132px;
+    padding: 20px 20px 18px;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    background: #fff;
+    text-decoration: none;
+    box-shadow: 0 2px 10px rgba(15,23,42,.04);
+    transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease;
+}
+.ais-action-card:hover,
+.ais-action-card:focus {
+    transform: translateY(-2px);
+    border-color: #fb923c;
+    box-shadow: 0 10px 28px rgba(15,23,42,.08);
+    outline: none;
+}
+.ais-action-card strong {
+    display: block;
+    margin: 10px 0 6px;
+    font-size: 16px;
+    color: #0f172a;
+}
+.ais-action-card > span:last-child {
+    color: #64748b;
+    line-height: 1.55;
+}
+.ais-action-step {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 999px;
+    background: #fff7ed;
+    color: #ea580c;
+    font-weight: 800;
+    font-size: 12px;
+}
+.ais-editor-picker-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 16px;
+}
+.ais-editor-picker-head > div {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+.ais-editor-picker-head strong { color:#0f172a; font-size:15px; }
+.ais-editor-picker-head span { color:#64748b; font-size:12px; }
+#ais-editor-page-search {
+    width: min(320px, 100%);
+    min-height: 40px;
+    padding: 8px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    background:#fff;
+}
+#ais-editor-page-search:focus { border-color:#f97316; box-shadow:0 0 0 1px #f97316; outline:none; }
+.ais-editor-page-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 10px;
+}
+.ais-editor-page-card {
+    display:block;
+    padding:14px 15px;
+    border:1px solid #e5e7eb;
+    border-radius:10px;
+    background:#fff;
+    text-decoration:none;
+    transition:border-color .15s ease, transform .15s ease, box-shadow .15s ease;
+}
+.ais-editor-page-card:hover,
+.ais-editor-page-card:focus {
+    border-color:#fb923c;
+    transform:translateY(-1px);
+    box-shadow:0 7px 20px rgba(15,23,42,.06);
+    outline:none;
+}
+.ais-editor-popup-card { background:#fcfcfd; }
+.ais-editor-page-empty {
+    padding:18px;
+    text-align:center;
+    color:#64748b;
+    background:#f8fafc;
+    border:1px dashed #cbd5e1;
+    border-radius:10px;
+}
+@media (max-width: 850px) {
+    .ais-simple-actions { grid-template-columns:1fr; }
+    .ais-editor-picker-head { align-items:stretch; flex-direction:column; }
+    #ais-editor-page-search { width:100%; }
+}

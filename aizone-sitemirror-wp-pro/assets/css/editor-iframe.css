@@ -1,0 +1,623 @@
+/* AI Site Importer - Iframe Editor Styles
+   Design system: white + blue, no dark mode. By Imran Khadim - https://imrankhadim.com */
+
+/* Hover Outline (neutral, subtle) */
+.ai-editor-hovered {
+    outline: 2px dashed #94a3b8 !important;
+    outline-offset: -2px !important;
+    cursor: pointer !important;
+}
+
+/* Selected Outline (brand orange) */
+.ai-editor-selected {
+    outline: 2px solid #1763eb !important;
+    outline-offset: -2px !important;
+}
+
+/* Locked elements cannot be selected/edited visually */
+.ai-editor-locked {
+    cursor: not-allowed !important;
+}
+
+.ai-editor-locked.ai-editor-hovered {
+    outline: 2px dashed #9ca3af !important;
+}
+
+/* Content Editable Styles */
+[contenteditable="true"] {
+    outline: 2px solid #3b82f6 !important;
+    outline-offset: -2px !important;
+    background: rgba(59, 130, 246, 0.06) !important;
+    cursor: text !important;
+}
+
+/* While editing, text selection must win over any drag gesture. Links and
+   buttons are natively draggable, which otherwise makes their text
+   impossible to select by dragging across it. */
+[contenteditable="true"],
+[contenteditable="true"] * {
+    -webkit-user-drag: none !important;
+    -khtml-user-drag: none !important;
+    user-select: text !important;
+    -webkit-user-select: text !important;
+    cursor: text !important;
+}
+
+/* Prevent clicking links from navigating */
+a.ai-editor-link-disabled {
+    cursor: pointer !important;
+}
+
+/* Empty-container placeholder.
+   Scoped ONLY to editor-managed layout containers. It must never apply to
+   every empty <div> on the page: imported sites are full of legitimately
+   empty divs (clearfixes, script mount points, decorative bars, icon
+   holders), and forcing them all to 60px dashed boxes both wrecks the
+   imported layout and corrupts the editor's own toolbar (whose divider is
+   an empty div). */
+[data-ais-type="container"]:empty,
+[data-ais-type="column"]:empty,
+[data-ais-type="section"]:empty,
+[data-ais-type="row-1"]:empty,
+[data-ais-type="row-2"]:empty,
+[data-ais-type="row-3"]:empty {
+    min-height: 60px !important;
+    background: rgba(23, 99, 235, 0.04) !important;
+    border: 1px dashed rgba(23, 99, 235, 0.25) !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+}
+[data-ais-type="container"]:empty::after,
+[data-ais-type="column"]:empty::after,
+[data-ais-type="section"]:empty::after,
+[data-ais-type="row-1"]:empty::after,
+[data-ais-type="row-2"]:empty::after,
+[data-ais-type="row-3"]:empty::after {
+    content: "Empty Container" !important;
+    font-size: 11px !important;
+    color: #6b7280 !important;
+    font-family: system-ui, -apple-system, sans-serif !important;
+}
+
+/* The editor's own UI is never subject to page-level editing affordances. */
+/* v6.11.1 - OVERLAY UI HARDENING.
+   The editor's in-canvas UI (floating menu, text toolbar, drop indicator)
+   lives inside the same document as the edited page, so an imported site's
+   own stylesheet can restyle it (generic `button` / `span` / `svg` / `*`
+   rules, sometimes with !important) - turning the editor's buttons black
+   and its icons invisible. To stop that, every overlay rule below:
+     1. starts from a clean slate (the reset kills inheritance from the
+        page's body / * rules), and
+     2. carries !important so page CSS can never win the cascade.
+   EXCEPTION: `display` is deliberately NOT !important. The JS shows/hides
+   these overlays through inline display styles, and an !important display
+   in the stylesheet would permanently override those. Inline styles already
+   beat non-important page rules, so show/hide keeps working.
+   EXCEPTION 2: SVG shape elements (path, rect, circle, ellipse, line,
+   polyline, polygon, text, image, use) are excluded from `all: initial`.
+   In SVG2 their geometry attributes (d, x, y, cx, cy, r, width, height,
+   x1/y1/x2/y2, ...) are CSS *properties*, and `all: initial` wipes them -
+   the icons lose all geometry and render as nothing (this is why only
+   <polyline> icons survived: `points` is not a CSS property). The shapes
+   get targeted hardening (fill, stroke, size, visibility) in the icon
+   rules below instead.
+   Page content itself is untouched - only .ai-editor-ui subtrees. */
+.ai-editor-ui,
+.ai-editor-ui *:not(path):not(rect):not(circle):not(ellipse):not(line):not(polyline):not(polygon):not(text):not(image):not(use),
+.ai-editor-ui *::before,
+.ai-editor-ui *::after {
+    all: initial;
+    box-sizing: border-box;
+}
+
+/* Editor overlay icons keep their size no matter what the page styles. */
+.ai-editor-ui button svg {
+    display: block !important;
+    width: 16px !important;
+    height: 16px !important;
+    flex-shrink: 0 !important;
+    pointer-events: none !important;
+    fill: none !important;
+}
+
+/* v6.11.2: the page can also restyle SVG *interiors* - e.g.
+   svg path { fill:#000; stroke:none } - which turns the editor's
+   stroke-based icons into solid blobs/triangles. Lock the icon
+   rendering too, so icons always draw as outlines in the button's
+   own color (currentColor). Kept as a fallback; the ID-scoped rules
+   below outrank it. */
+.ai-editor-ui svg path,
+.ai-editor-ui svg polyline,
+.ai-editor-ui svg polygon,
+.ai-editor-ui svg circle,
+.ai-editor-ui svg rect,
+.ai-editor-ui svg line {
+    fill: none !important;
+    stroke: currentColor !important;
+    stroke-width: 2 !important;
+    stroke-linecap: round !important;
+    stroke-linejoin: round !important;
+}
+
+/* v6.11.3: icon rendering hardened to the maximum a stylesheet can do.
+   v6.11.2's class-only shape rule (0,1,2) plus currentColor still had two
+   weaknesses a hostile page stylesheet can exploit:
+   1. Specificity - a page rule carrying an ID selector (e.g.
+      "#content svg path") outranks any class-only selector, no matter
+      how many !important flags are on it.
+   2. currentColor - every shape's own `color` is reset to the CanvasText
+      system color by the `all: initial` reset above, so a hostile
+      color-scheme can resolve the icon strokes to white: invisible on
+      the white menu.
+   The menu roots already carry IDs (#ai-editor-floating-menu,
+   #ai-editor-text-toolbar) plus the .ai-editor-ui class, so these
+   selectors sit at (1,1,2): a single-ID page selector (1,0,2) loses
+   outright, and only a two-ID page selector aimed at svg interiors -
+   which does not occur in real stylesheets - could beat them, no
+   matter the source order. The stroke color is
+   pinned explicitly per surface - no inheritance chain, no currentColor,
+   no system-color involvement. Hover tints keep working through the
+   matching ID-scoped overrides further down. */
+#ai-editor-floating-menu.ai-editor-ui svg,
+#ai-editor-text-toolbar.ai-editor-ui svg {
+    display: block !important;
+    width: 16px !important;
+    height: 16px !important;
+    flex-shrink: 0 !important;
+    pointer-events: none !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+}
+#ai-editor-text-toolbar.ai-editor-ui svg {
+    width: 14px !important;
+    height: 14px !important;
+}
+#ai-editor-floating-menu.ai-editor-ui svg path,
+#ai-editor-floating-menu.ai-editor-ui svg polyline,
+#ai-editor-floating-menu.ai-editor-ui svg polygon,
+#ai-editor-floating-menu.ai-editor-ui svg circle,
+#ai-editor-floating-menu.ai-editor-ui svg rect,
+#ai-editor-floating-menu.ai-editor-ui svg line {
+    fill: none !important;
+    stroke: #4b5563 !important;
+    stroke-width: 2 !important;
+    stroke-linecap: round !important;
+    stroke-linejoin: round !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+}
+#ai-editor-text-toolbar.ai-editor-ui svg path,
+#ai-editor-text-toolbar.ai-editor-ui svg polyline,
+#ai-editor-text-toolbar.ai-editor-ui svg polygon,
+#ai-editor-text-toolbar.ai-editor-ui svg circle,
+#ai-editor-text-toolbar.ai-editor-ui svg rect,
+#ai-editor-text-toolbar.ai-editor-ui svg line {
+    fill: none !important;
+    stroke: #374151 !important;
+    stroke-width: 2 !important;
+    stroke-linecap: round !important;
+    stroke-linejoin: round !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+}
+
+/* v6.11.3: the plain .floating-menu-btn / .text-toolbar-btn rules sit at
+   (0,1,0), so a page selector like [data-theme="dark"] button (0,1,1)
+   can still steal the button background, border or color. These
+   ID-scoped reinforcements re-win exactly the properties a hostile page
+   attacks, and preserve the hover tints - including the icon tint, since
+   the icon stroke is now pinned per surface above. */
+#ai-editor-floating-menu.ai-editor-ui .floating-menu-btn {
+    background: transparent !important;
+    border: none !important;
+    color: #4b5563 !important;
+}
+#ai-editor-floating-menu.ai-editor-ui .floating-menu-btn:hover {
+    background: #f3f4f6 !important;
+    color: #111827 !important;
+}
+#ai-editor-floating-menu.ai-editor-ui .floating-menu-btn:hover svg path,
+#ai-editor-floating-menu.ai-editor-ui .floating-menu-btn:hover svg polyline,
+#ai-editor-floating-menu.ai-editor-ui .floating-menu-btn:hover svg polygon,
+#ai-editor-floating-menu.ai-editor-ui .floating-menu-btn:hover svg circle,
+#ai-editor-floating-menu.ai-editor-ui .floating-menu-btn:hover svg rect,
+#ai-editor-floating-menu.ai-editor-ui .floating-menu-btn:hover svg line {
+    stroke: #111827 !important;
+}
+#ai-editor-floating-menu.ai-editor-ui .floating-menu-btn.btn-delete:hover {
+    background: rgba(239, 68, 68, 0.12) !important;
+    color: #ef4444 !important;
+}
+#ai-editor-floating-menu.ai-editor-ui .floating-menu-btn.btn-delete:hover svg path,
+#ai-editor-floating-menu.ai-editor-ui .floating-menu-btn.btn-delete:hover svg polyline,
+#ai-editor-floating-menu.ai-editor-ui .floating-menu-btn.btn-delete:hover svg polygon,
+#ai-editor-floating-menu.ai-editor-ui .floating-menu-btn.btn-delete:hover svg circle,
+#ai-editor-floating-menu.ai-editor-ui .floating-menu-btn.btn-delete:hover svg rect,
+#ai-editor-floating-menu.ai-editor-ui .floating-menu-btn.btn-delete:hover svg line {
+    stroke: #ef4444 !important;
+}
+#ai-editor-floating-menu.ai-editor-ui .floating-menu-btn.btn-image svg path,
+#ai-editor-floating-menu.ai-editor-ui .floating-menu-btn.btn-image svg polyline,
+#ai-editor-floating-menu.ai-editor-ui .floating-menu-btn.btn-image svg polygon,
+#ai-editor-floating-menu.ai-editor-ui .floating-menu-btn.btn-image svg circle,
+#ai-editor-floating-menu.ai-editor-ui .floating-menu-btn.btn-image svg rect,
+#ai-editor-floating-menu.ai-editor-ui .floating-menu-btn.btn-image svg line {
+    stroke: #10b981 !important;
+}
+#ai-editor-floating-menu.ai-editor-ui .floating-menu-btn.btn-image:hover svg path,
+#ai-editor-floating-menu.ai-editor-ui .floating-menu-btn.btn-image:hover svg polyline,
+#ai-editor-floating-menu.ai-editor-ui .floating-menu-btn.btn-image:hover svg polygon,
+#ai-editor-floating-menu.ai-editor-ui .floating-menu-btn.btn-image:hover svg circle,
+#ai-editor-floating-menu.ai-editor-ui .floating-menu-btn.btn-image:hover svg rect,
+#ai-editor-floating-menu.ai-editor-ui .floating-menu-btn.btn-image:hover svg line {
+    stroke: #059669 !important;
+}
+#ai-editor-floating-menu.ai-editor-ui .floating-menu-btn.btn-lock.is-locked svg path,
+#ai-editor-floating-menu.ai-editor-ui .floating-menu-btn.btn-lock.is-locked svg polyline,
+#ai-editor-floating-menu.ai-editor-ui .floating-menu-btn.btn-lock.is-locked svg polygon,
+#ai-editor-floating-menu.ai-editor-ui .floating-menu-btn.btn-lock.is-locked svg circle,
+#ai-editor-floating-menu.ai-editor-ui .floating-menu-btn.btn-lock.is-locked svg rect,
+#ai-editor-floating-menu.ai-editor-ui .floating-menu-btn.btn-lock.is-locked svg line {
+    stroke: #1763eb !important;
+}
+#ai-editor-text-toolbar.ai-editor-ui .text-toolbar-btn {
+    background: transparent !important;
+    border: none !important;
+    color: #374151 !important;
+}
+#ai-editor-text-toolbar.ai-editor-ui .text-toolbar-btn:hover {
+    background: rgba(23, 99, 235, 0.12) !important;
+    color: #1043ac !important;
+}
+#ai-editor-text-toolbar.ai-editor-ui .text-toolbar-btn:hover svg path,
+#ai-editor-text-toolbar.ai-editor-ui .text-toolbar-btn:hover svg polyline,
+#ai-editor-text-toolbar.ai-editor-ui .text-toolbar-btn:hover svg polygon,
+#ai-editor-text-toolbar.ai-editor-ui .text-toolbar-btn:hover svg circle,
+#ai-editor-text-toolbar.ai-editor-ui .text-toolbar-btn:hover svg rect,
+#ai-editor-text-toolbar.ai-editor-ui .text-toolbar-btn:hover svg line {
+    stroke: #1043ac !important;
+}
+
+/* all:initial wipes the UA bold/italic for these, so restore them. */
+.ai-editor-ui .text-toolbar-btn b {
+    font-weight: 700 !important;
+}
+.ai-editor-ui .text-toolbar-btn i {
+    font-style: italic !important;
+}
+
+.ai-editor-ui,
+.ai-editor-ui * {
+    min-height: 0 !important;
+}
+.ai-editor-ui *:empty::after,
+.ai-editor-ui *:empty::before {
+    content: none !important;
+}
+
+/* Column indicators inside the editor for new layouts */
+.ai-column {
+    min-height: 50px !important;
+}
+
+/* Elements currently being dragged */
+.ai-editor-dragging {
+    opacity: 0.4 !important;
+}
+
+/* Drop position indicator line (before/after a sibling) */
+.ai-editor-ui.ais-drop-indicator {
+    position: absolute !important;
+    height: 3px !important;
+    background: #1763eb !important;
+    border-radius: 2px !important;
+    z-index: 2147483630 !important;
+    pointer-events: none !important;
+    box-shadow: 0 0 0 1px rgba(23, 99, 235, 0.35) !important;
+}
+
+.ai-editor-ui.ais-drop-indicator::before {
+    content: "" !important;
+    position: absolute !important;
+    left: -4px !important;
+    top: -3px !important;
+    width: 8px !important;
+    height: 8px !important;
+    border-radius: 50% !important;
+    background: #1763eb !important;
+}
+
+/* Drop "inside" highlight applied directly to the candidate container */
+.ais-drop-target-inside {
+    outline: 2px dashed #1763eb !important;
+    outline-offset: -3px !important;
+    background: rgba(23, 99, 235, 0.06) !important;
+}
+
+/* Inline rich-text toolbar (shown when text is selected while editing) */
+.ai-editor-ui.text-toolbar {
+    position: absolute !important;
+    z-index: 2147483645 !important;
+    display: flex;
+    align-items: center !important;
+    gap: 2px !important;
+    background: #ffffff !important;
+    border: 1px solid #e5e7eb !important;
+    border-radius: 8px !important;
+    padding: 4px !important;
+    box-shadow: 0 10px 25px -5px rgba(17, 24, 39, 0.22), 0 8px 10px -6px rgba(17, 24, 39, 0.12) !important;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
+}
+
+.text-toolbar-btn {
+    background: transparent !important;
+    border: none !important;
+    color: #374151 !important;
+    width: 28px !important;
+    height: 28px !important;
+    border-radius: 5px !important;
+    display: flex;
+    align-items: center !important;
+    justify-content: center !important;
+    cursor: pointer !important;
+    padding: 0 !important;
+    font-size: 13px !important;
+    line-height: 1 !important;
+    transition: background 0.15s, color 0.15s !important;
+}
+
+.text-toolbar-btn:hover {
+    background: rgba(23, 99, 235, 0.12) !important;
+    color: #1043ac !important;
+}
+
+.text-toolbar-divider {
+    width: 1px !important;
+    height: 18px !important;
+    background: #e5e7eb !important;
+    margin: 0 2px !important;
+}
+
+.text-toolbar-color {
+    position: relative !important;
+    overflow: hidden !important;
+}
+
+.text-toolbar-color input[type="color"] {
+    position: absolute !important;
+    inset: 0 !important;
+    opacity: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    border: none !important;
+    padding: 0 !important;
+    cursor: pointer !important;
+}
+
+.text-toolbar-color-preview {
+    width: 16px !important;
+    height: 16px !important;
+    border-radius: 4px !important;
+    background: #1763eb !important;
+    border: 1px solid rgba(17, 24, 39, 0.15) !important;
+    pointer-events: none !important;
+}
+
+/* Inline link editor - replaces the browser's prompt() dialog */
+.text-toolbar-link-row {
+    display: none;
+    align-items: center !important;
+    gap: 4px !important;
+    padding-left: 6px !important;
+    margin-left: 2px !important;
+    border-left: 1px solid #e5e7eb !important;
+}
+
+.ai-editor-ui.text-toolbar.link-open .text-toolbar-link-row {
+    display: flex;
+}
+
+.text-toolbar-link-row input {
+    width: 210px !important;
+    border: 1px solid #e5e7eb !important;
+    border-radius: 5px !important;
+    padding: 5px 8px !important;
+    font-size: 12px !important;
+    font-family: inherit !important;
+    color: #111827 !important;
+    background: #ffffff !important;
+    outline: none !important;
+}
+
+.text-toolbar-link-row input:focus {
+    border-color: #1763eb !important;
+    box-shadow: 0 0 0 2px rgba(23, 99, 235, 0.15) !important;
+}
+
+.text-toolbar-link-apply {
+    background: #1763eb !important;
+    color: #ffffff !important;
+    border: none !important;
+    border-radius: 5px !important;
+    padding: 6px 10px !important;
+    font-size: 11.5px !important;
+    font-weight: 600 !important;
+    cursor: pointer !important;
+    font-family: inherit !important;
+}
+
+.text-toolbar-link-apply:hover {
+    background: #1253c4 !important;
+}
+
+.text-toolbar-link-cancel {
+    background: transparent !important;
+    border: none !important;
+    color: #6b7280 !important;
+    font-size: 17px !important;
+    line-height: 1 !important;
+    cursor: pointer !important;
+    padding: 0 4px !important;
+}
+
+.text-toolbar-link-cancel:hover {
+    color: #ef4444 !important;
+}
+
+/* Floating Action Menu (Appended to Body) */
+.ai-editor-ui.floating-menu {
+    position: absolute !important;
+    z-index: 2147483640 !important;
+    display: flex;
+    background: #ffffff !important;
+    border: 1px solid #e5e7eb !important;
+    border-radius: 6px !important;
+    padding: 3px !important;
+    gap: 2px !important;
+    box-shadow: 0 10px 25px -5px rgba(17, 24, 39, 0.18), 0 8px 10px -6px rgba(17, 24, 39, 0.1) !important;
+    pointer-events: auto !important;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
+    align-items: center !important;
+}
+
+.floating-menu-btn {
+    background: transparent !important;
+    border: none !important;
+    color: #4b5563 !important;
+    width: 28px !important;
+    height: 28px !important;
+    border-radius: 4px !important;
+    display: flex;
+    align-items: center !important;
+    justify-content: center !important;
+    cursor: pointer !important;
+    transition: all 0.2s !important;
+    padding: 0 !important;
+}
+
+.floating-menu-btn:hover {
+    background: #f3f4f6 !important;
+    color: #111827 !important;
+}
+
+.floating-menu-btn.btn-delete:hover {
+    background: rgba(239, 68, 68, 0.12) !important;
+    color: #ef4444 !important;
+}
+
+.floating-menu-divider {
+    width: 1px !important;
+    height: 18px !important;
+    background: #e5e7eb !important;
+    margin: 0 2px !important;
+}
+
+.floating-menu-tag {
+    font-size: 10px !important;
+    font-weight: 700 !important;
+    color: #1763eb !important;
+    background: rgba(23, 99, 235, 0.12) !important;
+    padding: 2px 6px !important;
+    border-radius: 4px !important;
+    text-transform: uppercase !important;
+    margin-right: 4px !important;
+    letter-spacing: 0.5px !important;
+}
+
+.floating-menu-btn.btn-image {
+    color: #10b981 !important;
+}
+
+.floating-menu-btn.btn-image:hover {
+    background: rgba(16, 185, 129, 0.14) !important;
+    color: #059669 !important;
+}
+
+.floating-menu-btn.btn-lock.is-locked {
+    color: #1763eb !important;
+}
+
+/* Image Just Swapped Glowing Pulse Animation */
+@keyframes aiImageGlowPulse {
+    0% {
+        outline: 4px solid #10b981 !important;
+        box-shadow: 0 0 20px rgba(16, 185, 129, 0.7) !important;
+    }
+    50% {
+        outline: 4px solid #34d399 !important;
+        box-shadow: 0 0 30px rgba(52, 211, 153, 0.8) !important;
+    }
+    100% {
+        outline: 2px solid #10b981 !important;
+        box-shadow: none;
+    }
+}
+
+.ai-image-just-swapped {
+    animation: aiImageGlowPulse 1.5s ease-in-out forwards !important;
+}
+
+/* ---------------------------------------------------------------------------
+   Global header / footer
+   A shared region looks the same as it does on the live site; only a faint
+   dashed outline marks it as shared. Outline is used deliberately - it draws
+   outside the box and takes no space, so a flex or grid header keeps its
+   exact layout. No pseudo-element label here: injecting ::before into an
+   arbitrary imported container reflows it.
+--------------------------------------------------------------------------- */
+[data-ais-part] {
+    outline: 2px dashed rgba(23, 99, 235, 0.35);
+    outline-offset: -2px;
+}
+
+[data-ais-part]:hover {
+    outline-color: rgba(23, 99, 235, 0.75);
+}
+
+/* ==========================================================================
+   v7.0.0 Floating toolbar polish - Kadence-inspired (2026-09-30)
+   ========================================================================== */
+.ai-editor-ui.floating-menu {
+    border-radius: 10px !important;
+    padding: 4px !important;
+    gap: 1px !important;
+    box-shadow: 0 16px 40px -8px rgba(15, 23, 42, 0.22), 0 4px 12px -4px rgba(15, 23, 42, 0.12) !important;
+    border: 1px solid #e2e8f0 !important;
+}
+#ai-editor-floating-menu.ai-editor-ui .floating-menu-btn {
+    width: 30px !important;
+    height: 30px !important;
+    border-radius: 7px !important;
+    transition: background 0.12s ease, color 0.12s ease, transform 0.1s ease !important;
+}
+#ai-editor-floating-menu.ai-editor-ui .floating-menu-btn:active {
+    transform: scale(0.92);
+}
+#ai-editor-floating-menu.ai-editor-ui .floating-menu-tag {
+    font-size: 10px !important;
+    font-weight: 800 !important;
+    letter-spacing: 0.06em;
+    padding: 4px 8px !important;
+    border-radius: 6px !important;
+    margin-right: 2px !important;
+}
+#ai-editor-floating-menu.ai-editor-ui .floating-menu-divider {
+    height: 20px !important;
+    background: #eef2f7 !important;
+    margin: 0 3px !important;
+}
+
+/* v8.1: Simple editor hides code-first controls without removing capability. */
+html.ais-simple-editor-mode #ai-editor-floating-menu .btn-code {
+    display: none !important;
+}
+
+@media(max-width:767px){.sm-preview-on [data-sm-hide~="mobile"]{display:none!important}}
+@media(min-width:768px) and (max-width:1024px){.sm-preview-on [data-sm-hide~="tablet"]{display:none!important}}
+@media(min-width:1025px){.sm-preview-on [data-sm-hide~="desktop"]{display:none!important}}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+.sm-preview-on [data-sm-hover="lift"]:hover{translate:0 -5px}
+.sm-preview-on [data-sm-hover="grow"]:hover{scale:1.04}
+.sm-preview-on [data-sm-hover="shadow"]:hover{box-shadow:0 10px 30px #10204024}
+}

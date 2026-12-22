@@ -1,0 +1,115 @@
+/**
+ * AI to WordPress Converter - form status + honeypot styles (v6.7.0).
+ * Scoped so they never fight the page's own design.
+ */
+
+/* Honeypot: bots see it, humans never do. */
+.ais-hp {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    margin: -1px !important;
+    overflow: hidden !important;
+    clip-path: inset(50%) !important;
+    white-space: nowrap !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+}
+
+/* Inline submission status. */
+.ais-form-status {
+    display: none;
+    margin-top: 16px;
+    padding: 13px 16px;
+    border-radius: 12px;
+    font-size: 14.5px;
+    line-height: 1.55;
+}
+.ais-form-status--ok,
+.ais-form-status--err {
+    display: block;
+}
+.ais-form-status--ok {
+    background: #ecfdf5;
+    border: 1px solid #a7f3d0;
+    color: #065f46;
+}
+.ais-form-status--err {
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    color: #991b1b;
+}
+.ais-form-status--busy {
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    color: #1d4ed8;
+}
+
+/* Forms laid out in a row or grid keep the message on a line of its own. */
+form[data-ais-form] > .ais-form-status {
+    box-sizing: border-box;
+    width: 100%;
+    flex-shrink: 0;
+    grid-column: 1 / -1;
+}
+form[data-ais-form]:has(> .ais-form-status--ok, > .ais-form-status--err, > .ais-form-status--busy) {
+    flex-wrap: wrap;
+}
+
+/* Client-side validation highlight. */
+.ais-field-error {
+    border-color: #f87171 !important;
+    box-shadow: 0 0 0 3px rgba(248, 113, 113, 0.15) !important;
+}
+
+/* The [ais_form] shortcode's default form, for manual placement. */
+.ais-sc-form {
+    background: #fff;
+    border: 1px solid #e8eef5;
+    border-radius: 20px;
+    padding: 32px 30px;
+    max-width: 560px;
+    box-shadow: 0 24px 50px -28px rgba(15, 23, 42, 0.25);
+}
+.ais-sc__label {
+    display: block;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #0f172a;
+    margin-bottom: 16px;
+}
+.ais-sc__label input,
+.ais-sc__label textarea {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    margin-top: 8px;
+    font-size: 15px;
+    font-weight: 400;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 13px 15px;
+    font-family: inherit;
+    background: #fbfdff;
+}
+.ais-sc__label input:focus,
+.ais-sc__label textarea:focus {
+    outline: none;
+    border-color: #ea580c;
+    box-shadow: 0 0 0 4px rgba(234, 88, 12, 0.12);
+    background: #fff;
+}
+.ais-sc__btn {
+    display: inline-flex;
+    font-size: 15.5px;
+    font-weight: 700;
+    color: #fff;
+    background: #ea580c;
+    border: 0;
+    border-radius: 14px;
+    padding: 15px 34px;
+    cursor: pointer;
+}
+.ais-sc__btn:hover {
+    background: #c2410c;
+}

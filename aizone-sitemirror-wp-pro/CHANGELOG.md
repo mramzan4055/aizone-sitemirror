@@ -1,0 +1,668 @@
+# Changelog
+
+## 15.4.2
+
+Fixes
+
+- Forms in four ready-made sections (call-back form, booking, free guide, footer signup) were not connected: a visitor's message was not saved or emailed. They now work like the other forms and show up under Form Entries. Pages that already use these sections start working after the update.
+- Forms inside a shared header or footer are now connected too.
+- Booking: choosing a time now selects it, and the chosen time is saved with the request.
+- The thank-you or error message appears under the button instead of above the fields.
+- Numbers in the statistics section no longer get mismatched labels after the Builder rewrites the wording (for example "98 years of experience").
+
+Ready-made sections
+
+- Sample text is now neutral small-business text everywhere. Invented customer names, company names and claims (rankings, subscriber and rating counts) were replaced with clear placeholders.
+- The preview you see before adding a section now matches what is inserted.
+- All 101 preview pictures were made again, each section on its own.
+- Headings are balanced, so a single word is not left on the last line.
+
+Editor
+
+- Add tab: basic blocks come first, and the small ready-made group is now called "Quick blocks" so it is not confused with the Sections tab.
+- Plain names for the selected element (for example "Main heading", "Picture", "Link or button").
+- Small styling fixes for the blog list and contents widgets, and for the link in the minimal hero.
+
+## 15.4.1
+
+- Easier editor for non-coders: the "Library" tab is now called "Sections", and the Add tab starts with a "Browse sections" banner. Rarely needed developer-style tools (hover effects, hide on devices, schedule, shared classes, brand colours) now live in a collapsed "Advanced" group at the end of the Style tab.
+- Page layouts in the Builder were upgraded: Home, About, Services, Pricing, Portfolio and Landing now use the newest sections in a better order (trust strip, counting numbers, drawing timeline, price switch, guarantee, filterable projects, picture wall, review carousel). All 8 layouts were checked at desktop and phone width.
+- Sample text in a few sections (centred hero, guarantee, trust strip, blog, newsletter) no longer talks about this plugin; it is neutral text to replace with your own.
+- Inside a section, selecting any child now shows "Change this section's background picture or video", which jumps to the section's own media controls.
+
+## 15.4.0
+
+- Section Library is now a picture gallery. Every one of the 101 ready-made sections has a real preview picture, clear names and 13 plain groups (Headers and menus, Heroes, Features and services, About and story, Pricing and offers, Reviews and trust, Galleries and media, Team FAQ and tabs, Contact forms and CTA, Blog, Footers, Dividers and extras, Wireframes) with filter buttons and search. Drag a section onto the page (a blue line shows where it will land, always between blocks, below the header and above the footer) or press Add. Click a picture for a large live preview with Desktop, Tablet and Phone views and an "Add this section" button.
+- Pictures are small WebP files shipped with the plugin (about 600 KB in total) and loaded only when seen; nothing is generated while editing and nothing is added to your visitors' pages.
+- The live preview now runs the same small scripts as the real page, so sliders, tabs, counters and scroll effects work in it. Before, motion sections showed up half empty.
+- Fixed: the wireframe features and call-to-action sections looked empty on their own; the "How it works" steps were squeezed into a thin column on phones; the price comparison table showed only one plan on phones.
+- Pricing: the two price sections now share one look; plan title, text, price, list and button line up across the three cards on desktop (CSS subgrid, with a safe fallback). The card with a monthly / yearly switch no longer sits one card per line on desktop.
+- Elements tab: Hero, Feature cards, FAQ, Pricing, Contact links and Process steps were redesigned to match the library.
+- Editor: pictures can be uploaded, replaced and removed in one place (Upload new, Replace, Remove, focus point); any section can get a background picture or video with a darken slider. The canvas keeps a true desktop width when the window is narrow.
+- Templates: "Save as template" keeps the whole section with its styles and icons. Saved templates are listed first in the Library and insert in one click.
+- New page: you can start from a blank page; no HTML is asked for first (pasting your own HTML is still there under an optional box).
+- Small phone fixes: larger tap area for several header, link and button targets.
+
+## 15.3.0
+
+- 12 new sections: progress rings, reviews as a stack of cards, a contents list that follows the reader, a notice bar with Accept and Decline, a price estimator with sliders, a service tag cloud, three section dividers (wave, curve, slant), a video that loads only when played (paste a YouTube or Vimeo link on it), tabs with a sliding highlight, and an announcement bar with changing messages. A new "Toolkit" page layout in Build a Page shows them together.
+- New small script for these sections (about 2.9 KB compressed). It is printed only on pages that contain one of them and never in the editor. No library, no network request, no eval, no innerHTML. The video frame is created only after the link matches a strict YouTube or Vimeo pattern, and it uses the privacy-friendly YouTube address.
+- Every section reads correctly with no script: tabs and reviews list one under another, rings show their final value, the estimator shows a starting price, and the notice bar and extra announcements stay hidden.
+- Tabs are keyboard and screen-reader friendly (arrow keys, Home, End, proper roles). The notice bar remembers its choice on the device and sets a data-ais-consent attribute so a developer can connect it to a real consent tool. It does not block or load anything by itself.
+- Announcements stop changing when the visitor uses "Pause motion" or prefers reduced motion (the first message stays).
+- Many components first proposed for this release already existed (FAQ, before/after, photo viewer, announcement bar, bento grid, price comparison, team, logos, process, floating WhatsApp button, reading bar and back-to-top). They were not duplicated.
+
+## 15.2.0
+
+- 14 new sections and a new "Interactive" group: floating pill header, lamp hero, perspective-grid hero, timeline that draws as you scroll, project grid with filter and search, countdown, coverflow gallery, three-step quote form that saves every answer, drifting picture columns, masonry gallery, avatar trust strip, spinning text badge, style kit (ten ready button, text and card looks) and a "Pause motion" button for visitors.
+- Pause motion: one switch that stops looping and timer animation across the whole site (including Motion and Effects) and remembers the choice. Scroll-driven motion is not changed.
+- New script (about 3.4 KB compressed) printed only on pages that use one of these sections. Style kit rules are printed only for the classes a page really uses.
+- A new "quote" form id is added for the step form through the existing form filter.
+
+## 15.1.0
+
+- 12 new effect sections (new "Effects" group in the Section Library, and a new "Effects" page layout in Build a Page): moving-colour hero with a changing word, cards with a light that follows the mouse, 3D tilt cards, flip cards, expanding picture panels, cards that stack as you scroll, a screen that tilts flat as you scroll, a picture that opens up as you scroll, orbit, cards that dim their neighbours, two rows of moving review cards, and prices with a monthly / yearly switch. Magnetic and ripple buttons are available as options on any button.
+- All original code, no library and no network request. The effects script (about 2.9 KB compressed) and its styles are added only to pages that contain one of these sections; other pages get nothing extra.
+- Pointer effects run only with a mouse and only when "reduce motion" is off, with one shared listener that updates once per frame. Scroll effects update only elements that are on screen. Endless animations pause when scrolled out of view. Text is written with textContent only.
+- Without JavaScript, with "reduce motion", or in the editor, every effect shows its normal final state and all content stays visible and editable.
+- Motion script: scroll work now reads first and writes after, skips scenes far off screen and skips writes that would not change anything. Number counters update one text node and only when the number changes.
+
+## 15.0.0
+
+- Build a Page: new screen that creates a whole website from ready sections (home, about, services, contact, pricing, portfolio, landing, blog and a Showcase page) using the business name, what you offer and the city. Eight kinds of business each get their own colours, fonts, look and motion, so sites no longer look alike.
+- Section Library is back in the editor's Sections tab (it had been removed in 7.0.0). Search it, insert any section after the one you selected, and edit it like the rest of the page.
+- 17 new sections: full-screen scroll scene, full-bleed parallax hero, pinned story, sideways scroll gallery, scrolling word band, counting numbers, zigzag rows, statement that lights up, hero slider, card slider, review carousel, tabs, photo grid with full-screen viewer, before/after slider, video pop-up player, closable announcement bar, floating call and WhatsApp buttons. Plus page title, image cards, location, and two navigation bars.
+- Motion layer: fade, slide, zoom, blur, rise and flip entrances; word-by-word headlines; parallax; pinned scenes; scroll progress bar; shrinking sticky header; back-to-top button; soft page fade. Sliders, tabs, viewer and before/after work with touch and keyboard. With no JavaScript or with "reduce motion" on, everything is shown in normal flow. In the editor everything is un-pinned, visible and editable.
+- Site design card: accent colour, dark colour, fonts, theme (clean, soft, bold, editorial) and entrance motion, applied to every built page and section.
+- Sections now follow the site's colours, and tap targets are at least 44 px high on phones.
+
+## 14.0.0
+
+- Importing a plain HTML website now sets it up: pages in folders become nested addresses (/ur/about/), pages get short titles, the front page and site name are set, WordPress sample content is drafted, and old .html addresses redirect to the new pages. Importing the same site again updates its pages.
+- Automatic SEO for imported sites when no SEO plugin is active: canonical, hreflang, Open Graph, Twitter card, schema (Organization, WebSite, WebPage, Breadcrumb, FAQ), sitemap exclusions, llms.txt, per-page SEO fields and a Site SEO screen.
+- The website's own forms now save entries and send email, with English, Urdu and Arabic replies, with or without JavaScript.
+- Moving the site to another address rewrites the old address in imported pages on the first admin visit. HTTPS redirect once the server has been seen on HTTPS.
+- Exact copies are no longer restyled by the active WordPress theme.
+- The editor opens configured sites with their scripts paused, so a save cannot keep an animation's temporary state.
+- Sites in more than one language keep each page's own header and footer.
+- The first images of a page are no longer lazy loaded. The spam trap no longer widens right-to-left pages.
+
+## 13.1.0
+
+- The WordPress admin bar now shows on SiteMirror pages when you are logged in, with "Edit with SiteMirror" (and links to Header & Footer, all pages and menus). Sticky headers move below the bar.
+- Fixed the Edit Pages list not scrolling.
+- Editor canvas: pages with a locked scroll, a stuck loading screen or hijacked mouse wheel can now be scrolled and edited. On live pages, a locked scroll and a stuck loading screen are released by the layout guard.
+- Importing a multi-page website: image paths and page links written inside the site's JavaScript are now rewritten.
+- The editor warns when a page is drawn by its own JavaScript, because text changes inside that area are overwritten on the live site. New sections are placed outside it so they are kept.
+- New elements are added above the footer instead of below it.
+- Forms inside popups now send and save their entries. Forms no longer put details in the address bar.
+- Pages without a title get one. Escape closes editor dialogs. Studio sections have a sensible default width and padding.
+
+## 13.0.0
+
+- Header & Footer screen: one header and footer for the whole website, from ready designs or an existing page, edited once in the visual editor. Page content is not rewritten to apply them, pages can be excluded, and they can be downloaded and uploaded to another site.
+- Layout guard: elements that stick out past the screen edge are pulled back inside, on the live page and in the editor. Sliders, off-canvas menus and positioned decorations are left alone. Can be switched off.
+- Safe mode in the editor turns the page's own scripts off. It switches on by itself after a load that never finished.
+- Fixed editing a shared header from a page of a different import saving to the wrong copy.
+
+Notes: the shared header and footer appear on SiteMirror pages, not on pages drawn by the theme. Menu links in the ready designs are written when the design is applied; add later pages by editing the header. Uploading to another site does not copy images.
+
+## 12.0.0
+
+- Classes: save an element's styles as a shared class, apply it on any page, update it once. Style tab also offers the site's brand colours.
+- Layout: Flex and Grid controls (direction, columns, gap, alignment) per element and per device.
+- Components: a global section can hold different text, images and links on each page, while design changes still reach every page.
+- Loop grid widget: posts, pages, products and custom post types, with order, category filter and custom fields.
+- Large classes now load only when needed.
+- Fixed Save turning a global section into a private copy that stopped following the original. Pages saved that way before keep their copy: delete the section and insert it again.
+- Fixed inserting a global section writing the word "undefined".
+- Fixed replacing a section with a global one dropping its wrapper in the canvas.
+
+Notes: components saved before 12.0.0 need saving once more for per-page text. Class changes are saved immediately and are not covered by Undo. Items added inside a component are placed beside it instead.
+
+## 11.1.0
+
+- Layers updates only the rows that changed. Editing a large page with Layers open is much faster.
+- 2 and 3 column rows stack on phones, including rows on existing pages.
+- Tabs: a tab set nested inside another no longer resets the outer one. Added screen reader roles and arrow keys.
+- Images chosen in Gallery, Slider and Portfolio widgets get WordPress responsive sizes. Choose the images again on existing widgets to get this.
+- Gallery and Image elements load lazily; the Gallery element adapts to narrow screens.
+- Latest posts loads its thumbnails in one batch. The lightbox supports swipe.
+- Fixed Save sometimes reporting that the canvas is still loading after it had loaded.
+- Layers no longer inserts element ids from page markup as raw HTML.
+
+## 11.0.0
+
+- Add responsive grid, service cards, room collection, plan comparison and meter chart in Studio.
+- Configure columns, gap, padding, hover, filters and batch size. Post filters use the first category. Load more reveals existing HTML.
+- Tools includes SEO preview and widget library preferences. Presets, hidden categories and frequently used shortcuts are browser local.
+- No new external dependencies. Existing widgets remain available.
+
+## 10.0.0
+
+- Add 16 Studio widgets and widget settings in the editor. Render only matching public assets. Use native video, scrolling, dialogs, details and WordPress queries.
+
+
+## 9.0.0
+
+- Rework the editor with a searchable Add panel, selection inspector, Library and Tools. Fix the link controls on selection.
+- Add dynamic text, device visibility, hover effects and form widgets. Load libraries and layers on demand.
+
+
+## 8.9.0
+
+- Resolve destination links after homepage and parent selection for both SiteMirror formats. Refresh WordPress rules and use the dedicated sitemap URL.
+- Add six responsive sections, keyboard insertion, grouped search rendering and bounded history.
+
+
+## 8.8.0 - Resume exports and retry failed files
+
+- Save progress on pause or cancellation and resume while the working files remain available.
+- Retry missing pages and assets using the successful captures. Keep earlier completed downloads.
+- Copy eligible local images and static resources directly in Automatic mode.
+- Open export settings from dashboard shortcuts and require a matching ZIP type on import.
+
+## 8.7.0 - Recent activity, image transfers and layout fidelity
+
+- Added separate dashboard shortcuts and an always-visible format choice on the export screen. Both tools now show their history below the controls.
+- Verify matching public images in the WordPress uploads directory with SHA-256 before skipping a browser upload. Keep the normal transfer for different files. Preserve capture positions across large image batches.
+- Preserve stylesheet references, root attributes, layout direction and stylesheet order. Prevent default WordPress theme styles from overriding restored layouts on new SiteMirror migrations with the original layout option.
+
+## 8.6.0 - Dashboard and faster browser exports
+
+- The dashboard groups export, import, URL cloning, history and nine management tools. Site discovery only runs when needed.
+- Browser capture can read up to three approved files in parallel and submit up to three checked blocks at once. ZIP and download verification stay enabled.
+
+## 8.5.0 - Simplified export and verified downloads
+
+- Added one-click HTML export, optional settings, searchable page selection, export history and repair. Simplified ZIP import and URL selection.
+- Added per-entry CRC verification and checked, retried download parts for supported browsers. Retained standard downloads and compatible 8.4 jobs.
+- Fixed removal of completed exports on filesystems that require closed handles.
+
+## 8.4.1 - WordPress upload package
+
+- Use the existing plugin folder and entry file, with explicit directory records and the main plugin PHP file first.
+- Include a single plugin in the ZIP for the WordPress upload form. Export and import behavior is unchanged from version 8.4.0.
+
+## 8.4.0 · Public capture and static export
+
+- Added automatic same-origin anonymous browser recovery when the WordPress server request is denied. Logged-in, password and challenge responses are excluded. Added private diagnostics for failed jobs.
+- Counted the routes left after deduplication and visibility checks. Verify the frozen list before committing the archive. Progress now separates successful and failed pages, collection, rewriting and packaging.
+- Added a clean static website option alongside the paired WordPress package. Both keep the audit report separate. Asset names include a short collision-resistant suffix.
+- Preserved nested slugs, Unicode filenames, tracking parameters, fragments and page-ID aliases. Unified public paths for canonicals, social metadata, hreflang, schema, sitemap and machine-readable indexes.
+- Moved search and SEO preparation to individual rewrite steps. Streamed search entries, bounded retries and reduced checkpoint writes. Compressed text and checked the finished ZIP.
+- Fixed directory-index links during paired import. Retained the manifest root for selected pages, rewrote localized social images and protected unrelated imports during selected or incomplete migrations.
+
+## 8.3.1 - PHP 8.0 Compatibility Hotfix
+
+- Changed the plugin header requirement from PHP 8.1 to PHP 8.0.
+- Changed the SiteMirror exporter activation guard from PHP 8.1 to PHP 8.0.
+- Kept DOM/XML and ZIP extension requirements unchanged.
+- Audited for common PHP 8.1-only language/runtime features; none are required by the current code paths.
+- No migration, security, editor, navigation, or UI behavior was intentionally changed.
+
+## 8.3.0 — Security hardening (production audit, phase 1)
+- ZIP extraction now enforces limits on bytes actually written (total 1.5 GB, 256 MB/file; filterable). Central-directory sizes can be forged, so the preflight alone could not stop a ZIP bomb.
+- Extraction fails closed if the ZIP preflight class is missing.
+- Server-side-executable blocklist widened (pht, phpt, php2/6, inc, shtml, jspx, ashx, cfm, bat, cmd, jar, .env, .htpasswd, php.ini ...).
+- Chunk upload/finalize now require `manage_options` (an import writes arbitrary HTML/JS into pages, so `upload_files` was an unfiltered_html bypass); `chunk_index` must be < `total_chunks`.
+- SSRF: URL import, site discovery, single-URL import and the CSS isolator now use `wp_safe_remote_get` (blocks private IPs and unsafe redirects). `is_crawl_url_safe` checks all A/AAAA records. Escape hatch: `add_filter('ais_allow_private_fetch','__return_true')` for local dev.
+- UI: new simple Home (3 big actions: Import Website, Export Website, Clone from URL) + a "More tools" grid; new "Clone from URL" screen; Import screen now shows only the ZIP uploader by default; sidebar reduced to Home / Import / Export / Clone / Edit Pages / More Tools; new unified indigo-violet theme (`assets/css/sm-ui.css`) applied to all SiteMirror screens incl. Export; responsive.
+- Public form endpoint: per-IP rate limit (5 per 10 min, filter `ais_form_rate_limit`) and field length caps.
+
+# AI Zone SiteMirror WordPress Pro - Changelog
+
+## 8.2.0 - Authority-First Discovery, Real Navigation & Fast Import
+
+- Replaced crawler-like route growth with an authority-first WordPress inventory. Published/indexable content and routes present in classic or block navigation are selected; unlinked archives/taxonomies are optional.
+- Froze the route set before capture so hidden links, canonical alternates or utility endpoints cannot silently create extra pages.
+- Upgraded SiteMirror manifest to schema v3 with authority score/reasons, menu membership, indexability, content signals, source navigation and source front/posts page URLs.
+- Added manifest-first import planning. Non-authoritative, missing and blank/placeholder HTML is skipped before WordPress posts are created.
+- Added safe compatibility filtering for schema-v2 packages: real WordPress objects and homepage-linked routes remain; unverified crawler-only routes are ignored.
+- Exported classic menus and Full Site Editing `wp_navigation` structures; importer restores native editable WordPress menus where possible.
+- Rewrites source navigation after target permalinks are final, including `href`, forms, data-link attributes and common quoted JavaScript route strings.
+- Added target `/sitemap.xml` fallback plus `robots.txt` sitemap advertisement. Existing SEO-plugin sitemap handlers continue to win because SiteMirror only serves its sitemap on a 404.
+- Restores original static front page and posts page when those routes exist in the imported package.
+- Re-import cleanup moves older SiteMirror-managed pages from the same source into Trash so duplicates/obsolete routes do not remain published or pollute SEO.
+- Exact-copy import no longer performs expensive JS menu inference or per-page media sideloading. Optional Media Library registration runs once after page creation.
+- Simplified Import Site UI around one recommended ZIP workflow; advanced controls and alternate import methods are collapsed.
+- Preserved the v8.1.2 managed-host chunk recovery and v8.1.1 safe mixed-ZIP filtering.
+
+## 8.1.2 - Resilient Chunk Upload / Managed Hosting Fix
+
+- Fixed `Chunk folder not found. Please upload the ZIP again.` during website ZIP imports.
+- Replaced the old `uploads/plugin_temp_chunks/<session>/index.php` staging pattern with non-executable `uploads/ai-zone-sitemirror-staging/<session>/` workspaces.
+- Chunk workspaces now use `index.html` only; no PHP/executable file is created in WordPress uploads.
+- Chunk payloads are stored as locked `.smchunk` files and immediately verified for persistence.
+- Client upload flow verifies that the server still has all earlier chunks before continuing.
+- Added one automatic full-session recovery when a managed host/security layer clears the temporary workspace.
+- Added two automatic retries for transient network failures per chunk.
+- Finalization now returns structured recoverable error codes for missing sessions/chunks instead of only a generic re-upload message.
+- All v8.1.1 static ZIP security filtering remains intact.
+
+## 8.1.1 - Safe Mixed-ZIP Import Fix
+
+- Fixed the false-positive import failure: `The ZIP contains executable/server-side files...`.
+- Replaced reject-the-whole-ZIP behavior with a safe filtered extractor.
+- PHP, PHTML, PHAR, CGI, shell, Python/Ruby, executable and server-config files are skipped before they can reach uploads.
+- Static HTML/CSS/JS/images/fonts/media continue importing from mixed legacy exports.
+- Added explicit detection for plugin/source archives that contain server-side files but no static HTML.
+- Import success notices report skipped server-side files.
+- Kept path traversal, symlink, archive size and compression-ratio protections.
+
+## 8.1.0 - Simple Customer UI + Next-Level Visual Editor
+
+- Reworked the everyday WordPress menu into the customer flow: **Dashboard → Export Site → Import Site → Edit Pages → Advanced**. Low-frequency screens stay registered but no longer crowd the sidebar.
+- Dashboard now presents three guided actions only; migration diagnostics moved to Advanced.
+- Made **Edit Pages** a first-class menu item with a searchable picker and cleaner page cards.
+- Added an in-editor page switcher for imported pages, posts and popups, with an unsaved-change guard before switching.
+- Added **Simple / Pro editor modes**. Simple is the default and hides code/history/navigator/spotlight/site-style/SEO complexity. Pro restores the full mature editor instantly without changing stored page markup.
+- Simplified editor labels: **Edit / Add / Sections** for the core customer workflow.
+- Added explicit **Saved / Unsaved / Saving** feedback beside the primary Save action.
+- Added editor keyboard workflow: `Ctrl/Cmd+S` save, `Ctrl/Cmd+D` duplicate, `Alt+Up/Down` move, `Delete` remove and `Esc` deselect, while preserving existing undo/redo shortcuts.
+- Added a keyboard-shortcuts dialog in Pro mode.
+- Propagated Simple/Pro state into the page iframe: Simple mode hides raw HTML/code actions and advanced context-menu entries while preserving visual duplicate/delete and direct text/image/link editing.
+- Existing export discovery, exact-copy import, SEO/AEO migration, redirects, AI-readable artifacts, media handling, responsive controls, sections, templates, history and repair systems remain intact.
+
+## 8.0.0 - Unified WordPress Export + Import Engine
+
+- Combined the SiteMirror WordPress static exporter and AI Site Importer Pro into one installable plugin, branded **AI Zone SiteMirror WordPress Pro** with **Powered by AI Zone** throughout the customer-facing UI.
+- Added **automatic pre-export site discovery**. Public WordPress posts/pages/CPTs, the homepage/posts page, public post-type archives, taxonomy term routes and same-site menu routes are inventoried before the export starts. Users no longer guess a page count.
+- Separated route discovery from the export safety budget. The engine can expand the inventory while scanning rendered pages and uses a 5,000-route shared-hosting safety ceiling rather than a user-entered page limit.
+- Added a paired **SiteMirror package manifest** (`sitemirror-package.json`) carrying source routes, page hierarchy, WordPress object metadata, SEO metadata, hreflang, JSON-LD and semantic AI-readability signals.
+- Added static migration artifacts: `sitemap.xml`, `robots.txt`, `llms.txt`, `sitemirror-ai-index.json`, local search index and route/hash audit data. SEO-facing canonicals/sitemap URLs use public routes such as `/about/`, never the ZIP implementation path `/about/index.html`.
+- Importer now recognizes SiteMirror packages and restores page titles/slugs, page hierarchy, supported public post types, SEO plugin values (Rank Math / Yoast / SEOPress), new-domain canonical behavior and AI-readable page context.
+- Added migration protection: when an exact route cannot be recreated on the target WordPress site, the old path receives an automatic **301 fallback** to the imported page instead of becoming a 404.
+- Added a virtual `/llms.txt` on imported SiteMirror packages when no real `llms.txt` exists. This is an AI-readable discovery aid, not a ranking guarantee.
+- Hardened ZIP imports with path-traversal, symlink, executable/server-file, file-count, expanded-size and compression-ratio checks before extraction.
+- Changed remote SSL verification to remain enabled. Existing capability checks/nonces and private export workspaces remain in place.
+- Simplified the admin experience: Dashboard focuses on **Export this WordPress site** and **Import a SiteMirror ZIP**; import defaults to Simple Mode; low-frequency editing/template/menu/popup screens remain available under Advanced.
+- Preserved the mature importer features: exact-copy mode, local media, responsive optimization, templates, menus, forms, history, visual editor, repair tools and cache integration.
+
+## 6.12.0 - Download media into the Media Library on URL import
+
+- **New: "Download images & media into my Media Library" checkbox** on the
+  Import from URL and Import Entire Website cards (ticked by default).
+  When ticked, every image, video and audio file found in the imported page
+  (`img src`, `srcset`, `video`/`audio`/`source`/`track`, `poster`,
+  favicon links, CSS `url()` backgrounds) is downloaded into the site's own
+  Media Library and the page HTML is repointed at the local copies - so the
+  imported page keeps working even if the source site goes offline or
+  deletes its files. Unticked, media keeps hotlinking from the source site
+  as before.
+- Safety-first by design: downloads use `wp_safe_remote_get` (refuses
+  non-http(s) URLs and private IPs), each payload is verified to really be
+  image/video/audio, files are capped at 8 MB, at most 30 files and a time
+  budget per page (40s single import, 20s per page in batch mode). Anything
+  that fails to download is left pointing at the source URL - one bad asset
+  can never fail the import.
+- The success message now reports how many media files were saved.
+
+## 6.11.3 - Editor icons: real root cause fixed (SVG geometry wipe)
+
+- **Fixed: editor icons invisible on imported pages - actual root cause.**
+  v6.11.2 hardened colors but missed the real mechanism: the overlay's
+  `all: initial` reset was wiping the SVG *geometry* itself. In SVG2 the
+  geometry attributes (`d`, `x`, `y`, `cx`, `cy`, `r`, `width`, `height`,
+  ...) are CSS properties, so `all: initial` reset them and overrode the
+  presentation attributes - paths and rects lost all geometry and rendered
+  as nothing. Only `<polyline>` icons survived because `points` is not a
+  CSS property. (Proven with `getTotalLength() === 0` on the invisible
+  shapes.) SVG shape elements are now excluded from the `all: initial`
+  reset and get targeted hardening instead.
+- Icon rendering also hardened to the maximum a stylesheet can do:
+  ID+class selectors (`#ai-editor-floating-menu.ai-editor-ui`,
+  `#ai-editor-text-toolbar.ai-editor-ui`) sit at (1,1,2), beating any
+  page rule short of two IDs; the icon stroke color is pinned explicitly
+  per surface instead of `currentColor`, so hostile `color` /
+  `color-scheme` rules cannot turn strokes white through inheritance;
+  button background/border/color get ID-scoped reinforcements so page
+  `button` selectors (even `[attr]` ones) lose; hover tints (including
+  the red delete and green image-button tints) keep working.
+
+## 6.11.2 - Editor overlay SVG icons hardening
+
+- **Fixed: editor icons rendering as solid triangles/blobs on imported
+  pages.** v6.11.1 hardened the overlay buttons but missed the SVG
+  *interiors*: a page stylesheet like `svg path { fill:#000; stroke:none }`
+  turned the editor's stroke-based icons into filled triangles. All SVG
+  descendants inside `.ai-editor-ui` are now locked to outline rendering
+  (`fill:none`, `stroke:currentColor`, `stroke-width:2`, round caps/joins,
+  all `!important`), so icons always draw correctly in the button's color.
+
+## 6.11.1 - Editor overlay UI hardening (imported-page CSS fix)
+
+- **Fixed: editor buttons/options turning black and unreadable when editing
+  an imported page.** The visual editor's in-canvas UI (floating action
+  menu, inline text toolbar, drop indicator) lives inside the same document
+  as the edited page, so an imported site's own stylesheet could restyle it
+  - generic `button` / `span` / `svg` / `*` rules (sometimes with
+  `!important`) turned the editor's buttons black and hid their icons.
+- The entire `.ai-editor-ui` overlay layer is now hardened: it resets to a
+  clean slate (`all: initial`, killing inheritance from the page's
+  `body` / `*` rules) and every overlay declaration carries `!important`,
+  so page CSS can never win the cascade. `display` is deliberately left
+  non-important because the JS shows/hides overlays through inline display
+  styles. Overlay SVG icons get fixed sizing that page CSS cannot override.
+- Page content itself is untouched - only the editor's own UI subtrees.
+
+## 6.11.0 - Import Entire Website (crawl, select, import)
+
+- **New: Import Entire Website.** Paste a website address and the importer
+  crawls its pages (same website only - external links are never followed),
+  shows every page it found with its title, and you tick exactly which pages
+  you want. Selected pages are imported one by one through the exact-copy
+  pipeline (pixel-perfect, scripts preserved) as drafts you can edit.
+- Crawl controls: up to 25/50/100 pages, 1-3 levels deep, time-boxed so the
+  request never hangs; non-page assets (images, PDFs, CSS/JS files) and
+  WordPress internals (wp-admin, wp-json) are skipped automatically.
+- Chunked batch import: 3 pages per request with a live progress bar and a
+  per-page log (View / Edit links on success, reason on failure).
+- Security: same-origin enforcement plus an SSRF guard that refuses
+  private/reserved targets for both discovery and batch import.
+- Shared `fetch_url_html()` helper now used by single-URL import, discovery
+  and batch import alike.
+
+## 6.10.0 - URL + single-file import, JavaScript preserved
+
+- **New: Import from URL.** Paste any live page link - a Lovable, v0 or Bolt
+  publish URL, a static export, anything on the web - and it is fetched and
+  imported pixel-perfect in one click. Images, stylesheets and scripts keep
+  loading from the source site, which is what keeps the copy identical.
+- **New: Upload Single HTML File.** One self-contained .html file - the way
+  ChatGPT, Claude and Gemini usually hand over a page - imported through the
+  same exact-copy pipeline as ZIP uploads.
+- **Fix (pre-release):** the URL and single-file import handlers called the new
+  `import_exact_copy_html()` on the wrong class (`AI_Site_Importer_Admin`
+  instead of `AI_Site_Importer_Parser`), which caused a PHP fatal on both
+  paths. Both handlers now instantiate `AI_Site_Importer_Parser`, the same
+  bridge the ZIP importers already use.
+- **JavaScript is no longer stripped.** Exact Copy mode (ZIP, URL, single
+  file) now keeps page scripts: vanilla JS, sliders, counters, forms, module
+  scripts. Only Next.js framework payloads are removed - those can never run
+  without their React runtime anyway. The block parser gained a `keep_scripts`
+  option for the same.
+- Both new import methods create the page as a **Draft** by default; the URL
+  importer reports success with View / Edit links instead of failing silently.
+
+## 6.9.2
+
+- **Fix:** the centred device switcher could slide underneath the Undo/Redo
+  buttons when the page title was long. The header is now a 3-section flex row
+  (title | switcher | actions) with the switcher centred in the free space, so
+  overlap is impossible. Below 1600px the toolbar buttons turn icon-only
+  (tooltips still explain them); the page URL truncates with an ellipsis.
+
+## 6.9.1
+
+- **Fix:** the "Test Mode" toolbar button kept reverting to its old "Preview Mode"
+  label after toggling - the off-state label is now "Test Mode" for good. Also
+  busts cached editor JavaScript from 6.9.0.
+
+## 6.9.0 - Visual editor UX overhaul
+
+- **Toolbar cleaned up:** "Preview Mode" is now "Test Mode" and "Preview" is now
+  "View Live" - the two no longer read as the same button. "WordPress" is now
+  "WP Editor".
+- **Device switcher moved to the top bar:** Desktop / Tablet / Mobile now sits
+  centred in the editor header (the standard spot), freeing the whole sidebar
+  for panels. Icon-only on narrow screens.
+- **Sidebar tabs renamed:** "Styles" -> "Design" (the selected element),
+  "Add Elements" -> "Elements", "Global Styles" -> "Site Styles" (colours and
+  typography for the whole site). No more Styles vs Global Styles confusion.
+- **Plain-English hints:** the Elements and Sections tabs open with a one-line
+  explanation of what each tab is for.
+- **Clearer code groups:** "Insert Section from Code" -> "Add HTML Section",
+  "Edit Whole Page Code" -> "Edit Page HTML".
+- **"Blank Section":** the empty LAYOUT section element is now called
+  "Blank Section" so it no longer collides with the prebuilt Sections library.
+- **Admin menu:** the "Pages" submenu (add-page tools) is now "Add Page" - it
+  never was the page list, which lives under "Visual Editor".
+
+## 6.8.0 - Admin UX overhaul (Templates screen)
+
+- **Unified Blog card:** the three scattered blog controls ("Blog Templates",
+  "Blog Article Template", "Single Post Design") are now one "Blog" card with
+  two clearly-labelled subsections - "Blog listing pages" and "Individual blog
+  posts" - one form, one orange save button.
+- **No more duplicate blog slots:** the "Blog Post" and "Blog / Archive Listing"
+  slot pickers are removed from the Site Templates card; they live in the Blog
+  card now, next to the designs they override.
+- **Diagnostics tucked away:** the Template Diagnostics panel is collapsed by
+  default and auto-opens only when something is actually broken.
+- **Consistent buttons:** all plugin form buttons use the orange `.submit-btn`
+  style; no more mixed WordPress-blue buttons.
+- **Version in footer:** every admin screen now shows the running plugin version
+  next to the author credit.
+- **Clearer screen order:** Site Templates, Blog, Global Header & Footer,
+  Diagnostics.
+
+## 6.7.1
+
+- **Critical fix:** 6.7.0 shipped with a PHP parse error in `card_article_template()` (a missing `endif;` for the article-template card) that caused a fatal error on every page load. Fixed, and every PHP file in the plugin is now validated with a real PHP parser.
+
+## 6.7.0
+
+### Section Library (new)
+
+- A **Sections** tab in the visual editor with 15 premium, fully responsive
+  sections: Split Hero, Centered Hero, Logo Strip, Stats Band, Testimonials,
+  Features Grid, Services List, Image + Text Split, How It Works, Team Grid,
+  Pricing Tiers, FAQ Accordion, CTA Banner, Contact Split and Newsletter Band.
+- Search across the library, preview any section full-size before inserting,
+  and place it before/after/inside the selected element or at the end of the
+  page. Inserted sections are ordinary editable elements: insertion is
+  undoable and the section's stylesheet is merged into the page CSS once,
+  deduplicated by marker.
+
+### Form Builder (new)
+
+- The Contact and Newsletter sections ship with **working forms**: required
+  validation in the browser, AJAX submission with no page reload, and clear
+  inline success/error messages.
+- Submissions are protected by a nonce, a honeypot field and a submit-time
+  trap; every entry is stored and listed on a new **Form Entries** admin
+  screen (filter by form, bulk delete) and emailed to the site admin with a
+  Reply-To header. No external service required.
+- `[ais_form id="contact"]` renders a default working form anywhere.
+
+### Global Sections (new)
+
+- Select any section on a page and **save it as a global section**, then
+  insert it on other pages. Editing the global updates every page at once;
+  each page stores only a lightweight placeholder, so the stored copy stays
+  the single source of truth. Detach any instance to make a local copy.
+
+### Version History (new)
+
+- A **History** button in the editor toolbar: every save snapshots the
+  page's content, head/CSS and responsive CSS (last 25 kept, unchanged saves
+  skipped). List versions by date and author, preview any version, and
+  restore it - restoring snapshots your current work first, so a restore is
+  itself undoable.
+
+### Performance Pack (new)
+
+- New **Performance** settings screen with four conservative, safe-by-default
+  optimizations: lazy-load images (`loading="lazy"`, skippable per image
+  with `data-no-lazy`), minify the plugin's own CSS output, preconnect
+  Google Fonts when a page uses them, and disable WordPress emoji assets.
+
+### Cloud Template Library (new infrastructure)
+
+- The Sections tab gains a **Cloud Library** group: point it at a remote
+  JSON catalogue URL to fetch, cache (12h) and insert remote sections, with
+  schema validation, per-template download and graceful offline/error
+  states. The endpoint is empty by default - the built-in library always
+  works offline. (No live marketplace ships with the plugin.)
+
+## 6.6.0
+
+### One product name everywhere
+
+- The plugin is now called **AI to WordPress Converter** in every
+  user-facing surface: the Plugins screen, the admin menu, settings and
+  editor headings, and HTML/CSS comments. The old "AI Site Importer Pro" /
+  "AI to WP Converter" variants are gone. Internal class names, constants
+  and the text domain are unchanged, so nothing breaks.
+
+### Blog templates (new)
+
+- The built-in Blog / Archive Listing template is no longer a single plain
+  design. Four ready-made designs ship with the plugin and the active one
+  is picked on the Templates screen, each with a live preview rendered from
+  the real design stylesheet: **Classic Cards** (the imrankhadim.com look -
+  card grid with featured images), **Magazine** (latest post featured large,
+  the rest in a two-column grid), **Minimal List** (text-first rows, no
+  images), and **Editorial** (numbered rows, alternating images, oversized
+  headlines).
+- Every design lists the site's real posts through the existing
+  `{{ais_post_list}}` / `{{ais_pagination}}` tokens; only the look changes.
+  Styles are scoped so they can never leak into the shared header/footer,
+  and they follow the built-in template palette when one exists.
+
+### Head ordering
+
+- `wp_head()` now prints right after the page's own `<head>` content, so
+  the document `<title>` and every SEO plugin's tags (Rank Math et al.)
+  come before the plugin's own stylesheets - the order validators and
+  search engines expect. The plugin's styles moved after `wp_head()`, which
+  also means they win the cascade over anything enqueued through the hook.
+  The shared header/footer styles still print before the page's own
+  stylesheet, so a page that brings its own header rules keeps winning.
+
+### SEO consistency
+
+- The robots tag on noindex routes (404, search, maintenance, coming soon)
+  now matches Rank Math's format:
+  `<meta name="robots" content="noindex, follow, max-image-preview:large" />`.
+
+### Proactive health warning
+
+- The shared header/footer diagnostics no longer wait for someone to open
+  the Templates screen. When the stored parts look broken, every admin now
+  sees a dismissible warning with the findings and a one-click link to the
+  repair tools. Dismissing is keyed to the exact issue set, so new problems
+  surface the notice again on their own.
+
+## 6.5.2
+
+### Editor fixes (found in live QA on 2026-09-29)
+
+- Navigator row clicks now select the element. The `select` action had no
+  handler in the canvas, so clicking any Navigator row silently did nothing -
+  and worse, every click pushed a junk entry onto the undo stack. Selection
+  is not a mutation, so it no longer touches history. The Page (body) node
+  is now selectable directly from the Navigator, not only via the breadcrumb
+  "Select parent" button.
+- The Content tab no longer offers Link URL / new-tab / nofollow fields for
+  `<details>` and `<summary>` elements, where a link would break the native
+  disclosure behaviour.
+- The Save button no longer claims "You have unsaved changes" on initial
+  editor load; the dirty state resets when the canvas announces readiness.
+
+## 6.5.1
+
+### Rendering and routing
+
+- Unpublished pages (Draft, Pending, Private) are never served to the public
+  anymore. The renderer used to bypass the post-status check on template
+  routes and serve Draft pages with HTTP 200; it now refuses them and falls
+  back to the built-in design or WordPress's default handling. Editors keep
+  access through edit mode, template previews, and WordPress previews.
+- Template-slot noindex no longer leaks onto a template page's own permalink.
+  `noindex` is now emitted only for special route rendering (404, search,
+  maintenance, coming soon). The "Keep template pages out of Google" toggle
+  and its supporting code were removed - the behaviour it produced was the
+  reported bug, not an intentional feature.
+- Template auto-detection no longer claims pages created with "New Page from
+  Code" (e.g. a page literally named "blog"), which was one source of the
+  stray noindex.
+- Assigning a template slot no longer force-publishes its page. An
+  unpublished slot page falls back to the built-in design on its route, and
+  the Templates screen tells the admin which templates still need publishing.
+- Public renders now run `wp_head()` (with theme assets stripped) and
+  `wp_footer()`, so SEO plugins, Customizer CSS, and wp_head-dependent
+  plugins work on imported pages. When a supported SEO plugin is active its
+  output is used; the stored SEO fallback is kept only when none is active.
+- Stray `<title>` and `<base>` tags inside body markup are stripped at render.
+
+### Saving
+
+- Save no longer hangs silently. The editor canvas announces readiness, the
+  Save button refuses to fire into an unloaded frame, a 15-second watchdog
+  reports a non-responding canvas, and the AJAX request itself times out at
+  60 seconds with a clear message. Your edits stay in the editor so nothing
+  is lost.
+- Pasting a full HTML document into the code tab no longer drops its
+  `<head>`: the head travels with the save and is merged into the stored
+  head (page CSS replaced by id, singleton tags replaced not duplicated,
+  everything else appended once). Repairs (stray `</style>`, unclosed
+  comments) are reported in a notice instead of failing the save.
+- The save now always carries the page CSS that is live in the editor head
+  at save time, not just after a full-document paste - CSS changes can no
+  longer be silently dropped by "Save Page".
+- Undo/redo snapshots now include the page CSS block, and whole-page code
+  replacement snapshots before the head merge, so undoing a paste restores
+  the previous CSS as well as the body.
+- Content that already carries block delimiters is saved as-is instead of
+  being buried inside another `wp:html` wrapper.
+- Editor assets (`editor-iframe.js` and friends) can no longer persist into
+  saved page markup, saved heads, or shared header/footer records - they are
+  stripped both in the editor and server-side.
+- "New Page from Code" now creates Draft pages (was Published), joins the
+  primary site session instead of an isolated `manual_*` session, strips
+  editor assets from inherited head markup, and links to an authorised
+  preview URL in its notice.
+
+### Visual editor
+
+- `<body>` is now a real Page node: selectable in the canvas and the
+  Navigator (labelled "Page"), styled through the normal controls, but
+  protected from delete, duplicate, move, drag, rename, hide, and lock.
+  Page styles are stored in the managed stylesheet at desktop, tablet, and
+  mobile breakpoints, so full-bleed backgrounds and page-level typography
+  finally persist.
+- Device switching in the style panel now shows each breakpoint's managed
+  values for the selected element (inherited desktop values shown dimmed),
+  and tablet/mobile edits are handed from inline styles to the managed
+  stylesheet instead of fighting it.
+- Undo/redo snapshots now cover body HTML, managed responsive CSS, and the
+  pending pasted head together, and style changes snapshot before the
+  mutation instead of after.
+- Clicking a `<summary>` toggles its `<details>` natively again and selects
+  the widget; the summary itself is no longer draggable.
+- Duplicate script initialisation (the same `editor-iframe.js` running twice)
+  is guarded against.
+- Pages that were never imported show a clear "unsupported page" message in
+  the visual editor instead of a dead save button.
+
+### Responsive optimizer
+
+- The auto-optimizer's CSS now lives under its own meta key
+  (`_ai_site_importer_optimizer_css`). It used to share the editor's
+  `_ai_site_importer_responsive_css`, so enabling the optimizer wiped the
+  user's deliberate device styles and vice versa. Old optimizer output is
+  still recognised for display.
+- The optimizer's generic rules now skip elements the visual editor manages
+  (`:not([data-ais-id])`), so auto-generated fixes can no longer clobber
+  deliberate per-element styling.
+- The duplicate frontend emission of the responsive CSS is gone.
+
+### Shared header/footer and repairs
+
+- Header adoption searches the selected page first, then the rest of the
+  import, and rejects breadcrumb/pagination navigation mistaken for headers.
+- The previous header/footer revision is kept and can be restored.
+- New Repairs tools: link isolated `manual_*` pages into the primary
+  session, reset shared-parts linkage, restore previous revisions, and run
+  diagnostics.
+- One-time 6.5.1 migration on `admin_init`: clears template slots pointing
+  at code-created pages, moves `manual_*` pages into the primary session,
+  and drops breadcrumb-like stored headers so a valid header can be adopted.
+
+### REST API
+
+- Block-editor REST detection is narrowed to actual write routes, and
+  programmatic markup updates without block serialisation are allowed
+  (filterable via `ai_site_importer_allow_rest_markup_update`).

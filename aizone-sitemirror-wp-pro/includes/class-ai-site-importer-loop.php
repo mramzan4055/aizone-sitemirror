@@ -1,0 +1,186 @@
+<?php
+/**
+ * Loop Grid widget (v12.0.0): a card for every post, page, product or custom
+ * post type entry that matches. Stored as settings only; the cards are built
+ * on each page view, so new content appears by itself.
+ */
+defined( 'ABSPATH' ) || exit;
+
+class AI_Site_Importer_Loop {
+
+    const SHOW  = array( 'image', 'title', 'date', 'price', 'excerpt', 'button' );
+    const ORDER = array(
+        'date'   => array( 'date', 'DESC' ),
+        'oldest' => array( 'date', 'ASC' ),
+        'title'  => array( 'title', 'ASC' ),
+        'menu'   => array( 'menu_order', 'ASC' ),
+        'random' => array( 'rand', 'DESC' ),
+    );
+    const ATTR  = '(?:\s+[^\s"\'<>/=]+(?:\s*=\s*(?:"[^"]*"|\'[^\']*\'|[^\s"\'>]+))?)*';
+
+    public static function register() {
+        add_action( 'wp_ajax_smwp_loop_preview', array( __CLASS__, 'ajax_preview' ) );
+    }
+
+    private static function allowed_type( $type ) {
+        return 'attachment' !== $type && post_type_exists( $type ) && is_post_type_viewable( $type );
+    }
+
+    /** Turn the section's data attributes into safe, bounded settings. */
+    public static function settings( array $raw ) {
+        $type = sanitize_key( $raw['post'] ?? 'post' );
+        $show = array_values( array_intersect( self::SHOW, explode( ',', (string) ( $raw['show'] ?? 'image,title,excerpt' ) ) ) );
+        $fields = array();
+        foreach ( explode( ',', (string) ( $raw['fields'] ?? '' ) ) as $key ) {
+            $key = trim( $key );
+            // Underscore and protected keys are private to WordPress and plugins.
+            if ( '' !== $key && '_' !== $key[0] && preg_match( '/^[A-Za-z0-9_\-]{1,64}$/', $key ) && ! is_protected_meta( $key, 'post' ) ) {
+                $fields[] = $key;
+            }
+        }
+        $term = array();
+        if ( preg_match( '/^([a-z0-9_\-]+):([^:,]+)$/i', (string) ( $raw['term'] ?? '' ), $m ) && taxonomy_exists( $m[1] ) && is_taxonomy_viewable( $m[1] ) ) {
+            $term = array( $m[1], sanitize_title( $m[2] ) );
+        }
+        return array(
+            'post'   => self::allowed_type( $type ) ? $type : 'post',
+            'count'  => min( 48, max( 1, (int) ( $raw['count'] ?? 6 ) ) ),
+            'order'  => isset( self::ORDER[ $raw['order'] ?? '' ] ) ? $raw['order'] : 'date',
+            'term'   => $term,
+            'show'   => $show,
+            'fields' => array_slice( $fields, 0, 6 ),
+            'button' => sanitize_text_field( $raw['button'] ?? 'Read more' ),
+        );
+    }
+
+    /** The cards that go inside <div class="smx-loop">. */
+    public static function render( array $raw ) {
+        $s     = self::settings( $raw );
+        $query = array(
+            'post_type'           => $s['post'],
+            'post_status'         => 'publish',
+            'has_password'        => false,
+            'posts_per_page'      => $s['count'],
+            'orderby'             => self::ORDER[ $s['order'] ][0],
+            'order'               => self::ORDER[ $s['order'] ][1],
+            'ignore_sticky_posts' => true,
+            'no_found_rows'       => true,
+        );
+        $tax = array();
+        if ( $s['term'] ) {
+            $tax[] = array( 'taxonomy' => $s['term'][0], 'field' => 'slug', 'terms' => $s['term'][1] );
+        }
+        if ( 'product' === $s['post'] && taxonomy_exists( 'product_visibility' ) ) {
+            $tax[] = array( 'taxonomy' => 'product_visibility', 'field' => 'name', 'terms' => 'exclude-from-catalog', 'operator' => 'NOT IN' );
+        }
+        if ( $tax ) {
+            $query['tax_query'] = $tax;
+        }
+        $posts = get_posts( $query + array( 'suppress_filters' => false ) );
+        if ( ! $posts ) {
+            return '<p>No items found.</p>';
+        }
+        if ( in_array( 'image', $s['show'], true ) ) {
+            // All thumbnails in one query instead of two per card.
+            $thumbs = array_filter( array_map( 'get_post_thumbnail_id', $posts ) );
+            if ( $thumbs ) {
+                _prime_post_caches( $thumbs, false, true );
+            }
+        }
+        $out = '';
+        foreach ( $posts as $p ) {
+            $out .= self::card( $p, $s );
+        }
+        return $out;
+    }
+
+    private static function card( WP_Post $p, array $s ) {
+        $url   = esc_url( get_permalink( $p ) );
+        $title = get_the_title( $p );
+        $media = '';
+        $body  = '';
+        foreach ( $s['show'] as $part ) {
+            if ( 'image' === $part && has_post_thumbnail( $p ) ) {
+                $media = '<a class="smx-media" href="' . $url . '" tabindex="-1" aria-hidden="true">'
+                    . get_the_post_thumbnail( $p, 'medium_large', array( 'loading' => 'lazy', 'decoding' => 'async' ) ) . '</a>';
+            } elseif ( 'title' === $part ) {
+                $body .= '<h3><a href="' . $url . '">' . esc_html( $title ) . '</a></h3>';
+            } elseif ( 'date' === $part ) {
+                $body .= '<time datetime="' . esc_attr( get_the_date( 'c', $p ) ) . '">' . esc_html( get_the_date( '', $p ) ) . '</time>';
+            } elseif ( 'price' === $part && function_exists( 'wc_get_product' ) && ( $product = wc_get_product( $p->ID ) ) ) {
+                $body .= '<div class="smx-price">' . wp_kses_post( $product->get_price_html() ) . '</div>';
+            } elseif ( 'excerpt' === $part ) {
+                // Built by hand: get_the_excerpt() would run the_content again.
+                $text = '' !== $p->post_excerpt ? $p->post_excerpt : excerpt_remove_blocks( strip_shortcodes( $p->post_content ) );
+                // A space before block tags, so words from separate blocks do not run together.
+                $text = preg_replace( '~<(?=/?(?:address|article|br|button|div|figcaption|h[1-6]|li|p|section|td|th)\b)~i', ' <', $text );
+                $text = wp_trim_words( $text, 22 );
+                if ( '' !== $text ) {
+                    $body .= '<p>' . esc_html( $text ) . '</p>';
+                }
+            }
+        }
+        foreach ( $s['fields'] as $key ) {
+            $value = get_post_meta( $p->ID, $key, true );
+            if ( is_scalar( $value ) && '' !== (string) $value ) {
+                $body .= '<p class="smx-field" data-field="' . esc_attr( $key ) . '">' . esc_html( (string) $value ) . '</p>';
+            }
+        }
+        if ( in_array( 'button', $s['show'], true ) && '' !== $s['button'] ) {
+            $body .= '<a class="smx-more" href="' . $url . '" aria-label="' . esc_attr( $s['button'] . ': ' . $title ) . '">' . esc_html( $s['button'] ) . '</a>';
+        }
+        return '<article>' . $media . '<div class="smx-body">' . $body . '</div></article>';
+    }
+
+    /** Fill every Loop Grid section in a page body. */
+    public static function fill( $body ) {
+        // Only a section that is itself a Loop Grid may start a match, and the
+        // match never runs past its end, so other sections are left alone.
+        $pattern = '~(<section\b(?=' . self::ATTR . '?\s+data-smx="loop")' . self::ATTR . '\s*>)((?:(?!</section>).)*?<div\b[^>]*\bclass="[^"]*\bsmx-loop\b[^"]*"[^>]*>).*?</div>\s*</section>~is';
+        $out     = preg_replace_callback(
+            $pattern,
+            static function ( $m ) {
+                $raw = array();
+                preg_match_all( '~\sdata-(post|count|order|term|show|fields|button)="([^"]*)"~', $m[1], $attrs, PREG_SET_ORDER );
+                foreach ( $attrs as $a ) {
+                    $raw[ $a[1] ] = html_entity_decode( $a[2], ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+                }
+                return $m[1] . $m[2] . self::render( $raw ) . '</div></section>';
+            },
+            $body
+        );
+        return null === $out ? $body : $out;
+    }
+
+    /** Post types and their categories, for the editor's drop-downs. */
+    public static function editor_data() {
+        $types = array();
+        foreach ( get_post_types( array(), 'objects' ) as $type ) {
+            if ( ! self::allowed_type( $type->name ) ) {
+                continue;
+            }
+            $terms = array();
+            foreach ( get_object_taxonomies( $type->name, 'objects' ) as $tax ) {
+                if ( ! is_taxonomy_viewable( $tax ) || 'post_format' === $tax->name ) {
+                    continue;
+                }
+                $found = get_terms( array( 'taxonomy' => $tax->name, 'hide_empty' => false, 'number' => 100 ) );
+                foreach ( is_wp_error( $found ) ? array() : $found as $term ) {
+                    $terms[] = array( 'value' => $tax->name . ':' . $term->slug, 'label' => $tax->labels->singular_name . ': ' . html_entity_decode( $term->name ) );
+                }
+            }
+            $types[] = array( 'name' => $type->name, 'label' => $type->labels->name, 'terms' => $terms );
+        }
+        return $types;
+    }
+
+    public static function ajax_preview() {
+        check_ajax_referer( 'ai_site_editor_save', 'nonce' );
+        if ( ! current_user_can( 'manage_options' ) ) {
+            wp_send_json_error( array( 'message' => 'Not allowed.' ), 403 );
+        }
+        $raw = isset( $_POST['settings'] ) ? json_decode( wp_unslash( $_POST['settings'] ), true ) : array();
+        $raw = array_filter( is_array( $raw ) ? $raw : array(), 'is_scalar' );
+        wp_send_json_success( array( 'html' => self::render( $raw ) ) );
+    }
+}

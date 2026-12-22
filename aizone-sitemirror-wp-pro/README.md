@@ -1,0 +1,70 @@
+# AI Zone SiteMirror WordPress Pro 11.0.0
+
+Export the public front end of a WordPress website as clean HTML or as a SiteMirror migration package. The original editor, importer and repair tools are included.
+
+## Studio widgets
+
+On an imported page choose Add → Studio. Click a widget or drag it onto the page. Select the block to configure it in Edit. Select text inside cards to edit copy. Use Tools → View Live after saving to test interactions. The editor keeps widgets selectable and does not run their public scripts.
+
+- Choose up to 40 images in display order for a lightbox, portfolio or slider. Replace the selection to reorder it. Use captions and alt text in WordPress Media. The video player uses a browser-supported video from Media.
+- Configure countdown in your browser time zone. WhatsApp needs an international number including the country code. The share button uses the current page address without tracking queries.
+- The contents list uses visible H2 and H3 headings. The posts grid shows 1–12 published, non-password-protected WordPress posts. Site search uses WordPress. Static sites need Local Search enabled. Dynamic posts on a static site reflect the last export.
+- Replace sample prices, menu destinations and review text with your own before publishing. Prefer a single floating chat button and progress bar per page.
+- Public styles and scripts are selected according to blocks present in the rendered imported document. No Elementor installation or external widget runtime is needed. Scripts require the same inline script permissions as other SiteMirror interactions.
+
+## Editing an imported page
+
+Open Add to search or drag widgets, including Contact form and Email signup. Form entries are stored in WordPress and an admin notification is attempted. Configure mail delivery on your host. Signup collects an address and does not subscribe it to a third-party mailing platform. Live forms require WordPress.
+
+Select an element to edit it. On plain text use Dynamic text to follow a WordPress field. This replaces the selected text. Choose Manual text to unlink it or Undo to restore the original. Style controls include hover effects and device visibility. Under Style → Schedule visibility choose the last visible date in the WordPress time zone. Cached pages need to refresh after midnight. Device and date rules hide elements visually. Hidden elements remain in the HTML and must not contain private data. A static export is a snapshot. Use the play button to test responsive visibility. Copy style transfers appearance and managed CSS. Library holds global sections and saved designs. Open Tools for site styles, history, templates, popups and form entries. Pro mode reveals advanced controls including entrance effects, sticky elements and custom code. The editor works independently of Elementor. Imported HTML does not include Elementor project data.
+
+## Moving to a different domain
+
+Install on the new WordPress site with its public homepage URL configured. Open Import ZIP and select the matching format. SiteMirror uses the destination permalinks and uploads folder. Static recognition expects a complete SiteMirror folder with the runtime and robots.txt. Use Export for WP for hierarchy, menus and more complete metadata. Check the resulting sitemap at /sitemirror-sitemap.xml on a public site with working permalinks. The latest import supplies this index. WordPress refreshes its own rewrite rules where supported. Existing host rules, external APIs and old-host redirects require separate configuration. Check page visibility and replace placeholder links in newly inserted sections.
+
+In the editor open Add Elements and search for Hero, FAQ, Feature, Pricing, Contact or Process. Press Enter to insert the first match. Escape clears search. Undo history keeps up to 40 entries and trims large snapshots earlier.
+
+## Update an existing installation
+
+1. Back up the website. Let an existing export finish and keep copies of any ZIPs you need.
+2. If the standalone SiteMirror exporter is active, deactivate it first. The standalone and combined plugins share classes.
+3. In WordPress choose **Plugins → Add New Plugin → Upload Plugin**. Select **SiteMirror-11.0.0-WordPress.zip** directly. Choose **Replace current with uploaded** if prompted and activate the plugin.
+4. Reload **AI Zone SiteMirror**. Version 10.0 supports saved jobs from 8.4 through 9.0 while their storage is available.
+
+Requires WordPress 6.0 or later, PHP 8.0 or later, PHP DOM/XML and ZIP, and a Linux-style private writable directory outside the web root. For custom storage define SMWP_EXPORT_DIR in wp-config.php as a private absolute directory. Exports and reports are stored outside the public site. The scheduled cleanup removes workspaces inactive for seven days when WordPress cron runs. Temporary directories can be cleared earlier by the host.
+
+## Export a website
+
+Choose **Export HTML** for static hosting or **Export for WP** for a SiteMirror WordPress package. Both shortcuts open the export screen with the format selected. Review the settings and click the main export button to start. Keep the tab open until the ZIP is ready. In **Import ZIP** choose **Static HTML** or **WordPress** to match your ZIP. SiteMirror checks for its migration manifest before creating pages.
+
+- **Automatic** copies eligible local public Media Library images, sizes and static files directly. If a CDN or image optimizer changes the content at the public URL, use **Browser only** for the public version.
+- **Pause** and **Cancel** keep saved files. Use **History → Resume** with the same administrator account before temporary storage is cleared. An interrupted file may restart.
+- **Retry failed only** reuses successful captures and rebuilds links and the ZIP. It may also fetch newly discovered dependencies. Any earlier completed ZIP stays available until cleanup. Use a fresh export to capture later changes to previously successful pages.
+
+A migration ZIP restores captured public pages, their files, navigation and supported SEO metadata. Use **Keep the original layout** on import. Test on a staging copy. Existing URLs can conflict on a populated site and the homepage can change. A migration ZIP cannot restore WordPress accounts, plugin settings, original page builder data or an entire database. Connect booking tools, forms and other live services separately.
+
+Recent exports and imports appear below the dashboard controls. **View all** opens the corresponding history. The export screen shows progress and recent exports. The import screen shows imported pages and management tools.
+
+- The page count opens the searchable list. **Customize** changes the format, scope, public archives and search. New installations start with HTML, all discovered public pages, public archives, search, automatic capture and a 1,000 MB limit. Existing preferences are respected.
+- Under **Customize → Advanced settings**, leave **Publish URL** blank to keep this domain in the SEO links. Only add external hosts you trust.
+- **History** offers saved downloads and repairs. Check partial ZIPs and the audit report before publishing. Use **Export details → Refresh pages** to create another revision. An existing ZIP stays available until cleanup.
+- Use **WordPress migration** for another WordPress installation. **Tools** opens ZIP import, URL import, page editing and site management.
+- SiteMirror reads back archive entries and verifies CRCs before making a new ZIP available. On HTTPS browsers with Web Crypto, normal Download ZIP clicks use checked 4 MiB parts and retry interrupted transfers. Keep this tab open until the browser starts saving the file. Direct link navigation uses the standard server download. If extraction fails, download again from History to a short local directory. Recreate the export if the stored ZIP is incomplete.
+
+## If you see HTTP 403
+
+WordPress first makes a public request without your login cookies. If the host denies that server request, Automatic can ask the browser to read the same public address. Browser capture needs the public site and WordPress admin to share the same scheme, hostname and port. It also needs the WordPress manage_options and unfiltered_html capabilities. Browser requests omit credentials and refuse redirects. External hosts remain on the server path.
+
+- If public pages work in a private window, try **Browser only** with the tab open. The browser reads public response bytes without running the page scripts. On HTTPS, the browser compares public image checksums with local uploads. A match saves an upload. For missing, different or transformed files the browser sends the original public bytes in small blocks to WordPress. It cannot complete a login, CAPTCHA or redirect.
+- If the public URL returns 403 in a private window too, ask the hosting provider to review denied requests for that URL and time. If the dashboard reports a REST error, refresh the admin session and ask the host to review the SiteMirror REST requests. Keep TLS verification and site protection enabled.
+- A job stops after three initial page denials without a successful page. A 429 stops the job to respect host traffic limits. Review the diagnostic report before retrying.
+- A message about local DOM/XML, ZIP and storage checks only confirms the local environment. Public response status is checked during capture.
+
+## What to review before going live
+
+- Preview through an HTTP server. A route such as /gwts-gallery/attabad-lake/ uses gwts-gallery/attabad-lake/index.html on disk. Use a static host with directory indexes. Check clean links and any pre-existing redirects. Plain WordPress query links can become slug paths. Configure server redirects from old query URLs and any changed paths.
+- Confirm the final domain in the sitemap, canonical tags, alternate-language links, Open Graph, Twitter cards and JSON-LD. Source noindex and noncanonical pages stay out of the generated sitemap. AI summaries also respect noai and nosnippet signals. No ranking, search inclusion or AI citation is guaranteed.
+- Compare robots.txt with any custom hosting rules. When the public file is unavailable, SiteMirror uses WordPress rules. For a subfolder deployment merge relevant rules into the domain-root robots.txt. Configure the host to use 404.html for missing pages.
+- Assets use a readable name plus a short URL fingerprint to avoid collisions. Off-site dependencies outside the approved list can still need internet access. API-driven widgets, bookings, payments, account features and form delivery need a backend. Standard static form submissions are disabled. Existing third-party scripts can still initiate network requests.
+- For WordPress migration, use **Import Site** on a staging copy first. Upload only a trusted migration ZIP. Review the assigned homepage, theme, permalinks, menus and active SEO plugin. A full repeat migration may move older importer-managed pages to Trash. Selected or incomplete page inventories do not trigger that cleanup.
+- The capture budget measures source bytes before packaging. Allow disk space for raw, rewritten and ZIP copies. There is one active job per site, a six-hour time budget, a 5,000-route limit, up to 12,000 files with reserved space for generated files, a 4 MiB limit per HTML response and 12 MiB per asset. The paired import manifest has an 8 MiB limit. Use smaller selected batches for large sites. A selected export without the homepage has no root index.html.

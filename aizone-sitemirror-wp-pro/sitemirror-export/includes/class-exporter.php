@@ -1,0 +1,701 @@
+<?php
+namespace SiteMirrorWP;
+defined('ABSPATH') || exit;
+
+final class Exporter {
+    private const MAX_ASSETS = 12000;
+    private const MEDIA = ['src','poster','data-src','data-lazy-src','data-lazyload','data-rocket-src','data-original','data-bg','data-bg-src','data-background-image','data-lazy-bg','data-wood-src','data-large_image','data-thumb'];
+    private const SETS = ['srcset','data-srcset','data-lazy-srcset','data-wood-srcset','imagesrcset'];
+    private const SOCIAL_IMAGES = ['og:image','og:image:url','og:image:secure_url','twitter:image','twitter:image:src'];
+    private const NAV = ['data-href','data-url','data-link','data-target-url'];
+
+    public static function warning(array &$job, string $message): void {
+        if (count($job['warnings']) < 250 && !in_array($message, $job['warnings'], true)) $job['warnings'][] = $message;
+    }
+
+    public static function addPage(array &$job, string $url, array $discoveryMeta = []): void {
+        $url = Url::key(Url::pageUrl($url, $job));
+        if (!$url || !Url::publicPage($url, $job['home']) || isset($job['pages'][$url]) || isset($job['aliases'][$url])) return;
+        $post = (int)($discoveryMeta['post_id'] ?? 0) ?: (int)url_to_postid($url);
+        if ($post && !Discovery::publicPost($post)) {
+            $job['skipped'][] = ['url'=>$url,'reason'=>'not_public'];
+            return;
+        }
+        if (count($job['pages']) >= $job['settings']['max_pages']) { $job['limits']['page_limit'] = true; return; }
+        $normal = Url::normalized($url);
+        if (isset($job['lookup'][$normal])) {
+            $job['aliases'][$url] = $job['lookup'][$normal];
+            $job['skipped'][] = ['url'=>$url,'reason'=>'duplicate_alias'];
+            return;
+        }
+        if ($post) {
+            $discoveryMeta['post_id'] = $post;
+            if (empty($discoveryMeta['slug'])) $discoveryMeta['slug'] = get_post_field('post_name', $post);
+            foreach (['page_id','p'] as $param) $job['lookup'][$job['home'].'?'.$param.'='.$post] = $url;
+        }
+        $job['lookup'][$normal] = $url;
+        $path = Url::pagePath($url, $job['home'], $discoveryMeta);
+        $stem = preg_replace('~(?:/index)?\.html?$~i', '', $path);
+        $suffix = 1;
+        while (isset($job['paths'][strtolower($path)]) || in_array(strtolower(explode('/', $path)[0]), ['robots.txt','sitemap.xml','llms.txt','404.html','_sitemirror','sitemirror-package.json','sitemirror-routes.json','sitemirror-ai-index.json'], true)) {
+            $path = 'pages/' . basename($stem) . '-' . (++$suffix) . '/index.html';
+        }
+        $job['paths'][strtolower($path)] = true;
+        $job['pages'][$url] = ['url' => $url, 'path' => $path, 'status' => 'pending', 'attempts' => 0, 'discovery_meta' => $discoveryMeta];
+    }
+
+    private static function addAsset(array &$job, string $raw, string $base, string $hint = ''): string {
+        if (str_starts_with(trim($raw), '#') || preg_match('~^(?:data|blob):~i', trim($raw))) return '';
+        $url = Url::key(Url::resolve($raw, $base));
+        if (!$url || !Url::assetAllowed($url, $job)) {
+            if ($url && Url::origin($url) && !str_starts_with($raw, '#')) {
+                $url = explode('?', $url, 2)[0];
+                Quality::blocked($job, $url, $hint, 'not_allowed_by_asset_scope');
+                self::warning($job, 'Asset was kept external or blocked by export scope: ' . substr($url, 0, 180));
+            }
+            return '';
+        }
+        if (!isset($job['assets'][$url])) {
+            if (count($job['assets']) >= self::MAX_ASSETS - count($job['pages']) - 16) { Quality::blocked($job, $url, $hint, 'asset_count_limit'); self::warning($job, 'The asset count limit was reached.'); return ''; }
+            $job['assets'][$url] = ['url' => $url, 'path' => Url::assetPath($url, $hint), 'status' => 'pending', 'attempts' => 0, 'hint' => $hint];
+        }
+        return $url;
+    }
+
+    private static function budget(array &$job, int $bytes): void {
+        $free = @disk_free_space(Store::dir($job['id']));
+        if (is_float($free) && $free < $bytes + 64 * 1024 * 1024) throw new \RuntimeException('Export stopped to preserve free disk space.');
+        if ($job['bytes'] + $bytes > $job['settings']['max_bytes']) throw new \RuntimeException('The export size budget was reached. Start a smaller export or increase the budget.');
+    }
+
+    private static function dom(string $html): \DOMDocument {
+        $previous = libxml_use_internal_errors(true);
+        $dom = new \DOMDocument('1.0', 'UTF-8');
+        $dom->loadHTML('<?xml encoding="UTF-8">' . $html, LIBXML_NONET | LIBXML_NOERROR | LIBXML_NOWARNING);
+        foreach (iterator_to_array($dom->childNodes) as $node) if ($node->nodeType === XML_PI_NODE) $dom->removeChild($node);
+        libxml_clear_errors();
+        libxml_use_internal_errors($previous);
+        return $dom;
+    }
+
+    public static function srcset(string $value): array {
+        $items = [];
+        // A data URI may contain commas, so it is consumed to whitespace first.
+        preg_match_all('~(?:^|,\s*)(data:[^\s]+|[^\s,]+)(?:\s+(\d+(?:\.\d+)?[wx]))?\s*~i', $value, $matches, PREG_SET_ORDER);
+        foreach ($matches as $m) $items[] = [$m[1], $m[2] ?? ''];
+        return $items;
+    }
+
+    public static function scanSavedPage(array &$job, string $url): void {
+        $html = file_get_contents(Store::file($job['id'], 'raw/pages/' . hash('sha256', $url) . '.html'));
+        if ($html === false) throw new \RuntimeException('A saved page is missing. Create a fresh export.');
+        self::htmlScan($job, $job['pages'][$url]['final_url'] ?? $url, $html);
+        unset($job['pages'][$url]['needs_scan']);
+    }
+
+    private static function htmlScan(array &$job, string $url, string $html): void {
+        $dom = self::dom($html);
+        Quality::inspect($job, $dom, $url);
+        $base = $url;
+        $bases = $dom->getElementsByTagName('base');
+        if ($bases->length && $bases->item(0)->hasAttribute('href')) $base = Url::resolve($bases->item(0)->getAttribute('href'), $url) ?: $url;
+        foreach ($dom->getElementsByTagName('*') as $el) {
+            $tag = strtolower($el->tagName);
+            if (in_array($tag, ['a','area'], true) && $el->hasAttribute('href')) {
+                $href = Url::resolve($el->getAttribute('href'), $base);
+                if ($job['settings']['scope'] === 'all' && empty($job['freeze_routes'])) self::addPage($job, $href);
+                if (preg_match('/\.(?:pdf|png|gif|jpe?g|avif|webp|svg|mp4|mp3|webm)(?:[?#]|$)/i', $href)) self::addAsset($job, $href, $base);
+            }
+            if ($tag === 'link' && preg_match('/(?:stylesheet|icon|preload|modulepreload)/i', $el->getAttribute('rel'))) self::addAsset($job, $el->getAttribute('href'), $base, str_contains($el->getAttribute('rel'), 'stylesheet') ? 'css' : '');
+            if ($tag === 'link' && preg_match('/(?:canonical|alternate|prev|next)/i', $el->getAttribute('rel')) && $el->hasAttribute('href')) {
+                $seoHref = Url::resolve($el->getAttribute('href'), $base);
+                if ($job['settings']['scope'] === 'all' && empty($job['freeze_routes']) && $seoHref && Url::sameSite($seoHref, $job['home'])) self::addPage($job, $seoHref);
+            }
+            if ($tag === 'meta') {
+                $metaKey = strtolower($el->getAttribute('property') ?: $el->getAttribute('name'));
+                if (in_array($metaKey, self::SOCIAL_IMAGES, true) && $el->hasAttribute('content')) self::addAsset($job, $el->getAttribute('content'), $base);
+            }
+            if ($tag === 'use' || $tag === 'image') foreach (['href', 'xlink:href'] as $attr) if ($el->hasAttribute($attr) && !str_starts_with($el->getAttribute($attr), '#')) self::addAsset($job, $el->getAttribute($attr), $base);
+            foreach (self::MEDIA as $attr) {
+                if ($el->hasAttribute($attr) && !in_array($tag, ['iframe', 'embed', 'object'], true)) {
+                    if (in_array($attr, ['data-bg', 'data-background-image'], true) && str_contains($el->getAttribute($attr), 'url(')) self::css($job, $el->getAttribute($attr), $base, '', false);
+                    else self::addAsset($job, $el->getAttribute($attr), $base, $tag === 'script' ? 'js' : '');
+                }
+            }
+            foreach (self::SETS as $attr) if ($el->hasAttribute($attr)) foreach (self::srcset($el->getAttribute($attr)) as [$src]) self::addAsset($job, $src, $base);
+            foreach (['data-settings','data-options','data-bgset-json'] as $attr) if ($el->hasAttribute($attr)) self::jsonMedia($job, $el->getAttribute($attr), $base, '', false);
+            if ($el->hasAttribute('style')) self::css($job, $el->getAttribute('style'), $base, '', false);
+            if ($tag === 'style') self::css($job, $el->textContent, $base, '', false);
+            if ($tag === 'script' && !$el->hasAttribute('src')) {
+                $type = strtolower(trim($el->getAttribute('type')));
+                if ($type === 'application/ld+json') self::jsonMedia($job, $el->textContent, $base, '', false, true);
+                elseif ($type === 'importmap') self::importMap($job, $el->textContent, $base, '', false);
+                elseif (in_array($type, ['', 'module', 'text/javascript', 'application/javascript'], true)) self::js($job, $el->textContent, $base, '', false);
+            }
+            if ($tag === 'form') {
+                $search = false;
+                if (!empty($job['settings']['local_search']) && strtolower($el->getAttribute('method') ?: 'get') === 'get' && ($el->getAttribute('action') === '' || Url::sameSite(Url::resolve($el->getAttribute('action'), $base), $job['home']))) {
+                    foreach ($el->getElementsByTagName('input') as $input) if ($input->getAttribute('name') === 's') $search = true;
+                }
+                if (!$search) self::warning($job, 'Contact/account forms need a separate static integration; exported forms are disabled.');
+            }
+            if ($tag === 'iframe' || $tag === 'object') self::warning($job, 'Embedded media may require its external provider and an internet connection.');
+            if ($tag === 'script' && !$el->hasAttribute('src') && preg_match('/wp-json|admin-ajax|ajaxurl|XMLHttpRequest|\bfetch\s*\(/', $el->textContent)) self::warning($job, 'A frontend script uses live data. Browser-rendered capture or a static adapter is required for offline behavior.');
+        }
+    }
+
+    /** Only change known URL values. Leave prose, bare strings and object types intact. */
+    private static function jsonMedia(array &$job, string $json, string $base, string $from, bool $rewrite, bool $schema = false): string {
+        if (strlen($json) > 2097152 || !preg_match('/^\s*[\[{]/', $json)) return $json;
+        try { $data = json_decode($json, false, 128, JSON_THROW_ON_ERROR | JSON_BIGINT_AS_STRING); }
+        catch (\Throwable $e) { return $json; }
+        $changed = false;
+        $walk = function($value) use (&$walk, &$changed, &$job, $base, $from, $rewrite, $schema) {
+            if (is_object($value) || is_array($value)) {
+                foreach ($value as $k=>$v) {
+                    if (is_object($value)) $value->$k = $walk($v);
+                    else $value[$k] = $walk($v);
+                }
+                return $value;
+            }
+            if (!is_string($value) || !preg_match('~^(?:https?://|/|\.\.?/)~i', $value)) return $value;
+            $url = Url::resolve($value, $base);
+            if (!$url) return $value;
+            $key = Url::key($url);
+            if (!$rewrite) {
+                if (preg_match('~\.(?:avif|webp|png|gif|jpe?g|svg|mp4|mp3|webm|pdf)$~i', (string)wp_parse_url($url, PHP_URL_PATH))
+                    && (in_array(Url::origin($url), $job['site_origins'], true) || Url::assetAllowed($url, $job))) self::addAsset($job, $value, $base);
+                return $value;
+            }
+            $mapped = $value;
+            if (isset($job['assets'][$key])) $mapped = self::localized($job, $value, $base, $from, true, $schema);
+            elseif ($schema && Url::lookup($url, $job)[0] !== '') $mapped = self::localized($job, $value, $base, $from, false, true);
+            if ($mapped !== $value) $changed = true;
+            return $mapped;
+        };
+        $data = $walk($data);
+        return $changed ? (wp_json_encode($data, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_PRESERVE_ZERO_FRACTION) ?: $json) : $json;
+    }
+
+    private static function localized(array &$job, string $raw, string $base, string $from, bool $asset, bool $absolute = false): string {
+        if (!$absolute && str_starts_with(trim($raw), '#')) return $raw;
+        $url = Url::resolve($raw, $base);
+        if (!$url) return $raw;
+        $fragment = wp_parse_url($url, PHP_URL_FRAGMENT);
+        $fragment = $fragment !== null ? '#' . $fragment : '';
+        $key = Url::key($url);
+        $query = '';
+        $record = null;
+        if (!$asset) {
+            [$page, $query] = Url::lookup($url, $job);
+            $record = $job['pages'][$page] ?? null;
+        }
+        if (!$record && isset($job['assets'][$key])) {
+            $record = $job['assets'][$key];
+            $asset = true;
+        }
+        if (!$record || $record['status'] !== 'done') return $url;
+        if ($absolute) return Url::deployed($job, $record['path']) . $fragment;
+        if ($asset) return Url::relative($from, $record['path']) . $fragment;
+        if ($record['path'] === $from && $fragment && !$query) return $fragment;
+        return Url::link($from, $record['path']) . $query . $fragment;
+    }
+
+    private static function navigation(array &$job, string $raw, string $base, string $from): string {
+        $result = self::localized($job, $raw, $base, $from, false);
+        if (Url::origin($result) && Url::publicPage(Url::key($result), $job['home']) && count($job['unresolved'] ?? []) < 1500) {
+            $job['unresolved'][hash('sha256', $from . "\n" . $result)] = ['from'=>$from, 'target'=>$result];
+        }
+        return $result;
+    }
+
+    private static function integrity(array $job, \DOMElement $el, string $raw, string $base): void {
+        if (!$el->hasAttribute('integrity')) return;
+        $asset = $job['assets'][Url::key(Url::resolve($raw, $base))] ?? [];
+        if (empty($asset['export_sha256'])) return;
+        if ($asset['source_sha256'] !== $asset['export_sha256']) $el->setAttribute('integrity', 'sha256-' . base64_encode(hex2bin($asset['export_sha256'])));
+    }
+
+    private static function importMap(array &$job, string $json, string $base, string $from, bool $rewrite): string {
+        try {
+            $object = json_decode($json, false, 64, JSON_THROW_ON_ERROR);
+            if (!is_object($object)) throw new \RuntimeException('Import maps must be objects.');
+            foreach (['imports','scopes','integrity'] as $field) if (property_exists($object, $field) && !is_object($object->$field)) throw new \RuntimeException('Import map dictionaries must be objects.');
+            if (isset($object->scopes)) foreach ($object->scopes as $entries) if (!is_object($entries)) throw new \RuntimeException('Scoped import maps must be objects.');
+            $map = json_decode($json, true, 64, JSON_THROW_ON_ERROR);
+        }
+        catch (\Throwable $e) { Quality::issue($job, 'invalid_import_map', $base, 'An import map has invalid JSON or dictionary structure; source module dependencies cannot be resolved.'); return $json; }
+        if (!is_array($map)) return $json;
+        $convert = function($entries) use (&$job, $base, $from, $rewrite): array {
+            if (!is_array($entries)) return [];
+            foreach ($entries as $key => $address) {
+                if (!is_string($address)) continue;
+                if (str_ends_with($address, '/')) { Quality::issue($job, 'import_map_prefix', $base, 'A directory-prefix import map needs browser/chunk discovery; its source mapping is retained.'); $entries[$key] = Url::resolve($address, $base) ?: $address; continue; }
+                if (!$rewrite) self::addAsset($job, $address, $base, 'js');
+                else $entries[$key] = self::localized($job, $address, $base, $from, true);
+            }
+            return $entries;
+        };
+        if (isset($map['imports'])) $map['imports'] = (object)$convert($map['imports']);
+        if (isset($map['scopes']) && is_array($map['scopes'])) {
+            $scopes = [];
+            foreach ($map['scopes'] as $scope => $entries) {
+                $entries = $convert($entries);
+                $scopeUrl = Url::resolve((string)$scope, $base);
+                if ($rewrite) {
+                    $matched = false;
+                    foreach ($job['assets'] as $asset) if ($asset['status'] === 'done' && $scopeUrl && str_starts_with($asset['url'], $scopeUrl)) {
+                        $scopes[Url::relative($from, $asset['path'])] = (object)$entries; $matched = true;
+                    }
+                    if (!$matched) $scopes[$scopeUrl ?: $scope] = (object)$entries;
+                } else $scopes[$scope] = (object)$entries;
+            }
+            $map['scopes'] = (object)$scopes;
+        }
+        if (!$rewrite) return $json;
+        // Import-map hashes for localized files must describe the rewritten bytes.
+        if (isset($map['integrity']) && is_array($map['integrity'])) {
+            $integrity = [];
+            foreach ($map['integrity'] as $url => $value) {
+                $key = Url::key(Url::resolve((string)$url, $base));
+                $asset = $job['assets'][$key] ?? null;
+                if ($asset && $asset['status'] === 'done') $integrity[Url::relative($from, $asset['path'])] = 'sha256-' . base64_encode(hash_file('sha256', Store::file($job['id'], 'export/' . $asset['path']), true));
+                else $integrity[$url] = $value;
+            }
+            $map['integrity'] = (object)$integrity;
+        }
+        return wp_json_encode((object)$map, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP);
+    }
+
+    private static function css(array &$job, string $css, string $base, string $from, bool $rewrite): string {
+        $convert = function(string $raw, string $hint = '') use (&$job, $base, $from, $rewrite): string {
+            if ($raw === '' || str_starts_with($raw, '#') || preg_match('/^(?:data:|blob:|var\()/i',$raw)) return $raw;
+            // Browsers encode spaces in quoted URLs. Preserve CSS escapes elsewhere.
+            $url = str_replace(['\\(', '\\)', '\\ ', ' '], ['(', ')', '%20', '%20'], $raw);
+            if (str_contains($url, '\\')) return $raw;
+            if (!$rewrite) { self::addAsset($job, $url, $base, $hint); return $raw; }
+            return self::localized($job, $url, $base, $from, true);
+        };
+        // Leave comments, literal strings, data URIs, filter fragments and the original CSS syntax intact.
+        $pattern = <<<'REGEX'
+~\/\*.*?\*\/(*SKIP)(*F)|(?<![\w-])(?:(url\(\s*)(?:"([^"]*)"|'([^']*)'|((?:\\.|[^\\()'"])+))(\s*\))|(@import\s+)(["'])(.*?)\7)|"(?:[^"\\]++|\\.)*"(*SKIP)(*F)|'(?:[^'\\]++|\\.)*'(*SKIP)(*F)~is
+REGEX;
+        $css = preg_replace_callback($pattern, static function($m) use ($convert) {
+            if (isset($m[6])) {
+                $value=$convert($m[8],'css');
+                return $value === $m[8] ? $m[0] : $m[6].$m[7].str_replace($m[7],rawurlencode($m[7]),$value).$m[7];
+            }
+            $raw = $m[2] !== '' ? $m[2] : ($m[3] !== '' ? $m[3] : trim($m[4]));
+            $value = $convert($raw);
+            if ($value === $raw) return $m[0];
+            return $m[1].'"'.str_replace('"','%22',$value).'"'.$m[5];
+        },$css) ?? $css;
+        // The bare string form of image-set() is also a URL. Keep type() and scale descriptors.
+        if (stripos($css,'image-set(') !== false) {
+            $css=preg_replace_callback('~(?:-webkit-)?image-set\((?:[^()"\']++|"[^"]*"|\'[^\']*\'|\([^()]*\))*\)~i',static function($set) use ($convert) {
+                return preg_replace_callback('~((?:image-set\(|,)\s*)(["\'])(.*?)\2~is',static function($m) use ($convert) {
+                    $value=$convert($m[3]);
+                    return $value===$m[3] ? $m[0] : $m[1].$m[2].str_replace($m[2],rawurlencode($m[2]),$value).$m[2];
+                },$set[0]) ?? $set[0];
+            },$css) ?? $css;
+        }
+        return $css;
+    }
+
+    private static function js(array &$job, string $js, string $base, string $from, bool $rewrite): string {
+        // Only literal module specifiers are rewritten. Runtime expressions are not guessed.
+        $patterns = [
+            '~(\b(?:import|export)\s+(?:[^;\n]*?\s+from\s*)?)(["\'])([^"\']+)\2~',
+            '~(\bimport\s*\(\s*)(["\'])([^"\']+)\2~',
+            '~(\bnew\s+URL\s*\(\s*)(["\'])([^"\']+)\2(?=\s*,\s*import\.meta\.url)~',
+        ];
+        foreach ($patterns as $pattern) $js = preg_replace_callback($pattern, function($m) use (&$job, $base, $from, $rewrite) {
+            if (!preg_match('~^(?:\.{1,2}/|/|https?://)~', $m[3])) return $m[0];
+            if (!$rewrite) { self::addAsset($job, $m[3], $base, str_contains($m[1], 'URL') ? '' : 'js'); return $m[0]; }
+            return $m[1] . $m[2] . self::localized($job, $m[3], $base, $from, true) . $m[2];
+        }, $js);
+        return $js;
+    }
+
+    /** Server and browser bytes pass the same checks, discovery and rewrite pipeline. */
+    private static function collect(array &$job, string $kind, string $key, ?array $response = null, ?LocalAssets $local = null): void {
+        $group = $kind === 'page' ? 'pages' : 'assets';
+        $item =& $job[$group][$key];
+        $wasBrowser = $response !== null;
+        try {
+            if (!$wasBrowser) $response = Capture::fetch($job, $kind, $key, $local);
+            if ($response === null) return;
+            if (isset($response['failure'])) throw new \RuntimeException($response['failure'], $response['code']);
+            Capture::validate($response, $kind);
+            if ($kind === 'page') self::collectPage($job, $key, $response);
+            else self::collectAsset($job, $key, $response);
+            $job['bytes'] += strlen($response['body']);
+            $item['capture'] = $response['via'];
+            if ($response['via'] === 'local') {
+                $job['local_files'] = 1 + ($job['local_files'] ?? 0);
+                $job['local_bytes'] = strlen($response['body']) + ($job['local_bytes'] ?? 0);
+                if (!empty($response['attachment'])) $item['attachment']=(int)$response['attachment'];
+            }
+            if ($response['via'] === 'verified_upload') $job['verified_images'] = 1 + ($job['verified_images'] ?? 0);
+            unset($item['error']);
+            if ($wasBrowser) {
+                $job['browser_preferred'][$kind] = true;
+                $job['browser_saved'] = ($job['browser_saved'] ?? 0) + 1;
+            }
+        } catch (\Throwable $e) {
+            $item['status'] = 'pending';
+            $item['error'] = $e->getMessage();
+            ++$item['attempts'];
+            $code = (int)$e->getCode();
+            if ($code === 507 || str_contains($e->getMessage(), 'disk space') || str_contains($e->getMessage(), 'size budget')) throw $e;
+            if ($code === 429) throw new \RuntimeException('HTTP 429. The host is limiting requests. Wait for the host limit to reset before starting a new export.');
+            if (!$wasBrowser && $item['attempts'] < 2 && in_array($code, [408,500,502,503,504,598], true)) return;
+            $item['status'] = 'failed';
+            self::warning($job, ucfirst($kind) . ' skipped: ' . substr(explode('?', $key, 2)[0], 0, 170) . ' — ' . $e->getMessage());
+            if ($kind === 'page' && $code === 403 && $job['bytes'] === 0) {
+                $job['denied'] = ($job['denied'] ?? 0) + 1;
+                if ($job['denied'] >= 3) throw new \RuntimeException('HTTP 403 on three public pages. Capture stopped before requesting the rest. Check a URL in a private window and ask your host to review the denied public requests. No ZIP was published.');
+            }
+        }
+    }
+
+    private static function collectPage(array &$job, string $key, array $response): void {
+        self::budget($job, strlen($response['body']));
+        Store::write($job['id'], 'raw/pages/' . hash('sha256', $key) . '.html', $response['body']);
+        $job['pages'][$key]['status'] = 'done';
+        $job['pages'][$key]['source_sha256'] = hash('sha256', $response['body']);
+        $job['pages'][$key]['header_robots'] = substr($response['robots'], 0, 1024);
+        $job['pages'][$key]['final_url'] = $response['url'];
+        if ($response['url'] !== $key && !isset($job['pages'][$response['url']])) $job['aliases'][$response['url']] = $key;
+        self::htmlScan($job, $response['url'], $response['body']);
+    }
+
+    private static function collectAsset(array &$job, string $key, array $response): void {
+        self::budget($job, strlen($response['body']));
+        $record =& $job['assets'][$key];
+        $record['type'] = $response['type'];
+        $record['final_url'] = $response['url'];
+        if (str_contains($response['type'], 'application/json') && !preg_match('/\.json(?:\?|$)/i', $key) && in_array($record['hint'], ['css','js'], true)) throw new \RuntimeException('A stylesheet/script endpoint returned JSON rather than executable content.');
+        $kind = str_contains($response['type'], 'text/css') || $record['hint'] === 'css' || str_ends_with($record['path'], '.css') ? 'css' : (preg_match('/javascript|ecmascript/', $response['type']) || $record['hint'] === 'js' || preg_match('/\.m?js$/', $record['path']) ? 'js' : 'binary');
+        if (str_contains($response['type'], 'application/json') && preg_match('/\.json(?:\?|$)/i', $key)) $kind = 'binary';
+        $record['kind'] = $kind;
+        if ($kind === 'binary') $record['path'] = Url::mimePath($key, $response['type']);
+        if ($kind !== 'binary' && !str_ends_with($record['path'], '.' . $kind) && !($kind === 'js' && str_ends_with($record['path'], '.mjs'))) $record['path'] = 'assets/' . $kind . '/' . pathinfo($record['path'], PATHINFO_FILENAME) . '.' . $kind;
+        Store::write($job['id'], 'raw/assets/' . hash('sha256', $key), $response['body']);
+        $record['status'] = 'done';
+        $record['bytes'] = strlen($response['body']);
+        $record['source_sha256'] = hash('sha256', $response['body']);
+        if ($kind === 'css') self::css($job, $response['body'], $response['url'], '', false);
+        if ($kind === 'js') {
+            self::js($job, $response['body'], $response['url'], '', false);
+            if (preg_match('/wp-json|admin-ajax|ajaxurl|XMLHttpRequest|\bfetch\s*\(/', $response['body'])) self::warning($job, 'Some preserved JavaScript depends on a live backend; the report lists native-export limitations.');
+        }
+    }
+
+    private static function renderPage(array &$job, string $key): void {
+        $record = $job['pages'][$key];
+        $dom = self::dom(file_get_contents(Store::file($job['id'], 'raw/pages/' . hash('sha256', $key) . '.html')));
+        $base = $record['final_url'] ?? $key;
+        $bases = $dom->getElementsByTagName('base');
+        if ($bases->length) $base = Url::resolve($bases->item(0)->getAttribute('href'), $base) ?: $base;
+        foreach (iterator_to_array($dom->getElementsByTagName('base')) as $el) $el->parentNode->removeChild($el);
+        foreach (iterator_to_array($dom->getElementsByTagName('*')) as $el) {
+            $tag = strtolower($el->tagName);
+            if ($el->getAttribute('id') === 'wpadminbar') { $el->parentNode->removeChild($el); continue; }
+            if ($tag === 'link' && preg_match('/https:\/\/api\.w\.org|EditURI|wlwmanifest|shortlink/i', $el->getAttribute('rel'))) { $el->parentNode->removeChild($el); continue; }
+            if ($tag === 'link' && ($job['settings']['format'] ?? '') === 'static' && preg_match('~(?:application/(?:json|rsd\+xml|rss\+xml|atom\+xml)|text/xml\+oembed)~i', $el->getAttribute('type')) && Url::sameSite(Url::resolve($el->getAttribute('href'), $base), $job['home'])) {
+                $el->parentNode->removeChild($el); continue;
+            }
+            if ($tag === 'meta' && strtolower($el->getAttribute('name')) === 'generator' && preg_match('/^WordPress\b/i', $el->getAttribute('content'))) {
+                $el->parentNode->removeChild($el); continue;
+            }
+            if (in_array($tag, ['a','area'], true) && $el->hasAttribute('href')) {
+                $el->setAttribute('href', self::navigation($job, $el->getAttribute('href'), $base, $record['path']));
+            }
+            foreach (self::NAV as $attr) if ($el->hasAttribute($attr)) {
+                $raw = $el->getAttribute($attr);
+                if (preg_match('~^(?:https?://|/|\.\.?/)~i', $raw) || Url::lookup(Url::resolve($raw, $base), $job)[0] !== '') {
+                    $el->setAttribute($attr, self::navigation($job, $raw, $base, $record['path']));
+                }
+            }
+            foreach (['data-settings','data-options','data-bgset-json'] as $attr) if ($el->hasAttribute($attr)) {
+                $el->setAttribute($attr, self::jsonMedia($job, $el->getAttribute($attr), $base, $record['path'], true));
+            }
+            if ($tag === 'script') self::integrity($job, $el, $el->getAttribute('src'), $base);
+            if ($tag === 'link' && $el->hasAttribute('href')) {
+                $rel = strtolower($el->getAttribute('rel'));
+                self::integrity($job, $el, $el->getAttribute('href'), $base);
+                $isSeoPageLink = (bool)preg_match('/(?:canonical|alternate|prev|next)/i', $rel);
+                $el->setAttribute('href', self::localized($job, $el->getAttribute('href'), $base, $record['path'], !$isSeoPageLink, $isSeoPageLink));
+            }
+            if ($tag === 'meta') {
+                $metaKey = strtolower($el->getAttribute('property') ?: $el->getAttribute('name'));
+                if (in_array($metaKey, ['og:url','twitter:url'], true)) $el->setAttribute('content', self::localized($job, $el->getAttribute('content'), $base, $record['path'], false, true));
+                elseif (in_array($metaKey, self::SOCIAL_IMAGES, true)) $el->setAttribute('content', self::localized($job, $el->getAttribute('content'), $base, $record['path'], true, true));
+            }
+            if ($tag === 'use' || $tag === 'image') foreach (['href', 'xlink:href'] as $attr) if ($el->hasAttribute($attr) && !str_starts_with($el->getAttribute($attr), '#')) $el->setAttribute($attr, self::localized($job, $el->getAttribute($attr), $base, $record['path'], true));
+            foreach (self::MEDIA as $attr) {
+                if ($el->hasAttribute($attr) && !in_array($tag, ['iframe', 'embed', 'object'], true)) {
+                    $value = in_array($attr, ['data-bg', 'data-background-image'], true) && str_contains($el->getAttribute($attr), 'url(') ? self::css($job, $el->getAttribute($attr), $base, $record['path'], true) : self::localized($job, $el->getAttribute($attr), $base, $record['path'], true);
+                    $el->setAttribute($attr, $value);
+                }
+            }
+            foreach (self::SETS as $attr) if ($el->hasAttribute($attr)) {
+                $items = [];
+                foreach (self::srcset($el->getAttribute($attr)) as [$src, $descriptor]) $items[] = self::localized($job, $src, $base, $record['path'], true) . ($descriptor ? ' ' . $descriptor : '');
+                $el->setAttribute($attr, implode(', ', $items));
+            }
+            if ($el->hasAttribute('style')) $el->setAttribute('style', self::css($job, $el->getAttribute('style'), $base, $record['path'], true));
+            if ($tag === 'style') $el->textContent = self::css($job, $el->textContent, $base, $record['path'], true);
+            if ($tag === 'script') {
+                if (!$el->hasAttribute('src')) {
+                    $type = strtolower(trim($el->getAttribute('type')));
+                    if ($type === 'importmap') $el->textContent = self::importMap($job, $el->textContent, $base, $record['path'], true);
+                    elseif ($type === 'application/ld+json') $el->textContent = self::jsonMedia($job, $el->textContent, $base, $record['path'], true, true);
+                    elseif (in_array($type, ['', 'module', 'text/javascript', 'application/javascript'], true)) $el->textContent = self::js($job, $el->textContent, $base, $record['path'], true);
+                }
+            }
+            if ($tag === 'form') {
+                $search = !empty($job['settings']['local_search']) && strtolower($el->getAttribute('method') ?: 'get') === 'get' && ($el->getAttribute('action') === '' || Url::sameSite(Url::resolve($el->getAttribute('action'), $base), $job['home']));
+                $searchInput = null;
+                foreach ($el->getElementsByTagName('input') as $input) if ($input->getAttribute('name') === 's') $searchInput = $input;
+                if ($search && $searchInput) {
+                    $searchInput->setAttribute('name', 'q');
+                    $el->setAttribute('action', Url::relative($record['path'], Search::PAGE));
+                    $el->setAttribute('method', 'get'); $el->setAttribute('data-sitemirror-search', 'true');
+                    $el->removeAttribute('target'); $el->removeAttribute('onsubmit');
+                    continue;
+                }
+                $el->removeAttribute('action'); $el->removeAttribute('target');
+                $el->removeAttribute('onsubmit');
+                $el->setAttribute('data-sitemirror-static-form', 'true');
+            }
+            if ($tag === 'input' && (strtolower($el->getAttribute('type')) === 'password' || preg_match('/nonce|password|csrf|authenticity_token/i', $el->getAttribute('name')))) $el->setAttribute('value', '');
+        }
+        Seo::inspect($job, $key, $dom);
+        Manifest::prepare($job, $key, $dom);
+        $body = $dom->getElementsByTagName('body')->item(0) ?: $dom->documentElement;
+        $script = $dom->createElement('script');
+        $script->setAttribute('src', Url::relative($record['path'], 'assets/js/sitemirror-static.js'));
+        $script->setAttribute('defer', ''); $body->appendChild($script);
+        // Whole-document saveHTML() can entity-encode Unicode in raw script/style
+        // text. Serializing top-level nodes preserves UTF-8 and the source doctype.
+        $html = '';
+        foreach ($dom->childNodes as $node) $html .= $dom->saveHTML($node);
+        if (!preg_match('/^\s*<!doctype/i', $html)) $html = "<!doctype html>\n" . $html;
+        Store::write($job['id'], 'export/' . $record['path'], $html);
+        Search::prepare($job, $key, $dom);
+        $job['pages'][$key]['export_sha256'] = hash('sha256', $html);
+    }
+
+    private static function finish(array &$job): void {
+        if (!empty($job['discovery']['hash']) && !hash_equals($job['discovery']['hash'], hash('sha256', implode("\n", array_keys($job['pages']))))) throw new \RuntimeException('The saved queue changed. Start a new export.');
+        $pages = array_filter($job['pages'], fn($p) => $p['status'] === 'done');
+        foreach ($pages as $page) {
+            $pid = (int)($page['discovery_meta']['post_id'] ?? 0);
+            if ($pid && !Discovery::publicPost($pid)) throw new \RuntimeException('A published page became private or was removed. Start a fresh export.');
+            if (empty($page['export_sha256']) || !is_file(Store::file($job['id'], 'export/' . $page['path']))) throw new \RuntimeException('A rewritten document is missing. Restart this export.');
+        }
+        foreach ($job['assets'] as $asset) {
+            if (empty($asset['attachment']) || $asset['status']!=='done') continue;
+            $post=get_post((int)$asset['attachment']);
+            if (!$post || !LocalAssets::publicAttachment($post)) throw new \RuntimeException('The visibility of a media item changed. Start a new export.');
+        }
+        if (!$pages) throw new \RuntimeException(!empty($job['denied']) ? 'HTTP 403. No pages were accessible. Check public access in a private window and ask the host to review denied requests.' : 'No public pages could be captured. Check Export notes and try Browser mode on the same origin.');
+        if (!isset($pages[Url::key($job['home'])])) self::warning($job, 'The home page was not selected or could not be captured. Open a selected page from its folder.');
+        if ($job['settings']['destination'] === '') self::warning($job, 'SEO canonical URLs retain the original website. Set a destination URL when exporting for a new live domain.');
+        Store::write($job['id'], 'export/assets/js/sitemirror-static.js', file_get_contents(SMWP_DIR . 'assets/static-runtime.js'));
+        Seo::write($job, $pages);
+        $home = $pages[Url::key($job['home'])] ?? reset($pages);
+        $homeLink = htmlspecialchars(Url::deployed($job, $home['path']), ENT_QUOTES, 'UTF-8');
+        Store::write($job['id'], 'export/404.html', '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Page not found</title></head><body><main><h1>Page not found</h1><a href="' . $homeLink . '">Return to website</a></main></body></html>');
+        Search::write($job);
+        Manifest::write($job, $pages);
+        if (($job['settings']['format'] ?? 'migration') === 'migration') Store::write($job['id'], 'export/sitemirror-routes.json', wp_json_encode(['version' => SMWP_VERSION, 'pages' => array_values(array_map(fn($p) => ['source' => $p['url'], 'public_url'=>$p['seo']['url'], 'path' => $p['path'], 'source_sha256' => $p['source_sha256'] ?? '', 'export_sha256' => $p['export_sha256'] ?? ''], $pages))], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
+        $job['quality'] = Quality::summary($job);
+        $job['status'] = !$job['quality']['resources_complete'] ? 'ready_incomplete' : ($job['warnings'] ? 'ready_with_warnings' : 'ready');
+
+        $zip = new \ZipArchive();
+        $free = @disk_free_space(Store::dir($job['id']));
+        if (is_float($free) && $free < $job['bytes'] * 1.2 + 64 * 1024 * 1024) throw new \RuntimeException('Not enough free space to safely create the ZIP. Delete an older generated export or reduce the size budget.');
+        $temp = Store::file($job['id'], 'frontend.zip.part');
+        if ($zip->open($temp, \ZipArchive::CREATE | \ZipArchive::OVERWRITE) !== true) throw new \RuntimeException('Could not create the ZIP.');
+        $root = Store::file($job['id'], 'export');
+        $count = 0;
+        try {
+            $iterator = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($root, \FilesystemIterator::SKIP_DOTS));
+            foreach ($iterator as $file) {
+                if ($file->isLink()) throw new \RuntimeException('A symlink was found in the output.');
+                if (!$file->isFile() || preg_match('/\.tmp-[0-9a-f]{12}$/D', $file->getFilename())) continue;
+                $relative = substr($file->getPathname(), strlen($root) + 1);
+                if (preg_match('/\.(?:php|phtml|sql|env|sqlite|pem|key)$/i', $relative) || str_contains($relative, '..')) throw new \RuntimeException('An unsafe output path was rejected.');
+                if (!$zip->addFile($file->getPathname(), $relative)) throw new \RuntimeException('Could not add a file to the ZIP.');
+                // Shared hosting requests should not spend their final tick compressing hundreds of MB.
+                if (preg_match('/\.(?:html?|css|js|mjs|svg|xml|txt|json)$/i', $relative) && $file->getSize() < 16777216) $zip->setCompressionName($relative, \ZipArchive::CM_DEFLATE, 2);
+                else $zip->setCompressionName($relative, \ZipArchive::CM_STORE);
+                $count++;
+            }
+            if (!$zip->close()) throw new \RuntimeException('Could not finalize the ZIP.');
+        } catch (\Throwable $e) {
+            try { @$zip->close(); } catch (\Throwable $ignored) {}
+            @unlink($temp); throw $e;
+        }
+        $check = new \ZipArchive();
+        if ($check->open($temp, \ZipArchive::CHECKCONS) !== true || $check->numFiles !== $count) throw new \RuntimeException('ZIP verification failed.');
+        foreach ($pages as $page) if ($check->locateName($page['path']) === false) throw new \RuntimeException('A page is missing in the ZIP.');
+        // Verify the actual uncompressed bytes, not only the directory of filenames.
+        try {
+            for ($i=0; $i<$check->numFiles; $i++) {
+                $entry = $check->statIndex($i);
+                $stream = $entry ? $check->getStream($entry['name']) : false;
+                if (!$stream) throw new \RuntimeException('A ZIP entry could not be read. Recreate the export.');
+                $crc = hash_init('crc32b');
+                $read = hash_update_stream($crc, $stream);
+                fclose($stream);
+                if ($read !== (int)$entry['size'] || strtolower(sprintf('%08x', $entry['crc'] & 0xffffffff)) !== hash_final($crc)) {
+                    throw new \RuntimeException('ZIP integrity check failed. Create a new export.');
+                }
+            }
+        } finally { $check->close(); }
+        if (!rename($temp, Store::file($job['id'], 'frontend.zip'))) throw new \RuntimeException('Could not commit the ZIP.');
+        $job['zip_bytes'] = (int)filesize(Store::file($job['id'], 'frontend.zip'));
+        $job['zip_hash'] = hash_file('sha256', Store::file($job['id'], 'frontend.zip'));
+        $job['stage'] = 'ready';
+        $job['finished_at'] = time();
+        Store::write($job['id'], 'report.json', wp_json_encode(array_merge(Quality::report($job), ['status' => $job['status'], 'archive_files' => $count, 'archive_sha256' => $job['zip_hash']]), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
+    }
+
+    private static function nextKey(array &$job, string $group): ?string {
+        $cursor = (int)($job['next'][$group] ?? 0);
+        while ($cursor < count($job[$group])) {
+            $key = $job['queue'][$group][$cursor] ?? null;
+            if ($key === null) {
+                $job['queue'][$group] = array_keys($job[$group]);
+                $key = $job['queue'][$group][$cursor];
+            }
+            if (($job[$group][$key]['status'] ?? '') === 'pending') return $key;
+            $job['next'][$group] = ++$cursor;
+        }
+        return null;
+    }
+
+    public static function tick(string $id, ?array $packet = null): array {
+        $lock = Store::lock($id);
+        if (!$lock) return Store::summary(Store::get($id));
+        $receiving = false;
+        try {
+            $job = Store::get($id);
+            if (in_array($job['status'], ['ready','ready_with_warnings','ready_incomplete','failed','cancelled','paused'], true)) return Store::summary($job);
+            if (is_file(Store::file($id, 'cancel'))) {
+                Recovery::checkpoint($job);
+                Store::save($job); Plugin::clearActive($id);
+                return Store::summary($job);
+            }
+            if (!Store::compatible($job)) throw new \RuntimeException('The plugin was updated. Start a fresh export with the new version.');
+            if (time() - ($job['started_at'] ?? $job['created_at']) > 6 * 3600) throw new \RuntimeException('The export time budget expired. Start a new job.');
+            if (!empty($job['browser_request'])) {
+                if ($packet === null) return Store::summary($job);
+                $receiving = true;
+                $extra = $packet['extra'] ?? [];
+                if (!is_array($extra) || count($extra)>2) throw new \RuntimeException('Invalid capture group.');
+                $tasks = $job['browser_request']['more'] ?? [];
+                unset($packet['extra']);
+                $items = array_merge([$packet],array_values($extra));
+                foreach ($items as $index=>$part) {
+                    if ($index && is_file(Store::file($id, 'cancel'))) break;
+                    if (empty($job['browser_request'])) {
+                        $next = array_shift($tasks);
+                        if (!$next || self::nextKey($job,$job['stage']) !== $next['url']) throw new \RuntimeException('Refresh the export to resume.');
+                        // A split image can carry over into the next request. Preserve outstanding tickets.
+                        if ($tasks) $next['more'] = $tasks;
+                        $job['browser_request'] = $next;
+                    }
+                    $task = $job['browser_request'];
+                    if ($index && !hash_equals($task['token'],(string)($part['token']??''))) throw new \RuntimeException('Stale batch.');
+                    $response = Capture::receive($job, $part);
+                    if ($response === null) {
+                        if (isset($part['digest']) || !$job['browser_request']['offset']) break;
+                        continue;
+                    }
+                    $receiving = false;
+                    self::collect($job, $task['kind'], $task['url'], $response);
+                    $receiving = true;
+                }
+                $receiving = false;
+                if (!empty($job['browser_request']) && !is_file(Store::file($id,'cancel'))) { Store::save($job); return Store::summary($job); }
+            } elseif ($packet !== null) return Store::summary($job);
+            $job['status'] = 'running';
+            $deadline = microtime(true) + 6;
+            $keysByStage = []; $local = null;
+            for ($units = 0; $units < (in_array($job['stage'], ['assets','rewrite_assets'], true) ? 128 : 32) && microtime(true) < $deadline; $units++) {
+                if (is_file(Store::file($id, 'cancel'))) { Recovery::checkpoint($job); break; }
+                if ($job['stage'] === 'pages') {
+                    $key = self::nextKey($job, 'pages');
+                    if ($key !== null) self::collect($job, 'page', $key);
+                    else $job['stage'] = 'scan_frozen';
+                } elseif ($job['stage'] === 'scan_frozen') {
+                    $pending = array_filter($job['pages'], fn($p) => !empty($p['needs_scan']));
+                    if ($pending) self::scanSavedPage($job, array_key_first($pending));
+                    else $job['stage'] = 'assets';
+                } elseif ($job['stage'] === 'assets') {
+                    $key = self::nextKey($job, 'assets');
+                    if ($key !== null) {
+                        if (!empty($job['local_enabled']) && $job['settings']['capture']==='auto') $local ??= new LocalAssets($job);
+                        self::collect($job, 'asset', $key, null, $local);
+                    }
+                    else { $job['stage'] = 'rewrite_assets'; $job['cursor'] = 0; }
+                } elseif ($job['stage'] === 'rewrite_assets') {
+                    $keys = $keysByStage['assets'] ??= array_keys($job['assets']);
+                    if ($job['cursor'] < count($keys)) {
+                        $key = $keys[$job['cursor']++]; $asset = $job['assets'][$key];
+                        if ($asset['status'] === 'done') {
+                            $raw = Store::file($id, 'raw/assets/' . hash('sha256', $key));
+                            if ($asset['kind'] === 'binary') {
+                                $dest = Store::file($id,'export/'.$asset['path']);
+                                if (!is_dir(dirname($dest))) wp_mkdir_p(dirname($dest));
+                                if (function_exists('link') && !is_file($dest) && @link($raw,$dest)) {
+                                    $job['assets'][$key]['export_sha256'] = $asset['source_sha256'];
+                                    continue;
+                                }
+                            }
+                            $body = file_get_contents($raw);
+                            $base = $asset['final_url'] ?? $key;
+                            if ($asset['kind'] === 'css') $body = self::css($job, $body, $base, $asset['path'], true);
+                            if ($asset['kind'] === 'js') $body = self::js($job, $body, $base, $asset['path'], true);
+                            Store::write($id, 'export/' . $asset['path'], $body);
+                            $job['assets'][$key]['export_sha256'] = hash('sha256', $body);
+                        }
+                    } else { $job['stage'] = 'rewrite_pages'; $job['cursor'] = 0; }
+                } elseif ($job['stage'] === 'rewrite_pages') {
+                    $keys = $keysByStage['pages'] ??= array_keys($job['pages']);
+                    if ($job['cursor'] < count($keys)) { $key = $keys[$job['cursor']++]; if ($job['pages'][$key]['status'] === 'done') self::renderPage($job, $key); }
+                    else $job['stage'] = 'zip';
+                } elseif ($job['stage'] === 'zip') { self::finish($job); break; }
+                if (!empty($job['browser_request'])) break;
+                $interval = in_array($job['stage'],['assets','rewrite_assets'],true) ? 32 : 8;
+                if (($units+1) % $interval === 0 || $job['stage'] === 'zip') Store::save($job);
+            }
+            if ($job['status']==='running' && is_file(Store::file($id,'cancel'))) Recovery::checkpoint($job);
+            Store::save($job);
+            if ($job['status'] === 'running') { if (empty($job['browser_request'])) Plugin::schedule($id); }
+            else Plugin::clearActive($id);
+            return Store::summary($job);
+        } catch (\Throwable $e) {
+            if ($receiving || !isset($job)) throw $e;
+            unset($job['browser_request']);
+            $job['failed_stage'] = $job['stage'];
+            $job['status'] = 'failed'; $job['stage'] = 'failed'; $job['error'] = $e->getMessage();
+            $job['finished_at'] = time();
+            try {
+                $report = Quality::report($job);
+                $report['status'] = 'failed';
+                $report['error'] = $job['error'];
+                $report['failed_stage'] = $job['failed_stage'];
+                Store::write($id, 'report.json', wp_json_encode($report, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE | JSON_THROW_ON_ERROR));
+                $job['failure_report'] = true;
+            } catch (\Throwable $ignored) { /* Preserve the original failure even if disk space ran out. */ }
+            Store::save($job); Plugin::clearActive($id);
+            return Store::summary($job);
+        } finally { flock($lock, LOCK_UN); fclose($lock); }
+    }
+}
