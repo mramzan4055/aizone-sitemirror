@@ -1775,7 +1775,7 @@
                     until:selectedElement.dataset.smUntil||'',
                     field:selectedElement.dataset.smField||'', orElse:selectedElement.dataset.smElse||'', pic:selectedElement.dataset.smPic||'', link:(selectedElement.closest('a')||selectedElement).dataset.smLink||'', cond:selectedElement.dataset.smIf||'',
                     shared:!!componentHost(selectedElement)&&componentHost(selectedElement)!==selectedElement,
-                    shop:(b=>b?{part:b.dataset.part||'',product:b.dataset.product||'',cols:b.dataset.cols||'',count:b.dataset.count||''}:null)(selectedElement.closest('[data-smx="shop"]')), hide:selectedElement.dataset.smHide||'', hover:selectedElement.dataset.smHover||''
+                    shop:(b=>b?{part:b.dataset.part||'',product:b.dataset.product||'',cols:b.dataset.cols||'',count:b.dataset.count||'',term:b.dataset.term||'',order:b.dataset.order||''}:null)(selectedElement.closest('[data-smx="shop"]')), hide:selectedElement.dataset.smHide||'', hover:selectedElement.dataset.smHover||''
                 },
                 animate: selectedElement.getAttribute('data-ais-animate') || '',
                 sticky: selectedElement.getAttribute('data-ais-sticky') === '1',

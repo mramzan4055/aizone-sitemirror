@@ -2744,3 +2744,4 @@ button.sm-from:focus-visible{outline:2px solid var(--ais-orange);outline-offset:
 #styles-editor-form.is-shop-part #content-controls-group{display:none!important}
 /* Right to left: the page preview is scaled from its left edge in every language. */
 [dir=rtl] .frame-container{direction:ltr}
+.global-color-row{display:grid!important;grid-template-columns:auto minmax(0,1fr) 78px auto;gap:8px;align-items:center}.global-color-row input[type=text]{min-width:0!important;width:100%!important;box-sizing:border-box}

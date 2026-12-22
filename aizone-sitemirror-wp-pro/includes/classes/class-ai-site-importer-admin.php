@@ -8038,6 +8038,9 @@ class AI_Site_Importer_Admin {
 
     public function render_build_screen() {
         $this->screen_open( __( 'Build pages from components, the way a page builder does.', 'ai-site-importer' ) );
+        if ( AI_Site_Importer_Shop::on() ) {
+            AI_Site_Importer_Store::card();
+        }
         AI_Site_Importer_Builder::render();
         $this->screen_close();
     }

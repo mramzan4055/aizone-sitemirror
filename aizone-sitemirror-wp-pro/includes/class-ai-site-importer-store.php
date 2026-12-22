@@ -1,0 +1,540 @@
+<?php
+/**
+ * v15.9.0: a whole shop, ready to use.
+ *
+ * Adds marketplace-style parts to the shop parts (search, category strip,
+ * sliding rows, filters, Buy now, side cart) and makes a complete store with
+ * sample products in one go. Loaded only while WooCommerce is active; its
+ * stylesheet and script are sent only on pages that hold one of these parts.
+ */
+defined( 'ABSPATH' ) || exit;
+
+class AI_Site_Importer_Store {
+
+    const SAMPLE = '_smwp_sample';
+
+    public static function register() {
+        add_filter( 'smwp_sections', array( __CLASS__, 'sections' ), 6 );
+        add_action( 'wp_ajax_smwp_store_step', array( __CLASS__, 'ajax_step' ) );
+        add_action( 'woocommerce_product_query', array( __CLASS__, 'query' ) );
+        add_filter( 'woocommerce_add_to_cart_redirect', array( __CLASS__, 'buy_now' ) );
+        add_filter( 'loop_shop_per_page', static fn( $n ) => AI_Site_Importer_Templates::get_slot_page( 'product_archive' ) ? 24 : $n, 20 );
+    }
+
+    /** part => name; merged into AI_Site_Importer_Shop::parts(). */
+    public static function parts() {
+        return array(
+            'search'  => array( __( 'Product search', 'ai-site-importer' ), '' ),
+            'strip'   => array( __( 'Category strip', 'ai-site-importer' ), '' ),
+            'cats'    => array( __( 'Category tiles', 'ai-site-importer' ), '' ),
+            'row'     => array( __( 'Sliding row of products', 'ai-site-importer' ), '' ),
+            'quad'    => array( __( 'Box with four products', 'ai-site-importer' ), '' ),
+            'filters' => array( __( 'Shop: filters', 'ai-site-importer' ), '' ),
+            'account' => array( __( 'Account link', 'ai-site-importer' ), '' ),
+            'saved'   => array( __( 'Saved items', 'ai-site-importer' ), '' ),
+            'recent'  => array( __( 'Recently viewed', 'ai-site-importer' ), '' ),
+        );
+    }
+
+    public static function uses( $html ) {
+        return (bool) preg_match( '~data-part="(?:search|strip|cats|row|quad|filters|saved|recent)"|ais-s-store-~', (string) $html );
+    }
+
+    public static function assets( $editing = false ) {
+        wp_enqueue_style( 'smwp-store', AI_SITE_IMPORTER_URL . 'assets/css/store.css', array(), AI_SITE_IMPORTER_VERSION );
+        if ( $editing ) {
+            return; // The script adds arrows and dots; in the editor they would be saved with the page.
+        }
+        wp_enqueue_script( 'smwp-store', AI_SITE_IMPORTER_URL . 'assets/js/store.js', array( 'jquery' ), AI_SITE_IMPORTER_VERSION, true );
+        wp_enqueue_script( 'wc-cart-fragments' );
+        wp_localize_script( 'smwp-store', 'smwpStore', array(
+            'api'      => esc_url_raw( rest_url( 'wc/store/v1/products' ) ),
+            'shop'     => self::search_url(),
+            'cart'     => wc_get_cart_url(),
+            'checkout' => wc_get_checkout_url(),
+            'view'     => is_product() ? self::mini( wc_get_product( get_queried_object_id() ) ) : null,
+            'text'     => array(
+                'cart' => __( 'Your cart', 'ai-site-importer' ), 'close' => __( 'Close', 'ai-site-importer' ), 'saved' => __( 'Saved items', 'ai-site-importer' ),
+                'none' => __( 'Nothing saved yet. Press the heart on a product.', 'ai-site-importer' ), 'save' => __( 'Save for later', 'ai-site-importer' ), 'unsave' => __( 'Remove from saved', 'ai-site-importer' ),
+                'all' => __( 'See all results', 'ai-site-importer' ), 'nothing' => __( 'No product found. Try another word.', 'ai-site-importer' ), 'added' => __( 'Added to your cart', 'ai-site-importer' ),
+                'filters' => __( 'Filters', 'ai-site-importer' ), 'show' => __( 'Show products', 'ai-site-importer' ), 'failed' => __( 'It could not be added. Please try again.', 'ai-site-importer' ),
+            ),
+        ) );
+    }
+
+    private static function search_url() {
+        return add_query_arg( 'post_type', 'product', home_url( '/' ) );
+    }
+
+    private static function mini( $p ) {
+        if ( ! $p ) {
+            return null;
+        }
+        return array( 'id' => $p->get_id(), 'name' => $p->get_name(), 'url' => get_permalink( $p->get_id() ), 'img' => (string) wp_get_attachment_image_url( $p->get_image_id(), 'woocommerce_thumbnail' ), 'price' => trim( html_entity_decode( wp_strip_all_tags( '' === $p->get_price() ? '' : wc_price( wc_get_price_to_display( $p ) ) ), ENT_QUOTES, 'UTF-8' ) ) );
+    }
+
+    public static function heart( $p ) {
+        return '<button type="button" class="smx-heart" aria-pressed="false" aria-label="' . esc_attr( __( 'Save for later', 'ai-site-importer' ) . ': ' . $p->get_name() ) . '" data-item="' . esc_attr( wp_json_encode( self::mini( $p ) ) ) . '"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 20.3 4.4 12.9a4.9 4.9 0 0 1 7-6.9l.6.6.6-.6a4.9 4.9 0 0 1 7 6.9Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></button>';
+    }
+
+    /** "25% off", from the real prices only. */
+    public static function off( $p ) {
+        if ( ! $p->is_on_sale() ) {
+            return 0;
+        }
+        $was = (float) ( $p->is_type( 'variable' ) ? $p->get_variation_regular_price( 'max' ) : $p->get_regular_price() );
+        $now = (float) ( $p->is_type( 'variable' ) ? $p->get_variation_sale_price( 'min' ) : $p->get_sale_price() );
+        return $was > 0 && $now < $was ? (int) floor( 100 * ( $was - $now ) / $was ) : 0;
+    }
+
+    private static function cats() {
+        $terms = get_terms( array( 'taxonomy' => 'product_cat', 'hide_empty' => true, 'parent' => 0, 'number' => 14, 'orderby' => 'menu_order', 'exclude' => array( (int) get_option( 'default_product_cat' ) ) ) );
+        return is_array( $terms ) ? $terms : array();
+    }
+
+    private static function found( array $o, $max ) {
+        $s    = array( 'post' => 'product', 'count' => min( $max, max( 1, (int) ( $o['count'] ?? 0 ) ?: 12 ) ), 'term' => $o['term'] ?? '', 'order' => $o['order'] ?? 'date', 'show' => 'image,sale,title,price,cart' );
+        return AI_Site_Importer_Loop::render( $s );
+    }
+
+    /** One part. Everything is a plain link or form first; the script only makes it smoother. */
+    public static function render( $part, array $o, $editing ) {
+        switch ( $part ) {
+            case 'search':
+                $q = is_search() ? get_search_query( false ) : '';
+                return '<form role="search" class="smx-search" method="get" action="' . esc_url( home_url( '/' ) ) . '"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>'
+                    . '<input type="search" name="s" value="' . esc_attr( $q ) . '" placeholder="' . esc_attr__( 'Search for products', 'ai-site-importer' ) . '" aria-label="' . esc_attr__( 'Search for products', 'ai-site-importer' ) . '" autocomplete="off" required><input type="hidden" name="post_type" value="product"><button type="submit">' . esc_html__( 'Search', 'ai-site-importer' ) . '</button><div class="smx-search__list" hidden></div></form>';
+            case 'account':
+                return '<a class="smx-head-link" href="' . esc_url( wc_get_page_permalink( 'myaccount' ) ) . '"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg><span>' . ( is_user_logged_in() && ! $editing ? esc_html__( 'Account', 'ai-site-importer' ) : esc_html__( 'Log in', 'ai-site-importer' ) ) . '</span></a>';
+            case 'saved':
+                return '<button type="button" class="smx-head-link smx-saved" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 20.3 4.4 12.9a4.9 4.9 0 0 1 7-6.9l.6.6.6-.6a4.9 4.9 0 0 1 7 6.9Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><span>' . esc_html__( 'Saved', 'ai-site-importer' ) . '</span><i class="smx-saved__n" hidden></i></button>';
+            case 'strip':
+            case 'cats':
+                $out = '';
+                $now = is_product_taxonomy() ? get_queried_object_id() : 0;
+                foreach ( self::cats() as $t ) {
+                    $img  = (int) get_term_meta( $t->term_id, 'thumbnail_id', true );
+                    $pic  = $img ? wp_get_attachment_image( $img, 'thumbnail' === $part ? 'thumbnail' : 'medium', false, array( 'alt' => '', 'loading' => 'strip' === $part ? 'eager' : 'lazy' ) ) : '<i>' . esc_html( mb_substr( $t->name, 0, 1 ) ) . '</i>';
+                    $out .= '<a href="' . esc_url( get_term_link( $t ) ) . '"' . ( $now === $t->term_id ? ' aria-current="page"' : '' ) . '><span>' . $pic . '</span><b>' . esc_html( $t->name ) . '</b></a>';
+                }
+                return '' === $out ? '' : '<nav class="smx-' . $part . '" aria-label="' . esc_attr( 'strip' === $part ? __( 'Categories', 'ai-site-importer' ) : __( 'Shop by category', 'ai-site-importer' ) ) . '">' . $out . '</nav>';
+            case 'row':
+                $cards = self::found( $o, 24 );
+                return false === strpos( $cards, '<article' ) ? '' : '<div class="smx-row" role="group" aria-label="' . esc_attr__( 'Products', 'ai-site-importer' ) . '" tabindex="0"><div class="smx-loop">' . $cards . '</div></div>';
+            case 'quad':
+                $ids = get_posts( array( 'post_type' => 'product', 'posts_per_page' => 4, 'fields' => 'ids', 'post_status' => 'publish', 'tax_query' => preg_match( '/^(product_[a-z]+):([\w-]+)$/', $o['term'] ?? '', $m ) && taxonomy_exists( $m[1] ) ? array( array( 'taxonomy' => $m[1], 'field' => 'slug', 'terms' => $m[2] ) ) : array() ) );
+                $out = '';
+                foreach ( $ids as $id ) {
+                    $p    = wc_get_product( $id );
+                    $off  = self::off( $p );
+                    $out .= '<a href="' . esc_url( get_permalink( $id ) ) . '"><span>' . $p->get_image( 'woocommerce_thumbnail', array( 'loading' => 'lazy' ) ) . '</span><b>' . esc_html( $p->get_name() ) . '</b><small>' . ( $off ? esc_html( sprintf( /* translators: %d: percent */ __( '%d%% off', 'ai-site-importer' ), $off ) ) : wp_kses_post( wc_price( (float) wc_get_price_to_display( $p ) ) ) ) . '</small></a>';
+                }
+                return '' === $out ? '' : '<div class="smx-quad">' . $out . '</div>';
+            case 'recent':
+                return $editing ? '<p class="smx-placeholder">' . esc_html__( 'Recently viewed: each visitor sees their own products here.', 'ai-site-importer' ) . '</p>' : '<div class="smx-recent" hidden><h2>' . esc_html__( 'Recently viewed', 'ai-site-importer' ) . '</h2><div class="smx-row" tabindex="0" role="group" aria-label="' . esc_attr__( 'Recently viewed', 'ai-site-importer' ) . '"><div class="smx-loop"></div></div></div>';
+            case 'filters':
+                return self::filters( $editing );
+        }
+        return '';
+    }
+
+    /* ---- Filters of the list page ------------------------------------------- */
+
+    private static function base() {
+        if ( is_product_taxonomy() ) {
+            return (string) get_term_link( get_queried_object() );
+        }
+        return is_search() ? add_query_arg( 's', rawurlencode( get_search_query( false ) ), self::search_url() ) : wc_get_page_permalink( 'shop' );
+    }
+
+    private static function filters( $editing ) {
+        global $wpdb;
+        $get  = static fn( $k ) => isset( $_GET[ $k ] ) && is_scalar( $_GET[ $k ] ) ? sanitize_text_field( wp_unslash( $_GET[ $k ] ) ) : '';
+        $base = $editing ? '#' : self::base();
+        parse_str( (string) wp_parse_url( $base, PHP_URL_QUERY ), $fixed );
+        $out = '';
+        foreach ( $fixed as $k => $v ) {
+            $out .= is_scalar( $v ) ? '<input type="hidden" name="' . esc_attr( $k ) . '" value="' . esc_attr( $v ) . '">' : '';
+        }
+        if ( '' !== $get( 'orderby' ) ) {
+            $out .= '<input type="hidden" name="orderby" value="' . esc_attr( $get( 'orderby' ) ) . '">';
+        }
+        $links = '';
+        $now   = is_product_taxonomy() ? get_queried_object_id() : 0;
+        foreach ( self::cats() as $t ) {
+            $links .= '<li><a href="' . esc_url( get_term_link( $t ) ) . '"' . ( $now === $t->term_id ? ' aria-current="page"' : '' ) . '>' . esc_html( $t->name ) . ' <small>' . (int) $t->count . '</small></a></li>';
+        }
+        $out .= '' === $links ? '' : '<details open><summary>' . esc_html__( 'Category', 'ai-site-importer' ) . '</summary><ul>' . ( $now ? '<li><a href="' . esc_url( wc_get_page_permalink( 'shop' ) ) . '">' . esc_html__( 'All products', 'ai-site-importer' ) . '</a></li>' : '' ) . $links . '</ul></details>';
+
+        // The range of what is on offer, rounded to whole amounts.
+        $range = $wpdb->get_row( "SELECT MIN(min_price) lo, MAX(max_price) hi FROM {$wpdb->prefix}wc_product_meta_lookup l JOIN {$wpdb->posts} p ON p.ID = l.product_id WHERE p.post_status = 'publish'" );
+        $lo    = $range ? (int) floor( (float) $range->lo ) : 0;
+        $hi    = $range ? (int) ceil( (float) $range->hi ) : 0;
+        if ( $hi > $lo ) {
+            $a    = '' === $get( 'min_price' ) ? $lo : min( $hi, max( $lo, (int) $get( 'min_price' ) ) );
+            $b    = '' === $get( 'max_price' ) ? $hi : min( $hi, max( $lo, (int) $get( 'max_price' ) ) );
+            $step = max( 1, (int) pow( 10, max( 0, strlen( (string) $hi ) - 3 ) ) );
+            $out .= '<details open><summary>' . esc_html__( 'Price', 'ai-site-importer' ) . '</summary><div class="smx-price-range" data-lo="' . $lo . '" data-hi="' . $hi . '" data-step="' . $step . '"><label>' . esc_html__( 'From', 'ai-site-importer' ) . '<input type="number" name="min_price" min="' . $lo . '" max="' . $hi . '" value="' . $a . '" inputmode="numeric"></label><label>' . esc_html__( 'To', 'ai-site-importer' ) . '<input type="number" name="max_price" min="' . $lo . '" max="' . $hi . '" value="' . $b . '" inputmode="numeric"></label></div></details>';
+        }
+        foreach ( wc_get_attribute_taxonomies() as $tax ) {
+            $name  = wc_attribute_taxonomy_name( $tax->attribute_name );
+            $terms = taxonomy_exists( $name ) ? get_terms( array( 'taxonomy' => $name, 'hide_empty' => true, 'number' => 30 ) ) : array();
+            if ( ! is_array( $terms ) || 2 > count( $terms ) ) {
+                continue;
+            }
+            $chosen = array_filter( explode( ',', $get( 'filter_' . $tax->attribute_name ) ) );
+            $boxes  = '';
+            foreach ( $terms as $t ) {
+                $dot    = sanitize_hex_color( (string) get_term_meta( $t->term_id, 'smwp_colour', true ) );
+                $boxes .= '<li><label><input type="checkbox" data-filter="' . esc_attr( $tax->attribute_name ) . '" value="' . esc_attr( $t->slug ) . '"' . checked( in_array( $t->slug, $chosen, true ), true, false ) . '>' . ( $dot ? '<i style="background:' . $dot . '"></i>' : '' ) . esc_html( $t->name ) . '</label></li>';
+            }
+            $out .= '<details open><summary>' . esc_html( $tax->attribute_label ) . '</summary><ul>' . $boxes . '</ul><input type="hidden" name="filter_' . esc_attr( $tax->attribute_name ) . '" value="' . esc_attr( implode( ',', $chosen ) ) . '"><input type="hidden" name="query_type_' . esc_attr( $tax->attribute_name ) . '" value="or"></details>';
+        }
+        $out .= '<details open><summary>' . esc_html__( 'Show only', 'ai-site-importer' ) . '</summary><ul><li><label><input type="checkbox" name="smx_sale" value="1"' . checked( $get( 'smx_sale' ), '1', false ) . '>' . esc_html__( 'On sale', 'ai-site-importer' ) . '</label></li><li><label><input type="checkbox" name="smx_stock" value="1"' . checked( $get( 'smx_stock' ), '1', false ) . '>' . esc_html__( 'In stock', 'ai-site-importer' ) . '</label></li></ul></details>';
+        return '<form class="smx-filters-form" method="get" action="' . esc_url( strtok( $base, '?' ) ) . '"><div class="smx-filters-head"><strong>' . esc_html__( 'Filters', 'ai-site-importer' ) . '</strong><a href="' . esc_url( $base ) . '">' . esc_html__( 'Clear all', 'ai-site-importer' ) . '</a></div>' . $out . '<button type="submit" class="smx-apply">' . esc_html__( 'Show products', 'ai-site-importer' ) . '</button></form>';
+    }
+
+    public static function query( $q ) {
+        if ( ! empty( $_GET['smx_sale'] ) ) {
+            $on = wc_get_product_ids_on_sale();
+            $in = array_filter( (array) $q->get( 'post__in' ) );
+            $q->set( 'post__in', array_merge( array( 0 ), $in ? array_intersect( $in, $on ) : $on ) );
+        }
+        if ( ! empty( $_GET['smx_stock'] ) ) {
+            $m   = (array) $q->get( 'meta_query' );
+            $m[] = array( 'key' => '_stock_status', 'value' => 'instock' );
+            $q->set( 'meta_query', $m );
+        }
+    }
+
+    public static function buy_button( $p ) {
+        if ( ! $p->is_purchasable() || ! $p->is_in_stock() || ! $p->is_type( array( 'simple', 'variable' ) ) ) {
+            return '';
+        }
+        $to = add_query_arg( 'smx_buy', '1', get_permalink( $p->get_id() ) );
+        return '<button type="submit" class="button smx-buy" formaction="' . esc_url( $to ) . '"' . ( $p->is_type( 'simple' ) ? ' name="add-to-cart" value="' . (int) $p->get_id() . '"' : '' ) . '>' . esc_html__( 'Buy now', 'ai-site-importer' ) . '</button>';
+    }
+
+    public static function buy_now( $url ) {
+        return ! empty( $_GET['smx_buy'] ) ? wc_get_checkout_url() : $url;
+    }
+
+    /* ---- Ready sections -------------------------------------------------------- */
+
+    private static function box( $part, $more = '' ) {
+        return '<div data-smx="shop" data-part="' . $part . '"' . $more . '><div class="smx-shop"></div></div>';
+    }
+
+    private static function pic( $name ) {
+        return '<img src="' . esc_url( AI_SITE_IMPORTER_URL . 'assets/store/' . $name . '.webp' ) . '" alt="" width="640" height="640" loading="lazy" decoding="async">';
+    }
+
+    public static function sections( $all ) {
+        $shop = __( 'Shop', 'ai-site-importer' );
+        $e    = static fn( $s ) => esc_html( $s );
+        $url  = esc_url( wc_get_page_permalink( 'shop' ) );
+        $base = 'box-sizing:border-box;font-family:var(--ais-font-body,system-ui,sans-serif);color:var(--ais-ink,#16201d)';
+        $in   = 'box-sizing:border-box;width:100%;max-width:1360px;margin:0 auto;padding-left:20px;padding-right:20px';
+        $s    = static function ( $id, $name, $about, $html, $css, $more = array() ) use ( &$all, $shop ) {
+            $all[ $id ] = $more + array( 'name' => $name, 'group' => $shop, 'description' => $about, 'html' => $html, 'css' => $css );
+        };
+        $s( 'store-head', __( 'Store: header with search and categories', 'ai-site-importer' ), __( 'Logo, large product search, account, saved items and cart, with your categories below.', 'ai-site-importer' ),
+            '<header class="ais-s-store-head" data-ais-section="store-head"><div class="ais-s-store-head__in"><a class="ais-s-store-head__logo" href="' . esc_url( home_url( '/' ) ) . '">' . $e( get_bloginfo( 'name' ) ) . '</a>' . self::box( 'search' ) . '<div class="ais-s-store-head__links">' . self::box( 'account' ) . self::box( 'saved' ) . self::box( 'cart' ) . '</div></div>' . self::box( 'strip' ) . '</header>',
+            '.ais-s-store-head{' . $base . ';background:#fff;position:sticky;top:0;z-index:60;border-bottom:1px solid #e4e8e6}.ais-s-store-head__in{' . $in . ';display:flex;align-items:center;gap:28px;padding-top:12px;padding-bottom:10px}.ais-s-store-head__logo{flex:none;display:inline-flex;align-items:center;min-height:44px;font:800 25px/1.1 var(--ais-font-heading,inherit);letter-spacing:-.035em;color:var(--ais-accent,#0b5d4b);text-decoration:none}.ais-s-store-head__links{display:flex;align-items:center;gap:6px;flex:none}@media(max-width:820px){.ais-s-store-head__in{flex-wrap:wrap;gap:8px 10px;padding:8px 14px}.ais-s-store-head__logo{font-size:21px;margin-right:auto}}' );
+        $slide = static fn( $bg, $small, $title, $text, $button, $a, $b ) => '<div class="ais-s-store-hero__slide" style="background:' . $bg . '"><div class="ais-s-store-hero__text"><span>' . $e( $small ) . '</span><h2>' . $e( $title ) . '</h2><p>' . $e( $text ) . '</p><a href="' . $url . '">' . $e( $button ) . '</a></div><div class="ais-s-store-hero__pics">' . self::pic( $a ) . self::pic( $b ) . '</div></div>';
+        $s( 'store-hero', __( 'Store: sliding banners', 'ai-site-importer' ), __( 'Large banners that change by themselves. Swipe, arrows and dots included.', 'ai-site-importer' ),
+            '<section class="ais-s-store-hero" data-ais-section="store-hero"><div class="ais-s-store-hero__in" data-smx-slides><div class="ais-s-store-hero__track">'
+            . $slide( 'linear-gradient(115deg,#0b5d4b,#12876c)', __( 'Mobiles and tablets', 'ai-site-importer' ), __( 'A new phone for a new year', 'ai-site-importer' ), __( 'Write one short line about your offer here.', 'ai-site-importer' ), __( 'Shop now', 'ai-site-importer' ), 'phone-max-cut', 'phone-one-cut' )
+            . $slide( 'linear-gradient(115deg,#7a2e12,#c9552a)', __( 'Shoes and bags', 'ai-site-importer' ), __( 'Step out in something new', 'ai-site-importer' ), __( 'Write one short line about your offer here.', 'ai-site-importer' ), __( 'See the collection', 'ai-site-importer' ), 'backpack-green-cut', 'sneaker-cut' )
+            . $slide( 'linear-gradient(115deg,#1d3b63,#3a6ea5)', __( 'Home', 'ai-site-importer' ), __( 'Make your room feel like yours', 'ai-site-importer' ), __( 'Write one short line about your offer here.', 'ai-site-importer' ), __( 'Shop home', 'ai-site-importer' ), 'lamp-cut', 'chair-cut' )
+            . '</div></div></section>',
+            '.ais-s-store-hero{' . $base . ';background:#f2f4f3;padding:16px 0 8px}.ais-s-store-hero__in{' . $in . ';position:relative}.ais-s-store-hero__track{display:grid;grid-auto-flow:column;grid-auto-columns:100%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:22px}.ais-s-store-hero__track::-webkit-scrollbar{display:none}.ais-s-store-hero__slide{scroll-snap-align:start;scroll-snap-stop:always;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);align-items:center;min-height:380px;color:#fff;overflow:hidden}.ais-s-store-hero__text{padding:36px 20px 44px 72px}.ais-s-store-hero__text span{font-size:14px;font-weight:600;opacity:.9}.ais-s-store-hero__text h2{margin:10px 0 12px;font-family:var(--ais-font-heading,inherit);font-size:clamp(28px,4vw,52px);line-height:1.06;letter-spacing:-.03em;font-weight:800;text-wrap:balance}.ais-s-store-hero__text p{margin:0 0 24px;font-size:17px;opacity:.92;max-width:38ch}.ais-s-store-hero__text a{display:inline-flex;align-items:center;min-height:48px;padding:0 26px;border-radius:12px;background:#fff;color:#16201d;font-weight:700;text-decoration:none;transition:transform .2s}.ais-s-store-hero__text a:hover{transform:translateY(-2px)}.ais-s-store-hero__pics{position:relative;align-self:stretch;min-height:300px}.ais-s-store-hero__pics img{position:absolute;width:min(66%,400px);height:auto;aspect-ratio:1;object-fit:contain;filter:drop-shadow(0 26px 30px rgba(0,0,0,.28))}.ais-s-store-hero__pics img:first-child{right:4%;top:50%;transform:translateY(-50%)}.ais-s-store-hero__pics img:last-child{left:0;top:54%;transform:translateY(-46%) scale(.86)}@media(max-width:760px){.ais-s-store-hero{padding:10px 0 4px}.ais-s-store-hero__in{padding-left:14px;padding-right:14px}.ais-s-store-hero__track{border-radius:16px}.ais-s-store-hero__slide{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);min-height:212px}.ais-s-store-hero__text{padding:18px 0 30px 18px}.ais-s-store-hero__text h2{font-size:23px;margin:6px 0 8px}.ais-s-store-hero__text p{display:none}.ais-s-store-hero__text a{min-height:44px;padding:0 16px;font-size:14px;margin-top:4px}.ais-s-store-hero__pics{min-height:0}.ais-s-store-hero__pics img{width:86%}.ais-s-store-hero__pics img:last-child{display:none}}',
+            array( 'items' => array( '.ais-s-store-hero__slide', 'Banner' ) ) );
+        $panel = '{' . $base . ';background:#f2f4f3;padding:8px 0}';
+        $card  = '{' . $in . '}';
+        $white = 'background:#fff;border-radius:22px;padding:24px 24px 22px';
+        $h     = 'margin:0;font-family:var(--ais-font-heading,inherit);font-size:clamp(20px,2vw,26px);line-height:1.2;letter-spacing:-.02em;font-weight:750';
+        $s( 'store-cats', __( 'Store: category tiles', 'ai-site-importer' ), __( 'Your product categories as tiles with pictures.', 'ai-site-importer' ),
+            '<section class="ais-s-store-cats" data-ais-section="store-cats"><div class="ais-s-store-cats__in"><div class="ais-s-store-cats__card"><h2>' . $e( __( 'Shop by category', 'ai-site-importer' ) ) . '</h2>' . self::box( 'cats' ) . '</div></div></section>',
+            '.ais-s-store-cats' . $panel . '.ais-s-store-cats__in' . $card . '.ais-s-store-cats__card{' . $white . '}.ais-s-store-cats h2{' . $h . ';margin-bottom:18px}@media(max-width:760px){.ais-s-store-cats__in{padding-left:14px;padding-right:14px}.ais-s-store-cats__card{padding:18px 14px;border-radius:16px}}' );
+        $s( 'store-row', __( 'Store: sliding row of products', 'ai-site-importer' ), __( 'A heading, a link and products to slide through. Choose the products in Edit.', 'ai-site-importer' ),
+            '<section class="ais-s-store-row" data-ais-section="store-row"><div class="ais-s-store-row__in"><div class="ais-s-store-row__card"><div class="ais-s-store-row__top"><h2>' . $e( __( 'On sale now', 'ai-site-importer' ) ) . '</h2><a href="' . esc_url( add_query_arg( 'smx_sale', 1, wc_get_page_permalink( 'shop' ) ) ) . '">' . $e( __( 'See all', 'ai-site-importer' ) ) . '</a></div>' . self::box( 'row', ' data-term="only:sale" data-order="date" data-count="12"' ) . '</div></div></section>',
+            '.ais-s-store-row' . $panel . '.ais-s-store-row__in' . $card . '.ais-s-store-row__card{' . $white . '}.ais-s-store-row__top{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:16px}.ais-s-store-row h2{' . $h . '}.ais-s-store-row__top a{display:inline-flex;align-items:center;min-height:44px;padding:0 4px;font-weight:650;font-size:15px;color:var(--ais-accent,#0b5d4b);text-decoration:none;white-space:nowrap}.ais-s-store-row__top a:hover{text-decoration:underline}@media(max-width:760px){.ais-s-store-row__in{padding-left:14px;padding-right:14px}.ais-s-store-row__card{padding:14px 0 16px 14px;border-radius:16px}.ais-s-store-row__top{padding-right:14px;margin-bottom:8px}}' );
+        $quad = static fn( $title, $term ) => '<div class="ais-s-store-quads__card"><h2>' . $e( $title ) . '</h2>' . self::box( 'quad', ' data-term="product_cat:' . $term . '"' ) . '</div>';
+        $s( 'store-quads', __( 'Store: boxes with four products', 'ai-site-importer' ), __( 'Three boxes, each with four products of one category.', 'ai-site-importer' ),
+            '<section class="ais-s-store-quads" data-ais-section="store-quads"><div class="ais-s-store-quads__in">' . $quad( __( 'Sound for every day', 'ai-site-importer' ), 'audio' ) . $quad( __( 'Pack and go', 'ai-site-importer' ), 'shoes' ) . $quad( __( 'For your kitchen', 'ai-site-importer' ), 'kitchen' ) . '</div></section>',
+            '.ais-s-store-quads' . $panel . '.ais-s-store-quads__in{' . $in . ';display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.ais-s-store-quads__card{' . $white . '}.ais-s-store-quads h2{' . $h . ';margin-bottom:14px}@media(max-width:1000px){.ais-s-store-quads__in{grid-template-columns:minmax(0,1fr)}}@media(max-width:760px){.ais-s-store-quads__in{padding-left:14px;padding-right:14px;gap:12px}.ais-s-store-quads__card{padding:16px 14px;border-radius:16px}}',
+            array( 'items' => array( '.ais-s-store-quads__card', 'Box' ) ) );
+        $tile = static fn( $bg, $title, $text, $pic ) => '<a class="ais-s-store-promo__tile" href="' . $url . '" style="background:' . $bg . '"><div><h2>' . $e( $title ) . '</h2><p>' . $e( $text ) . '</p><span>' . $e( __( 'Shop now', 'ai-site-importer' ) ) . '</span></div>' . self::pic( $pic ) . '</a>';
+        $s( 'store-promo', __( 'Store: two offer tiles', 'ai-site-importer' ), __( 'Two coloured tiles with a picture, for offers or categories.', 'ai-site-importer' ),
+            '<section class="ais-s-store-promo" data-ais-section="store-promo"><div class="ais-s-store-promo__in">' . $tile( '#fde5d8', __( 'Work anywhere', 'ai-site-importer' ), __( 'Laptops, screens and keyboards', 'ai-site-importer' ), 'laptop-air-cut' ) . $tile( '#dcefe7', __( 'Listen better', 'ai-site-importer' ), __( 'Headphones, earbuds and speakers', 'ai-site-importer' ), 'headphones-cut' ) . '</div></section>',
+            '.ais-s-store-promo' . $panel . '.ais-s-store-promo__in{' . $in . ';display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.ais-s-store-promo__tile{display:grid;grid-template-columns:minmax(0,1fr) 44%;align-items:center;min-height:236px;border-radius:22px;padding:10px 14px 10px 34px;color:#16201d;text-decoration:none;overflow:hidden}.ais-s-store-promo__tile h2{margin:0 0 8px;font-family:var(--ais-font-heading,inherit);font-size:clamp(23px,2.6vw,34px);line-height:1.1;letter-spacing:-.025em;font-weight:800}.ais-s-store-promo__tile p{margin:0 0 16px;font-size:16px;opacity:.8}.ais-s-store-promo__tile span{font-weight:700;text-decoration:underline;text-underline-offset:5px}.ais-s-store-promo__tile img{width:100%;height:auto;aspect-ratio:1;object-fit:contain;transition:transform .45s cubic-bezier(.2,.8,.2,1)}.ais-s-store-promo__tile:hover img{transform:scale(1.07) rotate(-2deg)}@media(max-width:760px){.ais-s-store-promo__in{grid-template-columns:minmax(0,1fr);gap:12px;padding-left:14px;padding-right:14px}.ais-s-store-promo__tile{min-height:150px;padding-left:20px;border-radius:16px}.ais-s-store-promo__tile p{font-size:15px;margin-bottom:10px}}',
+            array( 'items' => array( '.ais-s-store-promo__tile', 'Tile' ) ) );
+        $fact = static fn( $icon, $t, $p ) => '<li><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' . $icon . '</svg><div><strong>' . $e( $t ) . '</strong><span>' . $e( $p ) . '</span></div></li>';
+        $s( 'store-facts', __( 'Store: delivery, returns and payment', 'ai-site-importer' ), __( 'Four short facts. Write your own rules here.', 'ai-site-importer' ),
+            '<section class="ais-s-store-facts" data-ais-section="store-facts"><ul class="ais-s-store-facts__in">' . $fact( '<path d="M3 6h11v10H3zM14 10h4l3 3v3h-7z"/><circle cx="7.5" cy="17.5" r="1.8"/><circle cx="17.5" cy="17.5" r="1.8"/>', __( 'Delivery', 'ai-site-importer' ), __( 'Say how long it takes', 'ai-site-importer' ) ) . $fact( '<path d="M4 9h11a5 5 0 0 1 0 10H8"/><path d="M8 5 4 9l4 4"/>', __( 'Returns', 'ai-site-importer' ), __( 'Say what your rules are', 'ai-site-importer' ) ) . $fact( '<rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10.5h18M7 15h4"/>', __( 'Payment', 'ai-site-importer' ), __( 'Say how people can pay', 'ai-site-importer' ) ) . $fact( '<path d="M5 18v-6a7 7 0 0 1 14 0v6"/><path d="M5 13H3.5v5H6v-5zM19 13h1.5v5H18v-5z"/>', __( 'Help', 'ai-site-importer' ), __( 'Say where to reach you', 'ai-site-importer' ) ) . '</ul></section>',
+            '.ais-s-store-facts' . $panel . '.ais-s-store-facts__in{' . $in . ';display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;list-style:none;padding-top:0;padding-bottom:0}.ais-s-store-facts li{display:flex;gap:14px;align-items:center;background:#fff;border-radius:18px;padding:20px}.ais-s-store-facts svg{flex:none;color:var(--ais-accent,#0b5d4b)}.ais-s-store-facts strong{display:block;font-size:16px}.ais-s-store-facts span{font-size:14px;color:#56635e}@media(max-width:1000px){.ais-s-store-facts__in{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}}@media(max-width:760px){.ais-s-store-facts__in{padding-left:14px;padding-right:14px}.ais-s-store-facts li{padding:14px;gap:10px;border-radius:16px;align-items:flex-start;flex-direction:column}}',
+            array( 'items' => array( '.ais-s-store-facts li', 'Fact' ) ) );
+        $s( 'store-recent', __( 'Store: recently viewed', 'ai-site-importer' ), __( 'What this visitor looked at before. Shows itself only when there is something.', 'ai-site-importer' ),
+            '<section class="ais-s-store-recent" data-ais-section="store-recent"><div class="ais-s-store-recent__in">' . self::box( 'recent' ) . '</div></section>',
+            '.ais-s-store-recent' . $panel . '.ais-s-store-recent__in' . $card . '.ais-s-store-recent .smx-recent{' . $white . '}.ais-s-store-recent h2{' . $h . ';margin-bottom:16px}.ais-s-store-recent:not(:has(.smx-recent:not([hidden]),.smx-placeholder)){padding:0}@media(max-width:760px){.ais-s-store-recent__in{padding-left:14px;padding-right:14px}.ais-s-store-recent .smx-recent{padding:14px 0 16px 14px;border-radius:16px}}' );
+        $s( 'store-list', __( 'Store: list page with filters', 'ai-site-importer' ), __( 'Filters on the left, sorted products on the right. For the shop and its categories.', 'ai-site-importer' ),
+            '<section class="ais-s-store-list" data-ais-section="store-list"><div class="ais-s-store-list__in"><aside class="ais-s-store-list__side">' . self::box( 'filters' ) . '</aside><div class="ais-s-store-list__main">' . self::box( 'notices' ) . self::box( 'crumbs' ) . self::box( 'archive-title' ) . self::box( 'archive-text' ) . self::box( 'products', ' data-cols="4"' ) . '</div></div></section>',
+            '.ais-s-store-list{' . $base . ';background:#f2f4f3;padding:16px 0 40px}.ais-s-store-list__in{' . $in . ';display:grid;grid-template-columns:270px minmax(0,1fr);gap:16px;align-items:start}.ais-s-store-list__side{background:#fff;border-radius:20px;padding:18px;position:sticky;top:150px;max-height:calc(100vh - 170px);overflow:auto;scrollbar-width:thin}.ais-s-store-list__main{background:#fff;border-radius:20px;padding:20px 22px 30px;min-width:0}.ais-s-store-list h1{margin:4px 0 6px;font-family:var(--ais-font-heading,inherit);font-size:clamp(24px,2.6vw,34px);line-height:1.15;letter-spacing:-.025em;font-weight:800}@media(max-width:1000px){.ais-s-store-list__in{grid-template-columns:minmax(0,1fr)}.ais-s-store-list__side{display:none}}@media(max-width:760px){.ais-s-store-list{padding:10px 0 28px}.ais-s-store-list__in{padding-left:0;padding-right:0}.ais-s-store-list__main{border-radius:0;padding:14px}}' );
+        $line = static fn( $t, $p ) => '<li><strong>' . $e( $t ) . '</strong> ' . $e( $p ) . '</li>';
+        $s( 'store-product', __( 'Store: product page', 'ai-site-importer' ), __( 'Pictures that stay beside the text, Add to cart and Buy now, details and related products.', 'ai-site-importer' ),
+            '<section class="ais-s-store-product" data-ais-section="store-product"><div class="ais-s-store-product__in"><div class="ais-s-store-product__card">' . self::box( 'notices' ) . '<div class="ais-s-store-product__top"><div class="ais-s-store-product__media">' . self::box( 'pictures' ) . '</div><div class="ais-s-store-product__info">' . self::box( 'crumbs' ) . self::box( 'title' ) . self::box( 'rating' ) . self::box( 'price' ) . self::box( 'short' ) . self::box( 'add' ) . '<ul class="ais-s-store-product__lines">' . $line( __( 'Delivery:', 'ai-site-importer' ), __( 'say how long it takes', 'ai-site-importer' ) ) . $line( __( 'Returns:', 'ai-site-importer' ), __( 'say what your rules are', 'ai-site-importer' ) ) . $line( __( 'Payment:', 'ai-site-importer' ), __( 'say how people can pay', 'ai-site-importer' ) ) . '</ul>' . self::box( 'facts' ) . self::box( 'tabs' ) . '</div></div></div><div class="ais-s-store-product__card is-more"><h2>' . $e( __( 'You may also like', 'ai-site-importer' ) ) . '</h2>' . self::box( 'related', ' data-count="10"' ) . '</div></div></section>',
+            '.ais-s-store-product{' . $base . ';background:#f2f4f3;padding:16px 0 8px}.ais-s-store-product__in{' . $in . ';display:grid;gap:16px}.ais-s-store-product__card{background:#fff;border-radius:22px;padding:28px;min-width:0}.ais-s-store-product__top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:48px;align-items:start}.ais-s-store-product__media{position:sticky;top:158px}.ais-s-store-product__info{display:grid;gap:14px;min-width:0}.ais-s-store-product h1{margin:0;font-family:var(--ais-font-heading,inherit);font-size:clamp(24px,2.7vw,36px);line-height:1.18;letter-spacing:-.025em;font-weight:750;text-wrap:balance}.ais-s-store-product h2{' . $h . ';margin-bottom:16px}.ais-s-store-product__lines{list-style:none;margin:6px 0;padding:16px 18px;border-radius:16px;background:#f2f4f3;display:grid;gap:9px;font-size:15px}@media(max-width:900px){.ais-s-store-product{padding:0}.ais-s-store-product__in{padding-left:0;padding-right:0;gap:10px}.ais-s-store-product__card{border-radius:0;padding:14px}.ais-s-store-product__card.is-more{padding-right:0}.ais-s-store-product__top{grid-template-columns:minmax(0,1fr);gap:18px}.ais-s-store-product__media{position:static}}' );
+        $col = static function ( $title, $links ) use ( $e ) {
+            $out = '<div><strong>' . $e( $title ) . '</strong>';
+            foreach ( $links as $l ) {
+                $out .= '<a href="' . esc_url( $l[1] ) . '">' . $e( $l[0] ) . '</a>';
+            }
+            return $out . '</div>';
+        };
+        $s( 'store-foot', __( 'Store: footer', 'ai-site-importer' ), __( 'Columns of links and your contact details.', 'ai-site-importer' ),
+            '<footer class="ais-s-store-foot" data-ais-section="store-foot"><div class="ais-s-store-foot__in"><div class="is-about"><strong>' . $e( get_bloginfo( 'name' ) ) . '</strong><p>' . $e( __( 'One or two lines about your shop.', 'ai-site-importer' ) ) . '</p></div>'
+            . $col( __( 'Shop', 'ai-site-importer' ), array( array( __( 'All products', 'ai-site-importer' ), wc_get_page_permalink( 'shop' ) ), array( __( 'On sale', 'ai-site-importer' ), add_query_arg( 'smx_sale', 1, wc_get_page_permalink( 'shop' ) ) ) ) )
+            . $col( __( 'Your order', 'ai-site-importer' ), array( array( __( 'Cart', 'ai-site-importer' ), wc_get_cart_url() ), array( __( 'Checkout', 'ai-site-importer' ), wc_get_checkout_url() ), array( __( 'My account', 'ai-site-importer' ), wc_get_page_permalink( 'myaccount' ) ) ) )
+            . '<div><strong>' . $e( __( 'Contact', 'ai-site-importer' ) ) . '</strong><p>' . $e( __( 'Your phone number', 'ai-site-importer' ) ) . '</p><p>' . $e( __( 'Your email address', 'ai-site-importer' ) ) . '</p><p>' . $e( __( 'Your city', 'ai-site-importer' ) ) . '</p></div></div></footer>',
+            '.ais-s-store-foot{' . $base . ';background:#12211d;color:#dbe6e1;border-top:20px solid #f2f4f3;padding:52px 0 60px}.ais-s-store-foot__in{' . $in . ';display:grid;grid-template-columns:minmax(0,1.6fr) repeat(3,minmax(0,1fr));gap:36px}.ais-s-store-foot strong{display:block;margin-bottom:12px;color:#fff;font-size:15px}.ais-s-store-foot .is-about strong{font-size:22px;letter-spacing:-.03em}.ais-s-store-foot a{display:flex;align-items:center;min-height:40px;color:inherit;text-decoration:none;font-size:15px}.ais-s-store-foot a:hover{color:#fff;text-decoration:underline}.ais-s-store-foot p{margin:0;min-height:40px;font-size:15px;line-height:1.6}@media(max-width:820px){.ais-s-store-foot{padding:36px 0 110px}.ais-s-store-foot__in{grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 18px}.ais-s-store-foot .is-about{grid-column:1/-1}}' );
+        $s( 'store-page', __( 'Store: cart, checkout or account', 'ai-site-importer' ), __( 'A clean frame around the WooCommerce cart, checkout or account.', 'ai-site-importer' ),
+            '<section class="ais-s-store-page" data-ais-section="store-page"><div class="ais-s-store-page__in"><h1>' . $e( __( 'Your cart', 'ai-site-importer' ) ) . '</h1><div class="ais-s-store-page__body">[woocommerce_cart]</div></div></section>',
+            '.ais-s-store-page{' . $base . ';background:#f2f4f3;padding:28px 0 60px;min-height:52vh}.ais-s-store-page__in{' . $in . '}.ais-s-store-page h1{margin:0 0 18px;font-family:var(--ais-font-heading,inherit);font-size:clamp(26px,3vw,38px);letter-spacing:-.03em;font-weight:800}@media(max-width:760px){.ais-s-store-page{padding:18px 0 90px}.ais-s-store-page__in{padding-left:14px;padding-right:14px}}' );
+        return $all;
+    }
+
+    /* ---- One click: a whole store ------------------------------------------------- */
+
+    private static function money( $n ) {
+        // The sample prices suit rupees; other currencies get smaller numbers.
+        return ! $n ? '' : ( in_array( get_woocommerce_currency(), array( 'PKR', 'INR', 'BDT', 'LKR', 'NPR' ), true ) ? $n : round( $n / 280 ) - .01 );
+    }
+
+    private static function upload( $file, $title ) {
+        $old = get_posts( array( 'post_type' => 'attachment', 'post_status' => 'inherit', 'meta_key' => '_smwp_store_file', 'meta_value' => $file, 'fields' => 'ids', 'numberposts' => 1 ) );
+        if ( $old ) {
+            return $old[0];
+        }
+        require_once ABSPATH . 'wp-admin/includes/image.php';
+        $up = wp_upload_bits( 'store-' . $file, null, file_get_contents( AI_SITE_IMPORTER_PATH . 'assets/store/' . $file ) );
+        if ( ! empty( $up['error'] ) ) {
+            return 0;
+        }
+        $id = wp_insert_attachment( array( 'post_mime_type' => 'image/webp', 'post_title' => $title, 'post_status' => 'inherit' ), $up['file'] );
+        wp_update_attachment_metadata( $id, wp_generate_attachment_metadata( $id, $up['file'] ) );
+        update_post_meta( $id, '_wp_attachment_image_alt', $title );
+        update_post_meta( $id, '_smwp_store_file', $file );
+        update_post_meta( $id, self::SAMPLE, 1 );
+        return $id;
+    }
+
+    /** Small steps, so that no web host stops it half way. */
+    public static function ajax_step() {
+        check_ajax_referer( 'smwp_store', 'nonce' );
+        if ( ! current_user_can( 'manage_options' ) || ! current_user_can( 'manage_woocommerce' ) ) {
+            wp_send_json_error( array( 'message' => __( 'Not allowed.', 'ai-site-importer' ) ), 403 );
+        }
+        if ( function_exists( 'set_time_limit' ) ) {
+            @set_time_limit( 120 ); // phpcs:ignore WordPress.PHP.NoSilencedErrors
+        }
+        $data = require AI_SITE_IMPORTER_PATH . 'includes/store-samples.php';
+        $step = isset( $_POST['step'] ) ? absint( $_POST['step'] ) : 0;
+        $do   = isset( $_POST['do'] ) ? sanitize_key( $_POST['do'] ) : 'make';
+        if ( 'remove' === $do ) {
+            $ids = get_posts( array( 'post_type' => array( 'product', 'attachment' ), 'post_status' => 'any', 'meta_key' => self::SAMPLE, 'fields' => 'ids', 'numberposts' => 20 ) );
+            foreach ( $ids as $id ) {
+                wp_delete_post( $id, true );
+            }
+            wp_send_json_success( array( 'done' => ! $ids, 'say' => $ids ? __( 'Removing sample products…', 'ai-site-importer' ) : __( 'The sample products are gone. Your pages and your own products stay.', 'ai-site-importer' ) ) );
+        }
+        $per   = 3;
+        $last  = (int) ceil( count( $data['products'] ) / $per );
+        $whole = ! empty( $_POST['whole'] );
+        if ( 0 === $step ) {
+            self::categories( $data['categories'] );
+        } elseif ( $step <= $last ) {
+            foreach ( array_slice( $data['products'], ( $step - 1 ) * $per, $per ) as $i => $p ) {
+                self::product( $p, $data['categories'], ( $step - 1 ) * $per + $i );
+            }
+        } else {
+            $home = self::pages( $whole );
+            wp_send_json_success( array( 'done' => true, 'say' => __( 'Your store is ready.', 'ai-site-importer' ), 'open' => get_permalink( $home ), 'edit' => admin_url( 'admin.php?page=ai-site-editor&post_id=' . $home ) ) );
+        }
+        /* translators: 1: number of products so far, 2: all */
+        wp_send_json_success( array( 'done' => false, 'part' => ( $step + 1 ) / ( $last + 2 ), 'say' => $step ? sprintf( __( '%1$d of %2$d products', 'ai-site-importer' ), min( $step * $per, count( $data['products'] ) ), count( $data['products'] ) ) : __( 'Categories are ready', 'ai-site-importer' ) ) );
+    }
+
+    private static function categories( array $list ) {
+        $i = 0;
+        foreach ( $list as $slug => $c ) {
+            $t  = get_term_by( 'slug', $slug, 'product_cat' );
+            $id = $t ? $t->term_id : 0;
+            if ( ! $id ) {
+                $made = wp_insert_term( $c[0], 'product_cat', array( 'slug' => $slug, 'description' => $c[2] ) );
+                $id   = is_wp_error( $made ) ? 0 : $made['term_id'];
+            }
+            if ( $id && ! get_term_meta( $id, 'thumbnail_id', true ) ) {
+                update_term_meta( $id, 'thumbnail_id', self::upload( $c[1] . '.webp', $c[0] ) );
+                update_term_meta( $id, 'order', $i );
+            }
+            $i++;
+        }
+        if ( ! wc_attribute_taxonomy_id_by_name( 'colour' ) ) {
+            wc_create_attribute( array( 'name' => __( 'Colour', 'ai-site-importer' ), 'slug' => 'colour', 'type' => 'select', 'has_archives' => false ) );
+        }
+    }
+
+    private static function product( array $p, array $cats, $n ) {
+        list( $pic, $name, $cat, $price, $sale, $colour ) = $p;
+        if ( get_posts( array( 'post_type' => 'product', 'post_status' => 'any', 'meta_key' => '_smwp_store_key', 'meta_value' => $pic, 'fields' => 'ids', 'numberposts' => 1 ) ) ) {
+            return;
+        }
+        $tax = 'pa_colour';
+        if ( ! taxonomy_exists( $tax ) ) {
+            register_taxonomy( $tax, 'product' );
+        }
+        $dots = array( 'Blue' => '#2f6fde', 'Green' => '#2b8a6e', 'Black' => '#23272e', 'Red' => '#d64933', 'Purple' => '#9775fa', 'Grey' => '#adb5bd', 'Pink' => '#f3a6bd', 'White' => '#ffffff', 'Beige' => '#d8c3a5', 'Brown' => '#8a5a34' );
+        $term = get_term_by( 'name', $colour, $tax );
+        if ( ! $term ) {
+            $made = wp_insert_term( $colour, $tax );
+            $term = is_wp_error( $made ) ? null : get_term( $made['term_id'] );
+            if ( $term ) {
+                update_term_meta( $term->term_id, 'smwp_colour', $dots[ $colour ] ?? '' );
+            }
+        }
+        $c    = get_term_by( 'slug', $cat, 'product_cat' );
+        $item = new WC_Product_Simple();
+        $item->set_props( array(
+            'name'              => $name,
+            'status'            => 'publish',
+            'regular_price'     => self::money( $price ),
+            'sale_price'        => self::money( $sale ),
+            'short_description' => $cats[ $cat ][2],
+            'description'       => '<p>' . __( 'This is a sample product. Write here what it is made of, what is in the box and how to look after it.', 'ai-site-importer' ) . '</p>',
+            'category_ids'      => $c ? array( $c->term_id ) : array(),
+            'featured'          => 0 === $n % 5,
+            'image_id'          => self::upload( $pic . '.webp', $name ),
+            'date_created'      => time() - $n * HOUR_IN_SECONDS,
+        ) );
+        if ( $term ) {
+            $a = new WC_Product_Attribute();
+            $a->set_id( wc_attribute_taxonomy_id_by_name( 'colour' ) );
+            $a->set_name( $tax );
+            $a->set_options( array( $term->term_id ) );
+            $a->set_visible( true );
+            $item->set_attributes( array( $a ) );
+        }
+        $item->update_meta_data( self::SAMPLE, 1 );
+        $item->update_meta_data( '_smwp_store_key', $pic );
+        $item->save();
+    }
+
+    private static function page( $title, $slug, array $ids, $change = null ) {
+        $old = get_posts( array( 'post_type' => 'page', 'post_status' => 'any', 'meta_key' => '_smwp_store_page', 'meta_value' => $slug, 'fields' => 'ids', 'numberposts' => 1 ) );
+        if ( $old && 'trash' !== get_post_status( $old[0] ) ) {
+            return $old[0]; // Made before and perhaps edited since: never replaced.
+        }
+        $html = '';
+        $css  = '';
+        foreach ( $ids as $id ) {
+            $s     = AI_Site_Importer_Sections::get( is_array( $id ) ? $id[0] : $id );
+            $piece = $s['html'];
+            foreach ( is_array( $id ) ? $id[1] : array() as $from => $to ) {
+                $piece = str_replace( $from, $to, $piece );
+            }
+            $html .= $piece . "\n";
+            $mark  = '/*ais-s:' . ( is_array( $id ) ? $id[0] : $id ) . '*/';
+            $css  .= false === strpos( $css, $mark ) ? $mark . "\n" . $s['css'] . "\n" : '';
+        }
+        $page = AI_Site_Importer_Builder::create_page( $title, $slug, 'empty', get_bloginfo( 'name' ), false, 'publish' );
+        if ( ! $page ) {
+            return 0;
+        }
+        wp_update_post( array( 'ID' => $page, 'post_content' => wp_slash( "<!-- wp:html -->\n" . $html . '<!-- /wp:html -->' ) ) );
+        update_post_meta( $page, '_ai_site_importer_head', wp_slash( '<meta name="viewport" content="width=device-width, initial-scale=1"><style id="ais-page-css">' . "\n" . $css . '</style>' ) );
+        update_post_meta( $page, '_smwp_store_page', $slug );
+        return $page;
+    }
+
+    private static function pages( $whole ) {
+        $row  = static fn( $title, $term, $order = 'date' ) => array( 'store-row', array(
+            'data-term="only:sale" data-order="date"' => 'data-term="' . $term . '" data-order="' . $order . '"',
+            esc_html( __( 'On sale now', 'ai-site-importer' ) ) => esc_html( $title ),
+            esc_url( add_query_arg( 'smx_sale', 1, wc_get_page_permalink( 'shop' ) ) ) => esc_url( 0 === strpos( $term, 'product_cat:' ) && ! is_wp_error( get_term_link( substr( $term, 12 ), 'product_cat' ) ) ? get_term_link( substr( $term, 12 ), 'product_cat' ) : wc_get_page_permalink( 'shop' ) ),
+        ) );
+        $home = self::page( __( 'Store', 'ai-site-importer' ), 'store-home', array( 'store-hero', 'store-cats', 'store-row', 'store-promo', $row( __( 'Phones and tablets', 'ai-site-importer' ), 'product_cat:mobiles' ), 'store-quads', $row( __( 'Style for every day', 'ai-site-importer' ), 'product_cat:fashion' ), $row( __( 'For your home', 'ai-site-importer' ), 'product_cat:home' ), 'store-facts', 'store-recent' ) );
+        $one  = self::page( __( 'Product page design', 'ai-site-importer' ), 'store-product', array( 'store-product', 'store-recent' ) );
+        $list = self::page( __( 'Shop page design', 'ai-site-importer' ), 'store-list', array( 'store-list', 'store-recent' ) );
+        AI_Site_Importer_Templates::set_slot_page( 'product', $one );
+        AI_Site_Importer_Templates::set_slot_page( 'product_archive', $list );
+        // Cart, checkout and account in the same design. The pages used until now stay and are remembered.
+        $before = get_option( 'smwp_store_before', array() );
+        foreach ( array( 'cart' => __( 'Your cart', 'ai-site-importer' ), 'checkout' => __( 'Checkout', 'ai-site-importer' ), 'myaccount' => __( 'My account', 'ai-site-importer' ) ) as $key => $title ) {
+            $page = self::page( $title, 'store-' . $key, array( array( 'store-page', array( esc_html( __( 'Your cart', 'ai-site-importer' ) ) => esc_html( $title ), '[woocommerce_cart]' => array( 'cart' => '[woocommerce_cart]', 'checkout' => '[woocommerce_checkout]', 'myaccount' => '[woocommerce_my_account]' )[ $key ] ) ) ) );
+            $now  = (int) get_option( 'woocommerce_' . $key . '_page_id' );
+            if ( $page && $now !== $page ) {
+                $before += array( $key => $now );
+                update_option( 'woocommerce_' . $key . '_page_id', $page );
+            }
+        }
+        if ( $whole ) {
+            $before += array( 'front' => (int) get_option( 'page_on_front' ), 'show' => get_option( 'show_on_front' ), 'chrome' => AI_Site_Importer_Chrome::mode(), 'design' => get_option( AI_Site_Importer_Builder::DESIGN, array() ) );
+            foreach ( array( 'header' => 'store-head', 'footer' => 'store-foot' ) as $which => $id ) {
+                $s = AI_Site_Importer_Sections::get( $id );
+                $old = AI_Site_Importer_Parts::get( $which, AI_Site_Importer_Chrome::SESSION );
+                if ( ! empty( $old['html'] ) && false === strpos( $old['html'], 'ais-s-store-' ) ) {
+                    $before += array( $which => $old );
+                }
+                AI_Site_Importer_Parts::save( $which, $s['html'], true, AI_Site_Importer_Chrome::SESSION, array( 'css' => $s['css'] ) );
+            }
+            update_option( AI_Site_Importer_Chrome::MODE, 'on' );
+            update_option( AI_Site_Importer_Builder::DESIGN, array_merge( AI_Site_Importer_Builder::design(), array( 'accent' => '#0b5d4b', 'ink' => '#16201d', 'theme' => 'clean' ) ) );
+            update_option( 'show_on_front', 'page' );
+            update_option( 'page_on_front', $home );
+        }
+        update_option( 'smwp_store_before', $before, false );
+        flush_rewrite_rules( false );
+        return $home;
+    }
+
+    public static function card() {
+        $n     = count( get_posts( array( 'post_type' => 'product', 'post_status' => 'any', 'meta_key' => self::SAMPLE, 'fields' => 'ids', 'numberposts' => 100 ) ) );
+        $fresh = ! get_option( 'page_on_front' );
+        ?>
+        <div class="importer-card" id="smwp-store" style="margin-bottom:20px">
+            <div class="card-header"><h2><?php esc_html_e( 'Make a whole online store', 'ai-site-importer' ); ?></h2><span class="badge">WooCommerce</span></div>
+            <p style="color:#64748b;margin-top:0;"><?php esc_html_e( 'Home page, list page with filters, product page, cart and checkout, filled with 45 sample products in 8 categories. Then change the words and put in your own products.', 'ai-site-importer' ); ?></p>
+            <p><label><input type="checkbox" id="smwp-store-whole" <?php checked( $fresh ); ?>> <?php esc_html_e( 'Use its header, footer, colours and home page for the whole website', 'ai-site-importer' ); ?></label><br><small><?php esc_html_e( 'Leave this off if your website already has a design you want to keep.', 'ai-site-importer' ); ?></small></p>
+            <p><button type="button" class="button button-primary" data-do="make"><?php esc_html_e( 'Make the store', 'ai-site-importer' ); ?></button>
+            <?php if ( $n ) : ?><button type="button" class="button" data-do="remove"><?php echo esc_html( sprintf( /* translators: %d: number */ __( 'Remove the %d sample products', 'ai-site-importer' ), $n ) ); ?></button><?php endif; ?></p>
+            <progress max="1" value="0" style="width:100%;max-width:420px" hidden></progress><p role="status" id="smwp-store-say" style="font-weight:600"></p>
+        </div>
+        <script>
+        (function () {
+            var box = document.getElementById('smwp-store'), bar = box.querySelector('progress'), say = document.getElementById('smwp-store-say'), tries = 0;
+            function step(what, n) {
+                var body = new URLSearchParams({ action: 'smwp_store_step', nonce: <?php echo wp_json_encode( wp_create_nonce( 'smwp_store' ) ); ?>, 'do': what, step: n, whole: document.getElementById('smwp-store-whole').checked ? '1' : '' });
+                fetch(ajaxurl, { method: 'POST', credentials: 'same-origin', body: body }).then(function (r) { return r.json(); }).then(function (r) {
+                    if (!r.success) throw new Error(r.data && r.data.message);
+                    tries = 0; say.textContent = r.data.say; bar.value = r.data.done ? 1 : r.data.part || 0;
+                    if (!r.data.done) return step(what, n + 1);
+                    box.querySelectorAll('button').forEach(function (b) { b.disabled = false; });
+                    if (r.data.open) { [[<?php echo wp_json_encode( __( 'Open the store', 'ai-site-importer' ) ); ?>, r.data.open], [<?php echo wp_json_encode( __( 'Edit the home page', 'ai-site-importer' ) ); ?>, r.data.edit]].forEach(function (l) { var a = document.createElement('a'); a.className = 'button'; a.href = l[1]; a.textContent = l[0]; a.style.marginInlineStart = '10px'; say.appendChild(a); }); }
+                }).catch(function (e) {
+                    // One slow answer is no reason to give up; finished steps are skipped the second time.
+                    if (++tries < 3) return setTimeout(function () { step(what, n); }, 1500);
+                    say.textContent = (e && e.message) || <?php echo wp_json_encode( __( 'It stopped. Press the button again to go on where it stopped.', 'ai-site-importer' ) ); ?>;
+                    box.querySelectorAll('button').forEach(function (b) { b.disabled = false; });
+                });
+            }
+            box.addEventListener('click', function (e) {
+                var b = e.target.closest('[data-do]'); if (!b) return;
+                box.querySelectorAll('button').forEach(function (x) { x.disabled = true; });
+                bar.hidden = false; bar.value = 0; say.textContent = ''; step(b.dataset.do, 0);
+            });
+        })();
+        </script>
+        <?php
+    }
+}

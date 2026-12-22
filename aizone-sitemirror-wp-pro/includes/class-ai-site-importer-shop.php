@@ -12,7 +12,10 @@ defined( 'ABSPATH' ) || exit;
 class AI_Site_Importer_Shop {
 
     /** Parts that need no product. */
-    const FREE = array( 'cart', 'archive-title', 'archive-text', 'products', 'notices' );
+    const FREE = array( 'search', 'strip', 'cats', 'row', 'quad', 'filters', 'account', 'saved', 'recent', 'cart', 'archive-title', 'archive-text', 'products', 'notices' );
+
+    /** Set while a page with store parts is being filled: its product cards get a heart. */
+    public static $hearts = false;
 
     public static function on() {
         return class_exists( 'WooCommerce' ) && function_exists( 'wc_get_product' );
@@ -45,7 +48,7 @@ class AI_Site_Importer_Shop {
             'archive-title' => array( __( 'Shop: page name', 'ai-site-importer' ), '' ),
             'archive-text'  => array( __( 'Shop: category text', 'ai-site-importer' ), '' ),
             'notices'       => array( __( 'Shop messages', 'ai-site-importer' ), '' ),
-        );
+        ) + AI_Site_Importer_Store::parts();
     }
 
     /** For the Add panel. */
@@ -58,7 +61,13 @@ class AI_Site_Importer_Shop {
         foreach ( get_posts( array( 'post_type' => 'product', 'post_status' => 'publish', 'posts_per_page' => 200, 'orderby' => 'title', 'order' => 'ASC' ) ) as $p ) {
             $products[] = array( (string) $p->ID, $p->post_title );
         }
-        return array( 'parts' => $out, 'products' => $products, 'free' => self::FREE );
+        $terms = array( array( '', __( 'All products', 'ai-site-importer' ) ), array( 'only:sale', __( 'Only products on sale', 'ai-site-importer' ) ), array( 'only:featured', __( 'Only featured products', 'ai-site-importer' ) ) );
+        foreach ( (array) get_terms( array( 'taxonomy' => 'product_cat', 'hide_empty' => false, 'number' => 200 ) ) as $t ) {
+            if ( $t instanceof WP_Term ) {
+                $terms[] = array( 'product_cat:' . $t->slug, $t->name );
+            }
+        }
+        return array( 'terms' => $terms, 'parts' => $out, 'products' => $products, 'free' => self::FREE );
     }
 
     private static function box( $part, $more = '' ) {
@@ -177,6 +186,17 @@ class AI_Site_Importer_Shop {
         }
         ob_start();
         switch ( $part ) {
+            case 'search':
+            case 'strip':
+            case 'cats':
+            case 'row':
+            case 'quad':
+            case 'filters':
+            case 'account':
+            case 'saved':
+            case 'recent':
+                echo AI_Site_Importer_Store::render( $part, $o, $editing ); // phpcs:ignore WordPress.Security.EscapeOutput
+                break;
             case 'cart':
                 echo self::cart(); // phpcs:ignore WordPress.Security.EscapeOutput
                 break;
@@ -185,6 +205,9 @@ class AI_Site_Importer_Shop {
                 break;
             case 'price':
                 woocommerce_template_single_price();
+                if ( self::$hearts && AI_Site_Importer_Store::off( $p ) ) {
+                    echo '<span class="smx-off">' . esc_html( sprintf( /* translators: %d: percent */ __( '%d%% off', 'ai-site-importer' ), AI_Site_Importer_Store::off( $p ) ) ) . '</span>';
+                }
                 break;
             case 'rating':
                 woocommerce_template_single_rating();
@@ -193,7 +216,11 @@ class AI_Site_Importer_Shop {
                 woocommerce_template_single_excerpt();
                 break;
             case 'pictures':
-                woocommerce_show_product_sale_flash();
+                if ( self::$hearts ) {
+                    echo AI_Site_Importer_Store::heart( $p ); // phpcs:ignore WordPress.Security.EscapeOutput
+                } else {
+                    woocommerce_show_product_sale_flash();
+                }
                 woocommerce_show_product_images();
                 break;
             case 'add':
@@ -201,7 +228,16 @@ class AI_Site_Importer_Shop {
                     // Price and stock for search results; WooCommerce prints it at the end of the page.
                     WC()->structured_data->generate_product_data( $p );
                 }
+                if ( self::$hearts ) {
+                    $buy = static function () use ( $p ) {
+                        echo AI_Site_Importer_Store::buy_button( $p ); // phpcs:ignore WordPress.Security.EscapeOutput
+                    };
+                    add_action( 'woocommerce_after_add_to_cart_button', $buy );
+                }
                 woocommerce_template_single_add_to_cart();
+                if ( isset( $buy ) ) {
+                    remove_action( 'woocommerce_after_add_to_cart_button', $buy );
+                }
                 break;
             case 'facts':
                 woocommerce_template_single_meta();
@@ -213,7 +249,9 @@ class AI_Site_Importer_Shop {
                 woocommerce_breadcrumb();
                 break;
             case 'related':
+                echo self::$hearts ? '<div class="smx-row" role="group" tabindex="0" aria-label="' . esc_attr__( 'Related products', 'ai-site-importer' ) . '">' : ''; // phpcs:ignore WordPress.Security.EscapeOutput
                 echo self::cards( array_filter( array_map( 'wc_get_product', wc_get_related_products( $p->get_id(), self::between( $o['count'] ?? 4, 1, 12 ), $p->get_upsell_ids() ) ), 'wc_products_array_filter_visible' ), $o ); // phpcs:ignore WordPress.Security.EscapeOutput
+                echo self::$hearts ? '</div>' : '';
                 break;
             case 'notices':
                 if ( ! $editing ) {
@@ -289,7 +327,7 @@ class AI_Site_Importer_Shop {
         woocommerce_result_count();
         woocommerce_catalog_ordering();
         echo '</div>';
-        echo self::cards( array_filter( array_map( 'wc_get_product', wp_list_pluck( $wp_query->posts, 'ID' ) ), 'wc_products_array_filter_visible' ), $o ); // phpcs:ignore WordPress.Security.EscapeOutput
+        echo '<div class="smx-list">' . self::cards( array_filter( array_map( 'wc_get_product', wp_list_pluck( $wp_query->posts, 'ID' ) ), 'wc_products_array_filter_visible' ), $o ) . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput
         woocommerce_pagination();
     }
 
@@ -316,6 +354,10 @@ class AI_Site_Importer_Shop {
         if ( ! self::used( $html ) ) {
             return $html;
         }
+        self::$hearts = self::on() && AI_Site_Importer_Store::uses( $html );
+        if ( self::$hearts ) {
+            AI_Site_Importer_Store::assets( $editing );
+        }
         $all  = AI_Site_Importer_Html::elements( $html );
         $cuts = array();
         foreach ( $all as $el ) {
@@ -329,7 +371,7 @@ class AI_Site_Importer_Shop {
                 continue;
             }
             $o = array();
-            foreach ( array( 'part', 'product', 'count', 'cols' ) as $k ) {
+            foreach ( array( 'part', 'product', 'count', 'cols', 'term', 'order' ) as $k ) {
                 $o[ $k ] = (string) AI_Site_Importer_Html::attr( $el['attrs'], 'data-' . $k );
             }
             if ( 'cart' === $o['part'] && ! $editing ) {
@@ -355,7 +397,7 @@ class AI_Site_Importer_Shop {
             return '';
         }
         $a   = 'var(--ais-accent,#1d4ed8)';
-        $btn = 'display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:46px;padding:11px 22px;border:0;border-radius:12px;background:' . $a . ';color:#fff;font:600 15px/1.2 inherit;font-family:inherit;text-decoration:none;cursor:pointer';
+        $btn = 'display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:46px;padding:11px 22px;border:0;border-radius:12px;background:' . $a . ';color:#fff;font-family:inherit;font-weight:600;font-size:15px;line-height:1.2;text-decoration:none;cursor:pointer';
         $css = '.smx-shop{font-size:16px}.smx-shop>*:first-child{margin-top:0}.smx-shop>*:last-child{margin-bottom:0}'
             . '.smwp-cart{position:relative;display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;color:inherit;text-decoration:none}.smwp-cart__n{position:absolute;top:2px;inset-inline-end:0;min-width:18px;height:18px;padding:0 5px;box-sizing:border-box;border-radius:9px;background:' . $a . ';color:#fff;font:700 11px/18px system-ui,sans-serif;text-align:center}.smwp-cart__n[hidden]{display:none}[data-part=cart]{display:inline-block;padding:0!important;width:auto!important;margin:0!important}'
             . ':is(.smx-loop,.smx-shop) :is(.smx-cart a.button,button.single_add_to_cart_button,button.button,a.button){' . $btn . ';transition:filter .15s}:is(.smx-loop,.smx-shop) :is(a.button,button.button):hover{filter:brightness(.92);color:#fff;background:' . $a . '}'
@@ -392,6 +434,7 @@ class AI_Site_Importer_Shop {
             wc_load_cart();
         }
         WC()->frontend_includes();
+        self::$hearts = true;
         $list = json_decode( isset( $_POST['list'] ) ? wp_unslash( $_POST['list'] ) : '', true );
         $out  = array();
         foreach ( array_slice( is_array( $list ) ? $list : array(), 0, 60 ) as $o ) {

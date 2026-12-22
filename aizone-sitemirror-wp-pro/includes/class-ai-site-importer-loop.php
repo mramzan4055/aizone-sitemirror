@@ -119,7 +119,7 @@ class AI_Site_Importer_Loop {
         $item  = 'product' === $p->post_type && function_exists( 'wc_get_product' ) ? wc_get_product( $p->ID ) : null;
         foreach ( $s['show'] as $part ) {
             if ( 'sale' === $part ) {
-                $media .= $item && $item->is_on_sale() ? '<span class="smx-sale">' . esc_html__( 'Sale', 'ai-site-importer' ) . '</span>' : '';
+                $media .= $item && $item->is_on_sale() ? '<span class="smx-sale">' . esc_html( AI_Site_Importer_Shop::on() && AI_Site_Importer_Store::off( $item ) ? '-' . AI_Site_Importer_Store::off( $item ) . '%' : __( 'Sale', 'ai-site-importer' ) ) . '</span>' : '';
                 continue;
             }
             if ( 'cart' === $part ) {
@@ -157,6 +157,7 @@ class AI_Site_Importer_Loop {
         }
         /** Add something of your own to each card, or change it. */
         $body = (string) apply_filters( 'smwp_loop_card', $body . $cart, $p, $s );
+        $media .= $item && AI_Site_Importer_Shop::$hearts ? AI_Site_Importer_Store::heart( $item ) : '';
         return '<article>' . $media . '<div class="smx-body">' . $body . '</div></article>';
     }
 

@@ -40,6 +40,7 @@ spl_autoload_register( static function ( $class ) {
         'AI_Site_Importer_Live'                 => 'includes/class-ai-site-importer-live.php',
         'AI_Site_Importer_Site_Style'           => 'includes/class-ai-site-importer-site-style.php',
         'AI_Site_Importer_Shop'                 => 'includes/class-ai-site-importer-shop.php',
+        'AI_Site_Importer_Store'                => 'includes/class-ai-site-importer-store.php',
         'AI_Site_Importer_Texts'                => 'includes/class-ai-site-importer-texts.php',
         'AI_Site_Importer_Look'                 => 'includes/class-ai-site-importer-look.php',
         'AI_Site_Importer_Motion'               => 'includes/class-ai-site-importer-motion.php',
@@ -1577,9 +1578,9 @@ function ai_site_importer_output_page_document( $page_id, $args = array() ) {
 
     if ( $is_edit_mode ) {
         // v15.9.0: marked, so that saving never stores another plugin's scripts in the page.
-        echo '<i class="ai-editor-ui" id="smwp-foot" hidden></i>';
+        echo '<i data-smwp-foot id="smwp-foot" hidden></i>';
         wp_footer();
-        echo '<script class="ai-editor-ui">(function(n){while(n=n.nextSibling)if(n.nodeType===1&&!n.classList.contains("ai-editor-ui"))n.setAttribute("data-smwp-foot","")})(document.getElementById("smwp-foot"))</script>';
+        echo '<script data-smwp-foot>(function(n){while(n=n.nextSibling)if(n.nodeType===1&&!n.classList.contains("ai-editor-ui"))n.setAttribute("data-smwp-foot","")})(document.getElementById("smwp-foot"))</script>';
     } elseif ( $shortcode_mode ) {
         // wp_footer() rather than the scripts alone: form and review plugins
         // print templates and modals on that hook which their own JavaScript
@@ -1765,6 +1766,8 @@ function ai_site_importer_init_admin() {
    ========================================================================== */
 add_action( 'init', 'ai_site_importer_init_front_end_features', 5 );
 function ai_site_importer_init_front_end_features() {
+    // v15.9.0: first, because the modules below ask who is editing while they start.
+    AI_Site_Importer_Access::register();
     if ( class_exists( 'AI_Site_Importer_Templates' ) ) {
         AI_Site_Importer_Templates::init();
     }
@@ -1804,12 +1807,12 @@ function ai_site_importer_init_front_end_features() {
         AI_Site_Importer_Performance::register();
     }
     // v12.0.0: shared classes print on every page that shows them.
-    AI_Site_Importer_Access::register();
     AI_Site_Importer_Live::register();
     AI_Site_Importer_Site_Style::register();
     AI_Site_Importer_Texts::register();
     if ( AI_Site_Importer_Shop::on() ) {
         AI_Site_Importer_Shop::register();
+        AI_Site_Importer_Store::register();
     }
     AI_Site_Importer_Interact::register();
     AI_Site_Importer_Design::register();

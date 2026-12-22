@@ -24,7 +24,15 @@
     tip.hidden = true;
     tip.style.display = 'none';
     document.body.appendChild(tip);
+    let tipFor = null;
+    function place() {
+        if (!tipFor) return;
+        const r = tipFor.getBoundingClientRect(), h = tip.offsetHeight;
+        tip.style.top = Math.max(6, Math.min(r.top - h - 8 > 6 ? r.top - h - 8 : r.bottom + 8, innerHeight - h - 6)) + 'px';
+        tip.style.left = Math.max(6, Math.min(r.left, innerWidth - tip.offsetWidth - 6)) + 'px';
+    }
     function showTip(el, items) {
+        tipFor = el;
         tip.textContent = '';
         items.forEach(([label, fn]) => {
             const b = document.createElement('button');
@@ -34,11 +42,9 @@
             tip.appendChild(b);
         });
         tip.style.display = 'flex';
-        const r = el.getBoundingClientRect(), h = tip.offsetHeight;
-        tip.style.top = Math.max(6, Math.min(r.top - h - 8 > 6 ? r.top - h - 8 : r.bottom + 8, innerHeight - h - 6)) + 'px';
-        tip.style.left = Math.max(6, Math.min(r.left, innerWidth - tip.offsetWidth - 6)) + 'px';
+        place();
     }
-    const hideTip = () => { tip.style.display = 'none'; };
+    const hideTip = () => { tipFor = null; tip.style.display = 'none'; };
 
     const read = el => el.dataset.smk === 'pic' ? { src: el.getAttribute('src'), srcset: el.getAttribute('srcset'), alt: el.getAttribute('alt') } : { h: el.innerHTML, u: el.getAttribute('href') };
     function write(el, v) {
@@ -121,7 +127,8 @@
         document.execCommand('insertText', false, (e.clipboardData.getData('text/plain') || '').replace(/\s*\n\s*/g, ' '));
     }, true);
     document.addEventListener('drop', e => e.preventDefault(), true);
-    addEventListener('scroll', () => { if (!open) hideTip(); }, true);
+    addEventListener('scroll', place, true);
+    addEventListener('resize', place);
 
     addEventListener('message', e => {
         if (e.origin !== location.origin || e.source !== window.parent || !e.data || e.data.app !== 'smwp-words') return;

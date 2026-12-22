@@ -35,7 +35,7 @@
         const boxes = list.filter(b => b.isConnected);
         if (!boxes.length) return;
         boxes.forEach(b => { b.dataset.smwpAsk = String(++shopBoxes.n); });
-        post({ type: 'smwp-shop-ask', list: boxes.map(b => ({ ask: b.dataset.smwpAsk, part: b.dataset.part || '', product: b.dataset.product || '', count: b.dataset.count || '', cols: b.dataset.cols || '' })) });
+        post({ type: 'smwp-shop-ask', list: boxes.map(b => ({ ask: b.dataset.smwpAsk, part: b.dataset.part || '', product: b.dataset.product || '', count: b.dataset.count || '', cols: b.dataset.cols || '', term: b.dataset.term || '', order: b.dataset.order || '' })) });
     }
     shopBoxes.n = 0;
     const SHOP = '[data-smx="shop"]';
@@ -57,6 +57,8 @@
             if (host) { K.say(false, 'This part belongs to a shared section. Detach it under Sections to change this.'); return; }
             K.history();
             ['product', 'cols', 'count'].forEach(k => { if (k in d.set) set(box, 'data-' + k, /^\d{1,9}$/.test(d.set[k]) ? d.set[k] : ''); });
+            if (/^(|[a-z_]+:[\w-]+)$/.test(d.set.term)) set(box, 'data-term', d.set.term);
+            if (/^[a-z]+$/.test(d.set.order || '')) set(box, 'data-order', d.set.order);
             shopBoxes([box]);
         },
         'smwp-shop-html': d => {

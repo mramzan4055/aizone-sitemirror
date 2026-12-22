@@ -27,6 +27,8 @@ class AI_Site_Importer_Access {
         add_filter( 'user_has_cap', array( __CLASS__, 'grant' ), 10, 4 );
         add_filter( 'the_content', array( __CLASS__, 'number' ), 1 );
         add_action( 'wp_ajax_smwp_content_save', array( __CLASS__, 'ajax_save' ) );
+        // WooCommerce sends people without posts of their own away from the dashboard.
+        add_filter( 'woocommerce_prevent_admin_access', static fn( $no ) => self::any() ? false : $no );
         add_action( 'admin_post_smwp_roles', array( __CLASS__, 'save_roles' ) );
     }
 
@@ -79,7 +81,8 @@ class AI_Site_Importer_Access {
         if ( ! isset( $_GET['ai_site_edit_mode'] ) || '1' !== $_GET['ai_site_edit_mode'] || ! did_action( 'init' ) && ! doing_action( 'init' ) ) {
             return false;
         }
-        if ( null === self::$canvas ) {
+        // A no is only final once every module has started: roles are read in register().
+        if ( ! self::$canvas ) {
             self::$canvas = self::any();
         }
         return self::$canvas;
