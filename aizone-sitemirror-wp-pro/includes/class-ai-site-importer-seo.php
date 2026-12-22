@@ -83,6 +83,10 @@ class AI_Site_Importer_SEO {
     public static function active() {
         foreach ( self::integrations() as $key => $schema ) {
             $detect = $schema['detect'];
+            // Rank Math stays silent until its setup was finished or skipped. Until then our own tags are needed.
+            if ( 'rankmath' === $key && function_exists( 'rank_math' ) && isset( rank_math()->registration ) && ! empty( rank_math()->registration->invalid ) ) {
+                continue;
+            }
             if ( class_exists( $detect ) || defined( $detect ) ) {
                 return array( 'key' => $key, 'schema' => $schema );
             }

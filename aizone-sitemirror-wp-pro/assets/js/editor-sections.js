@@ -332,6 +332,7 @@
                     + '<button type="button" class="code-btn is-primary ais-global-insert-btn" data-global-id="' + esc(id) + '">Insert</button>'
                     + '<button type="button" class="code-btn ais-global-edit-btn" data-global-id="' + esc(id) + '" data-global-title="' + esc(g[id]) + '">Save selected over it</button>'
                     + '<button type="button" class="code-btn ais-global-new-btn" data-global-id="' + esc(id) + '" data-global-title="' + esc(g[id]) + '">Save selected as a version</button>'
+                    + '<button type="button" class="code-btn ais-global-code-btn" data-global-id="' + esc(id) + '">Use elsewhere</button>'
                     + '<button type="button" class="code-btn ais-global-used-btn" data-global-id="' + esc(id) + '" data-global-title="' + esc(g[id]) + '">Used on ' + ((globalsMore[id] || {}).used || 0) + '</button>'
                     + '<button type="button" class="code-btn ais-global-delete-btn" data-global-id="' + esc(id) + '">Delete</button>'
                     + '</div></div>';
@@ -349,6 +350,7 @@
                 else toast((res && res.data && res.data.message) || 'Delete failed.', false);
             }); });
         });
+        $list.on('click', '.ais-global-code-btn', function () { smUI.ask({ title: 'Use this section on other pages', text: ['In Elementor: add the widget "SiteMirror section" and choose it there.', 'In the block editor or any other builder: add a Shortcode block with this text.', '[smwp_section id="' + $(this).data('global-id') + '"]'], cancel: false, buttons: [{ label: 'Close', value: false, kind: 'primary' }] }); });
         $list.on('click', '.ais-global-used-btn', function () { showUsed($(this).data('global-id'), $(this).data('global-title')); });
         $list.on('click', '.ais-global-new-btn', function () {
             var id = $(this).data('global-id'), title = $(this).data('global-title');

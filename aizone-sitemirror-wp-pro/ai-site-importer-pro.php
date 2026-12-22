@@ -38,6 +38,7 @@ spl_autoload_register( static function ( $class ) {
         'AI_Site_Importer_Html'                 => 'includes/class-ai-site-importer-html.php',
         'AI_Site_Importer_Access'               => 'includes/class-ai-site-importer-access.php',
         'AI_Site_Importer_Live'                 => 'includes/class-ai-site-importer-live.php',
+        'AI_Site_Importer_Together'                 => 'includes/class-ai-site-importer-together.php',
         'AI_Site_Importer_Site_Style'           => 'includes/class-ai-site-importer-site-style.php',
         'AI_Site_Importer_Shop'                 => 'includes/class-ai-site-importer-shop.php',
         'AI_Site_Importer_Store'                => 'includes/class-ai-site-importer-store.php',
@@ -1438,7 +1439,16 @@ function ai_site_importer_output_page_document( $page_id, $args = array() ) {
             }, 7 );
         }
     }
+    ob_start();
     wp_head();
+    $wp_head_out = (string) ob_get_clean();
+    if ( false === stripos( $wp_head_out . $head_content . $seo_tags, '<title' ) && ( $live_seo_active || '' !== $args['title'] ) ) {
+        // With a block theme an SEO plugin leaves printing the title to the theme's
+        // template, which these pages do not use. Its filters still give the title.
+        $name = $live_seo_active ? trim( wp_get_document_title() ) : '';
+        echo '<title>' . ( '' !== $name ? esc_html( html_entity_decode( $name, ENT_QUOTES, 'UTF-8' ) ) : esc_html( wp_strip_all_tags( '' !== $args['title'] ? $args['title'] : get_the_title( $page_id ) . ' – ' . get_bloginfo( 'name' ) ) ) ) . "</title>\n";
+    }
+    echo $wp_head_out;
 
     // Global design tokens. Stylesheet order does not affect var()
     // resolution, so these sit with the rest of the plugin's overrides.
@@ -1812,6 +1822,7 @@ function ai_site_importer_init_front_end_features() {
     }
     // v12.0.0: shared classes print on every page that shows them.
     AI_Site_Importer_Live::register();
+    AI_Site_Importer_Together::register();
     AI_Site_Importer_Site_Style::register();
     AI_Site_Importer_Texts::register();
     if ( AI_Site_Importer_Shop::on() ) {
