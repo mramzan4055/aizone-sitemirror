@@ -45,7 +45,7 @@ class AI_Site_Importer_Forms {
             'contact'    => array(
                 'title'          => __( 'Contact form', 'ai-site-importer' ),
                 'email_subject'  => __( 'New contact form message', 'ai-site-importer' ),
-                'success'        => __( 'Thank you! Your message has been sent. We will get back to you within one business day.', 'ai-site-importer' ),
+                'success'        => __( 'Thank you! Your message has been sent. We will get back to you soon.', 'ai-site-importer' ),
                 'fields'         => array(
                     'ais_name'    => array( 'label' => __( 'Name', 'ai-site-importer' ), 'required' => true, 'type' => 'text' ),
                     'ais_email'   => array( 'label' => __( 'Email', 'ai-site-importer' ), 'required' => true, 'type' => 'email' ),

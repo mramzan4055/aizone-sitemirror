@@ -44,6 +44,7 @@ spl_autoload_register( static function ( $class ) {
         'AI_Site_Importer_Store_Product'                => 'includes/class-ai-site-importer-store-product.php',
         'AI_Site_Importer_Store_Kits'                => 'includes/class-ai-site-importer-store-kits.php',
         'AI_Site_Importer_Products'                => 'includes/class-ai-site-importer-products.php',
+        'AI_Site_Importer_Orders'                => 'includes/class-ai-site-importer-orders.php',
         'AI_Site_Importer_Texts'                => 'includes/class-ai-site-importer-texts.php',
         'AI_Site_Importer_Look'                 => 'includes/class-ai-site-importer-look.php',
         'AI_Site_Importer_Motion'               => 'includes/class-ai-site-importer-motion.php',
@@ -1818,6 +1819,7 @@ function ai_site_importer_init_front_end_features() {
         AI_Site_Importer_Store::register();
         AI_Site_Importer_Store_Product::register();
         AI_Site_Importer_Products::register();
+        AI_Site_Importer_Orders::register();
     }
     AI_Site_Importer_Interact::register();
     AI_Site_Importer_Design::register();

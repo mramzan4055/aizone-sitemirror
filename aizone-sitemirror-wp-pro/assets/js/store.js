@@ -125,6 +125,20 @@
     /* ---- Menu, search button, countdown, show more ---- */
     qa('.smx-allcats').forEach(d => { document.addEventListener('click', e => { if (d.open && !d.contains(e.target)) d.open = false; }); d.addEventListener('keydown', e => { if (e.key === 'Escape' && d.open) { d.open = false; q('summary', d).focus(); } }); });
     qa('.smx-find').forEach(b => { let d = null; const t = b.parentElement.querySelector('template'); b.onclick = () => { if (!d) { const box = el('div', 'smx-findbox'); box.append(t.content.cloneNode(true)); d = drawer(T.search, box); d.classList.add('is-top'); suggest(d); } d.smx.open(); const i = q('input[type=search]', d); if (i) i.focus(); }; });
+    /* ---- Log in or create an account without leaving the page ---- */
+    let enter = null;
+    document.addEventListener('click', e => {
+        const a = e.target.closest('a.smx-enter'); if (!a || e.ctrlKey || e.metaKey || e.shiftKey || q('.smx-cp form.login')) return; e.preventDefault();
+        if (enter) { enter.smx.open(); return; }
+        const box = el('div', 'smx-door'); box.append(el('div', 'smx-wait')); enter = drawer(T.login, box); enter.smx.open();
+        fetch(a.href, { credentials: 'same-origin', cache: 'no-store' }).then(r => r.ok ? r.text() : Promise.reject()).then(t => {
+            const doc = new DOMParser().parseFromString(t, 'text/html'), forms = [['login', T.login], ['register', T.signup]].map(x => [q('form.woocommerce-form-' + x[0], doc), x[1]]).filter(x => x[0]);
+            if (!forms.length) { location.href = a.href; return; }
+            box.textContent = ''; const tabs = el('div', 'smx-door__tabs');
+            forms.forEach((x, i) => { const f = document.importNode(x[0], true), b = el('button', '', x[1]); f.action = a.href; qa('script', f).forEach(n => n.remove()); qa('[id]', f).forEach(n => { const old = n.id; n.id = 'smx-' + old; qa('label[for="' + CSS.escape(old) + '"]', f).forEach(l => { l.htmlFor = n.id; }); }); qa('.show-password-input', f).forEach(n => n.remove()); f.hidden = i > 0; b.type = 'button'; b.setAttribute('aria-pressed', String(!i)); b.onclick = () => { qa('form', box).forEach(n => { n.hidden = n !== f; }); qa('button', tabs).forEach(n => n.setAttribute('aria-pressed', String(n === b))); const n = q('input:not([type=hidden])', f); if (n) n.focus(); }; tabs.append(b); box.append(f); });
+            if (forms.length > 1) box.prepend(tabs); const first = q('form:not([hidden]) input:not([type=hidden])', box); if (first) first.focus();
+        }).catch(() => { location.href = a.href; });
+    });
     const clocks = qa('.smx-until[data-until]');
     if (clocks.length) {
         const two = n => String(n).padStart(2, '0'), tick = () => clocks.forEach(c => { let s = Math.max(0, Math.floor(c.dataset.until - Date.now() / 1000)); const d = Math.floor(s / 86400); s %= 86400; const parts = [[Math.floor(s / 3600), T.h], [Math.floor(s / 60) % 60, T.m], [s % 60, T.s]]; if (d) parts.unshift([d, T.d]); if (c.children.length !== parts.length) c.replaceChildren(...parts.map(() => { const n = el('span'); n.append(el('b'), el('small')); return n; })); parts.forEach((x, i) => { const n = c.children[i]; n.firstChild.textContent = i || !d ? two(x[0]) : x[0]; n.lastChild.textContent = x[1]; }); });

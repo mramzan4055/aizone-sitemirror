@@ -32,6 +32,11 @@ class AI_Site_Importer_Sections {
 
     private static $added = null;
 
+    /** Read the added sections anew, for example after the pages they link to were made. */
+    public static function fresh() {
+        self::$added = null;
+    }
+
     /** Sections of WooCommerce, other plugins and themes. A broken entry is left out, not shown broken. */
     public static function added() {
         if ( null === self::$added ) {
