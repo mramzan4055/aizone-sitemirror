@@ -44,12 +44,13 @@ jQuery(document).ready(function($) {
 
     const $pageSwitcher = $('#editor-page-switcher');
     $pageSwitcher.data('current', $pageSwitcher.val() || '');
-    $pageSwitcher.on('change', function() {
+    $pageSwitcher.on('change', async function() {
         const target = this.value;
         if (!target) return;
-        if (hasUnsavedChanges && !window.confirm('You have unsaved changes. Switch pages without saving them?')) {
-            $(this).val($(this).data('current') || '');
-            return;
+        if (hasUnsavedChanges) {
+            const go = await smUI.confirm({ title: 'Open the other page?', text: 'Your changes here are not live yet. They are kept as a draft, and you are asked about them when you come back.', yes: 'Open the other page', no: 'Stay here' });
+            if (!go) { $(this).val($(this).data('current') || ''); return; }
+            switching = true;
         }
         window.location.href = target;
     });
@@ -66,6 +67,8 @@ jQuery(document).ready(function($) {
     // records for undo, which is the same set of changes worth warning about.
     // ------------------------------------------------------------------
     let hasUnsavedChanges = false;
+    // Grows with every change. Tells a save apart from edits made while it ran.
+    let changeSeq = 0, savingSeq = 0, forceSave = false, switching = false;
 
     function setUnsaved(dirty) {
         hasUnsavedChanges = !!dirty;
@@ -81,10 +84,20 @@ jQuery(document).ready(function($) {
     }
 
     $(window).on('beforeunload', function() {
-        if (!hasUnsavedChanges) return undefined;
+        if (!hasUnsavedChanges || switching || drafts.leaving()) return undefined;
         // The text is the browser's own these days; returning anything
         // truthy is what asks it to prompt.
         return 'You have unsaved changes to this page.';
+    });
+
+    const drafts = smDrafts.start({
+        config: aiSiteEditorData,
+        send: message => sendToFrame(message),
+        isDirty: () => hasUnsavedChanges,
+        seq: () => changeSeq,
+        raiseSeq: n => { changeSeq += n; },
+        note: text => { $saveStatus.attr('title', text); if (text) $saveStatus.text('Draft kept'); },
+        retry: force => { forceSave = !!force; $saveBtn.prop('disabled', false).trigger('click'); }
     });
 
     // Link/Unlink Toggles state (Unlinked by default for independent Top, Right, Bottom, Left controls)
@@ -593,7 +606,7 @@ jQuery(document).ready(function($) {
     // or video. They drive the same state as the Style > Background group.
     function openMedia(opts) {
         if (typeof wp === 'undefined' || !wp.media) {
-            alert('The WordPress media library is not available on this screen.');
+            smUI.toast('The Media Library did not load. Reload this tab and try again.', { error: true });
             return;
         }
         const frame = wp.media({
@@ -1100,7 +1113,7 @@ jQuery(document).ready(function($) {
     }
 
     function pickMany(onPick) {
-        if (typeof wp === 'undefined' || !wp.media) { alert('WordPress Media Library is not available.'); return; }
+        if (typeof wp === 'undefined' || !wp.media) { smUI.toast('The Media Library did not load. Reload this tab and try again.', { error: true }); return; }
         const frame = wp.media({ title: 'Choose one or more pictures', button: { text: 'Add pictures' }, multiple: 'add', library: { type: 'image' } });
         frame.on('select', function() { onPick(frame.state().get('selection').toJSON().map(toPic)); });
         frame.open();
@@ -1186,7 +1199,7 @@ jQuery(document).ready(function($) {
      */
     function pickMedia(onPick) {
         if (typeof wp === 'undefined' || !wp.media) {
-            alert('WordPress Media Library is not available.');
+            smUI.toast('The Media Library did not load. Reload this tab and try again.', { error: true });
             return;
         }
         const frame = wp.media({
@@ -1260,8 +1273,8 @@ jQuery(document).ready(function($) {
             showPanelStatus($('#page-code-status'), 'The page code box is empty.', false);
             return;
         }
-        if (!window.confirm('Replace the entire page with this code? You can undo it with Ctrl+Z.')) return;
-        sendToFrame({ type: 'ai-editor-replace-page-code', html: html });
+        smUI.confirm({ title: 'Replace the whole page?', text: 'Everything on this page is replaced by your code. You can undo it with Ctrl+Z.', yes: 'Replace page', danger: true })
+            .then(ok => { if (ok) sendToFrame({ type: 'ai-editor-replace-page-code', html: html }); });
     });
 
     // Tab indents inside both code boxes.
@@ -1668,7 +1681,27 @@ jQuery(document).ready(function($) {
     // answered (frame still loading, script error) or the request hung.
     // The readiness handshake plus a watchdog timer make every stall
     // visible instead of silent.
+    let lastInput = 0;
+    document.addEventListener('input', () => { lastInput = Date.now(); }, true);
     let iframeReady = false;
+    let canvasSeen = false;
+
+    // v15.6.0: four steps for someone who opens the editor for the first time.
+    function startGuide() {
+        const tab = name => document.querySelector('.sidebar-tabs [data-tab="' + name + '"]');
+        const canvas = () => $frameContainer[0];
+        $container.removeClass('sm-fold');
+        smUI.guide([
+            { title: 'Choose a section', text: 'Sections are ready-made parts of a page: a header, prices, reviews. Open this tab and press Add on one you like.', target: () => tab('tab-sections') },
+            { title: 'Change the text', text: 'Click any text on the page. Type the new text on the left, or double-click to type right on the page.', target: canvas },
+            { title: 'Change a picture', text: 'Click anything in a section. All its pictures are listed on the left: press Replace and choose your own.', before: () => activateTab('tab-styles'), target: () => document.querySelector('.ai-editor-sidebar') },
+            { title: 'Put it live', text: 'Your work is kept as a draft while you edit. Visitors see it after you press Save.', target: () => $saveBtn[0] }
+        ], () => {
+            if ((aiSiteEditorData.safe_edit || {}).guide_seen) return;
+            aiSiteEditorData.safe_edit.guide_seen = true;
+            $.post(aiSiteEditorData.ajax_url, { action: 'smwp_edit_guide', nonce: aiSiteEditorData.nonce });
+        });
+    }
     let saveWatchdog = null;
 
     function resetSaveButton() {
@@ -1687,7 +1720,7 @@ jQuery(document).ready(function($) {
 
     $saveBtn.on('click', function() {
         if (!iframeReady) {
-            window.alert('The editor canvas is still loading. Please wait a moment and try saving again.');
+            smUI.toast('The page is still loading. Try again in a moment.');
             return;
         }
         $saveBtn.prop('disabled', true);
@@ -1700,14 +1733,12 @@ jQuery(document).ready(function($) {
         saveWatchdog = setTimeout(function() {
             saveWatchdog = null;
             resetSaveButton();
-            window.alert('The editor did not respond. Please reload the page and try saving again.');
+            smUI.tell('The editor is not responding', 'Reload this browser tab. Your work up to the last draft is offered back to you when it opens.');
         }, 15000);
 
-        if ($iframe[0].contentWindow) {
-            $iframe[0].contentWindow.postMessage({
-                type: 'ai-editor-request-save'
-            }, window.location.origin);
-        }
+        // Fields pass their value on after a short pause in typing. Saving
+        // within that pause used to leave out the last words.
+        setTimeout(() => sendToFrame({ type: 'ai-editor-request-save' }), Math.max(0, lastInput + 500 - Date.now()));
     });
 
     // The canvas announces itself once. If it loaded before this script did,
@@ -1739,6 +1770,7 @@ jQuery(document).ready(function($) {
                 // (assigning stable IDs etc.) - that is editor bookkeeping,
                 // not a user edit, so the Save button starts clean.
                 setUnsaved(false);
+                drafts.opened(!canvasSeen).then(ok => { if (ok && !canvasSeen && !(aiSiteEditorData.safe_edit || {}).guide_seen) startGuide(); canvasSeen = true; });
                 sendToFrame({ type: 'ai-editor-mode', mode: $container.hasClass('is-pro-mode') ? 'pro' : 'simple' });
                 break;
             case 'ai-editor-script-built':
@@ -1767,16 +1799,33 @@ jQuery(document).ready(function($) {
                 break;
 
             case 'ai-editor-dirty':
+                changeSeq++;
                 setUnsaved(true);
+                // Undo always reverts the newest change, so an older offer goes.
+                smUI.hideToast('removed');
+                drafts.changed();
+                break;
+
+            case 'ai-editor-open-sections':
+                $container.removeClass('sm-fold');
+                $('.sidebar-tabs [data-tab="tab-sections"]').trigger('click');
+                break;
+
+            case 'ai-editor-removed':
+                smUI.toast(data.what + ' deleted.', { tag: 'removed', action: 'Undo', onAction: () => sendToFrame({ type: 'ai-editor-undo' }) });
+                break;
+
+            case 'ai-editor-draft-data':
+                drafts.received(data.seq, data.snapshot);
                 break;
 
             case 'ai-editor-action-refused':
                 // Deleting a locked element used to do nothing at all, with
                 // no message, which read as the button being broken.
                 if (data.reason === 'locked') {
-                    window.alert('That element is locked. Unlock it in the Navigator first, then delete it.');
+                    smUI.toast('This is locked. Unlock it in Layers first.');
                 } else if (data.reason === 'page-node') {
-                    window.alert('The Page itself cannot be deleted, duplicated, moved, or dragged - but you can style it freely.');
+                    smUI.toast('The whole page cannot be moved or deleted here. Select something on it instead.');
                 }
                 break;
 
@@ -1842,6 +1891,7 @@ jQuery(document).ready(function($) {
                     clearTimeout(saveWatchdog);
                     saveWatchdog = null;
                 }
+                savingSeq = changeSeq;
                 savePageContent(data.html, data.responsiveCss, data.parts, data.pageHead, data.usedFonts);
                 break;
         }
@@ -2707,8 +2757,6 @@ jQuery(document).ready(function($) {
     $('#navigator-tree').on('click', '.nav-act-delete', function(e) {
         e.stopPropagation();
         const $row = $(this).closest('.nav-tree-row');
-        const label = $row.find('.nav-tree-label').text();
-        if (!window.confirm('Delete "' + label + '"?\n\nYou can undo this with Ctrl+Z.')) return;
         sendNavigatorAction($row.data('id'), 'delete');
     });
 
@@ -3032,7 +3080,7 @@ jQuery(document).ready(function($) {
     // WordPress Media Frame Integration
     function openMediaLibrary(elementId) {
         if (typeof wp === 'undefined' || !wp.media) {
-            alert('WordPress Media Library is not available. Please ensure wp_enqueue_media() is loaded.');
+            smUI.toast('The Media Library did not load. Reload this tab and try again.', { error: true });
             return;
         }
 
@@ -3096,10 +3144,19 @@ jQuery(document).ready(function($) {
             payload.page_head = pageHead;
         }
 
+        Object.assign(payload, drafts.fields(forceSave));
+        forceSave = false;
+        const body = $.param(payload);
+        if (drafts.limit && body.length > drafts.limit) {
+            resetSaveButton();
+            drafts.tooBig(body.length);
+            return;
+        }
+
         $.ajax({
             url: aiSiteEditorData.ajax_url,
             type: 'POST',
-            data: payload,
+            data: body,
             // Large pages can take a while; a hung request must still end.
             timeout: 60000,
             success: function(response) {
@@ -3110,9 +3167,14 @@ jQuery(document).ready(function($) {
                 if (response.success) {
                     // Only once the server has it. Clearing on click would
                     // drop the warning for a save that then failed.
-                    setUnsaved(false);
+                    // Edits made while the save was running are still unsaved.
+                    const upToDate = changeSeq === savingSeq;
+                    setUnsaved(!upToDate);
+                    sendToFrame({ type: 'ai-editor-saved' });
+                    drafts.saved(savingSeq, response.data && response.data.token);
+                    if (!upToDate) drafts.changed();
 
-                    const originalText = $btnText.text();
+                    const originalText = 'Save';
                     $saveBtn.css('background', 'linear-gradient(135deg, #10b981 0%, #059669 100%)');
                     $saveBtn.find('.btn-text').html('<svg viewBox="0 0 24 24" width="16" height="16" style="display:inline;vertical-align:middle;margin-right:5px;"><path fill="currentColor" d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg> Saved!');
 
@@ -3125,11 +3187,11 @@ jQuery(document).ready(function($) {
                     // failing the save - the user should know their pasted
                     // <head> was modified on the way in.
                     if (response.data && response.data.head_note) {
-                        window.alert('Note: ' + response.data.head_note);
+                        smUI.toast('Saved. Note: ' + response.data.head_note, { time: 9000 });
                     }
                 } else {
                     $saveStatus.removeClass('is-saving is-saved').addClass('is-dirty').text('Unsaved');
-                    alert(response.data.message || 'Error saving page.');
+                    drafts.refused(response && response.data ? response.data : {});
                 }
             },
             error: function(xhr, status) {
@@ -3137,11 +3199,7 @@ jQuery(document).ready(function($) {
                 $btnText.text('Save');
                 $saveBtn.prop('disabled', false);
                 $saveStatus.removeClass('is-saving is-saved').addClass('is-dirty').text('Unsaved');
-                if (status === 'timeout') {
-                    alert('The save request timed out. Your changes are still in the editor - please try saving again.');
-                } else {
-                    alert('Connection error occurred while saving.');
-                }
+                drafts.failed(xhr, status);
             }
         });
     }
@@ -3194,8 +3252,7 @@ jQuery(document).ready(function($) {
             const $del = $('<button type="button" class="design-card-delete" title="Delete design">&times;</button>');
             $del.on('click', function(e) {
                 e.stopPropagation();
-                if (!confirm('Delete "' + d.name + '" from My templates?')) return;
-                $.ajax({
+                smUI.confirm({ title: 'Delete this template?', text: '"' + d.name + '" is removed from My templates. Pages that already use it stay as they are.', yes: 'Delete template', danger: true }).then(ok => ok && $.ajax({
                     url: aiSiteEditorData.ajax_url,
                     type: 'POST',
                     data: {
@@ -3205,9 +3262,9 @@ jQuery(document).ready(function($) {
                     },
                     success: function(resp) {
                         if (resp.success) loadMyDesigns();
-                        else alert(resp.data.message || 'Could not delete.');
+                        else smUI.toast(resp.data.message || 'Could not delete the template.', { error: true });
                     }
-                });
+                }));
             });
             $card.append($del);
             $card.on('click', function() { insertMyDesign(d.id); });
@@ -3235,7 +3292,7 @@ jQuery(document).ready(function($) {
                         }, window.location.origin);
                     }
                 } else {
-                    alert(resp.data.message || 'Could not load design.');
+                    smUI.toast(resp.data.message || 'Could not load the template.', { error: true });
                 }
             }
         });
@@ -3258,7 +3315,7 @@ jQuery(document).ready(function($) {
     window.addEventListener('message', function(e) {
         if (!e.data || e.data.type !== 'ai-editor-design-data') return;
         if (!e.data.ok || !e.data.html) {
-            alert('Click a section on the page first, then save it as a template.');
+            smUI.toast('Click a section on the page first, then save it as a template.');
             return;
         }
         pendingDesignData = { html: e.data.html, css: e.data.css || '' };
@@ -3300,12 +3357,12 @@ jQuery(document).ready(function($) {
                     pendingDesignData = null;
                     loadMyDesigns();
                 } else {
-                    alert(resp.data.message || 'Could not save the template.');
+                    smUI.toast(resp.data.message || 'Could not save the template.', { error: true });
                 }
             },
             error: function() {
                 $btn.prop('disabled', false).text('Save template');
-                alert('Connection error while saving the template.');
+                smUI.toast('The template was not saved: your website could not be reached. Try again.', { error: true });
             }
         });
     });
@@ -3401,6 +3458,7 @@ jQuery(document).ready(function($) {
         $('<button type="button" class="sm-mini">Done</button>').css('float','right').on('click',()=>d[0].close()).appendTo(d);
         $('<h2>').text(title).appendTo(d);d[0].showModal();return d;
     }
+    tool('Show the short guide',startGuide);
     tool('SEO preview',()=>sendToFrame({type:'smx-check'}));
     tool('Widget library',()=>{
         const d=studioDialog('Widget library');
@@ -3607,4 +3665,36 @@ jQuery(document).ready(function($) {
     activateTab('tab-elements');
     if(window.innerWidth<=760)$('#sm-fold').trigger('click');
 
+
+    // v15.6.0: a control whose label only sits next to it is nameless for a
+    // screen reader. Take the name from the words a sighted person reads.
+    function nameControls(root) {
+        const words = el => (el ? el.textContent : '').replace(/\s+/g, ' ').trim();
+        const sides = { top: 'top', right: 'right', bottom: 'bottom', left: 'left', tl: 'top left', tr: 'top right', br: 'bottom right', bl: 'bottom left', x: 'sideways', y: 'down', blur: 'blur', spread: 'size' };
+        $(root).find('input,select,textarea').each(function() {
+            if (this.type === 'hidden' || this.getAttribute('aria-label') || this.getAttribute('aria-labelledby')) return;
+            if (this.labels && Array.from(this.labels).some(l => words(l))) return;
+            let name = '';
+            for (let up = this.parentElement, i = 0; up && i < 5 && !name; up = up.parentElement, i++) {
+                name = words(up.querySelector(':scope > label, :scope > .style-label, :scope > span.style-row-label'));
+                if (!name && up.classList.contains('style-group')) name = words(up.querySelector('.style-group-title > span, .style-group-header > span, .style-group-title'));
+            }
+            const side = sides[(this.id.match(/-(top|right|bottom|left|tl|tr|br|bl|x|y|blur|spread)$/) || [])[1]];
+            name = [name || this.placeholder || (this.className.match(/(?:typo|global)-([a-z-]+)/) || ['', ''])[1].replace(/-/g, ' '), side].filter(Boolean).join(', ');
+            if (this.type === 'color') name += ', colour picker';
+            if (this.type === 'range') name += ', slider';
+            if (name) this.setAttribute('aria-label', name);
+        });
+        $(root).find('button').addBack('button').each(function() {
+            const text = words(this);
+            if (/[a-z0-9]{2}/i.test(text)) return;
+            const name = this.getAttribute('aria-label') || this.title || (/close/.test(this.id + this.className) ? 'Close' : '');
+            if (name) { this.setAttribute('aria-label', name); this.title = name; }
+        });
+    }
+    nameControls('body');
+    // Panels that are drawn later, such as the section list and site styles.
+    let naming = null;
+    new MutationObserver(() => { clearTimeout(naming); naming = setTimeout(() => nameControls('.ai-editor-container'), 300); })
+        .observe($('.sidebar-content')[0] || document.body, { childList: true, subtree: true });
 });

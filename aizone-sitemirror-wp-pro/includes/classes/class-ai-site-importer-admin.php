@@ -3340,7 +3340,9 @@ class AI_Site_Importer_Admin {
             wp_enqueue_style( 'ai-site-editor-css', AI_SITE_IMPORTER_URL . 'assets/css/editor.css', array(), AI_SITE_IMPORTER_VERSION );
             wp_enqueue_style( 'ai-site-editor-sections-css', AI_SITE_IMPORTER_URL . 'assets/css/editor-sections.css', array(), AI_SITE_IMPORTER_VERSION );
             wp_enqueue_script( 'ai-site-editor-elements-registry', AI_SITE_IMPORTER_URL . 'assets/js/editor-elements-registry.js', array(), AI_SITE_IMPORTER_VERSION, true );
-            wp_enqueue_script( 'ai-site-editor-js', AI_SITE_IMPORTER_URL . 'assets/js/editor-main.js', array( 'jquery', 'ai-site-editor-elements-registry' ), AI_SITE_IMPORTER_VERSION, true );
+            wp_enqueue_script( 'ai-site-editor-ui', AI_SITE_IMPORTER_URL . 'assets/js/editor-ui.js', array(), AI_SITE_IMPORTER_VERSION, true );
+            wp_enqueue_script( 'ai-site-editor-drafts', AI_SITE_IMPORTER_URL . 'assets/js/editor-drafts.js', array( 'ai-site-editor-ui' ), AI_SITE_IMPORTER_VERSION, true );
+            wp_enqueue_script( 'ai-site-editor-js', AI_SITE_IMPORTER_URL . 'assets/js/editor-main.js', array( 'jquery', 'ai-site-editor-elements-registry', 'ai-site-editor-drafts' ), AI_SITE_IMPORTER_VERSION, true );
             wp_enqueue_script( 'ai-site-editor-design', AI_SITE_IMPORTER_URL . 'assets/js/editor-design.js', array( 'jquery', 'ai-site-editor-js' ), AI_SITE_IMPORTER_VERSION, true );
             wp_localize_script( 'ai-site-editor-design', 'aiSiteDesignData', array(
                 'ajax_url' => admin_url( 'admin-ajax.php' ),
@@ -3383,6 +3385,7 @@ class AI_Site_Importer_Admin {
                 'nonce'         => wp_create_nonce( 'ai_site_editor_save' ),
                 'saving_text'   => __( 'Saving...', 'ai-site-importer' ),
                 'global_styles' => ai_site_importer_get_global_styles(),
+                'safe_edit'     => AI_Site_Importer_Drafts::editor_data(),
             ) );
         }
     }
@@ -3523,6 +3526,8 @@ class AI_Site_Importer_Admin {
         if ( ! $post_id || ! in_array( get_post_type( $post_id ), array( 'page', 'post' ), true ) ) {
             wp_send_json_error( array( 'message' => __( 'Invalid page ID.', 'ai-site-importer' ) ) );
         }
+        // v15.6.0: never replace somebody else's work without asking.
+        AI_Site_Importer_Drafts::guard( $post_id );
         // v6.5.1: defense in depth - editor assets must never be stored in
         // page markup, no matter which path the content arrived by. A saved
         // copy of editor-iframe.js would boot the editor on the public page.
@@ -3645,6 +3650,7 @@ class AI_Site_Importer_Admin {
             'message'     => $message,
             'parts_saved' => $parts_saved,
             'head_note'   => $head_note,
+            'token'       => AI_Site_Importer_Drafts::saved( $post_id ),
         ) );
     }
 
@@ -3726,12 +3732,27 @@ class AI_Site_Importer_Admin {
             list( $css, $repaired, $repair_notes ) = self::validate_page_css( $m[2] );
             $raw_head = str_replace( $m[0], '', $raw_head );
             $css_block = '<style id="ais-page-css">' . $css . '</style>';
-            $replaced  = ai_site_importer_safe_replace(
-                '#<style\b[^>]*\bid\s*=\s*(["\'])ais-page-css\1[^>]*>.*?</style\s*>#is',
-                $css_block,
+            // Unchanged CSS used to be taken for "not found" and added again, so
+            // a page grew with every save. The first block takes the new CSS and
+            // any copies left by older versions go.
+            $pattern = '#\s*<style\b[^>]*\bid\s*=\s*(["\'])ais-page-css\1[^>]*>.*?</style\s*>#is';
+            $placed  = false;
+            $merged  = preg_replace_callback(
+                $pattern,
+                static function () use ( $css_block, &$placed ) {
+                    if ( $placed ) {
+                        return '';
+                    }
+                    $placed = true;
+                    return "\n" . $css_block;
+                },
                 $stored
             );
-            $stored = ( $replaced !== $stored ) ? $replaced : $stored . "\n" . $css_block;
+            if ( null !== $merged ) {
+                $stored = $placed ? $merged : $stored . "\n" . $css_block;
+            } elseif ( false === strpos( $stored, $css_block ) ) {
+                $stored .= "\n" . $css_block;
+            }
             if ( $repaired ) {
                 $notes[] = sprintf(
                     /* translators: %s: comma-separated repair descriptions */
@@ -9360,7 +9381,7 @@ class AI_Site_Importer_Admin {
                         <button type="button" class="ai-modal-close" id="ai-history-close">&times;</button>
                     </div>
                     <div class="ai-modal-body">
-                        <p class="style-hint" style="margin-top:0;"><?php _e( 'Every save creates a snapshot. Restoring a version first snapshots your current work, so nothing is ever lost.', 'ai-site-importer' ); ?></p>
+                        <p class="style-hint" style="margin-top:0;"><?php _e( 'Each time you press Save, that version is kept here. Going back to one keeps the page as it was last saved in this list, so you can return to it.', 'ai-site-importer' ); ?></p>
                         <div id="ai-history-list"></div>
                     </div>
                 </div>

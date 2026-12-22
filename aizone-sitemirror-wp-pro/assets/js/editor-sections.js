@@ -13,6 +13,7 @@
     var AJAX = D.ajax_url || '';
     var ADMIN_NONCE = D.admin_nonce || '';
     var SAVE_NONCE = D.save_nonce || '';
+    window.addEventListener('smwp-nonces', function (e) { ADMIN_NONCE = e.detail.admin; SAVE_NONCE = e.detail.save; });
 
     function frame() {
         return document.getElementById('ai-editor-iframe');
@@ -25,16 +26,8 @@
     /* ------------------------------------------------------------------
        Toast
        ------------------------------------------------------------------ */
-    var toastTimer = null;
     function toast(msg, ok) {
-        var t = $('#ais-sec-toast');
-        if (!t.length) {
-            t = $('<div id="ais-sec-toast"></div>');
-            $('body').append(t);
-        }
-        t.text(msg).removeClass('is-ok is-err').addClass(ok === false ? 'is-err' : 'is-ok').fadeIn(150);
-        clearTimeout(toastTimer);
-        toastTimer = setTimeout(function () { t.fadeOut(200); }, 3200);
+        smUI.toast(msg, { error: ok === false });
     }
 
     function ajax(action, data, nonce) {
@@ -306,11 +299,10 @@
         });
         $list.on('click', '.ais-global-delete-btn', function () {
             var id = $(this).data('global-id');
-            if (!confirm('Delete this global section? Pages using it will show an empty placeholder until you remove it.')) return;
-            ajax('ais_delete_global', { id: id }).done(function (res) {
+            smUI.confirm({ title: 'Delete this global section?', text: 'It disappears from every page that uses it. This cannot be undone.', yes: 'Delete everywhere', danger: true }).then(function (ok) { if (ok) ajax('ais_delete_global', { id: id }).done(function (res) {
                 if (res && res.success) { toast('Global section deleted.'); loadGlobals(); }
                 else toast((res && res.data && res.data.message) || 'Delete failed.', false);
-            });
+            }); });
         });
         $list.on('click', '.ais-global-edit-btn', function () {
             var id = $(this).data('global-id');
@@ -453,17 +445,16 @@
             if (!res || !res.success) { $list.html('<p class="style-hint">Could not load versions.</p>'); return; }
             var v = res.data.versions || [];
             if (!v.length) { $list.html('<p class="style-hint">No versions yet. Save the page and the first snapshot appears here.</p>'); return; }
-            var html = '<table class="widefat striped"><thead><tr><th>Date</th><th>By</th><th>Note</th><th>Size</th><th></th></tr></thead><tbody>';
+            var html = '<table class="widefat striped"><thead><tr><th>Saved</th><th>By</th><th><span class="screen-reader-text">Actions</span></th></tr></thead><tbody>';
             v.forEach(function (x) {
                 var kb = x.bytes > 1024 ? Math.round(x.bytes / 1024) + ' KB' : x.bytes + ' B';
                 html += '<tr>'
-                    + '<td style="white-space:nowrap;">' + esc(x.date) + '</td>'
+                    + '<td title="' + esc(kb) + '">' + esc(x.when || x.date) + (x.note ? '<br><small>' + esc(x.note) + '</small>' : '') + '</td>'
                     + '<td>' + esc(x.author) + '</td>'
-                    + '<td>' + esc(x.note || '-') + '</td>'
-                    + '<td>' + esc(kb) + '</td>'
                     + '<td style="white-space:nowrap;">'
-                    + '<button type="button" class="code-btn ais-hist-preview" data-id="' + x.id + '">Preview</button> '
-                    + '<button type="button" class="code-btn is-primary ais-hist-restore" data-id="' + x.id + '">Restore</button>'
+                    + (x.usable === false ? '<em>Stored by an older plugin version, cannot be restored</em>'
+                        : '<button type="button" class="code-btn ais-hist-preview" data-id="' + x.id + '">Preview</button> '
+                        + '<button type="button" class="code-btn is-primary ais-hist-restore" data-id="' + x.id + '">Restore</button>')
                     + '</td></tr>';
             });
             $list.html(html + '</tbody></table>');
@@ -485,7 +476,12 @@
     }
 
     function restoreVersion(id) {
-        if (!confirm('Restore this version? Your current work is snapshotted first, so you can undo the restore.')) return;
+        // The list is a window of its own; the question has to be on top of it.
+        smUI.confirm({ title: 'Go back to this version?', text: ['It replaces the live page now. The page as it was last saved stays in this list, so you can come back to it.', $('#save-btn').hasClass('has-unsaved') ? 'Changes you have not saved are lost. Press Cancel and save first if you want to keep them.' : ''], yes: 'Restore version' })
+            .then(function (ok) { if (ok) doRestore(id); });
+    }
+
+    function doRestore(id) {
         var data = { action: 'ais_restore_version', nonce: SAVE_NONCE, version_id: id };
         $.post(AJAX, data).done(function (res) {
             if (res && res.success) {

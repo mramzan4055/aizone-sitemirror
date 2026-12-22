@@ -1,5 +1,30 @@
 # Changelog
 
+## 15.6.0
+
+Your work is safe
+
+- Automatic draft. A few seconds after a change your work is kept in the browser, and shortly after that on your website, apart from the live page. When you open the page again you can restore or discard it, also on another device. Drafts are deleted after 30 days.
+- If someone else has the page open, the editor says who, and you can take over. The other person is told, and their work is kept as a draft. It also notices the WordPress editor and a second window of your own.
+- A save no longer replaces a version saved elsewhere without asking. The replaced version stays in Version history.
+- When a save fails, the editor says what happened and what to do: logged out, offline, page too big, blocked by the host, or a server problem. After logging in again or coming back online you carry on where you were.
+
+Easier to start
+
+- A short guide of four steps the first time you open the editor. Open it again from Tools, "Show the short guide".
+- An empty page tells you what to do first.
+- Clear messages inside the editor replace the browser's pop-ups. Deleting something shows "Undo" instead of asking first.
+- Every icon button has a tooltip, and every field in the editor has a name for screen readers.
+
+Fixes
+
+- Version history could not restore anything: versions were damaged when they were stored. New versions restore correctly. Versions stored before this update cannot be repaired and are marked in the list.
+- Saving a page whose styles had not changed added them again, so the page grew with every save. It no longer does, and a page that already grew is cleaned at its next save.
+- Pressing Save right after typing could leave out the last words and still say "Saved".
+- Changes made while a save was running are no longer counted as saved.
+- Saving a page no longer puts back an older header or footer that was changed from another page in the meantime.
+- Undo no longer leaves an outline around something that is not selected.
+
 ## 15.5.0
 
 Pictures

@@ -5,6 +5,7 @@ jQuery(function ($) {
     const $iframe = $('#ai-editor-iframe');
     if (!config || !$iframe.length) return;
 
+    window.addEventListener('smwp-nonces', e => { config.nonce = e.detail.save; });
     let classes = config.design.classes || {};
     let classCss = config.design.css || '';
     let selected = null;
@@ -25,9 +26,7 @@ jQuery(function ($) {
     const device = () => $('.view-btn.active').data('view') || 'desktop';
 
     function toast(text, failed) {
-        $('.smwp-toast').remove();
-        const $t = $('<div class="smwp-toast" role="status">').text(text).toggleClass('is-error', !!failed).appendTo('body');
-        setTimeout(() => $t.remove(), failed ? 6000 : 3500);
+        smUI.toast(text, { error: !!failed });
     }
 
     function request(action, data) {
@@ -93,19 +92,17 @@ jQuery(function ($) {
             $('<strong>').text(nameOf(slug)).appendTo($row);
             if (classes[slug]) {
                 button('Update', () => {
-                    if (window.confirm('Put this element\'s own changes into "' + nameOf(slug) + '"? Every element with this class changes, on all pages.')) {
-                        capture('update', { slug: slug });
-                    }
+                    smUI.confirm({ title: 'Update "' + nameOf(slug) + '" everywhere?', text: 'Everything with this class changes, on all pages.', yes: 'Update everywhere' })
+                        .then(ok => { if (ok) capture('update', { slug: slug }); });
                 }).attr('title', 'Move this element\'s own styles into the class').appendTo($row);
             }
             button('Remove', () => send({ type: 'smwp-class', op: 'remove', id: selected.aisId, slug: slug })).appendTo($row);
             if (classes[slug]) {
                 button('Delete', () => {
-                    if (!window.confirm('Delete the class "' + nameOf(slug) + '"? Elements on every page lose these styles. This cannot be undone.')) return;
-                    request('smwp_class_delete', { slug: slug }).done(data => {
+                    smUI.confirm({ title: 'Delete "' + nameOf(slug) + '"?', text: 'Everything with this class loses these styles, on all pages. This cannot be undone.', yes: 'Delete class', danger: true }).then(ok => ok && request('smwp_class_delete', { slug: slug }).done(data => {
                         refreshClasses(data);
                         send({ type: 'smwp-class', op: 'purge', slug: slug, css: classCss });
-                    }).fail(message => toast(message, true));
+                    }).fail(message => toast(message, true)));
                 }).addClass('is-danger').appendTo($row);
             }
         });

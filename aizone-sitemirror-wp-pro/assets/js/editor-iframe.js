@@ -622,7 +622,27 @@
     }
 
     let smLayersOpen=false, smLayerFrame=0;
+    // An empty page says what to do instead of showing a white sheet.
+    function showEmptyHint() {
+        const old = document.getElementById('ai-editor-empty');
+        const filled = Array.from(document.body.children).some(n => !n.classList.contains('ai-editor-ui') && !/^(SCRIPT|STYLE|LINK|TEMPLATE|NOSCRIPT)$/.test(n.tagName)
+            && !n.closest('#wpadminbar') && (n.getBoundingClientRect().height > 4 || n.querySelector('img,video,svg')));
+        if (filled) { if (old) old.remove(); return; }
+        if (old) return;
+        const box = document.createElement('div');
+        box.id = 'ai-editor-empty';
+        box.className = 'ai-editor-ui';
+        box.innerHTML = '<div><strong>This page is empty</strong><span>Start with a ready-made section. You can change every text and picture in it.</span><button type="button">Choose a section</button></div>';
+        box.querySelector('button').addEventListener('click', e => {
+            e.preventDefault();
+            e.stopPropagation();
+            window.parent.postMessage({ type: 'ai-editor-open-sections' }, window.location.origin);
+        });
+        document.body.appendChild(box);
+    }
+
     function updateNavigator() {
+        showEmptyHint();
         if(!smLayersOpen || smLayerFrame) return;
         smLayerFrame=requestAnimationFrame(function(){
             smLayerFrame=0;
@@ -699,7 +719,17 @@
         if (isPageNode(el)) { refusePageStructure('delete'); return false; }
         if (isLockedOrInsideLocked(el)) return false;
         el.remove();
+        announceRemoval(el);
         return true;
+    }
+
+    /** Lets the panel say what went away and offer to bring it back. */
+    function announceRemoval(el) {
+        const tag = el.tagName.toLowerCase();
+        const what = el.hasAttribute('data-ais-section') || /^(section|header|footer)$/.test(tag) ? 'Section'
+            : tag === 'img' ? 'Picture' : tag === 'svg' ? 'Icon' : /^h[1-6]$/.test(tag) ? 'Heading'
+            : tag === 'p' ? 'Text' : /^(a|button)$/.test(tag) ? 'Link or button' : 'Element';
+        window.parent.postMessage({ type: 'ai-editor-removed', what: what }, window.location.origin);
     }
 
     /**
@@ -742,6 +772,8 @@
     function snapshotBody() {
         const clone = document.body.cloneNode(true);
         clone.querySelectorAll('.ai-editor-ui').forEach(el => el.remove());
+        // Otherwise undo brings back an outline around something not selected.
+        clone.querySelectorAll('.ai-editor-selected,.ai-editor-hovered').forEach(el => el.classList.remove('ai-editor-selected', 'ai-editor-hovered'));
         clone.querySelectorAll('[contenteditable]').forEach(el => el.removeAttribute('contenteditable'));
         // v6.5.1: the managed responsive CSS lives in the head, not the
         // body, and a pasted <head> waits in pendingPageHead - snapshot both
@@ -819,6 +851,8 @@
         // state; the rest of the burst is ignored.
         if (!historyPending) {
             pushHistory();
+        } else {
+            markDirty(); // one undo step, but still a change to save
         }
         clearTimeout(historyPending);
         historyPending = setTimeout(function() { historyPending = null; }, 600);
@@ -1233,6 +1267,7 @@
         // never renders a fallback for a saved font choice.
         try { scanAndLoadUsedFonts(); } catch (e) {}
 
+        storedPartIds = partIds();
         // Assign stable IDs/types to every structural element up front so
         // selection, navigator and save all have something durable to key on.
         hydrateStableIds();
@@ -1283,6 +1318,7 @@
 
         // Send initial Navigator structure to parent
         updateNavigator();
+        savedParts = readParts();
 
         // v6.5.1: readiness handshake - the panel enables Save only after
         // this arrives, so a click can never vanish into an unloaded frame.
@@ -1968,13 +2004,13 @@
             <span class="text-toolbar-divider"></span>
             <label class="text-toolbar-btn text-toolbar-color" title="Text colour">
                 <span class="text-toolbar-color-preview"></span>
-                <input type="color" id="ai-editor-text-color" value="#1763eb" />
+                <input type="color" id="ai-editor-text-color" aria-label="Text colour" value="#1763eb" />
             </label>
             <button type="button" class="text-toolbar-btn" data-cmd="removeFormat" title="Clear formatting">
                 <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7V4h16v3"></path><path d="M5 20h6"></path><path d="M13 4L8 20"></path><line x1="15" y1="15" x2="21" y2="21"></line><line x1="21" y1="15" x2="15" y2="21"></line></svg>
             </button>
             <div class="text-toolbar-link-row" id="ai-editor-link-row">
-                <input type="text" id="ai-editor-link-input" placeholder="https://example.com" />
+                <input type="text" id="ai-editor-link-input" aria-label="Link address" placeholder="https://example.com" />
                 <button type="button" class="text-toolbar-link-apply" id="ai-editor-link-apply">Apply</button>
                 <button type="button" class="text-toolbar-link-cancel" id="ai-editor-link-cancel" title="Cancel">&times;</button>
             </div>
@@ -3940,6 +3976,27 @@
 
             case 'ai-editor-request-save':
                 sendCleanSaveData();
+                break;
+
+            case 'ai-editor-saved':
+                // From now on "changed" means changed since this save.
+                savedParts = sentParts || savedParts;
+                storedPartIds = partIds();
+                break;
+
+            case 'ai-editor-request-draft': {
+                const snapshot = snapshotBody();
+                snapshot.savedParts = savedParts;
+                window.parent.postMessage({ type: 'ai-editor-draft-data', seq: data.seq, snapshot: snapshot }, window.location.origin);
+                break;
+            }
+
+            case 'ai-editor-restore-draft':
+                if (data.snapshot && typeof data.snapshot.html === 'string') {
+                    pushHistory();
+                    restoreSnapshot(freshenParts(data.snapshot));
+                    notifyHistoryState();
+                }
                 break;
         }
     }
@@ -6036,6 +6093,7 @@
             if (el.tagName !== 'IMG') { emptySlot(el); show = el; }
             else if (el.hasAttribute('data-ais-added')) { el.remove(); show = root; }
             else { blankPicture(el); show = el; }
+            window.parent.postMessage({ type: 'ai-editor-removed', what: 'Picture' }, window.location.origin);
         } else if (data.op === 'alt' && el) {
             const img = el.tagName === 'IMG' ? el : el.querySelector(':scope > img[data-ais-slot]');
             if (img) img.setAttribute('alt', data.alt || '');
@@ -6057,7 +6115,7 @@
         } else if (rule && data.op === 'item-copy' && el) {
             show = copyItem(root, rule, el);
         } else if (rule && data.op === 'item-remove' && el) {
-            if (removeItem(root, rule, el)) show = root;
+            if (removeItem(root, rule, el)) { show = root; window.parent.postMessage({ type: 'ai-editor-removed', what: rule.word }, window.location.origin); }
         } else if (rule && data.op === 'item-move' && el) {
             if (moveItem(root, rule, el, data.dir)) show = el;
         }
@@ -6430,6 +6488,74 @@
         updateNavigator();
     }
 
+    let savedParts = {};
+    let sentParts = null;
+    let storedPartIds = new Set();
+
+    function partIds() {
+        return new Set(Array.from(document.querySelectorAll('[data-ais-part][data-ais-id],[data-ais-part] [data-ais-id]'), n => n.getAttribute('data-ais-id')));
+    }
+
+    /**
+     * A style set here points at an element by its id. If the stored header
+     * does not carry that id yet, it has to be saved along with the style.
+     */
+    function styledPart(el, css) {
+        return [el].concat(Array.from(el.querySelectorAll('[data-ais-id]'))).some(n => {
+            const id = n.getAttribute('data-ais-id');
+            return id && !storedPartIds.has(id) && css.indexOf('data-ais-id="' + id + '"') !== -1;
+        });
+    }
+
+    /** The shared header and footer as they are now, without editor traces. */
+    function readParts() {
+        const out = {};
+        document.querySelectorAll('[data-ais-part]').forEach(el => { out[el.getAttribute('data-ais-part')] = cleanPart(el); });
+        return out;
+    }
+
+    function cleanPart(el) {
+        const c = el.cloneNode(true);
+        c.querySelectorAll('.ai-editor-ui').forEach(n => n.remove());
+        [c].concat(Array.from(c.querySelectorAll('*'))).forEach(n => {
+            ['contenteditable', 'draggable', 'data-ai-editor-temp-id', 'data-sm-fit', 'data-ais-id', 'data-ais-type', MENU_OPEN_ATTR].forEach(a => n.removeAttribute(a));
+            Array.from(n.classList).forEach(k => { if (/^ai-editor-|^ais-drop-target/.test(k)) n.classList.remove(k); });
+            if (n.getAttribute('class') === '') n.removeAttribute('class');
+        });
+        return c.outerHTML;
+    }
+
+    /**
+     * A draft carries its own copy of the shared header and footer. Unless the
+     * draft itself changed one, today's version stays.
+     */
+    function freshenParts(snapshot) {
+        const box = document.createElement('template');
+        box.innerHTML = snapshot.html;
+        const before = snapshot.savedParts || {};
+        const live = {};
+        document.querySelectorAll('[data-ais-part]').forEach(el => { live[el.getAttribute('data-ais-part')] = el; });
+        box.content.querySelectorAll('[data-ais-part]').forEach(el => {
+            const which = el.getAttribute('data-ais-part');
+            const now = live[which];
+            if (!now || before[which] === undefined || before[which] === savedParts[which]) return;
+            if (cleanPart(el) === before[which]) {
+                const c = now.cloneNode(true);
+                c.querySelectorAll('.ai-editor-ui').forEach(n => n.remove());
+                el.replaceWith(c);
+            }
+        });
+        return Object.assign({}, snapshot, { html: box.innerHTML });
+    }
+
+    // Typing directly on the page goes on after the first keystroke has been
+    // reported, so later keystrokes are reported as well.
+    let typingPause = null;
+    document.addEventListener('input', e => {
+        if (typingPause || (e.target.closest && e.target.closest('.ai-editor-ui'))) return;
+        typingPause = setTimeout(() => { typingPause = null; markDirty(); }, 400);
+    }, true);
+
     // 7. Cleanup & Save Page DOM
     function sendCleanSaveData() {
         const bodyClone = document.body.cloneNode(true);
@@ -6468,14 +6594,19 @@
         // The global header/footer live in one shared copy, not in this page.
         // Lift them back out and leave the placeholder the page is stored
         // with, so saving a page never bakes a private copy back in.
+        // A part nobody touched here is left out: sending it anyway would undo a
+        // change that someone made to the header from another page meanwhile.
         const parts = {};
+        const current = readParts();
+        const css = serializeResponsiveStylesheet();
+        sentParts = current;
         bodyClone.querySelectorAll('[data-ais-part]').forEach(el => {
             const which = el.getAttribute('data-ais-part');
             if (!which) return;
 
             const partClone = el.cloneNode(true);
             partClone.removeAttribute('data-ais-part');
-            parts[which] = partClone.outerHTML;
+            if (current[which] !== savedParts[which] || styledPart(el, css)) parts[which] = partClone.outerHTML;
 
             el.replaceWith(bodyClone.ownerDocument.createComment('ais-part:' + which));
         });
@@ -6491,7 +6622,7 @@
         window.parent.postMessage({
             type: 'ai-editor-save-data',
             html: cleanHtml,
-            responsiveCss: serializeResponsiveStylesheet(),
+            responsiveCss: css,
             parts: parts,
             // v7.0.0: Google Fonts picked in the Typography panel - the
             // server stores these and loads them on the public page.

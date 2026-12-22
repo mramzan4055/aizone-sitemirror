@@ -71,7 +71,7 @@ class AI_Site_Importer_History {
 
         // Skip when nothing changed since the latest version.
         $latest = self::latest( $post_id );
-        if ( $latest && $hash === (string) get_post_meta( $latest, '_ais_version_hash', true ) ) {
+        if ( $latest && $hash === (string) get_post_meta( $latest, '_ais_version_hash', true ) && null !== self::unpack( get_post( $latest )->post_content ) ) {
             return false;
         }
 
@@ -82,7 +82,9 @@ class AI_Site_Importer_History {
                 'post_type'    => self::CPT,
                 'post_parent'  => $post_id,
                 'post_title'   => current_time( 'Y-m-d H:i:s' ) . ( '' !== $note ? ' - ' . $note : '' ),
-                'post_content' => wp_json_encode( $data ),
+                // Packed, because WordPress removes backslashes and may filter
+                // HTML on the way in: plain JSON came back unreadable.
+                'post_content' => self::pack( $data ),
                 'post_status'  => 'publish',
                 'post_author'  => $user && $user->ID ? $user->ID : 0,
             ),
@@ -98,6 +100,21 @@ class AI_Site_Importer_History {
         self::enforce_retention( $post_id );
 
         return $version_id;
+    }
+
+    private static function pack( $data ) {
+        return 'gz:' . base64_encode( gzcompress( wp_json_encode( $data ), 6 ) );
+    }
+
+    /** @return array|null The stored state, or null when it cannot be read. */
+    private static function unpack( $stored ) {
+        $stored = (string) $stored;
+        if ( 0 === strpos( $stored, 'gz:' ) ) {
+            $raw    = @gzuncompress( (string) base64_decode( substr( $stored, 3 ), true ) );
+            $stored = false === $raw ? '' : $raw;
+        }
+        $data = json_decode( $stored, true );
+        return is_array( $data ) && isset( $data['content'] ) ? $data : null;
     }
 
     /**
@@ -136,14 +153,17 @@ class AI_Site_Importer_History {
         );
         $out = array();
         foreach ( $posts as $p ) {
-            $data = json_decode( $p->post_content, true );
+            $data = self::unpack( $p->post_content );
             $size = is_array( $data ) ? strlen( (string) ( $data['content'] ?? '' ) ) + strlen( (string) ( $data['head'] ?? '' ) ) : 0;
             $out[] = array(
                 'id'     => $p->ID,
                 'date'   => get_post_datetime( $p )->format( 'Y-m-d H:i:s' ),
+                'when'   => wp_date( get_option( 'date_format' ) . ', ' . get_option( 'time_format' ), get_post_timestamp( $p ) ),
                 'author' => (string) get_post_meta( $p->ID, '_ais_version_author', true ),
                 'note'   => (string) get_post_meta( $p->ID, '_ais_version_note', true ),
                 'bytes'  => $size,
+                // Versions stored before 15.6.0 were damaged when they were written.
+                'usable' => null !== $data,
             );
         }
         return $out;
@@ -168,9 +188,9 @@ class AI_Site_Importer_History {
             return new WP_Error( 'ais_version_orphan', __( 'The page this version belongs to no longer exists.', 'ai-site-importer' ) );
         }
 
-        $data = json_decode( $version->post_content, true );
-        if ( ! is_array( $data ) || ! isset( $data['content'] ) ) {
-            return new WP_Error( 'ais_version_corrupt', __( 'This version snapshot is corrupted.', 'ai-site-importer' ) );
+        $data = self::unpack( $version->post_content );
+        if ( null === $data ) {
+            return new WP_Error( 'ais_version_corrupt', __( 'This version was stored by an older plugin version and cannot be read.', 'ai-site-importer' ) );
         }
 
         // Safety net first.
@@ -207,8 +227,8 @@ class AI_Site_Importer_History {
         if ( ! $version || self::CPT !== $version->post_type ) {
             return null;
         }
-        $data = json_decode( $version->post_content, true );
-        if ( ! is_array( $data ) || ! isset( $data['content'] ) ) {
+        $data = self::unpack( $version->post_content );
+        if ( null === $data ) {
             return null;
         }
         $html = $data['content'];
