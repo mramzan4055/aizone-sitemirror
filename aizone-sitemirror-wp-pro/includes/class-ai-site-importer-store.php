@@ -16,6 +16,7 @@ class AI_Site_Importer_Store {
     public static function register() {
         add_filter( 'smwp_sections', array( __CLASS__, 'sections' ), 6 );
         add_filter( 'smwp_sections', array( 'AI_Site_Importer_Store_Kits', 'sections' ), 7 );
+        add_filter( 'smwp_sections', array( 'AI_Site_Importer_Store_Brands', 'sections' ), 8 );
         add_action( 'wp_ajax_smwp_store_step', array( __CLASS__, 'ajax_step' ) );
         add_action( 'wp', array( __CLASS__, 'pages_ready' ) );
         // WordPress lets browsers fetch pages ahead. A cart or account fetched before logging in would be shown after it.
@@ -104,11 +105,11 @@ class AI_Site_Importer_Store {
             'find'    => array( __( 'Search button', 'ai-site-importer' ), '' ),
             'until'   => array( __( 'Countdown to the end of the sale', 'ai-site-importer' ), '' ),
             'grid'    => array( __( 'Products with "Show more"', 'ai-site-importer' ), '' ),
-        ) + AI_Site_Importer_Store_Product::parts() + AI_Site_Importer_Orders::parts() + AI_Site_Importer_Store_Setup::parts();
+        ) + AI_Site_Importer_Store_Product::parts() + AI_Site_Importer_Orders::parts() + AI_Site_Importer_Store_Setup::parts() + AI_Site_Importer_Store_Brands::parts();
     }
 
     public static function uses( $html ) {
-        return (bool) preg_match( '~data-part="(?:search|strip|cats|row|quad|filters|saved|recent|catlist|menu|links|find|until|grid|track|talk|rules|highlights|specs|desc|reviews|together|share)"|ais-s-(?:store|bazaar|studio)-~', (string) $html );
+        return (bool) preg_match( '~data-part="(?:search|strip|cats|row|quad|filters|saved|recent|catlist|menu|links|find|until|grid|track|talk|rules|spot|look|colours|budget|compare|highlights|specs|desc|reviews|together|share)"|ais-s-(?:store|bazaar|studio|wardrobe|pocket|voltage|solo)-~', (string) $html );
     }
 
     /** The product somebody is looking at; WordPress no longer knows it at the end of a page made here. */
@@ -528,7 +529,10 @@ class AI_Site_Importer_Store {
         if ( function_exists( 'set_time_limit' ) ) {
             @set_time_limit( 120 ); // phpcs:ignore WordPress.PHP.NoSilencedErrors
         }
-        $data = require AI_SITE_IMPORTER_PATH . 'includes/store-samples.php';
+        $kit  = sanitize_key( $_POST['kit'] ?? 'store' );
+        $kit  = isset( AI_Site_Importer_Store_Kits::all()[ $kit ] ) ? $kit : 'store';
+        $set  = AI_Site_Importer_Store_Kits::all()[ $kit ]['data'] ?? '';
+        $data = require AI_SITE_IMPORTER_PATH . 'includes/store-samples' . ( $set ? '-' . $set : '' ) . '.php';
         $step = isset( $_POST['step'] ) ? absint( $_POST['step'] ) : 0;
         $do   = isset( $_POST['do'] ) ? sanitize_key( $_POST['do'] ) : 'make';
         if ( 'remove' === $do ) {
@@ -557,6 +561,9 @@ class AI_Site_Importer_Store {
         $last  = (int) ceil( count( $data['products'] ) / $per );
         $whole = ! empty( $_POST['whole'] );
         if ( 0 === $step ) {
+            if ( $whole ) {
+                self::clear_others( array_column( $data['products'], 0 ) );
+            }
             self::categories( $data['categories'] );
         } elseif ( $step <= $last ) {
             foreach ( array_slice( $data['products'], ( $step - 1 ) * $per, $per ) as $i => $p ) {
@@ -570,12 +577,21 @@ class AI_Site_Importer_Store {
                     $item->save();
                 }
             }
-            $kit  = sanitize_key( $_POST['kit'] ?? 'store' );
-            $home = self::pages( $whole, isset( AI_Site_Importer_Store_Kits::all()[ $kit ] ) ? $kit : 'store' );
+            $home = self::pages( $whole, $kit );
             wp_send_json_success( array( 'done' => true, 'say' => __( 'Your store is ready.', 'ai-site-importer' ), 'open' => get_permalink( $home ), 'edit' => admin_url( 'admin.php?page=ai-site-editor&post_id=' . $home ) ) );
         }
         /* translators: 1: number of products so far, 2: all */
         wp_send_json_success( array( 'done' => false, 'part' => ( $step + 1 ) / ( $last + 2 ), 'say' => $step ? sprintf( __( '%1$d of %2$d products', 'ai-site-importer' ), min( $step * $per, count( $data['products'] ) ), count( $data['products'] ) ) : __( 'Categories are ready', 'ai-site-importer' ) ) );
+    }
+
+    /** Phones do not belong in a clothes shop: untouched samples of another design go to the Trash. */
+    private static function clear_others( array $keys ) {
+        foreach ( get_posts( array( 'post_type' => 'product', 'post_status' => 'any', 'meta_key' => self::SAMPLE, 'fields' => 'ids', 'numberposts' => 200 ) ) as $id ) {
+            $item = wc_get_product( $id );
+            if ( $item && ! in_array( get_post_meta( $id, '_smwp_store_key', true ), $keys, true ) && self::print_of( $item ) === (string) get_post_meta( $id, self::SAMPLE, true ) ) {
+                wp_trash_post( $id );
+            }
+        }
     }
 
     private static function categories( array $list ) {
@@ -602,7 +618,7 @@ class AI_Site_Importer_Store {
         return wc_attribute_taxonomy_id_by_name( $slug ) ?: wc_create_attribute( array( 'name' => $label, 'slug' => $slug, 'type' => 'select', 'order_by' => 'menu_order', 'has_archives' => false ) );
     }
 
-    const DOTS = array( 'Blue' => '#2f6fde', 'Green' => '#2b8a6e', 'Black' => '#23272e', 'Red' => '#d64933', 'Purple' => '#9775fa', 'Grey' => '#adb5bd', 'Pink' => '#f3a6bd', 'White' => '#ffffff', 'Beige' => '#d8c3a5', 'Brown' => '#8a5a34', 'Yellow' => '#d3a03c' );
+    const DOTS = array( 'Blue' => '#2f6fde', 'Green' => '#2b8a6e', 'Black' => '#23272e', 'Red' => '#d64933', 'Purple' => '#9775fa', 'Grey' => '#adb5bd', 'Pink' => '#f3a6bd', 'White' => '#ffffff', 'Beige' => '#d8c3a5', 'Brown' => '#8a5a34', 'Yellow' => '#d3a03c', 'Wine' => '#7d2436', 'Camel' => '#b98a58', 'Rust' => '#a4492e', 'Stone' => '#b9ab92', 'Olive' => '#6b6d45', 'Oat' => '#d8cbb5', 'Sky' => '#9db4c8', 'Navy' => '#27324a', 'Sage' => '#93a98f', 'Amber' => '#a0591f', 'Sand' => '#d9c1a0', 'Mint' => '#a9dcc5', 'Rose' => '#f0b0aa', 'Violet' => '#6a55c4', 'Coral' => '#f2694f', 'Silver' => '#c2c6ce', 'Plum' => '#5a2743' );
 
     /** The value of a shop-wide attribute, made when it is new. */
     public static function term( $attribute, $name, $colour = '' ) {
@@ -693,7 +709,7 @@ class AI_Site_Importer_Store {
         $item->set_props( $props );
         $item->update_meta_data( '_smwp_store_key', $pic );
         $item->update_meta_data( AI_Site_Importer_Store_Product::HIGHLIGHTS, $more[0] );
-        $item->update_meta_data( AI_Site_Importer_Store_Product::SPECS, $more[1] );
+        $item->update_meta_data( AI_Site_Importer_Store_Product::SPECS, $data['specs'][ $pic ] ?? $more[1] );
         $id = $item->save();
         if ( $choices ) {
             $sets = array( array() );
@@ -745,6 +761,8 @@ class AI_Site_Importer_Store {
             foreach ( is_array( $id ) ? $id[1] : array() as $from => $to ) {
                 $piece = str_replace( $from, $to, $piece );
             }
+            // A part that shows one product names its sample; here it becomes the product itself.
+            $piece = preg_replace_callback( '/data-key="([\w-]+)"/', static fn( $m ) => 'data-product="' . ( self::by_key( $m[1] ) ?: '' ) . '"', $piece );
             $html .= $piece . "\n";
             $mark  = '/*ais-s:' . ( is_array( $id ) ? $id[0] : $id ) . '*/';
             $css  .= false === strpos( $css, $mark ) ? $mark . "\n" . $s['css'] . "\n" : '';
@@ -809,7 +827,7 @@ class AI_Site_Importer_Store {
                 $s   = AI_Site_Importer_Sections::get( $id );
                 $old = AI_Site_Importer_Parts::get( $which, AI_Site_Importer_Chrome::SESSION );
                 $has = (string) ( $old['html'] ?? '' );
-                if ( '' !== $has && ! preg_match( '~ais-s-(?:store|bazaar|studio)-~', $has ) ) {
+                if ( '' !== $has && ! preg_match( '~ais-s-(?:store|bazaar|studio|wardrobe|pocket|voltage|solo)-~', $has ) ) {
                     $before += array( $which => $old );
                 } elseif ( '' !== $has && $was === $kit && $used ) {
                     continue; // This design is in use; its header and footer may have been edited.

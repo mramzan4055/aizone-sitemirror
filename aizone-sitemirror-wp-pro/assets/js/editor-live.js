@@ -116,9 +116,10 @@ jQuery(function ($) {
         $('<strong>').text(name).appendTo($shop);
         const add = (label, key, list) => $('<label class="smwp-field">').append($('<span>').text(label), $('<select>').append(list.map(o => $('<option>').val(o[0]).text(o[1]))).val(s[key] || '').on('change', function () { send({ type: 'smwp-shop', set: { [key]: this.value } }); })).appendTo($shop);
         if (!shop.free.includes(s.part)) add('Product', 'product', [['', 'The product of the page']].concat(shop.products));
+        if (s.part === 'spot' || s.part === 'look') add('Product', 'product', [['', 'The newest featured product']].concat(shop.products));
         if (s.part === 'related' || s.part === 'products') add('Columns', 'cols', [['', '4']].concat([2, 3, 5, 6].map(n => [String(n), n])));
         if (s.part === 'related') add('How many', 'count', [['', '4']].concat([2, 3, 6, 8].map(n => [String(n), n])));
-        if (s.part === 'row' || s.part === 'quad' || s.part === 'grid') add('Products', 'term', shop.terms);
+        if (['row', 'quad', 'grid', 'budget', 'compare'].includes(s.part)) add('Products', 'term', shop.terms);
         if (s.part === 'row' || s.part === 'grid') {
             add('Order', 'order', [['date', 'Newest first'], ['popular', 'Best selling first'], ['cheap', 'Lowest price first'], ['dear', 'Highest price first'], ['title', 'Title A–Z'], ['random', 'Random']]);
             add('How many', 'count', [6, 8, 10, 12, 16, 20, 24].map(n => [String(n), n]));

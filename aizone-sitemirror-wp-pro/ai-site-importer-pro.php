@@ -2,7 +2,7 @@
 /**
  * Plugin Name: AI Zone SiteMirror WordPress Pro
  * Description: Discover and export complete WordPress sites to portable HTML/CSS/JS packages, then import and refine them with route, media, SEO/AEO and visual fidelity preservation. Powered by AI Zone.
- * Version: 15.9.0
+ * Version: 15.10.0
  * Requires at least: 6.0
  * Requires PHP: 8.0
  * Author: AI Zone
@@ -12,7 +12,7 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
 
-define( 'AI_SITE_IMPORTER_VERSION', '15.9.0' );
+define( 'AI_SITE_IMPORTER_VERSION', '15.10.0' );
 define( 'AI_SITE_IMPORTER_PATH', plugin_dir_path( __FILE__ ) );
 define( 'AI_SITE_IMPORTER_URL', plugin_dir_url( __FILE__ ) );
 
@@ -46,6 +46,7 @@ spl_autoload_register( static function ( $class ) {
         'AI_Site_Importer_Store_Kits'                => 'includes/class-ai-site-importer-store-kits.php',
         'AI_Site_Importer_Products'                => 'includes/class-ai-site-importer-products.php',
         'AI_Site_Importer_Orders'                => 'includes/class-ai-site-importer-orders.php',
+        'AI_Site_Importer_Store_Brands'          => 'includes/class-ai-site-importer-store-brands.php',
         'AI_Site_Importer_Store_Setup'           => 'includes/class-ai-site-importer-store-setup.php',
         'AI_Site_Importer_Texts'                => 'includes/class-ai-site-importer-texts.php',
         'AI_Site_Importer_Look'                 => 'includes/class-ai-site-importer-look.php',

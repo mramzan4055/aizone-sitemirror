@@ -51,7 +51,7 @@ class AI_Site_Importer_Store_Product {
     }
 
     /** value => attachment id, from the pictures of the variants, if the pictures differ by this attribute. */
-    private static function pictures( $product, $attribute ) {
+    public static function pictures( $product, $attribute ) {
         $key  = sanitize_title( $attribute );
         $pics = array();
         foreach ( $product->get_children() as $id ) {

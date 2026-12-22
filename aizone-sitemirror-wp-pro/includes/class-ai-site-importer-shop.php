@@ -12,7 +12,7 @@ defined( 'ABSPATH' ) || exit;
 class AI_Site_Importer_Shop {
 
     /** Parts that need no product. */
-    const FREE = array( 'search', 'strip', 'cats', 'row', 'quad', 'filters', 'account', 'saved', 'recent', 'catlist', 'menu', 'links', 'find', 'until', 'grid', 'track', 'talk', 'rules', 'cart', 'archive-title', 'archive-text', 'products', 'notices' );
+    const FREE = array( 'search', 'strip', 'cats', 'row', 'quad', 'filters', 'account', 'saved', 'recent', 'catlist', 'menu', 'links', 'find', 'until', 'grid', 'track', 'talk', 'rules', 'spot', 'look', 'colours', 'budget', 'compare', 'cart', 'archive-title', 'archive-text', 'products', 'notices' );
 
     /** Set while a page with store parts is being filled: its product cards get a heart. */
     public static $hearts = false;
@@ -203,6 +203,13 @@ class AI_Site_Importer_Shop {
             case 'grid':
                 echo AI_Site_Importer_Store::render( $part, $o, $editing ); // phpcs:ignore WordPress.Security.EscapeOutput
                 break;
+            case 'spot':
+            case 'look':
+            case 'colours':
+            case 'budget':
+            case 'compare':
+                echo AI_Site_Importer_Store_Brands::render( $part, $o, $editing ); // phpcs:ignore WordPress.Security.EscapeOutput
+                break;
             case 'talk':
             case 'rules':
                 echo AI_Site_Importer_Store_Setup::render( $part, $editing ); // phpcs:ignore WordPress.Security.EscapeOutput
@@ -282,7 +289,7 @@ class AI_Site_Importer_Shop {
                 break;
             case 'related':
                 echo self::$hearts ? '<div class="smx-row" role="group" tabindex="0" aria-label="' . esc_attr__( 'Related products', 'ai-site-importer' ) . '">' : ''; // phpcs:ignore WordPress.Security.EscapeOutput
-                echo self::cards( array_filter( array_map( 'wc_get_product', wc_get_related_products( $p->get_id(), self::between( $o['count'] ?? 4, 1, 12 ), $p->get_upsell_ids() ) ), 'wc_products_array_filter_visible' ), $o ); // phpcs:ignore WordPress.Security.EscapeOutput
+                echo self::cards( self::related( $p, self::between( $o['count'] ?? 4, 1, 12 ) ), $o ); // phpcs:ignore WordPress.Security.EscapeOutput
                 echo self::$hearts ? '</div>' : '';
                 break;
             case 'notices':
@@ -316,6 +323,16 @@ class AI_Site_Importer_Shop {
             $html = '<p class="smx-placeholder">' . esc_html( self::parts()[ $part ][0] ) . ': ' . esc_html__( 'nothing to show for this product', 'ai-site-importer' ) . '</p>';
         }
         return $html;
+    }
+
+    /** Upsells and products like this one; a small shop gets its other products, so that the row is never one lonely card. */
+    private static function related( $p, $n ) {
+        $ids  = array_merge( $p->get_upsell_ids(), wc_get_related_products( $p->get_id(), $n, $p->get_upsell_ids() ) );
+        $list = array_filter( array_map( 'wc_get_product', $ids ), 'wc_products_array_filter_visible' );
+        if ( self::$hearts && min( $n, 4 ) > count( $list ) ) {
+            $list = array_merge( $list, wc_get_products( array( 'limit' => $n - count( $list ), 'status' => 'publish', 'visibility' => 'catalog', 'stock_status' => 'instock', 'orderby' => 'date', 'order' => 'DESC', 'exclude' => array_merge( array( $p->get_id() ), $ids ) ) ) );
+        }
+        return array_slice( $list, 0, $n );
     }
 
     private static function between( $n, $min, $max ) {
@@ -389,6 +406,9 @@ class AI_Site_Importer_Shop {
         self::$hearts = self::on() && AI_Site_Importer_Store::uses( $html );
         if ( self::$hearts ) {
             AI_Site_Importer_Store::assets( $editing );
+            if ( $editing || preg_match( '~ais-s-(?:wardrobe|pocket|voltage|solo)-|data-part="(?:spot|look|colours|budget|compare)"~', (string) $html ) ) {
+                wp_enqueue_style( 'smwp-store-more', AI_SITE_IMPORTER_URL . 'assets/css/store-more.css', array( 'smwp-store' ), AI_SITE_IMPORTER_VERSION );
+            }
         }
         $all  = AI_Site_Importer_Html::elements( $html );
         $cuts = array();
@@ -419,7 +439,7 @@ class AI_Site_Importer_Shop {
     private static function bare( $html, array $all, array $cuts ) {
         $out = array();
         foreach ( $all as $el ) {
-            if ( ! preg_match( '~data-ais-section="(?:store|bazaar|studio)-(?:row|cats|quads|flash|circles|edit)"|class="[^"]*(?:ais-s-store-quads__card|ais-s-store-product__card|smx-bare)~', $el['attrs'] ) ) {
+            if ( ! preg_match( '~data-ais-section="(?:store|bazaar|studio|wardrobe|pocket|voltage|solo)-(?:row|cats|quads|flash|circles|edit|look|colours|spot|budget|compare|deals|screen|range)"|class="[^"]*(?:ais-s-store-quads__card|ais-s-store-product__card|smx-bare)~', $el['attrs'] ) ) {
                 continue;
             }
             $empty = 0;

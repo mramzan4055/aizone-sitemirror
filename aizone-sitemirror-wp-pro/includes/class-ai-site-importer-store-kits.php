@@ -39,7 +39,7 @@ class AI_Site_Importer_Store_Kits {
                 'parts'  => array( 'header' => 'studio-head', 'footer' => 'studio-foot' ),
                 'pages'  => array( 'product' => array( 'studio-product', 'studio-more' ), 'list' => array( 'studio-list' ), 'page' => 'store-page' ),
             ),
-        );
+        ) + AI_Site_Importer_Store_Brands::all();
     }
 
     public static function now() {
@@ -50,6 +50,10 @@ class AI_Site_Importer_Store_Kits {
     /** The home page: sections, and for rows the products in them. */
     public static function home( $kit, callable $row ) {
         $r = static fn( $id, $title, $term, $order = 'date' ) => $row( $title, $term, $order, $id );
+        $own = AI_Site_Importer_Store_Brands::home( $kit );
+        if ( $own ) {
+            return $own;
+        }
         switch ( $kit ) {
             case 'bazaar':
                 return array( 'bazaar-hero', 'bazaar-flash', 'bazaar-circles', $r( 'bazaar-row', __( 'Phones and tablets', 'ai-site-importer' ), 'product_cat:mobiles' ), 'bazaar-promo', $r( 'bazaar-row', __( 'For your home', 'ai-site-importer' ), 'product_cat:home' ), 'bazaar-grid', 'store-recent' );
@@ -196,7 +200,7 @@ class AI_Site_Importer_Store_Kits {
         ?>
         <div class="importer-card" id="smwp-store" style="margin-bottom:20px">
             <div class="card-header"><h2><?php esc_html_e( 'Complete online stores', 'ai-site-importer' ); ?></h2><span class="badge">WooCommerce</span></div>
-            <p style="color:#64748b;margin-top:0;"><?php esc_html_e( 'Choose a design. You get the home page, list page with filters, product page, cart, checkout and account, with 45 sample products in 8 categories. Then change the words and put in your own products.', 'ai-site-importer' ); ?></p>
+            <p style="color:#64748b;margin-top:0;"><?php esc_html_e( 'Choose a design. You get the home page, list page with filters, product page, cart, checkout, account, order tracking, contact and rules, with sample products that fit the design. Then change the words and put in your own products.', 'ai-site-importer' ); ?></p>
             <style>.smk{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px;margin:18px 0}.smk article{border:1px solid #e3e8f2;border-radius:16px;overflow:hidden;display:flex;flex-direction:column;background:#fff}.smk article.is-now{border-color:#4f46e5;box-shadow:0 0 0 1px #4f46e5}.smk figure{margin:0;height:250px;overflow:hidden;background:#eef1f7;position:relative}.smk img{width:100%;height:auto;display:block;transition:transform 5s linear}.smk article:hover img{transform:translateY(calc(-100% + 250px))}.smk div{padding:16px;display:flex;flex-direction:column;gap:8px;flex:1}.smk h3{margin:0;font-size:18px;display:flex;gap:8px;align-items:center}.smk h3 small{background:#dcfce7;color:#14532d;border-radius:99px;padding:3px 10px;font-size:12px;font-weight:600}.smk p{margin:0 0 6px;color:#64748b;font-size:14px;line-height:1.5}.smk .button{margin-top:auto;text-align:center;min-height:44px}@media(prefers-reduced-motion:reduce){.smk img{transition:none}.smk article:hover img{transform:none}}</style>
             <div class="smk">
             <?php foreach ( self::all() as $id => $k ) : ?>
@@ -204,7 +208,7 @@ class AI_Site_Importer_Store_Kits {
                     <button type="button" class="button<?php echo $live === $id ? '' : ' button-primary'; ?>" data-do="make" data-kit="<?php echo esc_attr( $id ); ?>"><?php echo esc_html( $live === $id ? __( 'Add what is missing', 'ai-site-importer' ) : ( isset( $home[ $id . '-home' ] ) ? __( 'Use this one again', 'ai-site-importer' ) : __( 'Make this store', 'ai-site-importer' ) ) ); ?></button></div></article>
             <?php endforeach; ?>
             </div>
-            <p><label><input type="checkbox" id="smwp-store-whole" <?php checked( $fresh || $live ); ?>> <?php esc_html_e( 'Use its header, footer, colours and home page for the whole website', 'ai-site-importer' ); ?></label><br><small><?php esc_html_e( 'Leave this off if your website already has a design you want to keep. Pages you made or changed before are never replaced.', 'ai-site-importer' ); ?></small></p>
+            <p><label><input type="checkbox" id="smwp-store-whole" <?php checked( $fresh || $live ); ?>> <?php esc_html_e( 'Use its header, footer, colours and home page for the whole website', 'ai-site-importer' ); ?></label><br><small><?php esc_html_e( 'Leave this off if your website already has a design you want to keep. Pages you made or changed before are never replaced. Sample products of another design move to the Trash; your own products and samples you changed stay.', 'ai-site-importer' ); ?></small></p>
             <p><a class="button" href="<?php echo esc_url( AI_Site_Importer_Products::url() ); ?>"><?php esc_html_e( 'Your products', 'ai-site-importer' ); ?></a>
             <?php if ( $n ) : ?><button type="button" class="button" data-ask="remove"><?php echo esc_html( sprintf( /* translators: %d: number */ __( 'Remove the %d sample products', 'ai-site-importer' ), $n ) ); ?></button><?php endif; ?></p>
             <p id="smwp-store-ask" hidden><strong><?php esc_html_e( 'Remove the sample products?', 'ai-site-importer' ); ?></strong> <?php esc_html_e( 'They go to the Trash. Samples that you changed are kept.', 'ai-site-importer' ); ?> <button type="button" class="button button-primary" data-do="remove"><?php esc_html_e( 'Yes, remove', 'ai-site-importer' ); ?></button> <button type="button" class="button" data-ask=""><?php esc_html_e( 'Cancel', 'ai-site-importer' ); ?></button></p>

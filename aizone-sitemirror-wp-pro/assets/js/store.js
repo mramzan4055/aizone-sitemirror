@@ -386,4 +386,24 @@
     const photo = q('.smx-pp .woocommerce-product-gallery__image img'); if (photo) photo.style.viewTransitionName = 'smx-photo';
     document.addEventListener('click', e => { const a = e.target.closest('.smx-loop article a:not(.button)'), im = a && q('.smx-media img', a.closest('article')); if (im) { if (photo) photo.style.viewTransitionName = ''; im.style.viewTransitionName = 'smx-photo'; } }, true);
     addEventListener('pageshow', e => { if (e.persisted) { qa('.smx-media img').forEach(i => { i.style.viewTransitionName = ''; }); if (photo) photo.style.viewTransitionName = 'smx-photo'; } });
+
+    // v15.10.0: a colour changes the picture, the ground and where the button leads.
+    qa('.smx-spot').forEach(box => {
+        const img = q('.smx-spot__pic img', box), go = q('.smx-spot__go', box); let turn = 0;
+        qa('.smx-spot__dots button', box).forEach(b => b.addEventListener('click', () => {
+            if (b.getAttribute('aria-pressed') === 'true') return;
+            const me = ++turn; qa('.smx-spot__dots button', box).forEach(x => x.setAttribute('aria-pressed', String(x === b))); box.style.setProperty('--c', b.dataset.c); if (go) go.href = b.dataset.to;
+            const next = new Image(); next.src = b.dataset.img; box.classList.add('is-turning');
+            Promise.all([next.decode().catch(() => { }), new Promise(r => setTimeout(r, still ? 0 : 200))]).then(() => { if (me !== turn) return; img.removeAttribute('srcset'); img.src = b.dataset.img; box.classList.remove('is-turning'); });
+        }));
+    });
+    // Choose other products to compare; lines that say the same are quieter.
+    qa('.smx-cmp').forEach(box => {
+        let all; try { all = JSON.parse(box.dataset.all); } catch (e) { return; }
+        const same = () => qa('tbody tr', box).forEach(tr => { const v = qa('td', tr).filter(x => x.offsetParent).map(x => x.textContent); tr.classList.toggle('is-same', v.length > 1 && v.every(x => x === v[0])); });
+        qa('thead select', box).forEach((s, i) => s.addEventListener('change', () => {
+            const p = all[s.value], th = s.closest('th'); q('img', th).src = p.img; q('.smx-cmp__price', th).innerHTML = p.price; q('a', th).href = p.url;
+            qa('tbody tr', box).forEach(tr => { q('td[data-col="' + i + '"]', tr).textContent = p.s[tr.dataset.row] || '–'; }); same();
+        })); same();
+    });
 })(jQuery);
