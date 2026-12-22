@@ -8416,6 +8416,17 @@ class AI_Site_Importer_Admin {
                                         <p class="style-hint"><?php _e( 'Paste any HTML - it is applied live and saved with the page.', 'ai-site-importer' ); ?></p>
                                     </div>
                                 </div>
+                                <div class="style-group collapsible" id="section-items-group" style="display:none;">
+                                    <div class="style-group-title"><span id="section-items-title"><?php _e( 'Items', 'ai-site-importer' ); ?></span><svg class="collapse-chevron" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="3"><polyline points="6 9 12 15 18 9"></polyline></svg></div>
+                                    <div id="section-items-list" class="sc-list"></div>
+                                    <button type="button" id="section-item-add" class="code-btn is-primary sc-wide"><?php _e( '+ Add item', 'ai-site-importer' ); ?></button>
+                                    <button type="button" id="section-items-pictures" class="code-btn sc-wide" style="display:none;"><?php _e( '+ Add several pictures at once', 'ai-site-importer' ); ?></button>
+                                </div>
+                                <div class="style-group collapsible" id="section-pictures-group" style="display:none;">
+                                    <div class="style-group-title"><span><?php _e( 'Pictures in this section', 'ai-site-importer' ); ?> <em id="section-pictures-count"></em></span><svg class="collapse-chevron" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="3"><polyline points="6 9 12 15 18 9"></polyline></svg></div>
+                                    <div id="section-pictures-list" class="sc-list"></div>
+                                    <button type="button" id="section-picture-add" class="code-btn sc-wide"><?php _e( '+ Add a picture to this section', 'ai-site-importer' ); ?></button>
+                                </div>
                                 <div class="style-group collapsible" id="collection-group" style="display:none;">
                                     <div class="style-group-title"><span><?php _e( 'Slides &amp; Images', 'ai-site-importer' ); ?></span><svg class="collapse-chevron" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="3"><polyline points="6 9 12 15 18 9"></polyline></svg></div>
                                     <p class="style-hint" style="margin-top:0;"><?php _e( 'Images inside this slider or gallery. Reorder, replace, remove, or add one - new slides copy an existing slide, so the slider keeps working whatever library it uses.', 'ai-site-importer' ); ?></p>

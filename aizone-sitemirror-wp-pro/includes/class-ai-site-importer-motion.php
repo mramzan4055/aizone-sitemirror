@@ -49,6 +49,7 @@ class AI_Site_Importer_Motion {
         if ( $editing ) {
             return '<style id="ais-motion">[data-ais-animate],[data-ais-step],[data-ais-split] .ais-w,[data-ais-scrub] .ais-w{opacity:1!important;transform:none!important;filter:none!important}'
                 . '[data-ais-scene],[data-ais-hscroll]{height:auto!important}.ais-scene__stage,.ais-h__stage{position:relative!important;height:auto!important;min-height:60vh}'
+                . '[data-ais-compare]{position:relative;overflow:hidden}[data-ais-compare] img{display:block;width:100%;height:100%;object-fit:cover}[data-ais-compare] [data-ais-after]{position:absolute;inset:0;clip-path:inset(0 50% 0 0)}[data-ais-compare] :is(input,i){display:none}'
                 . '[data-ais-step]{position:relative!important;inset:auto!important}.ais-h__track{transform:none!important;flex-wrap:wrap}</style>';
         }
         return '<style id="ais-motion">' . self::css() . '</style><script id="ais-motion-js">' . self::js() . '</script>';

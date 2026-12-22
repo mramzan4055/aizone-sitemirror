@@ -1,5 +1,32 @@
 # Changelog
 
+## 15.5.0
+
+Pictures
+
+- New "Pictures in this section" list in the Edit tab. Select anything in a ready-made section to see its pictures, including ones covered by text or a shade (sliders, video covers, full-screen heroes). Add, replace, describe or remove each one there.
+- Places that had no picture before can take one: customer photos instead of initials, partner and client logos, the brand name in headers and footers, feature icons, the phone screen, the guide cover and the map. Removing the picture brings the original back.
+- "Add a picture to this section" for sections made of text only, and a picture button for single cards and steps.
+- Pictures from the Media Library now bring their smaller sizes, so phones load a smaller file. File names such as IMG_2034 are no longer used as the description.
+- Replacing a picture, its description or an icon can now be undone, and marks the page as unsaved.
+- Clicking a shade over a picture selects the picture. Double-clicking a covered picture opens the Media Library.
+
+Items
+
+- New item list for ready-made sections: add, copy, reorder or remove cards, slides, tabs, reviews, plans, steps, questions, menu links, logos and more. Tabs keep their buttons and panels together, and step numbers follow the order.
+- "Add several pictures at once" for galleries, sliders and card lists.
+
+Fixes
+
+- Icons inside ready-made sections were not recognised, so "Change icon" was missing and a changed icon ended up inside the old one. Icons can now be selected, changed and styled, and keep their size and colour.
+- Three sections shared style names and changed each other when used on one page (Tabs and Image tabs, Progress rings and Grid hero). They no longer do. Sections already on your pages are not touched.
+- Adding the same section twice gives it its own ids, so two Tabs sections or two headers on a page work separately. The Tabs section can hold up to 8 tabs and works with the keyboard.
+- A box with several parts no longer offers a text field that would flatten its design.
+- Before / after pictures show correctly in the editor.
+- Selecting a grid no longer adds a style to the page.
+- Phones: larger tap areas in seven sections, no text under 12 px in the sections, and no sideways scroll in the wireframe hero or in a footer with many links at 320 px.
+- Editor messages are only sent to the site's own address.
+
 ## 15.4.2
 
 Fixes

@@ -19,7 +19,7 @@
     }
     function sendToFrame(payload) {
         var f = frame();
-        if (f && f.contentWindow) f.contentWindow.postMessage(payload, '*');
+        if (f && f.contentWindow) f.contentWindow.postMessage(payload, window.location.origin);
     }
 
     /* ------------------------------------------------------------------

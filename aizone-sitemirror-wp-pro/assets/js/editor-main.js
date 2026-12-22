@@ -196,7 +196,7 @@ jQuery(document).ready(function($) {
     // keyboard shortcuts both just forward the intent into the iframe.
     function sendToFrame(payload) {
         if ($iframe[0] && $iframe[0].contentWindow) {
-            $iframe[0].contentWindow.postMessage(payload, '*');
+            $iframe[0].contentWindow.postMessage(payload, window.location.origin);
         }
     }
 
@@ -289,7 +289,7 @@ jQuery(document).ready(function($) {
             $iframe[0].contentWindow.postMessage({
                 type: 'ai-editor-device-change',
                 device: view
-            }, '*');
+            }, window.location.origin);
         }
     }
     // Virtual desktop width: on a laptop the canvas is often narrower than
@@ -608,12 +608,30 @@ jQuery(document).ready(function($) {
         frame.on('select', function() { opts.onPick(frame.state().get('selection').first().toJSON()); });
         frame.open();
     }
+    /** What the canvas needs from a Media Library picture, with sizes for phones. */
+    function toPic(att) {
+        const full = { url: att.url || '', w: att.width || 0, h: att.height || 0 };
+        const ratio = full.w && full.h ? full.w / full.h : 0;
+        const list = [];
+        if (ratio) {
+            Object.keys(att.sizes || {}).forEach(function(key) {
+                const s = att.sizes[key];
+                if (key !== 'full' && s.url && s.width && s.height && Math.abs(s.width / s.height - ratio) < 0.03 * ratio) list.push(s.url.replace(/ /g, '%20') + ' ' + s.width + 'w');
+            });
+            if (list.length) list.push(full.url.replace(/ /g, '%20') + ' ' + full.w + 'w');
+        }
+        // A camera or phone file name is not a description of the picture.
+        const title = String(att.title || '').replace(/[-_]+/g, ' ').trim();
+        const junk = !title || /^(img|dsc\w?|pxl|image|photo|picture|screenshot|whatsapp|untitled|download)?[\s\d.()a-f]*$/i.test(title) || /^(img|dsc|pxl|screenshot|whatsapp image)\b/i.test(title);
+        return { url: full.url, id: att.id || 0, w: full.w, h: full.h, srcset: list.join(', '), alt: att.alt || (junk ? '' : title) };
+    }
     function useImage(att) {
         const url = att.url || '';
         if (!url) return;
-        const alt = att.alt || att.title || '';
+        const pic = toPic(att);
+        const alt = pic.alt;
         if ($iframe[0] && $iframe[0].contentWindow) {
-            $iframe[0].contentWindow.postMessage({ type: 'ai-editor-image-swapped', url: url, alt: alt, id: att.id || 0 }, '*');
+            $iframe[0].contentWindow.postMessage(Object.assign({ type: 'ai-editor-image-swapped' }, pic), window.location.origin);
         }
         $('#sidebar-image-preview').attr('src', url);
         $('#sidebar-image-filename').text(decodeURIComponent(url.split('/').pop().split('?')[0] || 'Image'));
@@ -625,7 +643,7 @@ jQuery(document).ready(function($) {
     });
     $('#sidebar-remove-image-btn').on('click', function() {
         if ($iframe[0] && $iframe[0].contentWindow) {
-            $iframe[0].contentWindow.postMessage({ type: 'ai-editor-image-removed' }, '*');
+            $iframe[0].contentWindow.postMessage({ type: 'ai-editor-image-removed' }, window.location.origin);
         }
         $('#sidebar-image-preview').attr('src', '');
         $('#style-image-url').val('');
@@ -856,7 +874,7 @@ jQuery(document).ready(function($) {
                 type: 'ai-editor-row-layout',
                 prop: prop,
                 value: value
-            }, '*');
+            }, window.location.origin);
         }
     }
     $('.col-preset').on('click', function() {
@@ -1060,23 +1078,107 @@ jQuery(document).ready(function($) {
     $('#collection-list').on('click', '.act-replace', function() {
         const index = collectionIndexOf($(this));
         pickMedia(function(attachment) {
-            sendToFrame({
-                type: 'ai-editor-collection-replace',
-                index: index,
-                url: attachment.url,
-                alt: attachment.alt || attachment.title || ''
-            });
+            sendToFrame(Object.assign({ type: 'ai-editor-collection-replace', index: index }, toPic(attachment)));
         });
     });
 
     $('#collection-add-btn').on('click', function() {
         pickMedia(function(attachment) {
-            sendToFrame({
-                type: 'ai-editor-collection-add',
-                url: attachment.url,
-                alt: attachment.alt || attachment.title || ''
-            });
+            sendToFrame(Object.assign({ type: 'ai-editor-collection-add' }, toPic(attachment)));
         });
+    });
+
+    // ------------------------------------------------------------------
+    // v15.5.0: "Pictures" and items of the section around the selection.
+    // ------------------------------------------------------------------
+    let sectionContent = null;
+    const PIC_ICON = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"></rect><circle cx="9" cy="10" r="1.6"></circle><path d="M21 16l-5-5L6 20"></path></svg>';
+
+    function sectionOp(op, extra) {
+        if (!sectionContent) return;
+        sendToFrame(Object.assign({ type: 'ai-editor-section-op', root: sectionContent.id, op: op }, extra || {}));
+    }
+
+    function pickMany(onPick) {
+        if (typeof wp === 'undefined' || !wp.media) { alert('WordPress Media Library is not available.'); return; }
+        const frame = wp.media({ title: 'Choose one or more pictures', button: { text: 'Add pictures' }, multiple: 'add', library: { type: 'image' } });
+        frame.on('select', function() { onPick(frame.state().get('selection').toJSON().map(toPic)); });
+        frame.open();
+    }
+
+    function thumb(src, label) {
+        return '<button type="button" class="sc-thumb" data-act="show" title="Show on the page" aria-label="Show on the page: ' + escapeHtml(label) + '">'
+            + (src ? '<img src="' + escapeHtml(src) + '" alt="" loading="lazy">' : PIC_ICON) + '</button>';
+    }
+
+    function renderSectionContent(content) {
+        // Typing in a description must not be interrupted by a refresh of the same list.
+        const typing = document.activeElement && $(document.activeElement).hasClass('sc-alt') && sectionContent && content && content.id === sectionContent.id;
+        sectionContent = content;
+        const $pics = $('#section-pictures-group'), $items = $('#section-items-group');
+        const own = !!(content && content.section);
+        if (own) $('#collection-group').hide();
+        const hasGallery = !own && $('#collection-group').is(':visible');
+        const showPics = !!content && !hasGallery && (content.pictures.length > 0 || content.canAdd);
+        $pics.toggle(showPics);
+        $items.toggle(!!(content && content.items));
+        if (!content || typing) return;
+
+        if (showPics) {
+            $('#section-pictures-count').text(content.total ? '(' + content.total + ')' : '');
+            $('#section-pictures-list').html(content.pictures.map(function(p) {
+                const add = !p.filled || p.sample;
+                return '<div class="sc-row' + (p.id === content.current ? ' is-current' : '') + '" data-id="' + escapeHtml(p.id) + '">' + thumb(p.filled ? p.src : '', p.label)
+                    + '<div class="sc-body"><div class="sc-name" title="' + escapeHtml(p.label) + '">' + escapeHtml(p.label) + '</div>'
+                    + (p.filled && !p.sample ? '<input type="text" class="style-control sc-alt" value="' + escapeHtml(p.alt) + '" placeholder="Describe the picture" aria-label="Description of the picture">' : '')
+                    + '<div class="sc-actions"><button type="button" class="collection-btn" data-act="picture">' + (add ? 'Add picture' : 'Replace') + '</button>'
+                    + (p.filled && !p.sample ? '<button type="button" class="collection-btn danger" data-act="picture-remove">Remove</button>' : '') + '</div></div></div>';
+            }).join('') || '<p class="style-hint">No pictures here yet.</p>');
+            $('#section-picture-add').toggle(content.canAdd);
+        }
+        if (content.items) {
+            const it = content.items, word = it.word.toLowerCase();
+            $('#section-items-title').text(it.word + ' list (' + it.count + ')');
+            $('#section-items-list').html(it.rows.map(function(r, i) {
+                return '<div class="sc-row' + (i === content.currentItem ? ' is-current' : '') + '" data-id="' + escapeHtml(r.id) + '">'
+                    + '<button type="button" class="sc-label" data-act="show" title="Show on the page">' + (i + 1) + '. ' + escapeHtml(r.text) + '</button>'
+                    + '<div class="sc-actions">'
+                    + (r.addPic ? '<button type="button" class="collection-btn" data-act="item-picture" title="Add a picture" aria-label="Add a picture">' + PIC_ICON.replace(/18/, '14').replace(/18/, '14') + '</button>' : '')
+                    + '<button type="button" class="collection-btn" data-act="up" title="Move earlier" aria-label="Move earlier"' + (r.up ? '' : ' disabled') + '>&#9650;</button>'
+                    + '<button type="button" class="collection-btn" data-act="down" title="Move later" aria-label="Move later"' + (r.down ? '' : ' disabled') + '>&#9660;</button>'
+                    + '<button type="button" class="collection-btn" data-act="item-copy" title="Copy" aria-label="Copy">&#10697;</button>'
+                    + '<button type="button" class="collection-btn danger" data-act="item-remove" title="Remove" aria-label="Remove"' + (it.count < 2 ? ' disabled' : '') + '>&times;</button>'
+                    + '</div></div>';
+            }).join(''));
+            $('#section-item-add').text('+ Add ' + word).prop('disabled', it.count >= it.max);
+            $('#section-items-pictures').toggle(it.gallery);
+        }
+    }
+
+    $('#section-pictures-list, #section-items-list').on('click', '[data-act]', function() {
+        const id = $(this).closest('.sc-row').data('id'), act = $(this).data('act');
+        if (act === 'show') sectionOp('select', { id: id });
+        else if (act === 'up' || act === 'down') sectionOp('item-move', { id: id, dir: act });
+        else if (act === 'picture' || act === 'item-picture') {
+            const root = sectionContent && sectionContent.id;
+            openMedia({ title: 'Choose a picture', button: 'Use this picture', type: 'image', onPick: function(att) {
+                sendToFrame({ type: 'ai-editor-section-op', root: root, op: act, id: id, pics: [toPic(att)] });
+            } });
+        } else sectionOp(act, { id: id });
+    });
+    $('#section-pictures-list').on('input', '.sc-alt', function() {
+        sectionOp('alt', { id: $(this).closest('.sc-row').data('id'), alt: $(this).val() });
+    });
+    $('#section-picture-add').on('click', function() {
+        const root = sectionContent && sectionContent.id;
+        openMedia({ title: 'Choose a picture', button: 'Add picture', type: 'image', onPick: function(att) {
+            sendToFrame({ type: 'ai-editor-section-op', root: root, op: 'picture-add', pics: [toPic(att)] });
+        } });
+    });
+    $('#section-item-add').on('click', function() { sectionOp('item-add'); });
+    $('#section-items-pictures').on('click', function() {
+        const root = sectionContent && sectionContent.id;
+        pickMany(function(pics) { sendToFrame({ type: 'ai-editor-section-op', root: root, op: 'items-from-pictures', pics: pics }); });
     });
 
     /**
@@ -1277,7 +1379,7 @@ jQuery(document).ready(function($) {
         if ($iframe[0].contentWindow) {
             $iframe[0].contentWindow.postMessage({
                 type: 'ai-editor-request-image-swap'
-            }, '*');
+            }, window.location.origin);
         }
     });
 
@@ -1292,7 +1394,7 @@ jQuery(document).ready(function($) {
                 $iframe[0].contentWindow.postMessage({
                     type: 'ai-editor-image-swapped',
                     url: val
-                }, '*');
+                }, window.location.origin);
             }
             $('#sidebar-image-preview').attr('src', val);
         }, 400);
@@ -1304,7 +1406,7 @@ jQuery(document).ready(function($) {
             $iframe[0].contentWindow.postMessage({
                 type: 'ai-editor-image-alt-change',
                 alt: val
-            }, '*');
+            }, window.location.origin);
         }
     });
 
@@ -1321,7 +1423,7 @@ jQuery(document).ready(function($) {
                 value: value,
                 device: currentDevice,
                 hover: hoverMode
-            }, '*');
+            }, window.location.origin);
         }
     }
 
@@ -1335,7 +1437,7 @@ jQuery(document).ready(function($) {
             $iframe[0].contentWindow.postMessage({
                 type: 'ai-editor-hover-change',
                 hover: hoverMode
-            }, '*');
+            }, window.location.origin);
         }
     });
 
@@ -1425,12 +1527,12 @@ jQuery(document).ready(function($) {
                     type: 'ai-editor-add-element',
                     elementType: 'icon',
                     svgMarkup: svgMarkup
-                }, '*');
+                }, window.location.origin);
             } else {
                 $iframe[0].contentWindow.postMessage({
                     type: 'ai-editor-icon-swapped',
                     svgMarkup: svgMarkup
-                }, '*');
+                }, window.location.origin);
             }
         }
     }
@@ -1604,7 +1706,7 @@ jQuery(document).ready(function($) {
         if ($iframe[0].contentWindow) {
             $iframe[0].contentWindow.postMessage({
                 type: 'ai-editor-request-save'
-            }, '*');
+            }, window.location.origin);
         }
     });
 
@@ -1658,6 +1760,10 @@ jQuery(document).ready(function($) {
                 break;
             case 'ai-editor-menu-panels':
                 renderMenuPanels(data.panels || []);
+                break;
+
+            case 'ai-editor-section-content':
+                renderSectionContent(data.content);
                 break;
 
             case 'ai-editor-dirty':
@@ -1908,7 +2014,18 @@ jQuery(document).ready(function($) {
         const isTextless = isPage || TEXTLESS.indexOf(type) !== -1 || isImage || isIcon;
 
         // --- Content tab ---
-        $('#content-text-row').toggle(!isTextless && !isCustomHtml);
+        // Typing over a box would flatten everything in it, so a box offers its
+        // items and pictures first and no text field.
+        const isBox = !!content.isBox && !isCustomHtml;
+        $('#content-text-row').toggle(!isTextless && !isCustomHtml && !isBox);
+        let $iconBtn = $('#content-icon-btn');
+        if (!$iconBtn.length) {
+            $iconBtn = $('<button type="button" id="content-icon-btn" class="code-btn is-primary sc-wide" style="margin:0 0 12px;">Change this icon</button>').insertBefore('#content-controls-group')
+                .on('click', function() { openIconPicker('change'); });
+        }
+        $iconBtn.toggle(isIcon && !isPage);
+        const $own = $('#section-items-group, #section-pictures-group');
+        if (isBox || isPage) $own.insertBefore('#content-controls-group'); else $own.insertAfter('#content-controls-group');
         $('#content-html-row').toggle(isCustomHtml && !isPage);
         $('#image-controls-group').toggle(isImage && !isPage);
         $('#icon-controls-group').toggle(isIcon && !isPage);
@@ -2342,7 +2459,7 @@ jQuery(document).ready(function($) {
         }
 
         // Icon Badge Specific Controls
-        if (element.isIcon || element.tag === 'SVG' || (styles.iconSize || styles.isIcon)) {
+        if (element.isIcon || styles.iconSize || styles.isIcon) {
             $('#icon-controls-group').show();
             $('#style-icon-size').val(getNumeric(styles.iconSize || styles.fontSize || styles.width));
             $('#style-icon-color').val(styles.iconColor || styles.color || '#f97316');
@@ -2380,6 +2497,7 @@ jQuery(document).ready(function($) {
         selectedElementInfo = null;
         $('#styles-no-selection').show();$('#ais-breadcrumbs').hide();
         $('#styles-editor-form').hide();
+        renderSectionContent(null);
         $('#image-controls-group').hide();
         $('#section-media-group').hide(); $('#section-media-jump').hide();
         $('#icon-controls-group').hide();
@@ -2416,7 +2534,7 @@ jQuery(document).ready(function($) {
             type: 'ai-editor-navigator-action',
             id: id,
             action: action
-        }, extra || {}), '*');
+        }, extra || {}), window.location.origin);
     }
 
     function setActiveNavRow(aisId) {
@@ -2854,7 +2972,7 @@ jQuery(document).ready(function($) {
                         $iframe[0].contentWindow.postMessage({
                             type: 'ai-editor-global-styles-updated',
                             css: response.data.css || ''
-                        }, '*');
+                        }, window.location.origin);
                     }
                 } else {
                     $status.show().css('color', '#ef4444').text(response.data.message || 'Error saving global styles.');
@@ -2928,17 +3046,15 @@ jQuery(document).ready(function($) {
         customMediaUploader.on('select', function() {
             var attachment = customMediaUploader.state().get('selection').first().toJSON();
             var imageUrl = attachment.url;
-            var imageAlt = attachment.alt || attachment.title || '';
-            var attachmentId = attachment.id || 0;
+            var pic = toPic(attachment);
+            var imageAlt = pic.alt;
 
             if ($iframe[0] && $iframe[0].contentWindow) {
                 $iframe[0].contentWindow.postMessage({
                     type: 'ai-editor-image-swapped',
-                    url: imageUrl,
-                    alt: imageAlt,
-                    id: attachmentId,
+                    url: pic.url, alt: pic.alt, id: pic.id, w: pic.w, h: pic.h, srcset: pic.srcset,
                     elementId: elementId
-                }, '*');
+                }, window.location.origin);
             }
 
             // Update sidebar live preview instantly
@@ -3116,7 +3232,7 @@ jQuery(document).ready(function($) {
                             type: 'ai-editor-insert-design',
                             html: resp.data.html,
                             css: resp.data.css || ''
-                        }, '*');
+                        }, window.location.origin);
                     }
                 } else {
                     alert(resp.data.message || 'Could not load design.');
@@ -3135,7 +3251,7 @@ jQuery(document).ready(function($) {
     // for a name, then persist it globally.
     window.aiEditorSaveDesignFlow = function(scope) {
         if ($iframe[0].contentWindow) {
-            $iframe[0].contentWindow.postMessage({ type: 'ai-editor-save-design-request', scope: scope === 'section' ? 'section' : '' }, '*');
+            $iframe[0].contentWindow.postMessage({ type: 'ai-editor-save-design-request', scope: scope === 'section' ? 'section' : '' }, window.location.origin);
         }
     };
 
@@ -3203,7 +3319,7 @@ jQuery(document).ready(function($) {
             $iframe[0].contentWindow.postMessage({
                 type: 'ai-editor-spotlight',
                 on: spotlightOn
-            }, '*');
+            }, window.location.origin);
         }
     });
 
@@ -3213,7 +3329,7 @@ jQuery(document).ready(function($) {
             $iframe[0].contentWindow.postMessage({
                 type: 'ai-editor-set-animation',
                 value: $(this).val()
-            }, '*');
+            }, window.location.origin);
         }
     });
     $('#sticky-segmented button').on('click', function() {
@@ -3224,7 +3340,7 @@ jQuery(document).ready(function($) {
             $iframe[0].contentWindow.postMessage({
                 type: 'ai-editor-set-sticky',
                 on: on
-            }, '*');
+            }, window.location.origin);
         }
     });
 
@@ -3238,7 +3354,7 @@ jQuery(document).ready(function($) {
                 position: position,
                 shape: shape,
                 color: color
-            }, '*');
+            }, window.location.origin);
         }
     }
     $('#shape-divider-top').on('change', function() { sendShapeDivider('top'); });

@@ -74,17 +74,17 @@ class AI_Site_Importer_Sections_Tools {
         );
         $r = '';
         foreach ( $rows as $row ) {
-            $r .= '<div class="ais-rg__i"><div class="ais-rg__r" style="--pf:' . $row[0] . '" data-ais-ring="' . $row[0] . '"><svg viewBox="0 0 96 96" aria-hidden="true"><circle class="t" cx="48" cy="48" r="40"/><circle class="f" cx="48" cy="48" r="40"/></svg><b>' . $row[0] . '%</b></div>'
+            $r .= '<div class="ais-pr__i"><div class="ais-pr__r" style="--pf:' . $row[0] . '" data-ais-ring="' . $row[0] . '"><svg viewBox="0 0 96 96" aria-hidden="true"><circle class="t" cx="48" cy="48" r="40"/><circle class="f" cx="48" cy="48" r="40"/></svg><b>' . $row[0] . '%</b></div>'
                 . '<h3>' . $row[1] . '</h3><p>' . $row[2] . '</p></div>';
         }
-        $html = '<section class="ais-rg" data-ais-section="progress-rings"><div class="ais-rg__in">' . self::head( 'ais-rg', 'In numbers', 'The results our customers notice', 'Simple measures we keep an eye on every month.' ) . '<div class="ais-rg__grid">' . $r . '</div></div></section>';
-        $css = '.ais-rg{background:#fff;color:var(--ais-ink,#0f172a);padding:96px 24px}.ais-rg__in{max-width:1080px;margin:0 auto}' . self::head_css( 'ais-rg' )
-            . '.ais-rg__grid{display:grid;grid-template-columns:repeat(4,1fr);gap:28px}.ais-rg__i{text-align:center}.ais-rg__i h3{margin:16px 0 4px;font-size:18px;letter-spacing:-.01em}.ais-rg__i p{margin:0;font-size:14.5px;line-height:1.5;color:#64748b}'
-            . '.ais-rg__r{--p:var(--pf);position:relative;width:132px;height:132px;margin:0 auto}.ais-rg__r svg{width:100%;height:100%;transform:rotate(-90deg)}.ais-rg__r circle{fill:none;stroke-width:8}'
-            . '.ais-rg__r .t{stroke:var(--ais-accent-soft,#fff7ed)}.ais-rg__r .f{stroke:var(--ais-accent,#ea580c);stroke-linecap:round;stroke-dasharray:251.3;stroke-dashoffset:calc((100 - var(--p)) * 2.513px)}'
-            . '.ais-rg__r b{position:absolute;inset:0;display:grid;place-items:center;font-size:28px;letter-spacing:-.02em}'
-            . '.ais-rg__r.is-arm{--p:0}.ais-rg__r.is-arm .f{transition:none}.ais-rg__r.is-on .f{transition:stroke-dashoffset 1.4s cubic-bezier(.16,1,.3,1)}'
-            . '@media(max-width:900px){.ais-rg__grid{grid-template-columns:repeat(2,1fr);gap:40px 20px}}@media(max-width:420px){.ais-rg{padding:64px 18px}.ais-rg__r{width:112px;height:112px}}';
+        $html = '<section class="ais-pr" data-ais-section="progress-rings"><div class="ais-pr__in">' . self::head( 'ais-pr', 'In numbers', 'The results our customers notice', 'Simple measures we keep an eye on every month.' ) . '<div class="ais-pr__grid">' . $r . '</div></div></section>';
+        $css = '.ais-pr{background:#fff;color:var(--ais-ink,#0f172a);padding:96px 24px}.ais-pr__in{max-width:1080px;margin:0 auto}' . self::head_css( 'ais-pr' )
+            . '.ais-pr__grid{display:grid;grid-template-columns:repeat(4,1fr);gap:28px}.ais-pr__i{text-align:center}.ais-pr__i h3{margin:16px 0 4px;font-size:18px;letter-spacing:-.01em}.ais-pr__i p{margin:0;font-size:14.5px;line-height:1.5;color:#64748b}'
+            . '.ais-pr__r{--p:var(--pf);position:relative;width:132px;height:132px;margin:0 auto}.ais-pr__r svg{width:100%;height:100%;transform:rotate(-90deg)}.ais-pr__r circle{fill:none;stroke-width:8}'
+            . '.ais-pr__r .t{stroke:var(--ais-accent-soft,#fff7ed)}.ais-pr__r .f{stroke:var(--ais-accent,#ea580c);stroke-linecap:round;stroke-dasharray:251.3;stroke-dashoffset:calc((100 - var(--p)) * 2.513px)}'
+            . '.ais-pr__r b{position:absolute;inset:0;display:grid;place-items:center;font-size:28px;letter-spacing:-.02em}'
+            . '.ais-pr__r.is-arm{--p:0}.ais-pr__r.is-arm .f{transition:none}.ais-pr__r.is-on .f{transition:stroke-dashoffset 1.4s cubic-bezier(.16,1,.3,1)}'
+            . '@media(max-width:900px){.ais-pr__grid{grid-template-columns:repeat(2,1fr);gap:40px 20px}}@media(max-width:420px){.ais-pr{padding:64px 18px}.ais-pr__r{width:112px;height:112px}}';
         return array( 'html' => $html, 'css' => $css );
     }
 

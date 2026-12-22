@@ -74,7 +74,7 @@
         if (el.getAttribute('data-ai-type') === 'icon') return 'icon';
 
         const tag = el.tagName;
-        if (el.classList.contains('ai-icon-badge') || tag === 'SVG') return 'icon';
+        if (el.classList.contains('ai-icon-badge') || isSvgEl(el)) return 'icon';
         if (tag === 'IMG') return 'image';
         if (/^H[1-6]$/.test(tag)) return 'heading';
         if (tag === 'P') return 'text';
@@ -135,7 +135,7 @@
             type: 'ai-editor-action-refused',
             action: action,
             reason: 'page-node'
-        }, '*');
+        }, window.location.origin);
     }
 
     function hydrateStableIds(root) {
@@ -618,7 +618,7 @@
         window.parent.postMessage({
             type: 'ai-editor-menu-panels',
             panels: describeMenuPanels()
-        }, '*');
+        }, window.location.origin);
     }
 
     let smLayersOpen=false, smLayerFrame=0;
@@ -633,7 +633,7 @@
         window.parent.postMessage({
             type: 'ai-editor-navigator-update',
             tree: buildNavigatorTree()
-        }, '*');
+        }, window.location.origin);
 
         invalidateMenuPanels();
         sendMenuPanels();
@@ -683,6 +683,7 @@
         clone.removeAttribute('data-ais-id');
         clone.querySelectorAll('[data-ais-id]').forEach(el => el.removeAttribute('data-ais-id'));
 
+        freshIds(clone);
         sourceEl.parentNode.insertBefore(clone, sourceEl.nextSibling);
         hydrateStableIds(clone);
 
@@ -805,7 +806,7 @@
      * what owns the save button and the beforeunload prompt.
      */
     function markDirty() {
-        window.parent.postMessage({ type: 'ai-editor-dirty' }, '*');
+        window.parent.postMessage({ type: 'ai-editor-dirty' }, window.location.origin);
     }
 
     // Style edits fire continuously while dragging a slider or typing, so
@@ -881,7 +882,7 @@
             link.addEventListener('click', blockLinkNavigation);
         });
 
-        window.parent.postMessage({ type: 'ai-editor-deselected' }, '*');
+        window.parent.postMessage({ type: 'ai-editor-deselected' }, window.location.origin);
         updateNavigator();
     }
 
@@ -912,7 +913,7 @@
             type: 'ai-editor-history-state',
             canUndo: historyStack.length > 0,
             canRedo: redoStack.length > 0
-        }, '*');
+        }, window.location.origin);
     }
 
     // ------------------------------------------------------------------
@@ -932,7 +933,7 @@
 
         if (meta && (key === 's' || key === 'S')) {
             e.preventDefault();
-            window.parent.postMessage({ type: 'ai-editor-save-shortcut' }, '*');
+            window.parent.postMessage({ type: 'ai-editor-save-shortcut' }, window.location.origin);
             return;
         }
 
@@ -986,7 +987,7 @@
                     type: 'ai-editor-action-refused',
                     action: 'delete',
                     reason: isLockedOrInsideLocked(doomed) ? 'locked' : 'unknown'
-                }, '*');
+                }, window.location.origin);
             }
             return;
         }
@@ -1285,7 +1286,7 @@
 
         // v6.5.1: readiness handshake - the panel enables Save only after
         // this arrives, so a click can never vanish into an unloaded frame.
-        window.parent.postMessage({ type: 'ai-editor-ready' }, '*');
+        window.parent.postMessage({ type: 'ai-editor-ready' }, window.location.origin);
     }
 
     // 1. Hover Action
@@ -1412,9 +1413,12 @@
             if (detailsEl) target = detailsEl;
         }
         // Redirect inner SVG child nodes to parent SVG or Icon Badge container
-        if (['PATH', 'CIRCLE', 'POLYGON', 'RECT', 'LINE', 'POLYLINE', 'G'].includes(target.tagName)) {
+        if (['PATH', 'CIRCLE', 'POLYGON', 'RECT', 'LINE', 'POLYLINE', 'G', 'ELLIPSE', 'USE', 'TEXT'].includes(target.tagName.toUpperCase()) && target.ownerSVGElement) {
             target = target.closest('.ai-icon-badge') || target.closest('svg') || target.parentElement;
         }
+
+        // A shade or glow over a picture has nothing to edit: pick the picture.
+        if (isCover(target)) target = pictureUnder(e) || target;
 
         // Locked elements cannot be selected by clicking them in the canvas
         // (they remain selectable from the Navigator so they can be unlocked).
@@ -1448,7 +1452,7 @@
      */
     function canInlineEditElement(el) {
         if (!el || el.nodeType !== 1) return false;
-        if (AIS_NEVER_EDITABLE.indexOf(el.tagName) !== -1) return false;
+        if (AIS_NEVER_EDITABLE.indexOf(el.tagName.toUpperCase()) !== -1) return false;
         if ((el.textContent || '').trim() === '') return false;
 
         if (ownsDirectText(el)) return true;
@@ -1470,7 +1474,10 @@
             selectElement(target);
             enableInlineEditing(target);
         } else if (target.tagName === 'IMG' || (target.querySelector && target.querySelector('img')) || (window.getComputedStyle(target).backgroundImage && window.getComputedStyle(target).backgroundImage !== 'none' && window.getComputedStyle(target).backgroundImage.includes('url('))) {
-            selectElement(target);
+            selectElement(target.tagName === 'IMG' ? target : (pictureUnder(e) || target));
+            requestImageSwap(e);
+        } else if (pictureUnder(e)) {
+            selectElement(pictureUnder(e));
             requestImageSwap(e);
         }
     }
@@ -1487,12 +1494,15 @@
 
         const isIconBadge = selectedElement.classList.contains('ai-icon-badge') ||
                             selectedElement.getAttribute('data-ai-type') === 'icon' ||
-                            selectedElement.tagName === 'SVG' ||
+                            isIconSvg(selectedElement) ||
                             !!selectedElement.closest('.ai-icon-badge');
 
         // Check if selected element is an image or image container
         const isImgTag = selectedElement.tagName === 'IMG';
-        const childImg = selectedElement.querySelector ? selectedElement.querySelector('img') : null;
+        // A box with several pictures is handled by the Pictures list, where
+        // "replace" cannot hit the wrong one.
+        const innerImgs = selectedElement.querySelectorAll ? selectedElement.querySelectorAll('img') : [];
+        const childImg = innerImgs.length === 1 ? innerImgs[0] : null;
         const targetImg = isImgTag ? selectedElement : childImg;
         const hasBgImg = computed.backgroundImage && computed.backgroundImage !== 'none' && computed.backgroundImage.includes('url(');
         const isImageElement = !!(targetImg || hasBgImg);
@@ -1612,7 +1622,7 @@
 
         if (isIconBadge) {
             const badge = selectedElement.classList.contains('ai-icon-badge') ? selectedElement : (selectedElement.closest('.ai-icon-badge') || selectedElement);
-            const svg = badge.tagName === 'SVG' ? badge : badge.querySelector('svg');
+            const svg = isSvgEl(badge) ? badge : badge.querySelector('svg');
             const badgeComp = window.getComputedStyle(badge);
 
             styles.iconSize = svg ? (svg.getAttribute('width') || window.getComputedStyle(svg).width) : badgeComp.width;
@@ -1731,17 +1741,19 @@
                         && ( (selectedElement.textContent || '').trim() !== ''
                             || linkState.isLink
                             || selectedElement.tagName === 'IMG'
-                            || selectedElement.tagName === 'SVG'
+                            || isSvgEl(selectedElement)
                             || !!selectedElement.querySelector('svg, img') ),
                     // Editing text on an element that contains other elements
                     // would flatten them, so the panel warns instead.
                     hasChildren: hasElementChildren,
+                    // Several parts and no words of its own: a box, not a text.
+                    isBox: hasElementChildren && !ownsDirectText(selectedElement) && selectedElement.children.length > 1,
                     collection: describeCollection(selectedElement),
                     isCustomHtml: selectedElement.getAttribute('data-ais-type') === 'custom-html',
                     innerHtml: selectedElement.getAttribute('data-ais-type') === 'custom-html' ? selectedElement.innerHTML : ''
                 }
             }
-        }, '*');
+        }, window.location.origin);
 
         // v6.7.0: tell the parent whether the selection lives inside a
         // global-section placeholder, so the Sections tab can offer detach.
@@ -1750,8 +1762,9 @@
             type: 'ai-editor-global-selected',
             globalId: globalHost ? parseInt(globalHost.getAttribute('data-ais-global'), 10) || 0 : 0,
             globalTitle: globalHost ? (globalHost.getAttribute('data-ais-global-title') || '') : ''
-        }, '*');
+        }, window.location.origin);
 
+        sendSectionContent();
         positionFloatingMenu();
     }
 
@@ -1764,9 +1777,9 @@
         if (floatingMenu) {
             floatingMenu.style.display = 'none';
         }
-        window.parent.postMessage({ type: 'ai-editor-deselected' }, '*');
+        window.parent.postMessage({ type: 'ai-editor-deselected' }, window.location.origin);
         // v6.7.0: clear the global-sections context bar.
-        window.parent.postMessage({ type: 'ai-editor-global-selected', globalId: 0, globalTitle: '' }, '*');
+        window.parent.postMessage({ type: 'ai-editor-global-selected', globalId: 0, globalTitle: '' }, window.location.origin);
     }
 
     /**
@@ -1914,11 +1927,11 @@
             e.stopPropagation();
             // v7.0.1: quick link editing from the floating toolbar. Focuses
             // the Link URL field in the inspector's Content tab.
-            window.parent.postMessage({ type: 'ai-editor-focus-link-field' }, '*');
+            window.parent.postMessage({ type: 'ai-editor-focus-link-field' }, window.location.origin);
         });
         floatingMenu.querySelector('#floating-btn-code').addEventListener('click', function(e) {
             e.stopPropagation();
-            window.parent.postMessage({ type: 'ai-editor-open-code-editor' }, '*');
+            window.parent.postMessage({ type: 'ai-editor-open-code-editor' }, window.location.origin);
         });
         floatingMenu.querySelector('.btn-duplicate').addEventListener('click', duplicateElement);
         floatingMenu.querySelector('.btn-delete').addEventListener('click', deleteElement);
@@ -2186,7 +2199,7 @@
         const imageBtn = document.getElementById('floating-btn-image');
         const iconBtn = document.getElementById('floating-btn-icon');
 
-        const isImg = selectedElement.tagName === 'IMG' || !!selectedElement.querySelector('img');
+        const isImg = selectedElement.tagName === 'IMG' || selectedElement.querySelectorAll('img').length === 1;
         const hasBg = (window.getComputedStyle(selectedElement).backgroundImage || '').includes('url(');
 
         if (isImg || hasBg) {
@@ -2196,7 +2209,7 @@
         }
 
         const isIcon = selectedElement.classList.contains('ai-icon-badge') ||
-                       selectedElement.tagName === 'SVG' ||
+                       isIconSvg(selectedElement) ||
                        selectedElement.getAttribute('data-ai-type') === 'icon' ||
                        !!selectedElement.closest('.ai-icon-badge');
 
@@ -2219,7 +2232,7 @@
             const linkInfo = linkStateOf(selectedElement);
             const canHaveLink = linkInfo.isLink
                 || selectedElement.tagName === 'IMG'
-                || selectedElement.tagName === 'SVG'
+                || isSvgEl(selectedElement)
                 || selectedElement.querySelector('svg, img')
                 || (selectedElement.textContent || '').trim() !== '';
             linkBtn.style.display = canHaveLink ? 'flex' : 'none';
@@ -2623,7 +2636,7 @@
             ok: !!data,
             html: data ? data.html : '',
             css: data ? data.css : ''
-        }, '*');
+        }, window.location.origin);
     }
 
     // Keyboard shortcuts for copy/paste/delete (ignored while typing).
@@ -2756,7 +2769,9 @@
         return cols.length >= 2;
     }
 
+    let columnHostStyle = null;
     function hideColumnResizeHandles() {
+        if (columnHostStyle) { columnHostStyle.remove(); columnHostStyle = null; }
         columnHandles.forEach(h => h.remove());
         columnHandles = [];
         const tip = document.querySelector('.ais-col-tip');
@@ -2774,8 +2789,14 @@
         const gap = parseFloat(comp.columnGap) || 0;
 
         // Ensure the grid can host absolutely-positioned handles.
-        const origPosition = grid.style.position;
-        if (comp.position === 'static') grid.style.position = 'relative';
+        // A rule instead of an inline style: selecting a grid must not change the page.
+        const origPosition = undefined;
+        if (comp.position === 'static') {
+            columnHostStyle = document.createElement('style');
+            columnHostStyle.className = 'ai-editor-ui';
+            columnHostStyle.textContent = '[data-ais-id="' + ensureAisId(grid) + '"]{position:relative}';
+            document.head.appendChild(columnHostStyle);
+        }
 
         const gridRect = grid.getBoundingClientRect();
         let offsetX = 0;
@@ -2787,7 +2808,7 @@
 
         boundaries.forEach((bx, idx) => {
             const handle = document.createElement('div');
-            handle.className = 'ais-col-handle';
+            handle.className = 'ais-col-handle ai-editor-ui';
             handle.style.left = bx + 'px';
             handle.dataset.colIndex = idx;
             handle.addEventListener('mousedown', (e) => startColumnDrag(e, grid, idx, trackPx, gap, origPosition));
@@ -2895,14 +2916,14 @@
         window.parent.postMessage({
             type: 'ai-editor-request-media',
             elementId: tempId
-        }, '*');
+        }, window.location.origin);
     }
 
     function requestIconSwap(e) {
         e.stopPropagation();
         window.parent.postMessage({
             type: 'ai-editor-request-icon-picker'
-        }, '*');
+        }, window.location.origin);
     }
 
     // 6. Handle parent events
@@ -3285,7 +3306,7 @@
         const el = selectedElement;
         if (!el || !el.isConnected || isLockedOrInsideLocked(el) || el.getAttribute('data-ais-id') !== data.id) return;
         if (data.type === 'smwp-capture') {
-            window.parent.postMessage({ type: 'smwp-captured', id: data.id, request: data.request, styles: collectLocalStyle(el) }, '*');
+            window.parent.postMessage({ type: 'smwp-captured', id: data.id, request: data.request, styles: collectLocalStyle(el) }, window.location.origin);
             return;
         }
         if (data.type === 'smwp-class') {
@@ -3328,7 +3349,7 @@
             // The panel asks again in case it missed the first "ready".
             case 'ai-editor-ping':
                 if (document.body.classList.contains('ais-editing')) {
-                    window.parent.postMessage({ type: 'ai-editor-ready', ping: true }, '*');
+                    window.parent.postMessage({ type: 'ai-editor-ready', ping: true }, window.location.origin);
                 }
                 break;
 
@@ -3417,23 +3438,9 @@
                 }
 
                 if (imgTarget) {
+                    pushHistoryDebounced();
                     if (imgTarget.tagName === 'IMG') {
-                        imgTarget.src = data.url;
-                        imgTarget.setAttribute('src', data.url);
-                        if (data.alt !== undefined) {
-                            imgTarget.alt = data.alt;
-                            imgTarget.setAttribute('alt', data.alt);
-                        }
-                        if (data.id) {
-                            imgTarget.setAttribute('data-attachment-id', data.id);
-                        }
-                        // Clear stale srcset/lazy attributes to ensure real-time visual swap
-                        imgTarget.removeAttribute('srcset');
-                        if (imgTarget.hasAttribute('data-src')) imgTarget.setAttribute('data-src', data.url);
-                        if (imgTarget.hasAttribute('data-lazy-src')) imgTarget.setAttribute('data-lazy-src', data.url);
-                        if (imgTarget.parentElement && imgTarget.parentElement.tagName === 'PICTURE') {
-                            imgTarget.parentElement.querySelectorAll('source').forEach(s => s.removeAttribute('srcset'));
-                        }
+                        setPicture(imgTarget, { url: data.url, alt: data.alt || '', id: data.id || 0, srcset: data.srcset || '', w: data.w || 0, h: data.h || 0 }, data.alt === undefined);
                     } else {
                         // Background image container replacement
                         imgTarget.style.setProperty('background-image', `url("${data.url}")`, 'important');
@@ -3455,12 +3462,11 @@
                 if (selectedElement) {
                     const rm = (selectedElement.tagName === 'IMG') ? selectedElement : selectedElement.querySelector('img');
                     if (rm) {
-                        pushHistoryDebounced();
-                        const w = rm.naturalWidth || rm.width || 640, h = rm.naturalHeight || rm.height || 440;
-                        const ph = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="' + w + '" height="' + h + '"><rect width="100%" height="100%" fill="#e5eaf2"/><text x="50%" y="50%" text-anchor="middle" dominant-baseline="middle" font-family="Arial,sans-serif" font-size="22" fill="#64748b">Add an image</text></svg>');
-                        rm.src = ph; rm.setAttribute('src', ph);
-                        rm.removeAttribute('srcset'); rm.removeAttribute('data-attachment-id');
-                        rm.alt = ''; rm.setAttribute('alt', '');
+                        pushHistory();
+                        const slot = rm.hasAttribute('data-ais-slot') ? rm.parentElement : null;
+                        if (slot) { emptySlot(slot); selectElement(slot); break; }
+                        if (rm.hasAttribute('data-ais-added')) { const up = rm.parentElement; rm.remove(); selectElement(up); break; }
+                        blankPicture(rm);
                         selectElement(rm);
                     }
                 }
@@ -3471,10 +3477,15 @@
                 if (selectedElement) {
                     const target = (selectedElement.tagName === 'IMG') ? selectedElement : selectedElement.querySelector('img');
                     if (target) {
+                        pushHistoryDebounced();
                         target.alt = data.alt || '';
                         target.setAttribute('alt', data.alt || '');
                     }
                 }
+                break;
+
+            case 'ai-editor-section-op':
+                handleSectionContent(data);
                 break;
 
             case 'ai-editor-request-image-swap':
@@ -3483,6 +3494,7 @@
 
             case 'ai-editor-icon-swapped':
                 if (selectedElement) {
+                    pushHistory();
                     swapIconInSelectedElement(data.svgMarkup);
                 }
                 break;
@@ -3544,7 +3556,7 @@
                         if (deleteElementNode(el)) {
                             if (wasSelected) deselectElement();
                             updateNavigator();
-                            window.parent.postMessage({ type: 'ai-editor-deleted', aisId: data.id }, '*');
+                            window.parent.postMessage({ type: 'ai-editor-deleted', aisId: data.id }, window.location.origin);
                         } else {
                             // The only reasons a delete is refused. Saying
                             // nothing here is what made it look broken.
@@ -3553,7 +3565,7 @@
                                 action: 'delete',
                                 aisId: data.id,
                                 reason: isPageNode(el) ? 'page-node' : (isLockedOrInsideLocked(el) ? 'locked' : 'unknown')
-                            }, '*');
+                            }, window.location.origin);
                         }
                         break;
                     }
@@ -3656,7 +3668,7 @@
                         aisId: selectedElement.getAttribute('data-ais-id'),
                         tag: selectedElement.tagName,
                         html: getCleanOuterHtml(selectedElement)
-                    }, '*');
+                    }, window.location.origin);
                 }
                 break;
 
@@ -3790,7 +3802,7 @@
                     ok: !!designData,
                     html: designData ? designData.html : '',
                     css: designData ? designData.css : ''
-                }, '*');
+                }, window.location.origin);
                 break;
             }
             case 'ai-editor-insert-design':
@@ -3822,7 +3834,7 @@
                 window.parent.postMessage({
                     type: 'ai-editor-page-code',
                     html: getCleanPageHtml()
-                }, '*');
+                }, window.location.origin);
                 break;
 
             case 'ai-editor-replace-page-code':
@@ -3943,11 +3955,11 @@
 
         const isIconBadge = selectedElement.classList.contains('ai-icon-badge') ||
                             selectedElement.getAttribute('data-ai-type') === 'icon' ||
-                            selectedElement.tagName === 'SVG' ||
+                            isIconSvg(selectedElement) ||
                             !!selectedElement.closest('.ai-icon-badge');
 
         const badge = isIconBadge ? (selectedElement.classList.contains('ai-icon-badge') ? selectedElement : (selectedElement.closest('.ai-icon-badge') || selectedElement)) : selectedElement;
-        const svg = badge.tagName === 'SVG' ? badge : badge.querySelector('svg');
+        const svg = isSvgEl(badge) ? badge : badge.querySelector('svg');
 
         switch (property) {
             case 'icon-size':
@@ -4880,10 +4892,16 @@
 
         const target = selectedElement.classList.contains('ai-icon-badge') ? selectedElement : (selectedElement.closest('.ai-icon-badge') || selectedElement);
 
-        if (target.tagName === 'SVG') {
+        if (isSvgEl(target)) {
             const temp = document.createElement('div');
             temp.innerHTML = svgMarkup.trim();
-            const newSvg = temp.firstChild;
+            const newSvg = temp.querySelector('svg');
+            if (!newSvg) return;
+            // The section's own size, colour and classes stay with the new icon.
+            ['class', 'style', 'width', 'height', 'aria-hidden', 'data-ais-id', 'data-ais-type'].forEach(a => {
+                if (target.hasAttribute(a)) newSvg.setAttribute(a, target.getAttribute(a));
+                else if (a === 'width' || a === 'height') { const r = target.getBoundingClientRect(); if (r.width) newSvg.setAttribute(a, Math.round(r[a])); }
+            });
             target.parentNode.replaceChild(newSvg, target);
             selectElement(newSvg);
         } else {
@@ -5096,7 +5114,7 @@
     }
 
     function insertResult( ok, message ) {
-        window.parent.postMessage({ type: 'ai-editor-insert-result', ok: ok, message: message }, '*');
+        window.parent.postMessage({ type: 'ai-editor-insert-result', ok: ok, message: message }, window.location.origin);
     }
 
     /* ======================================================================
@@ -5131,9 +5149,15 @@
     function appendSectionCss( sectionId, css ) {
         css = ( css || '' ).trim();
         if ( ! css ) return;
-        const marker = '/*ais-s:' + sectionId + '*/';
+        let marker = '/*ais-s:' + sectionId + '*/';
         const style = pageCssStyle();
-        if ( style.textContent.indexOf( marker ) !== -1 ) return;
+        if ( style.textContent.indexOf( marker ) !== -1 ) {
+            // The page may hold this section's stylesheet from an older plugin
+            // version. New markup needs the current one as well, once.
+            const latest = '/*ais-s:' + sectionId + '@1550*/';
+            if ( style.textContent.indexOf( css ) !== -1 || style.textContent.indexOf( latest ) !== -1 ) return;
+            marker = latest;
+        }
         style.textContent += '\n' + marker + '\n' + css + '\n';
     }
 
@@ -5173,6 +5197,7 @@
         }
 
         nodes.forEach( node => {
+            freshIds( node );
             stampUid( node );
             if ( ! usable ) {
                 addToPageEnd( node );
@@ -5302,7 +5327,7 @@
     function extractSelectedSection() {
         const el = selectedElement;
         if ( ! el || el === document.body ) {
-            window.parent.postMessage({ type: 'ai-editor-extract-result', ok: false, message: 'Select an element on the page first.' }, '*' );
+            window.parent.postMessage({ type: 'ai-editor-extract-result', ok: false, message: 'Select an element on the page first.' }, window.location.origin );
             return;
         }
         // If the selection is a linked global (or inside one), extract its
@@ -5329,7 +5354,7 @@
             uid: uid,
             html: clean.outerHTML,
             css: css
-        }, '*' );
+        }, window.location.origin );
     }
 
     /**
@@ -5516,14 +5541,565 @@
             link.addEventListener('click', blockLinkNavigation);
         });
 
-        window.parent.postMessage({ type: 'ai-editor-deselected' }, '*');
+        window.parent.postMessage({ type: 'ai-editor-deselected' }, window.location.origin);
         updateNavigator();
 
         pageCodeResult(true, 'Page rebuilt from code.');
     }
 
     function pageCodeResult( ok, message ) {
-        window.parent.postMessage({ type: 'ai-editor-page-code-result', ok: ok, message: message }, '*');
+        window.parent.postMessage({ type: 'ai-editor-page-code-result', ok: ok, message: message }, window.location.origin);
+    }
+
+    // ------------------------------------------------------------------
+    // v15.5.0: Section content
+    //
+    // One panel for everything a section holds: its pictures and its
+    // repeated items (cards, slides, tabs, reviews, plans...). Working from
+    // the section instead of from the clicked element is what makes covered
+    // pictures (slider and video covers, backdrops) and picture-less places
+    // (initials, text logos, icons) reachable without knowing the markup.
+    // ------------------------------------------------------------------
+    const AIS_SLOTS = [
+        { kind: 'face', label: 'Photo', sel: '.ais-s-testimonials__avatar,.ais-s-reviews-wall__avatar,.ais-av__f:not(.ais-av__f--more),.ais-s-hero-split__avatars>span' },
+        { kind: 'logo', label: 'Logo', sel: '.ais-s-logos__logo,.ais-s-client-grid__cell,.ais-s-nav__brand,.ais-s-ndark__brand,.ais-pn__brand,.ais-s-ffoot__logo,.ais-s-mfoot__logo,.ais-s-cfoot__logo' },
+        { kind: 'icon', label: 'Icon', sel: '.ais-s-features__icon,.ais-fxs__ic,.ais-fxf__ic,.ais-s-bento__icon,.ais-s-awards-strip__medal,.ais-s-guarantee__shield' },
+        { kind: 'fill', label: 'Picture area', sel: '.ais-s-hero-app__screen,.ais-s-download__cover,.ais-s-visit__map,.ais-s-wire__media' }
+    ];
+
+    // Repeated parts per section: item selector, the word for one item, and
+    // options. pair = matching tab buttons, num = running number, alt = class
+    // on every second item, mod = numbered size class, own = state classes a
+    // copy must not carry, min = fewest items, pic = where a picture goes.
+    const AIS_ITEMS = {
+        'nav-simple': ['.ais-s-nav__menu>a:not([class*="cta"])', 'Menu link', { pic: 0 }],
+        'nav-dark': ['.ais-s-ndark__menu>a:not([class*="cta"])', 'Menu link', { pic: 0 }],
+        'nav-floating': ['.ais-pn__menu>a:not([class*="cta"])', 'Menu link', { pic: 0 }],
+        'location': ['.ais-s-visit__hours>li', 'Opening time', { pic: 0 }],
+        'cards-image': ['.ais-s-icards__card', 'Card'],
+        'hero-scene': ['.ais-s-hscene__step', 'Step', { num: '.ais-s-hscene__no', pic: 0, own: ['is-on'], first: 1 }],
+        'hero-full': ['.ais-s-hfull__facts>div', 'Fact', { pic: 0 }],
+        'scroll-story': ['.ais-s-story__step', 'Step', { num: '.ais-s-story__no', own: ['is-on'] }],
+        'hscroll-gallery': ['.ais-s-hgal__card', 'Picture', { num: 'figcaption b' }],
+        'marquee': ['[data-ais-marquee]>span', 'Word', { sep: 1, pic: 0 }],
+        'counters': ['.ais-s-count__item', 'Number', { pic: 0 }],
+        'reveal-rows': ['.ais-s-rows__row', 'Row', { alt: 'is-flip', num: '.ais-s-rows__copy>span' }],
+        'hero-slider': ['.ais-s-hsl__slide', 'Slide', { num: '.ais-s-hsl__no', own: ['is-on'], h1: 1 }],
+        'cards-slider': ['.ais-s-csl__card', 'Card'],
+        'testimonial-carousel': ['.ais-s-tcar__slide', 'Review', { own: ['is-on'] }],
+        'tabs-showcase': ['.ais-s-tabs__panel', 'Tab', { pair: '[data-ais-tab]' }],
+        'gallery-lightbox': ['.ais-s-glb__item', 'Picture', { mod: 'ais-s-glb__item--' }],
+        'spotlight-cards': ['.ais-fxs__card', 'Card'],
+        'tilt-cards': ['.ais-fxt__card', 'Card'],
+        'flip-cards': ['.ais-fxf__card', 'Card', { pic: 0 }],
+        'accordion-slider': ['.ais-fxacc__p', 'Panel', { own: ['is-on'] }],
+        'card-stack': ['.ais-fxk__c', 'Card', { num: ':scope>span' }],
+        'orbit': ['.ais-fxo__ring>li', 'Word', { pic: 0, angle: 1 }],
+        'focus-cards': ['.ais-fxg__c', 'Card'],
+        'moving-cards': ['.ais-fxm__c', 'Review', { pic: 'figcaption', face: 1 }],
+        'pricing-toggle': ['.ais-fxp__card', 'Plan', { own: ['is-hot'], drop: '.ais-fxp__badge', pic: 0 }],
+        'beam-timeline': ['.ais-bt__i', 'Step', { num: '.ais-bt__n' }],
+        'filter-grid': ['.ais-fg__card', 'Card', { count: '[data-ais-fcount]' }],
+        'coverflow': ['.ais-cf__i', 'Picture'],
+        'quote-wizard': ['.ais-wz__pts>li', 'Point', { pic: 0 }],
+        'drift-columns': ['.ais-dc__col>figure', 'Picture'],
+        'masonry': ['.ais-ms__i', 'Picture'],
+        'avatar-trust': ['.ais-av__f:not(.ais-av__f--more)', 'Photo', { pic: 0 }],
+        'progress-rings': ['.ais-pr__i,.ais-rg__i', 'Ring', { pic: 0 }],
+        'testimonial-stack': ['.ais-st__c', 'Review', { pic: '.ais-st__a', face: 1 }],
+        'toc-spy': ['.ais-toc__body>section', 'Chapter', { toc: '.ais-toc__nav li', pic: 'end' }],
+        'price-estimator': ['.ais-es__row', 'Slider', { pic: 0 }],
+        'tag-cloud': ['.ais-tg__cloud>a', 'Service', { pic: 0 }],
+        'tabs-slide': ['.ais-tb__p', 'Tab', { pair: '.ais-tb__list>button', pic: 'end' }],
+        'announcement-rotate': ['[data-ais-rotate]>p,.ais-an>p', 'Message', { pic: 0 }],
+        'hero-split': ['.ais-s-hero-split__avatars>span', 'Photo', { pic: 0 }],
+        'logos': ['.ais-s-logos__logo', 'Logo', { pic: 0 }],
+        'features': ['.ais-s-features__card', 'Card'],
+        'services': ['.ais-s-services__row', 'Service', { num: '.ais-s-services__num', pic: '.ais-s-services__body', face: 2 }],
+        'split-about': ['.ais-s-about__checks>li', 'Point', { pic: 0 }],
+        'stats': ['.ais-s-stats__item', 'Number', { pic: 0 }],
+        'process': ['.ais-s-process__step', 'Step', { num: '.ais-s-process__num', pic: 'end' }],
+        'testimonials': ['.ais-s-testimonials__card', 'Review', { own: ['ais-s-testimonials__card--dark'], pic: 0 }],
+        'team': ['.ais-s-team__card', 'Person'],
+        'pricing': ['.ais-s-pricing__card', 'Plan', { own: ['ais-s-pricing__card--hot'], drop: '.ais-s-pricing__badge', pic: 0 }],
+        'faq': ['.ais-s-faq__item', 'Question', { pic: '.ais-s-faq__answer' }],
+        'contact': ['.ais-s-contact__info', 'Contact detail', { pic: 0 }],
+        'hero-app': ['.ais-s-hero-app__row', 'Line', { pic: 0 }],
+        'reviews-wall': ['.ais-s-reviews-wall__card', 'Review', { pic: 0 }],
+        'client-grid': ['.ais-s-client-grid__cell', 'Logo', { pic: 0 }],
+        'awards-strip': ['.ais-s-awards-strip__item', 'Award', { pic: 0 }],
+        'bento-features': ['.ais-s-bento__card', 'Card', { own: ['ais-s-bento__card--wide', 'ais-s-bento__card--tall'], pic: 'end' }],
+        'gallery': ['.ais-s-gallery__item', 'Picture'],
+        'tabs': ['.ais-s-ptabs__panel', 'Tab', { pair: '.ais-s-ptabs__labels>label', radio: '.ais-s-ptabs__wrap>input', max: 8, pic: 'end' }],
+        'timeline': ['.ais-s-timeline__item', 'Step', { pic: '.ais-s-timeline__card' }],
+        'split-reverse': ['.ais-s-split-rev__list>li', 'Point', { pic: 0 }],
+        'checklist': ['.ais-s-checklist__grid>li', 'Point', { pic: 0 }],
+        'pricing-compare': ['.ais-s-pcompare__table tbody>tr', 'Line', { pic: 0 }],
+        'booking': ['.ais-s-booking__slot', 'Time', { own: ['ais-s-booking__slot--sel'], pic: 0 }],
+        'footer-simple': ['.ais-s-ffoot__nav>a', 'Link', { pic: 0 }],
+        'footer-mega': ['.ais-s-mfoot__col', 'Column', { pic: 0 }],
+        'footer-cta': ['.ais-s-cfoot__nav>a', 'Link', { pic: 0 }],
+        'blog-grid': ['.ais-s-blog__card', 'Post'],
+        'blog-featured': ['.ais-s-bfeat__side>article', 'Post'],
+        'wire-features': ['.ais-s-wire__card', 'Box', { pic: 0 }]
+    };
+
+    // Sections where a loose picture has no sensible place.
+    const AIS_NO_PICTURE = /^(nav-|footer-|divider-|announcement|floating-|cookie|calm|marquee|tag-cloud|toc-spy|style-kit|hero-scene|hero-slider|hero-full|clip-reveal|before-after|container-scroll|video-|logos|client-grid|avatar-trust)/;
+
+    function isSvgEl(el) {
+        return !!el && String(el.tagName).toLowerCase() === 'svg';
+    }
+
+    /** An svg that acts as an icon, not a divider shape, chart ring or large drawing. */
+    function isIconSvg(el) {
+        if (!isSvgEl(el)) return false;
+        if (el.closest('.ais-dv,[data-ais-ring],.ais-shape-divider,.ais-cb__ring')) return false;
+        const r = el.getBoundingClientRect();
+        return r.width <= 160 && r.height <= 160;
+    }
+
+    function sectionRootOf(el) {
+        if (!el || !el.closest || isPageNode(el)) return null;
+        return el.closest('[data-ais-section]') || el.closest('section,header,footer');
+    }
+
+    function itemRule(root) {
+        const rule = root && AIS_ITEMS[root.getAttribute('data-ais-section') || ''];
+        return rule ? { sel: rule[0], word: rule[1], o: rule[2] || {} } : null;
+    }
+
+    function sectionItems(root, rule) {
+        if (!rule) return [];
+        return Array.from(root.querySelectorAll(rule.sel)).filter(el => el.closest('[data-ais-section]') === root);
+    }
+
+    function shortText(el) {
+        if (!el) return '';
+        const h = el.querySelector('h1,h2,h3,h4,strong,b,summary,figcaption,blockquote');
+        const own = h && h.textContent.trim().length > 2 ? h : el;
+        return truncateLabel(own.textContent.replace(/\s+/g, ' ').trim(), 34);
+    }
+
+    function pictureRow(el, kind, label) {
+        const img = el.tagName === 'IMG' ? el : el.querySelector(':scope > img[data-ais-slot]');
+        const src = img ? (img.getAttribute('src') || '') : '';
+        return {
+            id: ensureAisId(el), kind: kind, label: label,
+            src: src, alt: img ? (img.getAttribute('alt') || '') : '',
+            sample: !!img && /^data:image\/svg/i.test(src),
+            filled: !!img
+        };
+    }
+
+    function describeSection(el) {
+        const root = sectionRootOf(el);
+        if (!root) return null;
+        const id = root.getAttribute('data-ais-section') || '';
+        const rule = itemRule(root);
+        const items = sectionItems(root, rule);
+        const pictures = [];
+        const used = new Set();
+        AIS_SLOTS.forEach(slot => {
+            root.querySelectorAll(slot.sel).forEach(node => {
+                const img = node.querySelector(':scope > img[data-ais-slot]');
+                if (img) used.add(img);
+                pictures.push(pictureRow(node, slot.kind, slot.label + ' – ' + (img ? (img.alt || 'picture') : (node.textContent.trim().slice(0, 18) || shortText(node.parentElement) || 'empty'))));
+            });
+        });
+        Array.from(root.querySelectorAll('img')).forEach(img => {
+            if (used.has(img) || img.closest('.ai-editor-ui')) return;
+            const at = items.findIndex(it => it.contains(img));
+            pictures.push(pictureRow(img, img.hasAttribute('data-ais-added') ? 'added' : 'img',
+                (at > -1 ? rule.word + ' ' + (at + 1) : 'Picture') + (img.alt ? ' – ' + truncateLabel(img.alt, 22) : '')));
+        });
+        const total = pictures.length;
+        // In a gallery or card list, a new picture is a new item.
+        const gallery = items.some(it => it.querySelector('img:not([data-ais-slot]):not([data-ais-added])'));
+        const component = componentHost(root);
+        return {
+            id: ensureAisId(root), section: id, shared: !!component, current: selectedElement ? selectedElement.getAttribute('data-ais-id') : '',
+            currentItem: items.findIndex(it => selectedElement && it.contains(selectedElement)),
+            total: total, pictures: pictures.slice(0, 80),
+            canAdd: !component && !!id && !AIS_NO_PICTURE.test(id) && !gallery,
+            items: items.length && !component ? {
+                word: rule.word, count: items.length,
+                gallery: gallery,
+                max: rule.o.max || 60,
+                rows: items.map(it => {
+                    const img = it.querySelector('img');
+                    const kin = items.filter(x => x.parentNode === it.parentNode);
+                    return {
+                        id: ensureAisId(it), text: shortText(it) || (img && img.alt) || rule.word,
+                        src: img ? img.getAttribute('src') || '' : '',
+                        up: kin.indexOf(it) > 0, down: kin.indexOf(it) < kin.length - 1,
+                        addPic: rule.o.pic !== 0 && !img
+                    };
+                })
+            } : null
+        };
+    }
+
+    let sectionContentTimer = null;
+    function sendSectionContent() {
+        clearTimeout(sectionContentTimer);
+        sectionContentTimer = setTimeout(() => {
+            window.parent.postMessage({ type: 'ai-editor-section-content', content: selectedElement ? describeSection(selectedElement) : null }, window.location.origin);
+        }, 30);
+    }
+
+    /** Ids inside a copy or a second insert must be new, and everything that points at them follows. */
+    function freshIds(root) {
+        const all = [root].concat(Array.from(root.querySelectorAll('*')));
+        const map = {};
+        all.forEach(n => {
+            const id = n.getAttribute('id');
+            if (!id) return;
+            const taken = document.getElementById(id);
+            if (!taken || taken === n) return;
+            let k = 2;
+            const base = id.replace(/-n\d+$/, '');
+            while (document.getElementById(base + '-n' + k) || Object.values(map).indexOf(base + '-n' + k) !== -1) k++;
+            map[id] = base + '-n' + k;
+        });
+        if (!Object.keys(map).length) return root;
+        all.forEach(n => {
+            ['id', 'for', 'aria-controls', 'aria-labelledby', 'aria-describedby'].forEach(a => {
+                const v = n.getAttribute(a);
+                if (v) n.setAttribute(a, v.split(/\s+/).map(x => map[x] || x).join(' '));
+            });
+            ['href', 'xlink:href'].forEach(a => {
+                const v = n.getAttribute(a);
+                if (v && v[0] === '#' && map[v.slice(1)]) n.setAttribute(a, '#' + map[v.slice(1)]);
+            });
+            ['fill', 'stroke', 'filter', 'mask', 'clip-path'].forEach(a => {
+                const m = /^url\(#([^)]+)\)$/.exec(n.getAttribute(a) || '');
+                if (m && map[m[1]]) n.setAttribute(a, 'url(#' + map[m[1]] + ')');
+            });
+            // Radio groups that travel together stay together, apart from the original's.
+            if (n.tagName === 'INPUT' && n.type === 'radio' && map[n.id] === undefined && n.id) return;
+        });
+        const radios = all.filter(n => n.tagName === 'INPUT' && n.type === 'radio' && n.id && !n.closest('form'));
+        const suffix = Date.now().toString(36);
+        radios.forEach(r => { r.name = r.name.replace(/--\w+$/, '') + '--' + suffix; });
+        return root;
+    }
+
+    /** Put a media library picture on an <img>, with sizes for small screens. */
+    function setPicture(img, pic, keepAlt) {
+        const wide = Math.round(img.getBoundingClientRect().width) || 0;
+        applyImageSource(img, pic.url, undefined);
+        if (!keepAlt || pic.alt) img.setAttribute('alt', pic.alt || '');
+        img.removeAttribute('data-ais-orig-src');
+        if (pic.id) img.setAttribute('data-attachment-id', pic.id); else img.removeAttribute('data-attachment-id');
+        img.className = img.className.replace(/\bwp-image-\d+\b/g, '').trim();
+        if (!img.className) img.removeAttribute('class');
+        if (pic.srcset) {
+            img.setAttribute('srcset', pic.srcset);
+            img.setAttribute('sizes', wide ? '(max-width: 767px) 100vw, ' + Math.max(wide, 40) + 'px' : '100vw');
+        }
+        // Stale width/height would stretch a picture of another shape.
+        if (img.hasAttribute('width') && img.hasAttribute('height')) {
+            if (pic.w && pic.h) { img.setAttribute('width', pic.w); img.setAttribute('height', pic.h); }
+            else { img.removeAttribute('width'); img.removeAttribute('height'); }
+        }
+    }
+
+    const SLOT_STYLE = {
+        face: 'display:block;width:100%;height:100%;max-width:none;object-fit:cover;border-radius:inherit',
+        icon: 'display:block;width:100%;height:100%;max-width:none;object-fit:cover;border-radius:inherit',
+        fill: 'display:block;position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;border-radius:inherit',
+        logo: 'display:block;width:auto;height:auto;max-height:44px;max-width:180px;object-fit:contain;margin:0 auto'
+    };
+
+    function slotKind(el) {
+        const slot = AIS_SLOTS.find(s => el.matches(s.sel));
+        return slot ? slot.kind : '';
+    }
+
+    function fillSlot(el, pic) {
+        const kind = slotKind(el);
+        let img = el.querySelector(':scope > img[data-ais-slot]');
+        if (!img) {
+            const box = document.createElement('div');
+            box.innerHTML = normalizeFieldHtml(el.innerHTML);
+            el.setAttribute('data-ais-was', box.innerHTML);
+            if (el.hasAttribute('style')) el.setAttribute('data-ais-was-style', el.getAttribute('style'));
+            const words = el.textContent.replace(/\s+/g, ' ').trim();
+            const rect = el.getBoundingClientRect();
+            const pos = window.getComputedStyle(el);
+            el.innerHTML = '';
+            img = document.createElement('img');
+            img.setAttribute('data-ais-slot', kind);
+            img.style.cssText = SLOT_STYLE[kind];
+            img.loading = 'lazy';
+            img.decoding = 'async';
+            if (kind === 'logo') { img.alt = words; if (/__(brand|logo)$/.test(el.classList[0] || '') && el.tagName === 'A') img.style.margin = '0'; }
+            else {
+                el.style.padding = '0';
+                el.style.overflow = 'hidden';
+                if (kind === 'fill') {
+                    if (pos.position === 'static') el.style.position = 'relative';
+                    // Its height came from the content that was just replaced.
+                    el.style.aspectRatio = Math.max(1, Math.round(rect.width)) + ' / ' + Math.max(1, Math.round(rect.height));
+                    if (rect.width) el.style.width = '100%';
+                    el.style.maxWidth = Math.round(rect.width) + 'px';
+                    el.style.minHeight = '0';
+                    el.style.marginInline = pos.marginLeft === pos.marginRight ? '' : el.style.marginInline;
+                    if (el.getAttribute('role') === 'img') { el.setAttribute('data-ais-was-label', el.getAttribute('aria-label') || ''); el.removeAttribute('role'); el.removeAttribute('aria-label'); }
+                }
+            }
+            el.appendChild(img);
+        }
+        setPicture(img, pic, true);
+        if (kind === 'icon' && !pic.alt) img.alt = '';
+        img.removeAttribute('width'); img.removeAttribute('height');
+        ensureAisId(img);
+        return img;
+    }
+
+    function emptySlot(el) {
+        if (!el.hasAttribute('data-ais-was')) return;
+        el.innerHTML = el.getAttribute('data-ais-was');
+        el.removeAttribute('data-ais-was');
+        if (el.hasAttribute('data-ais-was-style')) { el.setAttribute('style', el.getAttribute('data-ais-was-style')); el.removeAttribute('data-ais-was-style'); }
+        else el.removeAttribute('style');
+        if (el.hasAttribute('data-ais-was-label')) { el.setAttribute('role', 'img'); el.setAttribute('aria-label', el.getAttribute('data-ais-was-label')); el.removeAttribute('data-ais-was-label'); }
+        adoptNewMarkup(el);
+    }
+
+    /** A picture where the section had none: on a card, or under its text. */
+    function addPicture(host, pic, rule) {
+        const img = document.createElement('img');
+        img.loading = 'lazy';
+        img.decoding = 'async';
+        img.setAttribute('data-ais-added', '1');
+        const o = rule ? rule.o : null;
+        if (o && o.face) {
+            const size = o.face === 2 ? 96 : 44;
+            img.style.cssText = 'display:block;flex:none;width:' + size + 'px;height:' + (o.face === 2 ? 72 : size) + 'px;object-fit:cover;border-radius:' + (o.face === 2 ? '12px' : '50%') + ';margin:0 0 10px';
+            (host.querySelector(o.pic) || host).prepend(img);
+        } else if (o) {
+            const spot = o.pic && o.pic !== 'end' ? host.querySelector(o.pic) || host : host;
+            // In a stretched card the picture must keep its shape, not grow with the row.
+            img.style.cssText = 'display:block;width:100%;height:auto;max-width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:12px;flex:none;grid-column:1/-1;margin:' + (o.pic === 'end' ? '18px 0 0' : '0 0 18px');
+            if (o.pic === 'end') spot.appendChild(img); else spot.prepend(img);
+        } else {
+            const heading = host.querySelector('h1,h2') || host.querySelector('p');
+            // A heading block sits above the content; the picture belongs right after that block.
+            const head = heading ? heading.closest('[class*="__head"]') : null;
+            const block = heading ? heading.parentElement : (host.firstElementChild || host);
+            img.style.cssText = 'display:block;width:100%;height:auto;max-width:960px;border-radius:18px;margin:32px auto;grid-column:1/-1';
+            if (head && head !== host && host.contains(head)) head.after(img);
+            else if (block !== host) block.appendChild(img);
+            else host.appendChild(img);
+        }
+        setPicture(img, pic, false);
+        adoptNewMarkup(img);
+        return img;
+    }
+
+    function numberText(el, n) {
+        const node = Array.from(el.childNodes).find(c => c.nodeType === 3 && /\d/.test(c.nodeValue));
+        if (!node) return;
+        node.nodeValue = node.nodeValue.replace(/\d+/, d => String(n).padStart(d.length, '0'));
+    }
+
+    /** Running numbers, left/right rhythm, tab wiring and counts after any change. */
+    function settleItems(root, rule) {
+        const items = sectionItems(root, rule);
+        const o = rule.o;
+        if (o.num) {
+            const marks = [];
+            items.forEach(it => { const m = it.querySelector(o.num); if (m && /\d/.test(m.textContent)) marks.push(m); });
+            marks.forEach((m, i) => {
+                numberText(m, i + 1);
+                m.childNodes.forEach(c => { if (c.nodeType === 3) c.nodeValue = c.nodeValue.replace(/\/\s*\d+/, x => x.replace(/\d+/, d => String(marks.length).padStart(d.length, '0'))); });
+            });
+        }
+        if (o.alt) items.forEach((it, i) => it.classList.toggle(o.alt, i % 2 === 1));
+        if (o.mod) items.forEach((it, i) => {
+            Array.from(it.classList).forEach(c => { if (c.indexOf(o.mod) === 0) it.classList.remove(c); });
+            it.classList.add(o.mod + (i % 8 + 1));
+        });
+        if (o.angle) {
+            root.querySelectorAll('.ais-fxo__ring').forEach((ring, r) => {
+                const li = Array.from(ring.children);
+                li.forEach((x, i) => x.style.setProperty('--a', Math.round(i * 360 / li.length + (r ? 45 : 0)) + 'deg'));
+            });
+        }
+        if (o.count) {
+            const c = root.querySelector(o.count);
+            if (c) c.textContent = 'Showing ' + items.length + ' of ' + items.length;
+        }
+        if (o.own && o.own.indexOf('is-on') !== -1 && root.querySelector(rule.sel.split(',')[0] + '.is-on') === null && root.getAttribute('data-ais-section') === 'accordion-slider' && items[0]) items[0].classList.add('is-on');
+        if (o.radio) {
+            const radios = root.querySelectorAll(o.radio);
+            if (radios.length && !Array.from(radios).some(r => r.checked)) { radios[0].checked = true; radios[0].setAttribute('checked', ''); }
+        }
+        if (o.toc) {
+            const links = root.querySelectorAll(o.toc + ' a');
+            items.forEach((it, i) => { const h = it.querySelector('h2,h3'); if (links[i]) { links[i].setAttribute('href', '#' + it.id); if (h) links[i].textContent = h.textContent; } });
+        }
+    }
+
+    function stripEditor(clone) {
+        [clone].concat(Array.from(clone.querySelectorAll('*'))).forEach(n => {
+            n.removeAttribute('data-ais-id');
+            n.classList.remove('ai-editor-selected', 'ai-editor-hovered');
+        });
+        return clone;
+    }
+
+    function partnersOf(root, rule, index) {
+        const o = rule.o;
+        return [o.pair, o.radio, o.toc].filter(Boolean).map(sel => root.querySelectorAll(sel)[index]).filter(Boolean);
+    }
+
+    function copyItem(root, rule, source) {
+        const items = sectionItems(root, rule);
+        const index = items.indexOf(source);
+        if (rule.o.max && items.length >= rule.o.max) { insertResult(false, 'This section holds up to ' + rule.o.max + ' items.'); return null; }
+        const partners = partnersOf(root, rule, index);
+        const holder = document.createElement('div');
+        const clones = [source].concat(partners).map(n => { const c = stripEditor(n.cloneNode(true)); holder.appendChild(c); return c; });
+        // Ids are renewed as one group, so a tab keeps pointing at its own panel.
+        freshIds(holder);
+        if (rule.o.radio) {
+            const original = root.querySelector(rule.o.radio);
+            holder.querySelectorAll('input[type=radio]').forEach(r => { r.removeAttribute('checked'); r.checked = false; if (original) r.name = original.name; });
+        }
+        const clone = clones[0];
+        (rule.o.own || []).forEach(c => clone.classList.remove(c));
+        if (rule.o.drop) clone.querySelectorAll(rule.o.drop).forEach(n => n.remove());
+        if (clone.querySelector('h1') && clone.tagName !== 'H1') {
+            clone.querySelectorAll('h1').forEach(h => { const h2 = document.createElement('h2'); Array.from(h.attributes).forEach(a => h2.setAttribute(a.name, a.value)); h2.innerHTML = h.innerHTML; h.replaceWith(h2); });
+        }
+        [source].concat(partners).forEach((n, i) => n.after(clones[i]));
+        if (rule.o.sep) {
+            const sep = source.previousElementSibling && source.previousElementSibling.tagName === 'I' ? source.previousElementSibling : root.querySelector(rule.sel.split('>')[0] + '>i');
+            if (sep) source.after(stripEditor(sep.cloneNode(true)));
+        }
+        clones.forEach(c => adoptNewMarkup(c));
+        return clone;
+    }
+
+    function removeItem(root, rule, el) {
+        const items = sectionItems(root, rule);
+        if (items.length < 2) { insertResult(false, 'The last one cannot be removed. Delete the whole section instead.'); return false; }
+        partnersOf(root, rule, items.indexOf(el)).forEach(n => n.remove());
+        if (rule.o.sep) { const s = el.nextElementSibling || el.previousElementSibling; if (s && s.tagName === 'I') s.remove(); }
+        el.remove();
+        return true;
+    }
+
+    function moveItem(root, rule, el, dir) {
+        const items = sectionItems(root, rule);
+        const kin = items.filter(x => x.parentNode === el.parentNode);
+        const other = kin[kin.indexOf(el) + (dir === 'up' ? -1 : 1)];
+        if (!other) return false;
+        const swap = (a, b) => { const mark = document.createComment(''); a.replaceWith(mark); b.replaceWith(a); mark.replaceWith(b); };
+        const mine = partnersOf(root, rule, items.indexOf(el));
+        const theirs = partnersOf(root, rule, items.indexOf(other));
+        swap(el, other);
+        mine.forEach((n, i) => { if (theirs[i]) swap(n, theirs[i]); });
+        return true;
+    }
+
+    function handleSectionContent(data) {
+        const root = findByAisId(data.root);
+        if (!root || isLockedOrInsideLocked(root)) { if (root) insertResult(false, 'This section is locked. Unlock it in Layers first.'); return; }
+        const el = data.id ? findByAisId(data.id) : null;
+        if (data.id && (!el || !root.contains(el))) return;
+        const rule = itemRule(root);
+        const shared = !!componentHost(root);
+        const pics = (data.pics || []).filter(p => p && p.url);
+        let show = null;
+
+        if (data.op === 'select') {
+            if (!el) return;
+            revealItem(root, rule, el);
+            el.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'center' });
+            selectElement(el);
+            return;
+        }
+        if (shared && !(el && el.tagName === 'IMG' && (data.op === 'picture' || data.op === 'alt'))) {
+            insertResult(false, 'This is a shared section. Detach it first to change its layout on this page only.');
+            return;
+        }
+        if (data.op === 'alt') pushHistoryDebounced(); else pushHistory();
+
+        if (data.op === 'picture' && el && pics[0]) {
+            if (el.tagName === 'IMG') { setPicture(el, pics[0], false); show = el; }
+            else show = fillSlot(el, pics[0]);
+        } else if (data.op === 'picture-remove' && el) {
+            if (el.tagName !== 'IMG') { emptySlot(el); show = el; }
+            else if (el.hasAttribute('data-ais-added')) { el.remove(); show = root; }
+            else { blankPicture(el); show = el; }
+        } else if (data.op === 'alt' && el) {
+            const img = el.tagName === 'IMG' ? el : el.querySelector(':scope > img[data-ais-slot]');
+            if (img) img.setAttribute('alt', data.alt || '');
+            return;
+        } else if (data.op === 'picture-add' && pics[0]) {
+            show = addPicture(root, pics[0], null);
+        } else if (data.op === 'item-picture' && el && pics[0]) {
+            show = addPicture(el, pics[0], rule);
+        } else if (rule && data.op === 'item-add') {
+            const last = sectionItems(root, rule).pop();
+            show = last && copyItem(root, rule, last);
+        } else if (rule && data.op === 'items-from-pictures') {
+            pics.forEach(p => {
+                const last = sectionItems(root, rule).pop();
+                const copy = last && copyItem(root, rule, last);
+                const img = copy && copy.querySelector('img');
+                if (img) { setPicture(img, p, false); show = copy; }
+            });
+        } else if (rule && data.op === 'item-copy' && el) {
+            show = copyItem(root, rule, el);
+        } else if (rule && data.op === 'item-remove' && el) {
+            if (removeItem(root, rule, el)) show = root;
+        } else if (rule && data.op === 'item-move' && el) {
+            if (moveItem(root, rule, el, data.dir)) show = el;
+        }
+        if (rule) settleItems(root, rule);
+        if (show) {
+            if (show !== root) { revealItem(root, rule, show); show.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'nearest' }); }
+            selectElement(show);
+        } else sendSectionContent();
+        updateNavigator();
+    }
+
+    /** Bring a hidden tab panel or slide into view on the canvas, so the change can be seen. */
+    function revealItem(root, rule, el) {
+        if (!rule) return;
+        const items = sectionItems(root, rule);
+        const index = items.findIndex(it => it === el || it.contains(el));
+        if (index < 0) return;
+        if (rule.o.radio) { const r = root.querySelectorAll(rule.o.radio)[index]; if (r) r.checked = true; }
+        else if (root.getAttribute('data-ais-section') === 'accordion-slider') items.forEach((it, i) => it.classList.toggle('is-on', i === index));
+    }
+
+    /** Takes the picture away but keeps the box, so the layout does not collapse. */
+    function blankPicture(img) {
+        const w = img.naturalWidth || img.width || 640, h = img.naturalHeight || img.height || 440;
+        const ph = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="' + w + '" height="' + h + '"><rect width="100%" height="100%" fill="#e5eaf2"/><text x="50%" y="50%" text-anchor="middle" dominant-baseline="middle" font-family="Arial,sans-serif" font-size="22" fill="#64748b">Add an image</text></svg>');
+        applyImageSource(img, ph, undefined);
+        img.removeAttribute('data-attachment-id');
+        img.setAttribute('alt', '');
+    }
+
+    /** The picture under the pointer, even when an overlay or caption covers it. */
+    function pictureUnder(e) {
+        if (!document.elementsFromPoint) return null;
+        const root = sectionRootOf(e.target);
+        if (!root) return null;
+        return document.elementsFromPoint(e.clientX, e.clientY).find(n => n.tagName === 'IMG' && root.contains(n)) || null;
+    }
+
+    /** Decoration only: shades, glows and covers with nothing of their own to edit. */
+    function isCover(el) {
+        return !!el && !isSvgEl(el) && el.children.length === 0 && !(el.textContent || '').trim()
+            && !/^(IMG|VIDEO|IFRAME|INPUT|TEXTAREA|SELECT|BUTTON|CANVAS|HR)$/.test(el.tagName);
     }
 
     // ------------------------------------------------------------------
@@ -5598,7 +6174,7 @@
         window.parent.postMessage({
             type: 'ai-editor-collection-state',
             collection: selectedElement ? describeCollection( selectedElement ) : null
-        }, '*');
+        }, window.location.origin);
     }
 
     function handleCollectionMessage( data ) {
@@ -5630,7 +6206,7 @@
             withCollection( collection => {
                 const img = collectionImageOf( collection.slides[ index ] );
                 if ( ! img ) return;
-                applyImageSource( img, data.url, data.alt );
+                setPicture( img, data, false );
             } );
             return;
         }
@@ -5656,7 +6232,7 @@
                 clone.classList.remove('ai-editor-selected', 'ai-editor-hovered');
 
                 const img = collectionImageOf( clone );
-                if ( img ) applyImageSource( img, data.url, data.alt );
+                if ( img ) setPicture( img, data, false );
 
                 template.parentNode.appendChild( clone );
                 adoptNewMarkup( clone );
@@ -5685,7 +6261,7 @@
     }
 
     function codeResult( ok, message ) {
-        window.parent.postMessage({ type: 'ai-editor-code-result', ok: ok, message: message }, '*');
+        window.parent.postMessage({ type: 'ai-editor-code-result', ok: ok, message: message }, window.location.origin);
     }
 
     /**
@@ -5925,7 +6501,7 @@
             // a pasted document. Sending it on every save (not just after
             // a paste) is what stops "Save Page" silently dropping CSS.
             pageHead: currentPageHeadForSave()
-        }, '*');
+        }, window.location.origin);
     }
 
     /**

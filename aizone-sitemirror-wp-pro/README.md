@@ -1,4 +1,4 @@
-# AI Zone SiteMirror WordPress Pro 11.0.0
+# AI Zone SiteMirror WordPress Pro 15.5.0
 
 Export the public front end of a WordPress website as clean HTML or as a SiteMirror migration package. The original editor, importer and repair tools are included.
 
@@ -18,6 +18,10 @@ Open Add to search or drag widgets, including Contact form and Email signup. For
 
 Select an element to edit it. On plain text use Dynamic text to follow a WordPress field. This replaces the selected text. Choose Manual text to unlink it or Undo to restore the original. Style controls include hover effects and device visibility. Under Style → Schedule visibility choose the last visible date in the WordPress time zone. Cached pages need to refresh after midnight. Device and date rules hide elements visually. Hidden elements remain in the HTML and must not contain private data. A static export is a snapshot. Use the play button to test responsive visibility. Copy style transfers appearance and managed CSS. Library holds global sections and saved designs. Open Tools for site styles, history, templates, popups and form entries. Pro mode reveals advanced controls including entrance effects, sticky elements and custom code. The editor works independently of Elementor. Imported HTML does not include Elementor project data.
 
+## Pictures and items in a ready-made section
+
+Select anything in the section and open Edit. **Pictures in this section** lists every picture and every place that can take one. **The item list** (cards, slides, tabs, reviews and so on) adds, copies, reorders and removes items. **Add several pictures at once** makes one item per picture. In a shared (global) section, detach the page's copy first to change its items.
+
 ## Moving to a different domain
 
 Install on the new WordPress site with its public homepage URL configured. Open Import ZIP and select the matching format. SiteMirror uses the destination permalinks and uploads folder. Static recognition expects a complete SiteMirror folder with the runtime and robots.txt. Use Export for WP for hierarchy, menus and more complete metadata. Check the resulting sitemap at /sitemirror-sitemap.xml on a public site with working permalinks. The latest import supplies this index. WordPress refreshes its own rewrite rules where supported. Existing host rules, external APIs and old-host redirects require separate configuration. Check page visibility and replace placeholder links in newly inserted sections.
@@ -28,7 +32,7 @@ In the editor open Add Elements and search for Hero, FAQ, Feature, Pricing, Cont
 
 1. Back up the website. Let an existing export finish and keep copies of any ZIPs you need.
 2. If the standalone SiteMirror exporter is active, deactivate it first. The standalone and combined plugins share classes.
-3. In WordPress choose **Plugins → Add New Plugin → Upload Plugin**. Select **SiteMirror-11.0.0-WordPress.zip** directly. Choose **Replace current with uploaded** if prompted and activate the plugin.
+3. In WordPress choose **Plugins → Add New Plugin → Upload Plugin**. Select **SiteMirror-15.5.0-WordPress.zip** directly. Choose **Replace current with uploaded** if prompted and activate the plugin.
 4. Reload **AI Zone SiteMirror**. Version 10.0 supports saved jobs from 8.4 through 9.0 while their storage is available.
 
 Requires WordPress 6.0 or later, PHP 8.0 or later, PHP DOM/XML and ZIP, and a Linux-style private writable directory outside the web root. For custom storage define SMWP_EXPORT_DIR in wp-config.php as a private absolute directory. Exports and reports are stored outside the public site. The scheduled cleanup removes workspaces inactive for seven days when WordPress cron runs. Temporary directories can be cleared earlier by the host.
