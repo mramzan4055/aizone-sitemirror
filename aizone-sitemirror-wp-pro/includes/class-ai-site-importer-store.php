@@ -562,7 +562,7 @@ class AI_Site_Importer_Store {
         $whole = ! empty( $_POST['whole'] );
         if ( 0 === $step ) {
             if ( $whole ) {
-                self::clear_others( array_column( $data['products'], 0 ) );
+                self::clear_others( array_column( $data['products'], 0 ), array_keys( $data['categories'] ) );
             }
             self::categories( $data['categories'] );
         } elseif ( $step <= $last ) {
@@ -585,11 +585,18 @@ class AI_Site_Importer_Store {
     }
 
     /** Phones do not belong in a clothes shop: untouched samples of another design go to the Trash. */
-    private static function clear_others( array $keys ) {
+    private static function clear_others( array $keys, array $cats ) {
         foreach ( get_posts( array( 'post_type' => 'product', 'post_status' => 'any', 'meta_key' => self::SAMPLE, 'fields' => 'ids', 'numberposts' => 200 ) ) as $id ) {
             $item = wc_get_product( $id );
             if ( $item && ! in_array( get_post_meta( $id, '_smwp_store_key', true ), $keys, true ) && self::print_of( $item ) === (string) get_post_meta( $id, self::SAMPLE, true ) ) {
                 wp_trash_post( $id );
+            }
+        }
+        // Their categories go too, when nothing of yours is in them and nobody renamed them.
+        foreach ( (array) get_terms( array( 'taxonomy' => 'product_cat', 'hide_empty' => false, 'meta_key' => self::SAMPLE ) ) as $t ) {
+            if ( $t instanceof WP_Term && ! in_array( $t->slug, $cats, true ) && get_term_meta( $t->term_id, self::SAMPLE, true ) === $t->name && ! get_term_children( $t->term_id, 'product_cat' )
+                && ! get_posts( array( 'post_type' => 'product', 'post_status' => array( 'publish', 'draft', 'pending', 'private', 'future' ), 'fields' => 'ids', 'numberposts' => 1, 'tax_query' => array( array( 'taxonomy' => 'product_cat', 'terms' => $t->term_id ) ) ) ) ) {
+                wp_delete_term( $t->term_id, 'product_cat' );
             }
         }
     }
@@ -602,6 +609,9 @@ class AI_Site_Importer_Store {
             if ( ! $id ) {
                 $made = wp_insert_term( $c[0], 'product_cat', array( 'slug' => $slug, 'description' => $c[2] ) );
                 $id   = is_wp_error( $made ) ? 0 : $made['term_id'];
+                if ( $id ) {
+                    update_term_meta( $id, self::SAMPLE, $c[0] );
+                }
             }
             if ( $id && ! get_term_meta( $id, 'thumbnail_id', true ) ) {
                 update_term_meta( $id, 'thumbnail_id', self::upload( $c[1] . '.webp', $c[0] ) );
