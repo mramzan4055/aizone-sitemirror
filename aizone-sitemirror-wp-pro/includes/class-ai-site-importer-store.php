@@ -342,11 +342,26 @@ class AI_Site_Importer_Store {
         $step = isset( $_POST['step'] ) ? absint( $_POST['step'] ) : 0;
         $do   = isset( $_POST['do'] ) ? sanitize_key( $_POST['do'] ) : 'make';
         if ( 'remove' === $do ) {
-            $ids = get_posts( array( 'post_type' => array( 'product', 'attachment' ), 'post_status' => 'any', 'meta_key' => self::SAMPLE, 'fields' => 'ids', 'numberposts' => 20 ) );
+            $ids  = get_posts( array( 'post_type' => 'product', 'post_status' => 'any', 'meta_key' => self::SAMPLE, 'fields' => 'ids', 'numberposts' => 20 ) );
+            $kept = (int) ( $_POST['kept'] ?? 0 );
             foreach ( $ids as $id ) {
-                wp_delete_post( $id, true );
+                $item = wc_get_product( $id );
+                if ( $item && self::print_of( $item ) !== (string) get_post_meta( $id, self::SAMPLE, true ) ) {
+                    delete_post_meta( $id, self::SAMPLE ); // Somebody made it their own product.
+                    $kept++;
+                } else {
+                    wp_trash_post( $id );
+                    if ( 'trash' !== get_post_status( $id ) && get_post( $id ) ) {
+                        delete_post_meta( $id, self::SAMPLE );
+                    }
+                }
             }
-            wp_send_json_success( array( 'done' => ! $ids, 'say' => $ids ? __( 'Removing sample products…', 'ai-site-importer' ) : __( 'The sample products are gone. Your pages and your own products stay.', 'ai-site-importer' ) ) );
+            $say = __( 'The sample products are in the Trash, where you can get them back for 30 days. Your pages, pictures and own products stay.', 'ai-site-importer' );
+            if ( $kept ) {
+                /* translators: %d: number of products */
+                $say .= ' ' . sprintf( _n( '%d sample that you had changed was kept.', '%d samples that you had changed were kept.', $kept, 'ai-site-importer' ), $kept );
+            }
+            wp_send_json_success( array( 'done' => ! $ids, 'kept' => $kept, 'say' => $ids ? __( 'Removing sample products…', 'ai-site-importer' ) : $say ) );
         }
         $per   = 3;
         $last  = (int) ceil( count( $data['products'] ) / $per );
@@ -425,9 +440,14 @@ class AI_Site_Importer_Store {
             $a->set_visible( true );
             $item->set_attributes( array( $a ) );
         }
-        $item->update_meta_data( self::SAMPLE, 1 );
         $item->update_meta_data( '_smwp_store_key', $pic );
-        $item->save();
+        $id = $item->save();
+        update_post_meta( $id, self::SAMPLE, self::print_of( wc_get_product( $id ) ) );
+    }
+
+    /** What the shop owner would have changed to make a sample their own. */
+    private static function print_of( $item ) {
+        return md5( wp_json_encode( array( $item->get_name(), $item->get_description(), $item->get_short_description(), (float) $item->get_regular_price(), (float) $item->get_sale_price(), $item->get_image_id(), $item->get_gallery_image_ids(), $item->get_sku(), $item->get_type() ) ) );
     }
 
     private static function page( $title, $slug, array $ids, $change = null ) {
@@ -507,19 +527,21 @@ class AI_Site_Importer_Store {
             <p style="color:#64748b;margin-top:0;"><?php esc_html_e( 'Home page, list page with filters, product page, cart and checkout, filled with 45 sample products in 8 categories. Then change the words and put in your own products.', 'ai-site-importer' ); ?></p>
             <p><label><input type="checkbox" id="smwp-store-whole" <?php checked( $fresh ); ?>> <?php esc_html_e( 'Use its header, footer, colours and home page for the whole website', 'ai-site-importer' ); ?></label><br><small><?php esc_html_e( 'Leave this off if your website already has a design you want to keep.', 'ai-site-importer' ); ?></small></p>
             <p><button type="button" class="button button-primary" data-do="make"><?php esc_html_e( 'Make the store', 'ai-site-importer' ); ?></button>
-            <?php if ( $n ) : ?><button type="button" class="button" data-do="remove"><?php echo esc_html( sprintf( /* translators: %d: number */ __( 'Remove the %d sample products', 'ai-site-importer' ), $n ) ); ?></button><?php endif; ?></p>
+            <?php if ( $n ) : ?><button type="button" class="button" data-ask="remove"><?php echo esc_html( sprintf( /* translators: %d: number */ __( 'Remove the %d sample products', 'ai-site-importer' ), $n ) ); ?></button><?php endif; ?></p>
+            <p id="smwp-store-ask" hidden><strong><?php esc_html_e( 'Remove the sample products?', 'ai-site-importer' ); ?></strong> <?php esc_html_e( 'They go to the Trash. Samples that you changed are kept.', 'ai-site-importer' ); ?> <button type="button" class="button button-primary" data-do="remove"><?php esc_html_e( 'Yes, remove', 'ai-site-importer' ); ?></button> <button type="button" class="button" data-ask=""><?php esc_html_e( 'Cancel', 'ai-site-importer' ); ?></button></p>
             <progress max="1" value="0" style="width:100%;max-width:420px" hidden></progress><p role="status" id="smwp-store-say" style="font-weight:600"></p>
         </div>
         <script>
         (function () {
-            var box = document.getElementById('smwp-store'), bar = box.querySelector('progress'), say = document.getElementById('smwp-store-say'), tries = 0;
+            var box = document.getElementById('smwp-store'), bar = box.querySelector('progress'), say = document.getElementById('smwp-store-say'), ask = document.getElementById('smwp-store-ask'), tries = 0, kept = 0;
             function step(what, n) {
-                var body = new URLSearchParams({ action: 'smwp_store_step', nonce: <?php echo wp_json_encode( wp_create_nonce( 'smwp_store' ) ); ?>, 'do': what, step: n, whole: document.getElementById('smwp-store-whole').checked ? '1' : '' });
+                var body = new URLSearchParams({ action: 'smwp_store_step', nonce: <?php echo wp_json_encode( wp_create_nonce( 'smwp_store' ) ); ?>, 'do': what, step: n, kept: kept, whole: document.getElementById('smwp-store-whole').checked ? '1' : '' });
                 fetch(ajaxurl, { method: 'POST', credentials: 'same-origin', body: body }).then(function (r) { return r.json(); }).then(function (r) {
                     if (!r.success) throw new Error(r.data && r.data.message);
-                    tries = 0; say.textContent = r.data.say; bar.value = r.data.done ? 1 : r.data.part || 0;
+                    tries = 0; kept = r.data.kept || 0; say.textContent = r.data.say; bar.value = r.data.done ? 1 : r.data.part || 0;
                     if (!r.data.done) return step(what, n + 1);
                     box.querySelectorAll('button').forEach(function (b) { b.disabled = false; });
+                    if (what === 'remove') box.querySelector('[data-ask=remove]').hidden = true;
                     if (r.data.open) { [[<?php echo wp_json_encode( __( 'Open the store', 'ai-site-importer' ) ); ?>, r.data.open], [<?php echo wp_json_encode( __( 'Edit the home page', 'ai-site-importer' ) ); ?>, r.data.edit]].forEach(function (l) { var a = document.createElement('a'); a.className = 'button'; a.href = l[1]; a.textContent = l[0]; a.style.marginInlineStart = '10px'; say.appendChild(a); }); }
                 }).catch(function (e) {
                     // One slow answer is no reason to give up; finished steps are skipped the second time.
@@ -529,7 +551,10 @@ class AI_Site_Importer_Store {
                 });
             }
             box.addEventListener('click', function (e) {
-                var b = e.target.closest('[data-do]'); if (!b) return;
+                var a = e.target.closest('[data-ask]'), b = e.target.closest('[data-do]');
+                if (a) { ask.hidden = !a.dataset.ask; (ask.hidden ? box.querySelector('[data-ask=remove]') : ask.querySelector('[data-do]')).focus(); return; }
+                if (!b) return;
+                ask.hidden = true; kept = 0;
                 box.querySelectorAll('button').forEach(function (x) { x.disabled = true; });
                 bar.hidden = false; bar.value = 0; say.textContent = ''; step(b.dataset.do, 0);
             });

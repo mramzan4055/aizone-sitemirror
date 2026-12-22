@@ -380,7 +380,30 @@ class AI_Site_Importer_Shop {
             $filled = self::render( $o['part'], $o, $editing );
             $cuts[] = '' === $filled ? array( $el['open'], $el['close'], '' ) : array( $el['start'], $el['end'], '<div class="smx-shop woocommerce' . ( is_singular( 'product' ) || $editing ? ' product' : '' ) . '">' . $filled . '</div>' );
         }
-        return AI_Site_Importer_Html::splice( $html, $cuts );
+        return AI_Site_Importer_Html::splice( $html, $editing ? $cuts : array_merge( $cuts, self::bare( $html, $all, $cuts ) ) );
+    }
+
+    /** A store row without a single product is not shown to visitors: a heading above nothing looks broken. */
+    private static function bare( $html, array $all, array $cuts ) {
+        $out = array();
+        foreach ( $all as $el ) {
+            if ( ! preg_match( '~data-ais-section="store-(?:row|cats|quads)"|class="[^"]*ais-s-store-quads__card~', $el['attrs'] ) ) {
+                continue;
+            }
+            $empty = 0;
+            foreach ( $cuts as $c ) {
+                if ( $c[0] > $el['open'] && $c[1] < $el['close'] ) {
+                    if ( '' !== $c[2] ) {
+                        continue 2;
+                    }
+                    $empty++;
+                }
+            }
+            if ( $empty && ! preg_match( '~<(?:img|video|iframe|form)\b~i', substr( $html, $el['open'], $el['close'] - $el['open'] ) ) ) {
+                $out[] = array( $el['open'], $el['close'], '' );
+            }
+        }
+        return $out;
     }
 
     /** Before anything is printed on a product or shop page made here. */
