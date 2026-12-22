@@ -337,3 +337,4 @@ form.register .form-row:has(#reg_password){min-height:146px}
    While it starts, its strip is as wide as all pictures together; no picture may grow with it. */
 @media(max-width:900px){.smx-pp .woocommerce-product-gallery:not(:has(.flex-control-thumbs)):has(.woocommerce-product-gallery__image~.woocommerce-product-gallery__image){padding-bottom:var(--smx-thumbs,88px)}.smx-pp .woocommerce-product-gallery:not(:has(.flex-viewport)) .woocommerce-product-gallery__image~.woocommerce-product-gallery__image{display:none!important}}.smx-pp [data-part=pictures]>.smx-shop{container-type:inline-size}.smx-pp .flex-viewport .woocommerce-product-gallery__image{max-width:100cqi}
 .smx-pp .flex-viewport .woocommerce-product-gallery__image:not([style*="width"])~.woocommerce-product-gallery__image:not([style*="width"]){display:none}
+@media(max-width:900px){.smx-rate__bars button{min-height:40px}.smx-slides-nav button{width:40px;height:44px}}

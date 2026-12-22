@@ -96,6 +96,9 @@ class AI_Site_Importer_Loop {
         if ( ! $posts ) {
             return '<p>No items found.</p>';
         }
+        if ( 'product' === $s['post'] && AI_Site_Importer_Shop::on() ) {
+            AI_Site_Importer_Store_Product::warm( wp_list_pluck( $posts, 'ID' ) );
+        }
         if ( in_array( 'image', $s['show'], true ) ) {
             // All thumbnails in one query instead of two per card.
             $thumbs = array_filter( array_map( 'get_post_thumbnail_id', $posts ) );

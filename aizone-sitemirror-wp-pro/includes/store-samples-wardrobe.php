@@ -45,7 +45,7 @@ return array(
         't-hood-wine' => array( 't-hood-wine-near', 't-hood-wine-back' ),
         't-dress-green' => array( 't-dress-green-near', 't-dress-green-back' ),
         'f-run-white' => array( 'f-run-white-side', 'f-run-white-near' ),
-        't-jean-blue' => array( 't-jean-blue-near', 't-jean-blue-back' ),
+        't-jean-blue' => array( 't-jean-blue-back' ),
         'f-tote-tan' => array( 'f-tote-tan-side', 'f-tote-tan-near' ),
         't-knit-oat' => array( 't-knit-oat-near', 't-knit-oat-back' ),
         't-tee-white' => array( 't-tee-white-near', 't-tee-white-back' ),

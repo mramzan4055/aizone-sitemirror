@@ -1,5 +1,28 @@
 # Changelog
 
+## 15.10.0
+
+### New
+
+- **Four more complete stores**, each for one kind of shop, under Build a Page:
+  - **Wardrobe** for clothes and shoes: tall pictures, one outfit to buy together, shopping by colour, a size guide on every product.
+  - **Pocket** for phones: a colour chooser in the opening, shopping by budget, phones compared side by side.
+  - **Voltage** for electronics: banners, deals with a countdown, shopping by room, full specifications.
+  - **Solo** for one brand: dark and large, one product at a time.
+- Each brings its own header, footer, home page, list page and product page, and sample products that fit. Cart, checkout, account, tracking, contact and rules follow the design. The pictures were modelled for this plugin.
+- **Five new parts** for any page, all filled from your products: one product with its colours, a product with what goes with it, shop by colour, shop by budget, compare products.
+- **Four new fonts** in Site style: Bodoni, Onest, Archivo and Sora. They are sent from your own website, and only when chosen.
+
+### Better
+
+- Choosing another store design moves the untouched sample products of the earlier one to the Trash. Your own products and samples you changed stay.
+- Shop pages are made in about half the time. A home page with many products asks the database about 160 questions instead of more than 500.
+- "You may also like" fills up with other products when a category has only a few.
+
+### Fixes
+
+- On phones the text of a product page jumped while the pictures loaded.
+
 ## 15.9.0
 
 A complete online store

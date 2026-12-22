@@ -347,6 +347,7 @@ class AI_Site_Importer_Shop {
         if ( ! $products ) {
             return '';
         }
+        AI_Site_Importer_Store_Product::warm( array_map( static fn( $p ) => $p->get_id(), $products ) );
         $s   = AI_Site_Importer_Loop::settings( array( 'post' => 'product', 'show' => 'image,sale,title,price,cart' ) );
         $out = '';
         foreach ( $products as $p ) {

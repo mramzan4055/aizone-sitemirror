@@ -48,7 +48,7 @@ Select anything in the section and open Edit. **Pictures in this section** lists
 ## Make an online store
 
 1. Install and activate the free WooCommerce plugin, and choose your country and currency there.
-2. Open **AI Zone SiteMirror, Build a Page**. Under **Complete online stores** choose Everyday, Bazaar or Studio and press **Make this store**. Keep "whole website" ticked for a new website. Leave it off if your website already has a design; then only the shop pages are made.
+2. Open **AI Zone SiteMirror, Build a Page**. Under **Complete online stores** choose a design and press **Make this store**. Wardrobe is for clothes, Pocket for phones, Voltage for electronics and Solo for one brand. Everyday, Bazaar and Studio fit every shop. Keep "whole website" ticked for a new website. Leave it off if your website already has a design; then only the shop pages are made.
 3. Open **Products**. Change the samples into your own products, or press **Add a product**.
    - **Pictures**: add several at once, drag to change the order, or press the picture in the list to replace it.
    - **Choices for the customer**: press **Add a choice**, for example Colour, Size or Memory and storage. Type a value and press Enter. A table with every combination appears, each with its own price, sale price and stock. The star marks what is chosen at first.
@@ -79,6 +79,10 @@ Orders are WooCommerce orders and stay in your website, also if you remove this 
 - **Contact messages** are in **Form Entries** and are emailed to the address under Settings, General.
 - Emails are sent by your website. Many hosts need an SMTP plugin for this. Place a test order and check that the emails arrive.
 - Payment methods and delivery costs are set in WooCommerce, Settings.
+
+## WooCommerce or our screens?
+
+Both, whenever you like. Products, prices, stock, orders, offer codes, delivery and payment are kept once, in WooCommerce. A change on one side is there on the other side at once.
 
 ## Working with other plugins
 

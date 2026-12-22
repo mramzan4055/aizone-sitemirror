@@ -50,18 +50,43 @@ class AI_Site_Importer_Store_Product {
         return $term instanceof WP_Term ? (string) sanitize_hex_color( (string) get_term_meta( $term->term_id, 'smwp_colour', true ) ) : '';
     }
 
+    private static $warm = array();
+
+    /** Everything the cards of these products need, in a few questions to the database instead of several per variant. */
+    public static function warm( array $ids ) {
+        global $wpdb;
+        $ids = array_diff( array_filter( array_map( 'absint', $ids ) ), array_keys( self::$warm ) );
+        if ( ! $ids ) {
+            return;
+        }
+        self::$warm += array_fill_keys( $ids, true );
+        _prime_post_caches( $ids, true, true );
+        $kids = array_map( 'intval', $wpdb->get_col( "SELECT ID FROM {$wpdb->posts} WHERE post_type = 'product_variation' AND post_parent IN (" . implode( ',', $ids ) . ')' ) ); // phpcs:ignore WordPress.DB.PreparedSQL
+        if ( $kids ) {
+            _prime_post_caches( $kids, false, true );
+        }
+        $pics = array();
+        foreach ( array_merge( $ids, $kids ) as $id ) {
+            $pics[] = (int) get_post_meta( $id, '_thumbnail_id', true );
+            $pics[] = (int) strtok( (string) get_post_meta( $id, '_product_image_gallery', true ), ',' );
+        }
+        $pics = array_unique( array_filter( $pics ) );
+        if ( $pics ) {
+            _prime_post_caches( $pics, false, true );
+        }
+    }
+
     /** value => attachment id, from the pictures of the variants, if the pictures differ by this attribute. */
     public static function pictures( $product, $attribute ) {
         $key  = sanitize_title( $attribute );
         $pics = array();
+        self::warm( array( $product->get_id() ) );
+        // Read from the meta itself: a whole product object for every variant is far too much for a row of cards.
         foreach ( $product->get_children() as $id ) {
-            $v = wc_get_product( $id );
-            if ( ! $v || ! $v->get_image_id( 'edit' ) ) {
-                continue;
-            }
-            $value = (string) ( $v->get_attributes()[ $key ] ?? '' );
+            $image = (int) get_post_meta( $id, '_thumbnail_id', true );
+            $value = $image ? (string) get_post_meta( $id, 'attribute_' . $key, true ) : '';
             if ( '' !== $value ) {
-                $pics[ $value ][ $v->get_image_id( 'edit' ) ] = 1;
+                $pics[ $value ][ $image ] = 1;
             }
         }
         $first = array();

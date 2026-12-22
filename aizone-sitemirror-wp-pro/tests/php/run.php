@@ -248,6 +248,24 @@ if ( class_exists( 'WooCommerce' ) ) {
     false === $keep ? delete_option( $S::CONTACT ) : update_option( $S::CONTACT, $keep );
 }
 
+if ( class_exists( 'WooCommerce' ) ) {
+    /* Store designs */
+    $have = AI_Site_Importer_Sections::all();
+    foreach ( AI_Site_Importer_Store_Kits::all() as $id => $k ) {
+        $list = array_merge( array_map( static fn( $x ) => is_array( $x ) ? $x[0] : $x, AI_Site_Importer_Store_Kits::home( $id, static fn( $t, $c, $o = '', $i = 'store-row' ) => array( $i, array() ) ) ), $k['pages']['product'], $k['pages']['list'], array( $k['pages']['page'] ), array_values( $k['parts'] ) );
+        t( "store $id: every section exists", ! array_diff( $list, array_keys( $have ) ) );
+        $data = require AI_SITE_IMPORTER_PATH . 'includes/store-samples' . ( isset( $k['data'] ) ? '-' . $k['data'] : '' ) . '.php';
+        $pics = array_merge( array_column( $data['products'], 0 ), array_column( $data['categories'], 1 ), ...array_values( $data['gallery'] ) );
+        foreach ( $data['choices'] as $c ) {
+            $pics = array_merge( $pics, array_filter( array_values( $c['colour'] ?? array() ), 'is_string' ) );
+        }
+        t( "store $id: every picture exists", ! array_filter( $pics, static fn( $x ) => ! is_file( AI_SITE_IMPORTER_PATH . "assets/store/$x.webp" ) ) );
+        $keys = array_column( $data['products'], 0 );
+        t( "store $id: products fit together", ! array_diff( array_merge( array_keys( $data['together'] ), ...array_values( $data['together'] ) ), $keys ) && ! array_diff( array_column( $data['products'], 2 ), array_keys( $data['details'] ) ) );
+    }
+    t( 'unknown part says nothing', '' === AI_Site_Importer_Shop::render( 'nothing-like-this' ) );
+}
+
 /* Our sections elsewhere */
 t( 'section shortcode without a section says nothing', '' === trim( do_shortcode( '[smwp_section id="999999"]' ) ) );
 

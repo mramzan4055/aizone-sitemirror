@@ -48,10 +48,14 @@ class AI_Site_Importer_Look {
             if ( false !== strpos( $own, '/*ais-s:' . $id[1] . '*/' ) || false !== strpos( $own, '.' . $class[1] . '{' ) || false !== strpos( $own, '.' . $class[1] . ' ' ) ) {
                 continue;
             }
-            $section = AI_Site_Importer_Sections::get( $id[1] );
-            if ( $section && ! empty( $section['css'] ) ) {
-                $css .= $section['css'];
+            // v15.10.0: kept ready, because building the whole library for one header costs every visitor time.
+            $kept = get_transient( 'smwp_css_' . $id[1] );
+            if ( ! is_array( $kept ) || AI_SITE_IMPORTER_VERSION !== ( $kept[0] ?? '' ) ) {
+                $section = AI_Site_Importer_Sections::get( $id[1] );
+                $kept    = array( AI_SITE_IMPORTER_VERSION, $section ? (string) ( $section['css'] ?? '' ) : '' );
+                set_transient( 'smwp_css_' . $id[1], $kept, WEEK_IN_SECONDS );
             }
+            $css .= $kept[1];
         }
         return '' === $css ? '' : '<style id="ais-shared-part-css">' . $css . '</style>';
     }
