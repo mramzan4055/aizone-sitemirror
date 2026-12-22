@@ -631,3 +631,13 @@ html.ais-simple-editor-mode #ai-editor-floating-menu .btn-code {
 #ai-editor-empty button{min-height:46px!important;margin-top:10px!important;padding:0 24px!important;border:0!important;border-radius:10px!important;background:#1763eb!important;color:#fff!important;font:600 15px system-ui,sans-serif!important;cursor:pointer!important}
 #ai-editor-empty button:hover{background:#1253c4!important}
 #ai-editor-empty button:focus-visible{outline:3px solid #93b8fb!important;outline-offset:2px!important}
+
+/* v15.7.0: moving an item, and switching a look without a flicker */
+[data-ais-still],[data-ais-still] *{transition:none!important}
+.ais-item-line.ai-editor-ui{position:absolute!important;z-index:2147483000!important;background:#1763eb!important;border-radius:3px!important;pointer-events:none!important}
+.ais-item-grip.ai-editor-ui{position:absolute!important;z-index:2147482000!important;align-items:center!important;gap:6px!important;padding:6px 10px!important;border-radius:8px!important;background:#1763eb!important;color:#fff!important;font:600 12px/1.2 Inter,system-ui,sans-serif!important;cursor:grab!important;box-shadow:0 4px 14px rgba(15,23,42,.28)!important;white-space:nowrap!important;user-select:none!important}
+.ais-item-grip.ai-editor-ui:active{cursor:grabbing!important}
+.ais-item-grip.ai-editor-ui svg circle{fill:#fff!important;stroke:none!important}
+.ais-item-grip.ai-editor-ui svg,.ais-item-grip.ai-editor-ui span{color:#fff!important;font:inherit!important;margin:0!important;flex:none!important}
+.ais-item-grip.ai-editor-ui{-webkit-user-drag:element!important}
+.ais-item-grip.ai-editor-ui *{-webkit-user-drag:auto!important;pointer-events:none!important}

@@ -2,7 +2,7 @@
 /**
  * Plugin Name: AI Zone SiteMirror WordPress Pro
  * Description: Discover and export complete WordPress sites to portable HTML/CSS/JS packages, then import and refine them with route, media, SEO/AEO and visual fidelity preservation. Powered by AI Zone.
- * Version: 15.6.0
+ * Version: 15.7.0
  * Requires at least: 6.0
  * Requires PHP: 8.0
  * Author: AI Zone
@@ -12,7 +12,7 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
 
-define( 'AI_SITE_IMPORTER_VERSION', '15.6.0' );
+define( 'AI_SITE_IMPORTER_VERSION', '15.7.0' );
 define( 'AI_SITE_IMPORTER_PATH', plugin_dir_path( __FILE__ ) );
 define( 'AI_SITE_IMPORTER_URL', plugin_dir_url( __FILE__ ) );
 
@@ -34,6 +34,7 @@ spl_autoload_register( static function ( $class ) {
         'AI_Site_Importer_Interact'             => 'includes/class-ai-site-importer-interact.php',
         'AI_Site_Importer_Sections_Tools'       => 'includes/class-ai-site-importer-sections-tools.php',
         'AI_Site_Importer_Tools'                => 'includes/class-ai-site-importer-tools.php',
+        'AI_Site_Importer_Look'                 => 'includes/class-ai-site-importer-look.php',
         'AI_Site_Importer_Motion'               => 'includes/class-ai-site-importer-motion.php',
         'AI_Site_Importer_Site_Setup'           => 'includes/class-ai-site-importer-site-setup.php',
         'AI_Site_Importer_Block_Generator'      => 'includes/classes/class-ai-site-importer-block-generator.php',
@@ -1474,7 +1475,7 @@ function ai_site_importer_output_page_document( $page_id, $args = array() ) {
     // layer (scroll reveals, split headlines, counters, parallax, pinned
     // scenes, marquee). Printed only when the page uses a motion attribute.
     if ( isset( $body_html ) && class_exists( 'AI_Site_Importer_Motion' ) ) {
-        echo AI_Site_Importer_Motion::head( $body_html, ! empty( $is_edit_mode ) ) . AI_Site_Importer_Effects::head( $body_html, ! empty( $is_edit_mode ) ) . AI_Site_Importer_Interact::head( $body_html, ! empty( $is_edit_mode ) ) . AI_Site_Importer_Tools::head( $body_html, ! empty( $is_edit_mode ) ) . "\n";
+        echo AI_Site_Importer_Motion::head( $body_html, ! empty( $is_edit_mode ) ) . AI_Site_Importer_Effects::head( $body_html, ! empty( $is_edit_mode ) ) . AI_Site_Importer_Interact::head( $body_html, ! empty( $is_edit_mode ) ) . AI_Site_Importer_Tools::head( $body_html, ! empty( $is_edit_mode ) ) . AI_Site_Importer_Look::shared_part_styles( $body_html, $page_id ) . AI_Site_Importer_Look::head( $body_html, ! empty( $is_edit_mode ) ) . "\n";
     }
     if ( '' !== $shortcode_head ) {
         echo $shortcode_head . "\n";
@@ -1675,6 +1676,7 @@ function ai_site_importer_enqueue_iframe_assets() {
         wp_enqueue_style( 'ai-site-editor-iframe-css', AI_SITE_IMPORTER_URL . 'assets/css/editor-iframe.css', array(), AI_SITE_IMPORTER_VERSION );
         wp_enqueue_script( 'ai-site-editor-iframe-elements-registry', AI_SITE_IMPORTER_URL . 'assets/js/editor-elements-registry.js', array(), AI_SITE_IMPORTER_VERSION, true );
         wp_enqueue_script( 'ai-site-editor-iframe-js', AI_SITE_IMPORTER_URL . 'assets/js/editor-iframe.js', array( 'ai-site-editor-iframe-elements-registry' ), AI_SITE_IMPORTER_VERSION, true );
+        wp_enqueue_script( 'ai-site-editor-iframe-section', AI_SITE_IMPORTER_URL . 'assets/js/editor-iframe-section.js', array( 'ai-site-editor-iframe-js' ), AI_SITE_IMPORTER_VERSION, true );
     }
 }
 

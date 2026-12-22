@@ -3351,6 +3351,7 @@ class AI_Site_Importer_Admin {
                 'types'    => AI_Site_Importer_Loop::editor_data(),
             ) );
             wp_enqueue_script( 'ai-site-editor-sections', AI_SITE_IMPORTER_URL . 'assets/js/editor-sections.js', array( 'jquery', 'ai-site-editor-js' ), AI_SITE_IMPORTER_VERSION, true );
+            wp_enqueue_script( 'ai-site-editor-section-panel', AI_SITE_IMPORTER_URL . 'assets/js/editor-section-panel.js', array( 'jquery', 'ai-site-editor-ui', 'ai-site-editor-sections' ), AI_SITE_IMPORTER_VERSION, true );
             // v7.0.0: prebuilt section library REMOVED per user request
             // (2026-09-30). The Sections tab now only shows the user's own
             // Global Sections. $section_summaries stays empty.
@@ -8437,6 +8438,18 @@ class AI_Site_Importer_Admin {
                                         <p class="style-hint"><?php _e( 'Paste any HTML - it is applied live and saved with the page.', 'ai-site-importer' ); ?></p>
                                     </div>
                                 </div>
+                                <div id="section-head" class="sm-section-head" style="display:none;">
+                                    <div><small><?php _e( 'Whole section', 'ai-site-importer' ); ?></small><strong id="section-head-name"></strong></div>
+                                    <div class="sm-section-head__go">
+                                        <button type="button" id="section-design-btn" class="code-btn"><?php _e( 'Change design', 'ai-site-importer' ); ?></button>
+                                        <button type="button" id="section-reset-btn" class="code-btn" title="<?php esc_attr_e( 'Colors, spaces and settings go back to the design. Words and pictures stay.', 'ai-site-importer' ); ?>"><?php _e( 'Reset look', 'ai-site-importer' ); ?></button>
+                                    </div>
+                                </div>
+                                <p id="section-shared-hint" class="style-hint" style="display:none;"><?php _e( 'This is a shared section. To change its look or items on this page only, detach it under Sections.', 'ai-site-importer' ); ?></p>
+                                <div class="style-group collapsible" id="section-settings-group" style="display:none;">
+                                    <div class="style-group-title"><span><?php _e( 'Settings', 'ai-site-importer' ); ?></span><svg class="collapse-chevron" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="3"><polyline points="6 9 12 15 18 9"></polyline></svg></div>
+                                    <div id="section-settings-body" class="sm-settings"></div>
+                                </div>
                                 <div class="style-group collapsible" id="section-items-group" style="display:none;">
                                     <div class="style-group-title"><span id="section-items-title"><?php _e( 'Items', 'ai-site-importer' ); ?></span><svg class="collapse-chevron" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="3"><polyline points="6 9 12 15 18 9"></polyline></svg></div>
                                     <div id="section-items-list" class="sc-list"></div>
@@ -8447,6 +8460,10 @@ class AI_Site_Importer_Admin {
                                     <div class="style-group-title"><span><?php _e( 'Pictures in this section', 'ai-site-importer' ); ?> <em id="section-pictures-count"></em></span><svg class="collapse-chevron" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="3"><polyline points="6 9 12 15 18 9"></polyline></svg></div>
                                     <div id="section-pictures-list" class="sc-list"></div>
                                     <button type="button" id="section-picture-add" class="code-btn sc-wide"><?php _e( '+ Add a picture to this section', 'ai-site-importer' ); ?></button>
+                                </div>
+                                <div class="style-group collapsible" id="section-look-group" style="display:none;">
+                                    <div class="style-group-title"><span><?php _e( 'Section look', 'ai-site-importer' ); ?></span><svg class="collapse-chevron" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="3"><polyline points="6 9 12 15 18 9"></polyline></svg></div>
+                                    <div id="section-look-body"></div>
                                 </div>
                                 <div class="style-group collapsible" id="collection-group" style="display:none;">
                                     <div class="style-group-title"><span><?php _e( 'Slides &amp; Images', 'ai-site-importer' ); ?></span><svg class="collapse-chevron" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="3"><polyline points="6 9 12 15 18 9"></polyline></svg></div>
@@ -8662,6 +8679,10 @@ class AI_Site_Importer_Admin {
                                             <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2"></rect><line x1="12" y1="18" x2="12.01" y2="18"></line></svg>
                                         </button>
                                     </div>
+                                </div>
+                                <div id="style-reset-all" class="sm-reset-all" hidden>
+                                    <button type="button" class="code-btn"><?php _e( 'Reset all style changes on this part', 'ai-site-importer' ); ?></button>
+                                    <p id="style-reset-note" class="style-hint" hidden></p>
                                 </div>
                                 <div class="style-group collapsible" id="colors-group">
                                     <div class="style-group-title"><span><?php _e( 'Colors', 'ai-site-importer' ); ?></span><svg class="collapse-chevron" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="3"><polyline points="6 9 12 15 18 9"></polyline></svg></div>

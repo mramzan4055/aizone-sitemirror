@@ -226,6 +226,7 @@
         return secCache[id];
     }
     function prefetchSection(id) { fetchSection(id); }
+    window.smSections = { fetch: fetchSection };
 
     function openSectionPreview(title, sectionId) {
         $('#ai-section-preview-title').text(title || 'Section Preview');

@@ -1,5 +1,23 @@
 # Changelog
 
+## 15.7.0
+
+Full control of every section
+
+- **Section look.** One panel for the background, text color, main color, space above and below, items side by side, content width, rounded corners and the line-up of the heading. Light, Dark, Soft and Brand backgrounds are one press, and text, small text, links and lines follow so everything stays readable. Spaces and columns can differ on computer, tablet and phone. It works on the sections of old pages too.
+- **Settings** for sections that move or count: slider speed, arrows and dots, the end date and message of a countdown, numbers with a sign before and after, rings, the currency, prices and limits of the price estimator, the start of a before and after picture, the group names of a filter list and the groups of each card, video links, the speed of announcements and moving rows, monthly and yearly prices, WhatsApp and phone numbers, and the colors of dividers.
+- **Change design.** Turn a section into another one of the same kind. Words, pictures, links and the section look stay. What has no place in the new design is counted for you, and returns when you change back in the same visit.
+- **Reset.** A dot marks every setting you changed. Press it to go back. You can also reset all styles of one part, or the look of a whole section. Words and pictures are never touched.
+- **Drag to reorder** cards, slides, reviews and other items, in the list or on the page. With the keyboard, use the arrow keys on the handle in the list.
+
+Fixes
+
+- A shared header or footer and a part of the page could have the same internal id, so a style given to one also changed the other. They are separated when a page is opened, without changing how it looks, and new parts no longer clash.
+- A shared header or footer that was given another ready-made design had no styles on the other pages. Every page shows it correctly now.
+- Text typed over a counting number, a ring or a monthly price on the page was replaced by the old value on the live page.
+- Before and after pictures and scrolling scenes looked broken in the editor right after they were added.
+- The price estimator shows one price when the lowest and highest are the same.
+
 ## 15.6.0
 
 Your work is safe

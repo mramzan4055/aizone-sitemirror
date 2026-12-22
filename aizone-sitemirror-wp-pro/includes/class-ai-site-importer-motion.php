@@ -43,13 +43,14 @@ class AI_Site_Importer_Motion {
      * element can be selected and edited.
      */
     public static function head( $html, $editing = false ) {
-        if ( ! self::uses( $html ) ) {
+        // In the editor a section can be added at any moment, so it is always there.
+        if ( ! $editing && ! self::uses( $html ) ) {
             return '';
         }
         if ( $editing ) {
             return '<style id="ais-motion">[data-ais-animate],[data-ais-step],[data-ais-split] .ais-w,[data-ais-scrub] .ais-w{opacity:1!important;transform:none!important;filter:none!important}'
                 . '[data-ais-scene],[data-ais-hscroll]{height:auto!important}.ais-scene__stage,.ais-h__stage{position:relative!important;height:auto!important;min-height:60vh}'
-                . '[data-ais-compare]{position:relative;overflow:hidden}[data-ais-compare] img{display:block;width:100%;height:100%;object-fit:cover}[data-ais-compare] [data-ais-after]{position:absolute;inset:0;clip-path:inset(0 50% 0 0)}[data-ais-compare] :is(input,i){display:none}'
+                . '[data-ais-compare]{position:relative;overflow:hidden}[data-ais-compare] img{display:block;width:100%;height:100%;object-fit:cover}[data-ais-compare] [data-ais-after]{position:absolute;inset:0;clip-path:inset(0 calc(100% - var(--ais-c,50%)) 0 0)}[data-ais-compare] :is(input,i){display:none}'
                 . '[data-ais-step]{position:relative!important;inset:auto!important}.ais-h__track{transform:none!important;flex-wrap:wrap}</style>';
         }
         return '<style id="ais-motion">' . self::css() . '</style><script id="ais-motion-js">' . self::js() . '</script>';
@@ -153,9 +154,9 @@ class AI_Site_Importer_Motion {
         // stagger
         . 'q("[data-ais-stagger]").forEach(function(p){var n=0;Array.prototype.forEach.call(p.children,function(c){if(!c.hasAttribute("data-ais-animate"))c.setAttribute("data-ais-animate",p.getAttribute("data-ais-stagger")||"fade-up");if(!c.hasAttribute("data-ais-delay"))c.setAttribute("data-ais-delay",Math.min(n++,8)*90)})});'
         // counters
-        . 'function count(el){var to=parseFloat(el.getAttribute("data-ais-count"))||0,suf=el.getAttribute("data-ais-suffix")||"",dec=(String(to).split(".")[1]||"").length,t0=null,last="",tn=null;'
-        . 'if(reduce){el.textContent=to.toLocaleString("en-US",{minimumFractionDigits:dec,maximumFractionDigits:dec})+suf;return}'
-        . 'function step(t){if(t0===null)t0=t;var p=Math.min((t-t0)/1600,1),e=1-Math.pow(1-p,3);var v=(to*e).toLocaleString("en-US",{minimumFractionDigits:dec,maximumFractionDigits:dec})+suf;if(v!==last){last=v;if(tn)tn.nodeValue=v;else{el.textContent=v;tn=el.firstChild}}if(p<1)requestAnimationFrame(step)}requestAnimationFrame(step)}'
+        . 'function count(el){var to=parseFloat(el.getAttribute("data-ais-count"))||0,suf=el.getAttribute("data-ais-suffix")||"",pre=el.getAttribute("data-ais-prefix")||"",dec=(String(to).split(".")[1]||"").length,t0=null,last="",tn=null;'
+        . 'if(reduce){el.textContent=pre+to.toLocaleString("en-US",{minimumFractionDigits:dec,maximumFractionDigits:dec})+suf;return}'
+        . 'function step(t){if(t0===null)t0=t;var p=Math.min((t-t0)/1600,1),e=1-Math.pow(1-p,3);var v=pre+(to*e).toLocaleString("en-US",{minimumFractionDigits:dec,maximumFractionDigits:dec})+suf;if(v!==last){last=v;if(tn)tn.nodeValue=v;else{el.textContent=v;tn=el.firstChild}}if(p<1)requestAnimationFrame(step)}requestAnimationFrame(step)}'
         // reveal
         . 'var all=q("[data-ais-animate],[data-ais-split],[data-ais-count]");'
         . 'function show(e){var dl=parseInt(e.getAttribute("data-ais-delay")||"0",10);setTimeout(function(){e.classList.add("ais-animated");'

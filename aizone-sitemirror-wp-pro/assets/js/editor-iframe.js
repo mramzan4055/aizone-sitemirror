@@ -40,7 +40,10 @@
     // persisted for free the next time the page is saved - no separate
     // migration step or schema-version bookkeeping is needed.
     // ------------------------------------------------------------------
-    let aisIdCounter = 0;
+    // v15.7.0: counting starts at a random place. Every page used to start at 1,
+    // so a shared header from one page and a section of another had the same
+    // id, and a style given to one also changed the other.
+    let aisIdCounter = Math.pow(36, 5) + Math.floor(Math.random() * Math.pow(36, 5) * 30);
 
     function nextAisId() {
         aisIdCounter += 1;
@@ -136,6 +139,37 @@
             action: action,
             reason: 'page-node'
         }, window.location.origin);
+    }
+
+    /**
+     * v15.7.0: two parts of the page with one id (see aisIdCounter). The page's
+     * own part gets a new id and a copy of the rules, so it looks the same.
+     */
+    function separateSharedIds() {
+        const first = {};
+        const nodes = Array.from(document.body.querySelectorAll('[data-ais-id]'));
+        // Shared parts keep their ids: other pages use them too.
+        const shared = n => !!n.closest('[data-ais-part],[data-ais-global]');
+        nodes.filter(shared).concat(nodes.filter(n => !shared(n))).forEach(n => {
+            const id = n.getAttribute('data-ais-id');
+            if (!first[id]) { first[id] = n; return; }
+            if (shared(n)) return;
+            const fresh = nextAisId();
+            n.setAttribute('data-ais-id', fresh);
+            const sheet = getResponsiveStyleEl().sheet;
+            const copy = (list, host) => Array.from(list).forEach(rule => {
+                if (rule.type === CSSRule.MEDIA_RULE) { copy(rule.cssRules, rule); return; }
+                if (rule.type !== CSSRule.STYLE_RULE) return;
+                ['', ':hover'].forEach(h => {
+                    if (rule.selectorText === '[data-ais-id="' + id + '"]' + h) {
+                        // Before the tablet and phone rules, or they would stop working.
+                        const media = Array.from(host.cssRules).findIndex(x => x.type === CSSRule.MEDIA_RULE);
+                        host.insertRule('[data-ais-id="' + fresh + '"]' + h + '{' + rule.style.cssText + '}', media === -1 ? host.cssRules.length : media);
+                    }
+                });
+            });
+            if (sheet) copy(sheet.cssRules, sheet);
+        });
     }
 
     function hydrateStableIds(root) {
@@ -1271,6 +1305,7 @@
         // Assign stable IDs/types to every structural element up front so
         // selection, navigator and save all have something durable to key on.
         hydrateStableIds();
+        separateSharedIds();
 
         // The lock class is a purely visual editor affordance re-derived
         // from data-ais-locked on every load, never persisted as a class.
@@ -3464,6 +3499,16 @@
                         applyResponsiveStyleChange(device, data.property, data.value, hoverState);
                     }
                     positionFloatingMenu();
+                    sendChangedStyles(true);
+                }
+                break;
+
+            case 'ai-editor-style-reset':
+                if (selectedElement && window.smKit.resetStyles && !isLockedOrInsideLocked(selectedElement)) {
+                    pushHistory();
+                    window.smKit.resetStyles(selectedElement, data.props || null, data.device || 'desktop', data.hover ? 'hover' : '');
+                    selectElement(selectedElement);
+                    updateNavigator();
                 }
                 break;
 
@@ -5211,7 +5256,7 @@
         if ( style.textContent.indexOf( marker ) !== -1 ) {
             // The page may hold this section's stylesheet from an older plugin
             // version. New markup needs the current one as well, once.
-            const latest = '/*ais-s:' + sectionId + '@1550*/';
+            const latest = '/*ais-s:' + sectionId + '@1570*/';
             if ( style.textContent.indexOf( css ) !== -1 || style.textContent.indexOf( latest ) !== -1 ) return;
             marker = latest;
         }
@@ -5789,6 +5834,7 @@
                     return {
                         id: ensureAisId(it), text: shortText(it) || (img && img.alt) || rule.word,
                         src: img ? img.getAttribute('src') || '' : '',
+                        g: Array.from(new Set(items.map(x => x.parentNode))).indexOf(it.parentNode), at: kin.indexOf(it),
                         up: kin.indexOf(it) > 0, down: kin.indexOf(it) < kin.length - 1,
                         addPic: rule.o.pic !== 0 && !img
                     };
@@ -5801,9 +5847,41 @@
     function sendSectionContent() {
         clearTimeout(sectionContentTimer);
         sectionContentTimer = setTimeout(() => {
-            window.parent.postMessage({ type: 'ai-editor-section-content', content: selectedElement ? describeSection(selectedElement) : null }, window.location.origin);
+            const content = selectedElement ? describeSection(selectedElement) : null;
+            const kit = window.smKit || {};
+            if (content && kit.describe && !content.shared) Object.assign(content, kit.describe(sectionRootOf(selectedElement)));
+            window.parent.postMessage({ type: 'ai-editor-section-content', content: content }, window.location.origin);
+            sendChangedStyles();
+            if (kit.onSelect) kit.onSelect(selectedElement);
         }, 30);
     }
+
+    /** v15.7.0: which settings of the selected element differ from its design. */
+    let changedTimer = null;
+    function sendChangedStyles(later) {
+        clearTimeout(changedTimer);
+        changedTimer = setTimeout(() => {
+            if (window.smKit && window.smKit.changedStyles) window.parent.postMessage({ type: 'ai-editor-changed-styles', styles: window.smKit.changedStyles(selectedElement) }, window.location.origin);
+        }, later ? 250 : 0);
+    }
+
+    function managedProps(aisId, device, state) { return getManagedStylesForDevice(aisId, device, state); }
+
+    // v15.7.0: what assets/js/editor-iframe-section.js builds on.
+    window.smKit = {
+        slots: AIS_SLOTS, noPicture: AIS_NO_PICTURE,
+        selected: () => selectedElement, select: el => selectElement(el), refresh: sendSectionContent,
+        device: () => currentEditDevice, preview: () => previewMode, locked: isLockedOrInsideLocked,
+        history: () => pushHistory(), historyBurst: () => pushHistoryDebounced(), say: (ok, text) => insertResult(ok, text),
+        run: data => handleSectionContent(data),
+        managed: managedProps, setManaged: setManagedStyle,
+        dropManaged: (el, re) => ['desktop', 'tablet', 'mobile'].forEach(d => Object.keys(managedProps(ensureAisId(el), d, '')).filter(p => re.test(p)).forEach(p => setManagedStyle(ensureAisId(el), d, p, '', ''))),
+        finishDrag: () => finishDrag(), clearDrop: () => clearDropVisuals(),
+        itemRule: itemRule, sectionItems: sectionItems, sectionRootOf: sectionRootOf, componentHost: componentHost, slotKind: slotKind, isIconSvg: isIconSvg,
+        copyItem: copyItem, removeItem: removeItem, moveItem: moveItem, settleItems: settleItems, partnersOf: partnersOf,
+        fillSlot: fillSlot, addPicture: addPicture, stripEditor: stripEditor, freshIds: freshIds,
+        ensureAisId: ensureAisId, adoptNewMarkup: adoptNewMarkup, appendSectionCss: appendSectionCss
+    };
 
     /** Ids inside a copy or a second insert must be new, and everything that points at them follows. */
     function freshIds(root) {
@@ -6084,6 +6162,14 @@
             insertResult(false, 'This is a shared section. Detach it first to change its layout on this page only.');
             return;
         }
+        const kit = window.smKit;
+        if (kit.ops && kit.ops[data.op]) {
+            const next = kit.ops[data.op](root, data, el);
+            if (next && next !== root) { if (data.op !== 'design') revealItem(root, rule, next); selectElement(next); next.scrollIntoView({ behavior: 'smooth', block: data.op === 'design' ? 'start' : 'nearest', inline: 'nearest' }); updateNavigator(); }
+            else sendSectionContent();
+            positionFloatingMenu();
+            return;
+        }
         if (data.op === 'alt') pushHistoryDebounced(); else pushHistory();
 
         if (data.op === 'picture' && el && pics[0]) {
@@ -6120,6 +6206,7 @@
             if (moveItem(root, rule, el, data.dir)) show = el;
         }
         if (rule) settleItems(root, rule);
+        if (kit.afterChange) kit.afterChange(root);
         if (show) {
             if (show !== root) { revealItem(root, rule, show); show.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'nearest' }); }
             selectElement(show);
@@ -6558,6 +6645,7 @@
 
     // 7. Cleanup & Save Page DOM
     function sendCleanSaveData() {
+        if (window.smKit && window.smKit.beforeSave) window.smKit.beforeSave();
         const bodyClone = document.body.cloneNode(true);
 
         bodyClone.querySelectorAll('.ai-editor-ui').forEach(el => el.remove());

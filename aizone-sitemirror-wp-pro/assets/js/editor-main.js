@@ -293,6 +293,7 @@ jQuery(document).ready(function($) {
         $frameContainer.addClass('frame-mode-' + view);
 
         currentDevice = view;
+        if (window.smSectionPanel) smSectionPanel.device(view);
         fitSoon();
 
         // v6.5.1: tell the canvas which device the Styles panel is editing,
@@ -1153,7 +1154,8 @@ jQuery(document).ready(function($) {
             const it = content.items, word = it.word.toLowerCase();
             $('#section-items-title').text(it.word + ' list (' + it.count + ')');
             $('#section-items-list').html(it.rows.map(function(r, i) {
-                return '<div class="sc-row' + (i === content.currentItem ? ' is-current' : '') + '" data-id="' + escapeHtml(r.id) + '">'
+                return '<div class="sc-row' + (i === content.currentItem ? ' is-current' : '') + '" data-id="' + escapeHtml(r.id) + '"' + (it.count > 1 ? ' draggable="true"' : '') + '>'
+                    + (it.count > 1 ? '<span role="button" tabindex="0" class="sc-grip" title="Drag to change the order, or press the up and down arrow keys" aria-label="Move ' + escapeHtml(r.text) + ', ' + (i + 1) + ' of ' + it.count + '. Use the up and down arrow keys."><svg viewBox="0 0 10 16" width="10" height="16" aria-hidden="true"><g fill="currentColor"><circle cx="2" cy="3" r="1.4"/><circle cx="8" cy="3" r="1.4"/><circle cx="2" cy="8" r="1.4"/><circle cx="8" cy="8" r="1.4"/><circle cx="2" cy="13" r="1.4"/><circle cx="8" cy="13" r="1.4"/></g></svg></span>' : '')
                     + '<button type="button" class="sc-label" data-act="show" title="Show on the page">' + (i + 1) + '. ' + escapeHtml(r.text) + '</button>'
                     + '<div class="sc-actions">'
                     + (r.addPic ? '<button type="button" class="collection-btn" data-act="item-picture" title="Add a picture" aria-label="Add a picture">' + PIC_ICON.replace(/18/, '14').replace(/18/, '14') + '</button>' : '')
@@ -1796,6 +1798,7 @@ jQuery(document).ready(function($) {
 
             case 'ai-editor-section-content':
                 renderSectionContent(data.content);
+                if (window.smSectionPanel) smSectionPanel.render(data.content);
                 break;
 
             case 'ai-editor-dirty':
@@ -1809,6 +1812,14 @@ jQuery(document).ready(function($) {
             case 'ai-editor-open-sections':
                 $container.removeClass('sm-fold');
                 $('.sidebar-tabs [data-tab="tab-sections"]').trigger('click');
+                break;
+
+            case 'ai-editor-changed-styles':
+                if (window.smSectionPanel) smSectionPanel.styles(data.styles);
+                break;
+
+            case 'ai-editor-design-changed':
+                if (window.smSectionPanel) smSectionPanel.designChanged(data.left);
                 break;
 
             case 'ai-editor-removed':
@@ -2074,7 +2085,7 @@ jQuery(document).ready(function($) {
                 .on('click', function() { openIconPicker('change'); });
         }
         $iconBtn.toggle(isIcon && !isPage);
-        const $own = $('#section-items-group, #section-pictures-group');
+        const $own = $('#section-head, #section-shared-hint, #section-settings-group, #section-items-group, #section-pictures-group, #section-look-group');
         if (isBox || isPage) $own.insertBefore('#content-controls-group'); else $own.insertAfter('#content-controls-group');
         $('#content-html-row').toggle(isCustomHtml && !isPage);
         $('#image-controls-group').toggle(isImage && !isPage);

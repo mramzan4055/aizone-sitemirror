@@ -110,8 +110,8 @@ function money(n){return cur.replace(/ /g,"\u00a0")+Math.round(n).toLocaleString
 function calc(){
 var t=base;
 ins.forEach(function(i){var v=+i.value,o=i.parentNode.querySelector("[data-calc-v]");if(o&&o.textContent!==String(v))o.textContent=v;t+=v*(+i.getAttribute("data-per")||0)});
-var s;
-if(sp>0)s=money(Math.round(t*(1-sp/100)/rd)*rd)+" to "+money(Math.round(t*(1+sp/100)/rd)*rd);else s=money(Math.round(t/rd)*rd);
+var s=money(Math.round(t/rd)*rd),lo=money(Math.round(t*(1-sp/100)/rd)*rd),hi=money(Math.round(t*(1+sp/100)/rd)*rd);
+if(sp>0&&lo!==hi)s=lo+" to "+hi;
 if(out.textContent!==s)out.textContent=s}
 c.classList.add("is-live");
 ins.forEach(function(i){i.addEventListener("input",calc)});calc()});
@@ -177,7 +177,7 @@ b.addEventListener("mouseleave",function(){paused=false});
 b.addEventListener("focusin",function(){paused=true});
 b.addEventListener("focusout",function(){paused=false});
 if(IO)new IO(function(en){vis=en[0].isIntersecting}).observe(b);
-setInterval(function(){if(!paused&&vis&&!d.hidden)go()},4500)})}
+setInterval(function(){if(!paused&&vis&&!d.hidden)go()},Math.max(1500,parseInt(b.getAttribute("data-ais-rotate"),10)||4500))})}
 if(d.readyState==="loading")d.addEventListener("DOMContentLoaded",run);else run();
 })(document,window);
 JS;
