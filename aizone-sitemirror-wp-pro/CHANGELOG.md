@@ -9,6 +9,11 @@ A complete online store
 - **Choices with their own price.** Colour, size, or memory such as 6 GB + 128 GB, as buttons. A press changes the price, the picture and the stock, and the address keeps the choice, so it can be shared.
 - **A full product page.** Several pictures, highlights, description, specifications in groups, reviews with an overview and a form, "Buy it together", a share button, delivery and returns, related and recently viewed products.
 - **Orders**, a new screen. See who ordered what, call or write on WhatsApp, print a slip, mark an order as sent with courier and tracking number, delivered or cancelled. The customer gets an email.
+- **Store Settings**, a new screen. Seven steps show what is missing before the first order. On the same screen: contact details, country and currency, delivery price and free delivery, cash on delivery and bank transfer, offer codes, shop rules and a test email. Everything is saved in WooCommerce itself.
+- **Shop rules.** Pages for delivery and returns, privacy and terms, with questions to answer. A page cannot be published while a question is still open.
+- **WhatsApp button** in the corner of the store. On a product the message already names it.
+- **Sales day by day and best sellers** in Orders, and a list "Almost sold out" in Products.
+- An order that waits for a bank transfer stands under "Not paid yet" until you press **Payment received**.
 - **Track your order.** Customers fill in the order number and their email or phone, no account needed. Logged-in customers see the same steps in their account.
 - **Log in and create account** open from the side. The store switches on accounts in WooCommerce; ordering without an account stays possible.
 - **Contact page and 404 page** in the design of the store. Contact messages arrive in Form Entries and by email.
@@ -31,6 +36,8 @@ More control
 
 Fixes
 
+- On cart, checkout and account pages made here, WooCommerce now does its own work first. Before, saving an address, changing account details and logging out did not work there, and the bank details were missing after an order.
+- When a page or product gets a new address, the old one leads to the new one again, also with a 404 page of your own.
 - With Rank Math and a block theme, pages had no title for search engines. While Rank Math was installed but not set up, they had no search tags at all.
 - The scripts of other plugins in the footer could be stored in the page while editing and then ran twice.
 - Product pages and posts that wear a design had the search title and address of the design page.

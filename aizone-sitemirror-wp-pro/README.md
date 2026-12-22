@@ -58,6 +58,18 @@ Select anything in the section and open Edit. **Pictures in this section** lists
 5. When you have your own products, press **Remove the sample products** under Build a Page. Samples that you changed are kept.
 6. Set up payment and delivery in WooCommerce, Settings, and place one test order.
 
+## Before the first order
+
+Open **Store Settings** and go through the list at the top. A green tick means done.
+
+1. **Contact details** appear in the footer and on the contact page.
+2. **Country and currency**, then **Delivery**: one price, free from an amount you choose, or collected by the customer. Different prices per city are set in WooCommerce.
+3. **Payment**: cash on delivery, or a transfer to your bank or wallet. For cards install the plugin of your payment company.
+4. **Offer codes** take off a percentage or an amount, or give free delivery.
+5. **Shop rules**: press **Make this page**, then **Write**. Replace every text in [brackets] and press **Publish**.
+6. **Order emails**: press **Send a test email**.
+7. Order something yourself.
+
 ## Orders, customers and messages
 
 Orders are WooCommerce orders and stay in your website, also if you remove this plugin.

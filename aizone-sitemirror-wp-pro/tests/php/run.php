@@ -215,6 +215,42 @@ if ( class_exists( 'WooCommerce' ) ) {
     t( 'dynamic price', '' !== $L::text( 'product:price', $sale->get_id() ) && 0 === strpos( $L::text( 'product:sku', $sale->get_id() ), 'MUG-' ) );
 }
 
+if ( class_exists( 'WooCommerce' ) ) {
+    /* Orders and tracking */
+    $O = 'AI_Site_Importer_Orders';
+    $o = wc_create_order();
+    $o->add_product( $sale, 2 );
+    $o->set_billing_email( 'buyer@example.com' );
+    $o->set_payment_method( 'bacs' );
+    $o->calculate_totals();
+    $o->set_status( 'on-hold' );
+    $o->save();
+    t( 'order waiting for a transfer is not paid', 'pay' === $O::step( $o ) );
+    t( 'customer sees it too', false !== strpos( $O::timeline( $o ), 'Waiting for payment' ) );
+    $o->payment_complete();
+    $o = wc_get_order( $o->get_id() );
+    t( 'paid order has to be sent', 'new' === $O::step( $o ) );
+    $o->update_meta_data( $O::SENT, array( 'time' => time(), 'courier' => '<b>X</b>', 'number' => '7', 'link' => '' ) );
+    $o->save();
+    t( 'sent order is on its way, courier is plain text', 'sent' === $O::step( $o ) && false === strpos( $O::timeline( $o ), '<b><b>X' ) && false !== strpos( $O::timeline( $o ), '&lt;b&gt;X' ) );
+    $o->set_status( 'completed' );
+    t( 'completed order is delivered', 'done' === $O::step( $o ) );
+    $o->delete( true );
+
+    /* Contact details and shop rules */
+    $S    = 'AI_Site_Importer_Store_Setup';
+    $keep = get_option( $S::CONTACT );
+    delete_option( $S::CONTACT );
+    t( 'no contact details: nothing for visitors, a hint in the editor', '' === $S::render( 'talk', false ) && '' !== $S::render( 'talk', true ) );
+    update_option( $S::CONTACT, array( 'phone' => '042 <i>1</i>', 'whatsapp' => '+92 300 1234567', 'address' => '' ) );
+    $talk = $S::render( 'talk', false );
+    t( 'contact details are escaped and linked', false === strpos( $talk, '<i>' ) && false !== strpos( $talk, 'https://wa.me/923001234567' ) && false === strpos( $talk, 'Address' ) );
+    false === $keep ? delete_option( $S::CONTACT ) : update_option( $S::CONTACT, $keep );
+}
+
+/* Our sections elsewhere */
+t( 'section shortcode without a section says nothing', '' === trim( do_shortcode( '[smwp_section id="999999"]' ) ) );
+
 wp_set_current_user( $admin );
 foreach ( $trash as $x ) {
     wp_delete_post( $x, true );
