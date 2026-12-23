@@ -565,7 +565,7 @@ class AI_Site_Importer_Store_Setup {
     /* ---- On the website ----------------------------------------------------------------- */
 
     public static function parts() {
-        return array( 'talk' => array( __( 'Your contact details', 'ai-site-importer' ), '' ), 'rules' => array( __( 'Links to your shop rules', 'ai-site-importer' ), '' ) );
+        return array( 'talk' => array( __( 'Your contact details', 'ai-site-importer' ), '' ), 'rules' => array( __( 'Links to your shop rules', 'ai-site-importer' ), '' ), 'topcats' => array( __( 'Links to your largest categories', 'ai-site-importer' ), '' ), 'base' => array( __( 'Year, name and ways to pay', 'ai-site-importer' ), '' ) );
     }
 
     public static function wa( $text = '' ) {
@@ -574,6 +574,23 @@ class AI_Site_Importer_Store_Setup {
     }
 
     public static function render( $part, $editing ) {
+        if ( 'topcats' === $part ) {
+            $out  = '';
+            $list = get_terms( array( 'taxonomy' => 'product_cat', 'hide_empty' => true, 'parent' => 0, 'orderby' => 'count', 'order' => 'DESC', 'number' => 4, 'exclude' => array( (int) get_option( 'default_product_cat' ) ) ) );
+            foreach ( is_wp_error( $list ) ? array() : $list as $t ) {
+                $out .= '<a href="' . esc_url( get_term_link( $t ) ) . '">' . esc_html( $t->name ) . '</a>';
+            }
+            return $out;
+        }
+        if ( 'base' === $part ) {
+            $pay = '';
+            foreach ( WC()->payment_gateways() ? WC()->payment_gateways()->payment_gateways() : array() as $g ) {
+                if ( 'yes' === $g->enabled ) {
+                    $pay .= '<li>' . esc_html( wp_strip_all_tags( $g->get_title() ) ) . '</li>';
+                }
+            }
+            return '<div class="smx-base"><span>© ' . esc_html( wp_date( 'Y' ) . ' ' . html_entity_decode( get_bloginfo( 'name' ), ENT_QUOTES, 'UTF-8' ) ) . '</span>' . ( $pay ? '<ul aria-label="' . esc_attr__( 'Ways to pay', 'ai-site-importer' ) . '">' . $pay . '</ul>' : '' ) . '</div>';
+        }
         if ( 'rules' === $part ) {
             $out = '';
             foreach ( self::rule_list() as $r ) {

@@ -12,7 +12,7 @@ defined( 'ABSPATH' ) || exit;
 class AI_Site_Importer_Shop {
 
     /** Parts that need no product. */
-    const FREE = array( 'search', 'strip', 'cats', 'row', 'quad', 'filters', 'account', 'saved', 'recent', 'catlist', 'menu', 'links', 'find', 'until', 'grid', 'packages', 'track', 'talk', 'rules', 'spot', 'look', 'colours', 'budget', 'compare', 'cart', 'archive-title', 'archive-text', 'products', 'notices' );
+    const FREE = array( 'search', 'strip', 'cats', 'row', 'quad', 'filters', 'account', 'saved', 'recent', 'catlist', 'menu', 'links', 'find', 'until', 'grid', 'packages', 'track', 'talk', 'rules', 'topcats', 'base', 'spot', 'look', 'colours', 'budget', 'compare', 'cart', 'archive-title', 'archive-text', 'products', 'notices' );
 
     /** Set while a page with store parts is being filled: its product cards get a heart. */
     public static $hearts = false;
@@ -211,6 +211,8 @@ class AI_Site_Importer_Shop {
             case 'compare':
                 echo AI_Site_Importer_Store_Brands::render( $part, $o, $editing ); // phpcs:ignore WordPress.Security.EscapeOutput
                 break;
+            case 'topcats':
+            case 'base':
             case 'talk':
             case 'rules':
                 echo AI_Site_Importer_Store_Setup::render( $part, $editing ); // phpcs:ignore WordPress.Security.EscapeOutput

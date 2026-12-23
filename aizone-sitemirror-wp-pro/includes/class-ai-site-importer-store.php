@@ -145,6 +145,7 @@ class AI_Site_Importer_Store {
     public static function assets( $editing = false ) {
         self::$seen = is_product() ? get_queried_object_id() : self::$seen;
         wp_enqueue_style( 'smwp-store', AI_SITE_IMPORTER_URL . 'assets/css/store.css', array(), AI_SITE_IMPORTER_VERSION );
+        ( $own = self::name_css() ) && wp_add_inline_style( 'smwp-store', $own );
         if ( $editing ) {
             return; // The script adds arrows and dots; in the editor they would be saved with the page.
         }
@@ -421,6 +422,23 @@ class AI_Site_Importer_Store {
         return '<div data-smx="shop" data-part="' . $part . '"' . $more . '><div class="smx-shop"></div></div>';
     }
 
+    /** A long name of a shop stays inside its header, and the very large one in the footer inside its line. */
+    public static function name_css() {
+        $name = html_entity_decode( get_bloginfo( 'name' ), ENT_QUOTES, 'UTF-8' );
+        $n    = mb_strlen( $name );
+        $css  = $n > 8 ? '[class$="-foot__name"]{font-size:min(420px,calc((min(100vw,1680px) - max(36px,7.2vw))/' . round( $n * .5, 2 ) . '))!important}' : '';
+        if ( $n > 14 ) {
+            // Two lines: half of the letters, and never less than the longest word.
+            $em   = round( max( ceil( $n / 2 ) + 2, max( array_map( 'mb_strlen', preg_split( '/\s+/u', $name ) ) ) ) * .57, 2 );
+            $logo = '.smx-hd.smx-hd [class$="__logo"]:not(:has(img))';
+            $line = static fn( $wide, $most ) => '{max-width:' . $wide . ';font-size:clamp(12px,calc((' . $wide . ')/' . $em . '),' . $most . ')!important}';
+            $css .= $logo . '{white-space:normal;text-wrap:balance;line-height:1.1!important}' . $logo . $line( '300px', '27px' ) . '@media(max-width:1280px){' . $logo . $line( '220px', '22px' ) . '}@media(max-width:820px){' . $logo . $line( '100vw - 184px', '20px' ) . ':is(.ais-s-pocket-head,.ais-s-voltage-head,.ais-s-studio-head,.ais-s-wardrobe-head,.ais-s-solo-head)' . $logo . $line( '100vw - 240px', '19px' ) . '}';
+            $css  = str_replace( 'max-width:100vw - ', 'max-width:calc(100vw - ', $css );
+            $css  = preg_replace( '/max-width:calc\(100vw - (\d+)px;/', 'max-width:calc(100vw - $1px);', $css );
+        }
+        return $css;
+    }
+
     /** The picture of a category; without one, that of its newest product. */
     private static function cat_picture( $t ) {
         $img = (int) get_term_meta( $t->term_id, 'thumbnail_id', true );
@@ -518,9 +536,9 @@ class AI_Site_Importer_Store {
         };
         $s( 'store-foot', __( 'Store: footer', 'ai-site-importer' ), __( 'Columns of links and your contact details.', 'ai-site-importer' ),
             '<footer class="ais-s-store-foot" data-ais-section="store-foot"><div class="ais-s-store-foot__in"><div class="is-about"><strong>' . $e( get_bloginfo( 'name' ) ) . '</strong><p>' . $e( __( 'One or two lines about your shop.', 'ai-site-importer' ) ) . '</p></div>'
-            . $col( __( 'Shop', 'ai-site-importer' ), array( array( __( 'All products', 'ai-site-importer' ), wc_get_page_permalink( 'shop' ) ), array( __( 'On sale', 'ai-site-importer' ), add_query_arg( 'smx_sale', 1, wc_get_page_permalink( 'shop' ) ) ) ) )
+            . $col( __( 'Shop', 'ai-site-importer' ), array( array( __( 'All products', 'ai-site-importer' ), wc_get_page_permalink( 'shop' ) ), array( __( 'On sale', 'ai-site-importer' ), add_query_arg( 'smx_sale', 1, wc_get_page_permalink( 'shop' ) ) ) ), self::box( 'topcats' ) )
             . $col( __( 'Your order', 'ai-site-importer' ), array( array( __( 'Cart', 'ai-site-importer' ), wc_get_cart_url() ), array( __( 'Checkout', 'ai-site-importer' ), wc_get_checkout_url() ), array( __( 'My account', 'ai-site-importer' ), wc_get_page_permalink( 'myaccount' ) ), array( __( 'Track an order', 'ai-site-importer' ), self::link( 'track' ) ), array( __( 'Contact', 'ai-site-importer' ), self::link( 'contact' ) ) ), self::box( 'rules' ) )
-            . '<div class="smx-bare"><strong>' . $e( __( 'Contact', 'ai-site-importer' ) ) . '</strong>' . self::box( 'talk' ) . '</div></div></footer>',
+            . '<div class="smx-bare"><strong>' . $e( __( 'Contact', 'ai-site-importer' ) ) . '</strong>' . self::box( 'talk' ) . '</div>' . self::box( 'base' ) . '</div></footer>',
             '.ais-s-store-foot{' . $base . ';background:#12211d;color:#dbe6e1;border-top:20px solid var(--smx-bg,#f2f4f3);padding:52px 0 60px}.ais-s-store-foot__in{' . $in . ';display:grid;grid-template-columns:minmax(0,1.6fr) repeat(3,minmax(0,1fr));gap:36px}.ais-s-store-foot strong{display:block;margin-bottom:12px;color:#fff;font-size:15px}.ais-s-store-foot .is-about strong{font-size:22px;letter-spacing:-.03em}.ais-s-store-foot a{display:flex;align-items:center;min-height:44px;color:inherit;text-decoration:none;font-size:15px}.ais-s-store-foot a:hover{color:#fff;text-decoration:underline}.ais-s-store-foot p{margin:0;min-height:40px;font-size:15px;line-height:1.6}@media(max-width:820px){.ais-s-store-foot{padding:36px 0 110px}.ais-s-store-foot__in{grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 18px}.ais-s-store-foot .is-about{grid-column:1/-1}}' );
         $s( 'store-page', __( 'Store: cart, checkout or account', 'ai-site-importer' ), __( 'A clean frame around the WooCommerce cart, checkout or account.', 'ai-site-importer' ),
             '<section class="ais-s-store-page smx-cp" data-ais-section="store-page"><div class="ais-s-store-page__in"><h1>' . $e( __( 'Your cart', 'ai-site-importer' ) ) . '</h1><div class="ais-s-store-page__body smx-cp__body">[woocommerce_cart]</div></div></section>',

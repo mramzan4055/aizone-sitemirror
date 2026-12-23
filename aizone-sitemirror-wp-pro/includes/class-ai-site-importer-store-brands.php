@@ -107,9 +107,9 @@ class AI_Site_Importer_Store_Brands {
             }
             return $out . $end . '</div>';
         };
-        $cols = $col( __( 'Shop', 'ai-site-importer' ), array( array( __( 'All products', 'ai-site-importer' ), wc_get_page_permalink( 'shop' ) ), array( __( 'On sale', 'ai-site-importer' ), add_query_arg( 'smx_sale', 1, wc_get_page_permalink( 'shop' ) ) ) ) )
+        $cols = $col( __( 'Shop', 'ai-site-importer' ), array( array( __( 'All products', 'ai-site-importer' ), wc_get_page_permalink( 'shop' ) ), array( __( 'On sale', 'ai-site-importer' ), add_query_arg( 'smx_sale', 1, wc_get_page_permalink( 'shop' ) ) ) ), self::box( 'topcats' ) )
             . $col( __( 'Your order', 'ai-site-importer' ), array( array( __( 'Cart', 'ai-site-importer' ), wc_get_cart_url() ), array( __( 'My account', 'ai-site-importer' ), wc_get_page_permalink( 'myaccount' ) ), array( __( 'Track an order', 'ai-site-importer' ), AI_Site_Importer_Store::link( 'track' ) ), array( __( 'Contact', 'ai-site-importer' ), AI_Site_Importer_Store::link( 'contact' ) ) ), self::box( 'rules' ) )
-            . '<div class="smx-bare"><strong>' . $e( __( 'Contact', 'ai-site-importer' ) ) . '</strong>' . self::box( 'talk' ) . '</div>';
+            . '<div class="smx-bare"><strong>' . $e( __( 'Contact', 'ai-site-importer' ) ) . '</strong>' . self::box( 'talk' ) . '</div>' . self::box( 'base' );
         $info = self::box( 'title' ) . self::box( 'rating' ) . self::box( 'price' );
         $fold = static fn( $title, $body, $open = false, $class = ' class="smx-bare"' ) => '<details' . $class . ( $open ? ' open' : '' ) . '><summary>' . $e( $title ) . '</summary>' . $body . '</details>';
         $foldcss = '& details{border-top:1px solid var(--smx-line,#dfe0e4)}& details:last-of-type{border-bottom:1px solid var(--smx-line,#dfe0e4)}& summary{display:flex;align-items:center;justify-content:space-between;min-height:58px;cursor:pointer;font-weight:650;font-size:16px;list-style:none}& summary::-webkit-details-marker{display:none}& summary:after{content:"+";font:400 26px/1 system-ui}& details[open] summary:after{content:"–"}& details>:not(summary){padding-bottom:18px}& details p{margin:0;line-height:1.6}';
