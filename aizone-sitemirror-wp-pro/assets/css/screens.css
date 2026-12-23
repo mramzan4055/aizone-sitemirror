@@ -20,3 +20,9 @@
 @media(max-width:782px){.smf.smf{margin:14px 10px 100px 0}.smf-pair{grid-template-columns:minmax(0,1fr)}.smf .importer-card{padding:18px 16px}.smf-mail{padding:16px 14px;gap:12px}.smf-top .button{flex:1 1 100%}.smf-end{margin-inline-start:0!important}.smf .badge{display:none}.smf-mail .button{flex:1 1 auto}}
 @media(prefers-reduced-motion:reduce){.smf *{transition:none!important}}
 .smf code{color:#334155}
+.smf-bad{background:#fdecea;color:#7a1c14}.smf-set .importer-card>h2{margin:0 0 16px;font-size:18px}.smf-set :is(input:not([type=checkbox]):not([type=radio]),select,textarea){width:100%}.smf-set textarea{border:1px solid #c3cbd9;border-radius:11px;font-size:16px;padding:10px 12px}.smf-set input[type=password]{min-height:44px;border:1px solid #c3cbd9;border-radius:11px;font-size:16px}
+.smf-pick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0 0 20px}.smf-pick label{display:flex;gap:12px;padding:16px;border:1px solid #c3cbd9;border-radius:14px;cursor:pointer}.smf-pick label:has(:checked){border-color:#0566d8;box-shadow:inset 0 0 0 1px #0566d8;background:#f4f9ff}.smf-pick b{display:block;font-size:16px}.smf-pick small{display:block;font-size:14px;line-height:1.5;color:#526077;margin-top:2px}.smf-pick input{flex:none;margin-top:3px}
+.smf-three{display:grid;grid-template-columns:2fr 1fr 1fr;gap:14px;max-width:620px}.smf-three[hidden]{display:none}.smf-in{padding:16px 0 0}.smf-note{font-size:14px;color:#526077;margin:12px 0 0}
+@media(max-width:600px){.smf-pick,.smf-three{grid-template-columns:minmax(0,1fr)}.smf-three{gap:0}}
+
+.smf-set .smf-f label{margin:0 0 6px!important}.smf-pick small,.smf-pick label{font-weight:400!important}.smf-tick+.smf-f{margin-top:20px}

@@ -479,7 +479,7 @@ class AI_Site_Importer_Auto_SEO {
             $settings = array(
                 'google'  => sanitize_text_field( $google ),
                 'image'   => esc_url_raw( wp_unslash( $_POST['image'] ?? '' ) ),
-                'form_to' => sanitize_email( wp_unslash( $_POST['form_to'] ?? '' ) ),
+                'form_to' => sanitize_email( $settings['form_to'] ?? '' ), // Moved to Messages, Email settings.
             );
             update_option( self::OPTION, $settings );
             $saved = true;
@@ -499,7 +499,6 @@ class AI_Site_Importer_Auto_SEO {
         echo '<div class="importer-card">';
         $line( 'smwp-google', 'google', __( 'Google Search Console verification', 'ai-site-importer' ), __( 'Paste the code or the whole line that Google gives you.', 'ai-site-importer' ), $settings['google'] ?? '', 'type="text"' );
         $line( 'smwp-image', 'image', __( 'Default share image address', 'ai-site-importer' ), __( 'Shown when a page without its own picture is shared on WhatsApp or Facebook.', 'ai-site-importer' ), $settings['image'] ?? '', 'type="url" placeholder="https://"' );
-        $line( 'smwp-form-to', 'form_to', __( 'Send form messages to', 'ai-site-importer' ), __( 'Messages from your forms go to this address. Empty: the address of the website.', 'ai-site-importer' ), $settings['form_to'] ?? '', 'type="email" placeholder="' . esc_attr( get_option( 'admin_email' ) ) . '"' );
         echo '<div class="smf-line"><button type="submit" class="button button-primary">' . esc_html__( 'Save', 'ai-site-importer' ) . '</button><a class="button" target="_blank" rel="noopener" href="' . esc_url( home_url( '/wp-sitemap.xml' ) ) . '">' . esc_html__( 'Sitemap', 'ai-site-importer' ) . '</a><a class="button" target="_blank" rel="noopener" href="' . esc_url( home_url( '/robots.txt' ) ) . '">robots.txt</a></div></div></form>';
         AI_Site_Importer_Desk::close();
     }

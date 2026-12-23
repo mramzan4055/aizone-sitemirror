@@ -9,7 +9,33 @@ class AI_Site_Importer_Messages {
     const FRESH = '_smwp_new'; // On a message nobody has looked at.
     const PAGE  = 'ai-site-form-entries';
 
+    const JUNK  = 'smwp_junk'; // Status of a message that looks like a robot's.
+
+    /** Keeps one message, whichever form it came from. */
+    public static function keep( $form, $title, array $labels, array $values, $junk, $from ) {
+        $lines = array();
+        foreach ( $labels as $k => $f ) {
+            if ( '' !== (string) ( $values[ $k ] ?? '' ) ) {
+                $lines[] = $f['label'] . ': ' . $values[ $k ];
+            }
+        }
+        // WordPress takes backslashes out of what it saves.
+        $id = wp_insert_post( wp_slash( array( 'post_type' => AI_Site_Importer_Forms::ENTRY_CPT, 'post_title' => $title . ' - ' . current_time( 'Y-m-d H:i' ), 'post_content' => implode( "\n", $lines ) . "\n\nURL: " . esc_url_raw( (string) $from ), 'post_status' => $junk ? self::JUNK : 'publish' ) ), true );
+        if ( is_wp_error( $id ) || ! $id ) {
+            return 0;
+        }
+        update_post_meta( $id, '_ais_entry_form', sanitize_key( $form ) );
+        update_post_meta( $id, '_ais_entry_title', wp_slash( $title ) );
+        update_post_meta( $id, '_ais_entry_labels', wp_slash( $labels ) );
+        update_post_meta( $id, '_ais_entry_data', wp_slash( $values ) );
+        $junk || update_post_meta( $id, self::FRESH, 1 );
+        return (int) $id;
+    }
+
     public static function register() {
+        add_action( 'init', static function () {
+            register_post_status( self::JUNK, array( 'public' => false, 'internal' => true, 'exclude_from_search' => true, 'show_in_admin_all_list' => false ) );
+        } );
         add_action( 'admin_post_smwp_messages', array( __CLASS__, 'post' ) );
         add_action( 'admin_post_smwp_messages_file', array( __CLASS__, 'file' ) );
     }
@@ -42,9 +68,13 @@ class AI_Site_Importer_Messages {
     private static function read( $p ) {
         $form   = (string) get_post_meta( $p->ID, '_ais_entry_form', true );
         $config = AI_Site_Importer_Forms::configs()[ $form ] ?? null;
+        $labels = get_post_meta( $p->ID, '_ais_entry_labels', true );
+        if ( is_array( $labels ) && $labels ) {
+            $config = array( 'title' => (string) get_post_meta( $p->ID, '_ais_entry_title', true ), 'fields' => $labels );
+        }
         $data   = get_post_meta( $p->ID, '_ais_entry_data', true );
         $data   = array_filter( is_array( $data ) ? $data : array(), static fn( $v ) => is_scalar( $v ) && '' !== trim( (string) $v ) );
-        $out    = array( 'id' => $p->ID, 'form' => $config['title'] ?? $form, 'fresh' => (bool) get_post_meta( $p->ID, self::FRESH, true ), 'name' => (string) ( $data['ais_name'] ?? $data['name'] ?? '' ), 'mail' => '', 'phone' => '', 'lines' => array(), 'time' => get_post_timestamp( $p ), 'from' => preg_match( '~^URL: (https?://\S+)$~m', $p->post_content, $m ) ? $m[1] : '' );
+        $out    = array( 'id' => $p->ID, 'form' => $config['title'] ?? $form, 'fresh' => (bool) get_post_meta( $p->ID, self::FRESH, true ), 'name' => (string) ( $data['ais_name'] ?? $data['name'] ?? $data['your-name'] ?? '' ), 'mail' => '', 'phone' => '', 'lines' => array(), 'time' => get_post_timestamp( $p ), 'from' => preg_match( '~^URL: (https?://\S+)$~m', $p->post_content, $m ) ? $m[1] : '' );
         foreach ( $config['fields'] ?? array() as $key => $f ) {
             if ( ! isset( $data[ $key ] ) ) {
                 continue;
@@ -79,35 +109,47 @@ class AI_Site_Importer_Messages {
         if ( ! current_user_can( 'manage_options' ) ) {
             wp_die( esc_html__( 'Not allowed.', 'ai-site-importer' ), '', array( 'response' => 403 ) );
         }
+        if ( 'settings' === ( $_GET['view'] ?? '' ) ) { // phpcs:ignore WordPress.Security.NonceVerification
+            AI_Site_Importer_Mail::screen();
+            return;
+        }
+        $junk  = 'spam' === ( $_GET['form'] ?? '' ); // phpcs:ignore WordPress.Security.NonceVerification
         $bin   = 'bin' === ( $_GET['form'] ?? '' ); // phpcs:ignore WordPress.Security.NonceVerification
-        $form  = $bin ? '' : sanitize_key( wp_unslash( $_GET['form'] ?? '' ) );
+        $form  = $bin || $junk ? '' : sanitize_key( wp_unslash( $_GET['form'] ?? '' ) );
         $word  = trim( sanitize_text_field( wp_unslash( $_GET['word'] ?? '' ) ) );
         $page  = max( 1, absint( $_GET['paged'] ?? 1 ) );
         $forms = self::forms();
-        $q     = new WP_Query( array( 'post_type' => AI_Site_Importer_Forms::ENTRY_CPT, 'post_status' => $bin ? 'trash' : 'publish', 'posts_per_page' => 20, 'paged' => $page, 's' => $word, 'orderby' => array( 'date' => 'DESC', 'ID' => 'DESC' ) ) + ( $form ? array( 'meta_query' => array( array( 'key' => '_ais_entry_form', 'value' => $form ) ) ) : array() ) );
+        $q     = new WP_Query( array( 'post_type' => AI_Site_Importer_Forms::ENTRY_CPT, 'post_status' => $junk ? self::JUNK : ( $bin ? 'trash' : 'publish' ), 'posts_per_page' => 20, 'paged' => $page, 's' => $word, 'orderby' => array( 'date' => 'DESC', 'ID' => 'DESC' ) ) + ( $form ? array( 'meta_query' => array( array( 'key' => '_ais_entry_form', 'value' => $form ) ) ) : array() ) );
         $all   = AI_Site_Importer_Forms::configs();
-        $to    = get_option( 'smwp_seo_settings', array() )['form_to'] ?? '';
         /* translators: %s: email address */
-        AI_Site_Importer_Desk::open( __( 'Messages', 'ai-site-importer' ), sprintf( __( 'From the forms on your website. Each one is also sent to %s.', 'ai-site-importer' ), $to ?: get_option( 'admin_email' ) ) );
+        AI_Site_Importer_Desk::open( __( 'Messages', 'ai-site-importer' ), sprintf( __( 'From the forms on your website. Each one is also sent to %s.', 'ai-site-importer' ), AI_Site_Importer_Mail::to() ) );
         self::told();
-        $bins = (int) ( wp_count_posts( AI_Site_Importer_Forms::ENTRY_CPT )->trash ?? 0 );
+        AI_Site_Importer_Mail::trouble();
+        self::old_junk();
+        $many = wp_count_posts( AI_Site_Importer_Forms::ENTRY_CPT );
+        $bins = (int) ( $many->trash ?? 0 );
+        $bad  = (int) ( $many->{self::JUNK} ?? 0 );
         $tab  = static function ( $key, $name, $n, $on ) {
             echo '<a href="' . esc_url( self::url( $key ? array( 'form' => $key ) : array() ) ) . '"' . ( $on ? ' aria-current="page"' : '' ) . '>' . esc_html( $name ) . ' <i>' . esc_html( number_format_i18n( $n ) ) . '</i></a>';
         };
         echo '<div class="smf-top"><nav class="smf-tabs" aria-label="' . esc_attr__( 'Forms', 'ai-site-importer' ) . '">';
-        $tab( '', __( 'All messages', 'ai-site-importer' ), array_sum( $forms ), ! $bin && ! $form );
+        $tab( '', __( 'All messages', 'ai-site-importer' ), array_sum( $forms ), ! $bin && ! $junk && ! $form );
         foreach ( count( $forms ) > 1 ? $forms : array() as $key => $n ) {
-            $tab( $key, $all[ $key ]['title'] ?? $key, $n, $form === $key );
+            $tab( $key, $all[ $key ]['title'] ?? self::name( $key ), $n, $form === $key );
         }
+        ( $bad || $junk ) && $tab( 'spam', __( 'Spam', 'ai-site-importer' ), $bad, $junk );
         $bins && $tab( 'bin', __( 'In the bin', 'ai-site-importer' ), $bins, $bin );
-        echo '</nav><form class="smf-find" method="get"><input type="hidden" name="page" value="' . esc_attr( self::PAGE ) . '"><input type="search" name="word" value="' . esc_attr( $word ) . '" placeholder="' . esc_attr__( 'Search in messages', 'ai-site-importer' ) . '" aria-label="' . esc_attr__( 'Search in messages', 'ai-site-importer' ) . '"></form></div>';
+        echo '</nav><form class="smf-find" method="get"><input type="hidden" name="page" value="' . esc_attr( self::PAGE ) . '"><input type="search" name="word" value="' . esc_attr( $word ) . '" placeholder="' . esc_attr__( 'Search in messages', 'ai-site-importer' ) . '" aria-label="' . esc_attr__( 'Search in messages', 'ai-site-importer' ) . '"></form><a class="button" href="' . esc_url( self::url( array( 'view' => 'settings' ) ) ) . '">' . esc_html__( 'Email settings', 'ai-site-importer' ) . '</a></div>';
+        if ( $junk ) {
+            echo '<p class="smf-note">' . esc_html__( 'These look like advertising from robots. No email was sent about them. After 30 days they are deleted.', 'ai-site-importer' ) . '</p>';
+        }
         if ( ! $q->posts ) {
-            echo '<div class="smf-none"><h2>' . esc_html( '' !== $word ? __( 'Nothing found.', 'ai-site-importer' ) : ( $bin ? __( 'The bin is empty.', 'ai-site-importer' ) : __( 'No messages yet.', 'ai-site-importer' ) ) ) . '</h2>' . ( '' === $word && ! $bin ? '<p>' . esc_html__( 'They appear here when somebody fills in a form on your website. Send one yourself to see how it works.', 'ai-site-importer' ) . '</p>' : '' ) . '</div>';
+            echo '<div class="smf-none"><h2>' . esc_html( '' !== $word ? __( 'Nothing found.', 'ai-site-importer' ) : ( $junk ? __( 'No spam.', 'ai-site-importer' ) : ( $bin ? __( 'The bin is empty.', 'ai-site-importer' ) : __( 'No messages yet.', 'ai-site-importer' ) ) ) ) . '</h2>' . ( '' === $word && ! $bin && ! $junk ? '<p>' . esc_html__( 'They appear here when somebody fills in a form on your website. Send one yourself to see how it works.', 'ai-site-importer' ) . '</p>' : '' ) . '</div>';
         } else {
             echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" class="smf-mails"><input type="hidden" name="action" value="smwp_messages">';
             wp_nonce_field( 'smwp_messages' );
-            echo '<div class="smf-many"><label><input type="checkbox" data-all> ' . esc_html__( 'Choose all', 'ai-site-importer' ) . '</label><button class="button" name="do" value="' . ( $bin ? 'back' : 'bin' ) . '" hidden>' . esc_html( $bin ? __( 'Put back', 'ai-site-importer' ) : __( 'Move to the bin', 'ai-site-importer' ) ) . '</button>'
-                . ( $bin ? '' : '<a class="button smf-end" href="' . esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=smwp_messages_file&form=' . $form ), 'smwp_messages' ) ) . '">' . esc_html__( 'Download for Excel', 'ai-site-importer' ) . '</a>' ) . '</div>';
+            echo '<div class="smf-many"><label><input type="checkbox" data-all> ' . esc_html__( 'Choose all', 'ai-site-importer' ) . '</label><button class="button" name="do" value="' . ( $junk ? 'good' : ( $bin ? 'back' : 'bin' ) ) . '" hidden>' . esc_html( $junk ? __( 'Not spam', 'ai-site-importer' ) : ( $bin ? __( 'Put back', 'ai-site-importer' ) : __( 'Move to the bin', 'ai-site-importer' ) ) ) . '</button>'
+                . ( $bin || $junk ? '' : '<a class="button smf-end" href="' . esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=smwp_messages_file&form=' . $form ), 'smwp_messages' ) ) . '">' . esc_html__( 'Download for Excel', 'ai-site-importer' ) . '</a>' ) . '</div>';
             $seen = array();
             foreach ( $q->posts as $p ) {
                 $m      = self::read( $p );
@@ -130,6 +172,18 @@ class AI_Site_Importer_Messages {
             echo $links ? '<nav class="smf-pages">' . $links . '</nav>' : ''; // phpcs:ignore WordPress.Security.EscapeOutput
         }
         AI_Site_Importer_Desk::close();
+    }
+
+    /** The name of a form that this plugin did not make. */
+    private static function name( $key ) {
+        $p = get_posts( array( 'post_type' => AI_Site_Importer_Forms::ENTRY_CPT, 'numberposts' => 1, 'meta_key' => '_ais_entry_form', 'meta_value' => $key ) ); // phpcs:ignore WordPress.DB.SlowDBQuery
+        return $p ? ( (string) get_post_meta( $p[0]->ID, '_ais_entry_title', true ) ?: $key ) : $key;
+    }
+
+    private static function old_junk() {
+        foreach ( get_posts( array( 'post_type' => AI_Site_Importer_Forms::ENTRY_CPT, 'post_status' => self::JUNK, 'numberposts' => 100, 'fields' => 'ids', 'date_query' => array( array( 'before' => '30 days ago' ) ) ) ) as $id ) {
+            wp_delete_post( $id, true );
+        }
     }
 
     /** What the last press did, with the way back. */
@@ -166,6 +220,10 @@ class AI_Site_Importer_Messages {
                 continue;
             }
             if ( 'bin' === $do && wp_trash_post( $id ) ) {
+                $done[] = $id;
+            } elseif ( 'good' === $do && self::JUNK === get_post_status( $id ) ) {
+                wp_update_post( array( 'ID' => $id, 'post_status' => 'publish' ) );
+                update_post_meta( $id, self::FRESH, 1 );
                 $done[] = $id;
             } elseif ( in_array( $do, array( 'back', 'undo' ), true ) && wp_untrash_post( $id ) ) {
                 wp_update_post( array( 'ID' => $id, 'post_status' => 'publish' ) );

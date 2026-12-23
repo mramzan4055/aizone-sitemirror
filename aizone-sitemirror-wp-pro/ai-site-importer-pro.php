@@ -53,6 +53,8 @@ spl_autoload_register( static function ( $class ) {
         'AI_Site_Importer_Erase'                 => 'includes/class-ai-site-importer-erase.php',
         'AI_Site_Importer_Bulk'                  => 'includes/class-ai-site-importer-bulk.php',
         'AI_Site_Importer_Trouble'               => 'includes/class-ai-site-importer-trouble.php',
+        'AI_Site_Importer_Mail'                  => 'includes/class-ai-site-importer-mail.php',
+        'AI_Site_Importer_Guard'                 => 'includes/class-ai-site-importer-guard.php',
         'AI_Site_Importer_Messages'              => 'includes/class-ai-site-importer-messages.php',
         'AI_Site_Importer_Copier'                => 'includes/class-ai-site-importer-copier.php',
         'AI_Site_Importer_Deals'                 => 'includes/class-ai-site-importer-deals.php',
@@ -1879,6 +1881,8 @@ function ai_site_importer_init_front_end_features() {
     AI_Site_Importer_Trouble::start( 'AI_Site_Importer_Bulk' );
     AI_Site_Importer_Trouble::start( 'AI_Site_Importer_Deals' );
     AI_Site_Importer_Trouble::start( 'AI_Site_Importer_Messages' );
+    AI_Site_Importer_Trouble::start( 'AI_Site_Importer_Mail' );
+    AI_Site_Importer_Trouble::start( 'AI_Site_Importer_Guard' );
     AI_Site_Importer_Trouble::start( 'AI_Site_Importer_Copier' );
     AI_Site_Importer_Trouble::start( 'AI_Site_Importer_Cache' );
 }

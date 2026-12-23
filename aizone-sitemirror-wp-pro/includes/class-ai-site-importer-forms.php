@@ -141,6 +141,8 @@ class AI_Site_Importer_Forms {
         if ( false === strpos( $content, 'data-ais-form-id' ) ) {
             return $content;
         }
+        // A field that was copied in the editor gets a name of its own, so both answers arrive.
+        $content = preg_replace_callback( '#(<form\b[^>]*\bdata-ais-form-id="[a-z0-9_-]+"[^>]*>)(.*?)(</form\s*>)#is', static fn( $m ) => $m[1] . self::names( $m[2] ) . $m[3], $content ) ?? $content;
         return preg_replace_callback(
             '#<form\b([^>]*)\bdata-ais-form-id="([a-z0-9_-]+)"([^>]*)>#i',
             function ( $m ) {
@@ -153,6 +155,7 @@ class AI_Site_Importer_Forms {
                 $hidden = '<input type="hidden" name="ais_form_id" value="' . esc_attr( $form_id ) . '">'
                     . '<input type="hidden" name="ais_form_nonce" value="' . esc_attr( wp_create_nonce( 'ais_submit_form' ) ) . '">'
                     . '<input type="hidden" name="ais_rendered_at" value="' . esc_attr( time() ) . '">'
+                    . ( 0 === strpos( $form_id, 'site-' ) ? '' : '<input type="hidden" name="ais_page_id" value="' . (int) ( $GLOBALS['ai_site_importer_rendering_page_id'] ?? 0 ?: get_queried_object_id() ) . '">' )
                     // Honeypot: invisible to humans, irresistible to bots.
                     . '<div class="ais-hp" aria-hidden="true"><label>Website<input type="text" name="ais_website" value="" tabindex="-1" autocomplete="off"></label></div>'
                     . '<div class="ais-form-status" role="status" aria-live="polite"></div>';
@@ -162,6 +165,74 @@ class AI_Site_Importer_Forms {
             },
             $content
         );
+    }
+
+    /** The second "ais_name" of a form becomes "ais_name_2". Choices that belong together keep their name. */
+    public static function names( $html ) {
+        $seen = array();
+        return preg_replace_callback( '#<(input|select|textarea)\b[^>]*>#i', static function ( $m ) use ( &$seen ) {
+            if ( ! preg_match( '#\sname="(ais_[a-z0-9_]+)"#i', $m[0], $n ) || preg_match( '#\stype="(?:radio|checkbox|hidden)"#i', $m[0] ) ) {
+                return $m[0];
+            }
+            $k = $n[1];
+            $seen[ $k ] = ( $seen[ $k ] ?? 0 ) + 1;
+            return $seen[ $k ] > 1 ? str_replace( $n[0], ' name="' . $k . '_' . $seen[ $k ] . '"', $m[0] ) : $m[0];
+        }, $html ) ?? $html;
+    }
+
+    /** Name of a field => the words of its label, wherever the design puts them. */
+    private static function said( $html ) {
+        $doc = new DOMDocument();
+        $old = libxml_use_internal_errors( true );
+        $doc->loadHTML( '<?xml encoding="UTF-8"><body>' . $html . '</body>' );
+        libxml_clear_errors();
+        libxml_use_internal_errors( $old );
+        $x   = new DOMXPath( $doc );
+        $out = array();
+        foreach ( $x->query( '//input[@name]|//select[@name]|//textarea[@name]' ) as $f ) {
+            $label = $x->query( 'ancestor::label[1]', $f )->item( 0 );
+            if ( ! $label && $f->getAttribute( 'id' ) ) {
+                foreach ( $x->query( '//label[@for]' ) as $l ) {
+                    $label = $l->getAttribute( 'for' ) === $f->getAttribute( 'id' ) ? $l : $label;
+                }
+            }
+            $text = '';
+            foreach ( $label ? $x->query( './/text()[not(ancestor::select or ancestor::textarea)]', $label ) : array() as $t ) {
+                $text .= ' ' . $t->nodeValue;
+            }
+            $text = trim( preg_replace( '/\s+/u', ' ', $text ), " \t:*" ) ?: trim( $f->getAttribute( 'aria-label' ) ?: $f->getAttribute( 'placeholder' ) );
+            if ( '' !== $text ) {
+                $out[ $f->getAttribute( 'name' ) ] = mb_substr( $text, 0, 80 );
+            }
+        }
+        return $out;
+    }
+
+    /** Fields the owner added to a ready form, and the words of the labels, read from the saved page. */
+    private static function with_page( $form_id, array $config ) {
+        $page = absint( $_POST['ais_page_id'] ?? 0 ); // phpcs:ignore WordPress.Security.NonceVerification
+        if ( ! $page || 'publish' !== get_post_status( $page ) ) {
+            return $config;
+        }
+        $html = (string) get_post_field( 'post_content', $page );
+        if ( false !== strpos( $html, 'data-ais-global' ) && class_exists( 'AI_Site_Importer_Globals' ) && preg_match_all( '#data-ais-global="(\d+)"#i', $html, $g ) ) {
+            foreach ( array_unique( $g[1] ) as $id ) {
+                $html .= (string) ( AI_Site_Importer_Globals::get( (int) $id )['html'] ?? '' );
+            }
+        }
+        if ( ! preg_match( '#<form\b[^>]*\bdata-ais-form-id="' . preg_quote( $form_id, '#' ) . '"[^>]*>(.*?)</form\s*>#is', $html, $m ) ) {
+            return $config;
+        }
+        $found = AI_Site_Importer_Site_Forms::fields( self::names( $m[1] ), true );
+        if ( ! isset( $found['ais_email'] ) && isset( $config['fields']['ais_email'] ) && ! array_filter( $found, static fn( $f ) => in_array( $f['type'], array( 'email', 'tel' ), true ) ) ) {
+            return $config; // Nothing to answer to: the ready form decides.
+        }
+        $said = self::said( self::names( $m[1] ) );
+        foreach ( $found as $name => $f ) {
+            $found[ $name ]['label'] = $said[ $name ] ?? ( $config['fields'][ $name ]['label'] ?? ucfirst( str_replace( '_', ' ', preg_replace( '/^ais_|_\d+$/', '', $name ) ) ) );
+        }
+        $found && $config['fields'] = $found;
+        return $config;
     }
 
     /**
@@ -288,6 +359,9 @@ class AI_Site_Importer_Forms {
         if ( ! $config ) {
             return $fail( __( 'Unknown form.', 'ai-site-importer' ) );
         }
+        if ( 0 !== strpos( $form_id, 'site-' ) ) {
+            $config = self::with_page( $form_id, $config );
+        }
 
         // v8.3: per-IP rate limit (public endpoint -> entry-CPT spam / mail flood).
         $ip_key = 'ais_form_rl_' . md5( (string) ( $_SERVER['REMOTE_ADDR'] ?? '' ) );
@@ -297,18 +371,10 @@ class AI_Site_Importer_Forms {
         }
         set_transient( $ip_key, $hits + 1, 10 * MINUTE_IN_SECONDS );
 
-        // Honeypot.
-        $hp = isset( $_POST['ais_website'] ) ? trim( (string) wp_unslash( $_POST['ais_website'] ) ) : '';
-        if ( '' !== $hp ) {
-            // Pretend it worked; bots learn nothing.
-            return $done( $config['success'] );
-        }
-
-        // Time trap: a human cannot fill and submit in under 2 seconds.
+        // A filled hidden box or an answer in under two seconds is a robot, most of the time. The message waits under Spam.
+        $hp       = isset( $_POST['ais_website'] ) && is_string( $_POST['ais_website'] ) ? trim( wp_unslash( $_POST['ais_website'] ) ) : '';
         $rendered = isset( $_POST['ais_rendered_at'] ) ? absint( $_POST['ais_rendered_at'] ) : 0;
-        if ( $rendered > 0 && ( time() - $rendered ) < 2 ) {
-            return $done( $config['success'] );
-        }
+        $junk     = '' !== $hp || ( $rendered > 0 && ( time() - $rendered ) < 2 );
 
         $values = array();
         foreach ( $config['fields'] as $name => $f ) {
@@ -334,35 +400,23 @@ class AI_Site_Importer_Forms {
             }
         }
 
-        // Store the entry.
-        $lines = array();
-        foreach ( $config['fields'] as $name => $f ) {
-            if ( '' === $values[ $name ] && empty( $f['required'] ) ) {
-                continue;
-            }
-            $lines[] = $f['label'] . ': ' . $values[ $name ];
+        if ( ! $junk && AI_Site_Importer_Guard::on() ) {
+            $junk = AI_Site_Importer_Guard::advert( implode( "\n", $values ) );
         }
-        $entry_id = wp_insert_post(
-            array(
-                'post_type'    => self::ENTRY_CPT,
-                'post_title'   => $config['title'] . ' - ' . current_time( 'Y-m-d H:i' ),
-                'post_content' => implode( "\n", $lines ) . "\n\nURL: " . esc_url_raw( wp_get_referer() ),
-                'post_status'  => 'publish',
-            ),
-            true
-        );
-        if ( is_wp_error( $entry_id ) || !$entry_id ) {
+        $labels = array();
+        foreach ( $config['fields'] as $name => $f ) {
+            $labels[ $name ] = array( 'label' => $f['label'], 'type' => $f['type'] );
+        }
+        $entry_id = AI_Site_Importer_Messages::keep( $form_id, $config['title'], $labels, $values, $junk, (string) wp_get_referer() );
+        if ( ! $entry_id ) {
             return $fail( __( 'Could not save your message. Please try again later.', 'ai-site-importer' ) );
         }
-        if ( $entry_id ) {
-            update_post_meta( $entry_id, '_ais_entry_form', $form_id );
-            update_post_meta( $entry_id, AI_Site_Importer_Messages::FRESH, 1 );
-            update_post_meta( $entry_id, '_ais_entry_data', $values );
+        if ( $junk ) {
+            return $done( $config['success'] ); // A robot learns nothing.
         }
 
         // Notify the admin.
-        $settings    = get_option( 'smwp_seo_settings', array() );
-        $admin_email = ! empty( $settings['form_to'] ) ? $settings['form_to'] : get_option( 'admin_email' );
+        $admin_email = AI_Site_Importer_Mail::to();
         if ( $admin_email ) {
             $body    = array();
             $body[]  = sprintf( __( 'New submission via %s:', 'ai-site-importer' ), $config['title'] );
@@ -382,6 +436,7 @@ class AI_Site_Importer_Forms {
             }
             wp_mail( $admin_email, $config['email_subject'], implode( "\n", $body ), $headers );
         }
+        AI_Site_Importer_Mail::thank( $values['ais_email'] ?? '' );
 
         return $done( $config['success'] );
     }

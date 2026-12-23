@@ -14,6 +14,8 @@ class AI_Site_Importer_Emails {
     private static $now = '';
 
     public static function register() {
+        // WooCommerce 10 and 11 print a raw "\u2019" in the welcome email.
+        add_filter( 'woocommerce_mail_content', static fn( $html ) => str_replace( '\\u2019', '’', (string) $html ) );
         foreach ( array( 'customer_note', 'customer_completed_order' ) as $id ) {
             add_filter( "woocommerce_email_subject_$id", array( __CLASS__, 'subject' ), 20, 3 );
             add_filter( "woocommerce_email_heading_$id", array( __CLASS__, 'heading' ), 20, 3 );

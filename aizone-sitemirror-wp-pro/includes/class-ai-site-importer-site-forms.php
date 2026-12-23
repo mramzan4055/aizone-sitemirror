@@ -101,12 +101,12 @@ class AI_Site_Importer_Site_Forms {
         return $configs;
     }
 
-    private static function fields( $html ) {
+    public static function fields( $html, $own = false ) {
         $fields = array();
         // Each label's words come before (or around) its control.
         preg_match_all( '#(?:<label\b[^>]*>(?P<label>[^<]*))?\s*<(?P<tag>input|select|textarea)\b(?P<attrs>[^>]*)>#i', $html, $controls, PREG_SET_ORDER );
         foreach ( $controls as $control ) {
-            if ( ! preg_match( '#\bname\s*=\s*["\']([^"\']+)["\']#i', $control['attrs'], $name ) || 0 === strpos( $name[1], 'ais_' ) ) {
+            if ( ! preg_match( '#\bname\s*=\s*["\']([^"\']+)["\']#i', $control['attrs'], $name ) || ( ! $own && 0 === strpos( $name[1], 'ais_' ) ) || in_array( $name[1], array( 'ais_website', 'ais_form_id', 'ais_form_nonce', 'ais_rendered_at', 'ais_page_id' ), true ) ) {
                 continue;
             }
             $type = preg_match( '#\btype\s*=\s*["\']([a-z]+)["\']#i', $control['attrs'], $m ) ? strtolower( $m[1] ) : 'text';

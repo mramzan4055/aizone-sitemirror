@@ -113,3 +113,16 @@ form[data-ais-form]:has(> .ais-form-status--ok, > .ais-form-status--err, > .ais-
 .ais-sc__btn:hover {
     background: #c2410c;
 }
+
+/* v15.19.0: a Contact Form 7 form in the place of the design's own. */
+.smwp-cf7 br { display: none; }
+.smwp-cf7 .wpcf7-form p { margin: 0 0 18px; max-width: none; }
+.smwp-cf7 .wpcf7-form label { display: grid; gap: 6px; font-weight: 600; }
+.smwp-cf7 .wpcf7-form-control-wrap { display: block; }
+.smwp-cf7 .wpcf7-form :is(input:not([type=checkbox]):not([type=radio]), select, textarea) { width: 100%; max-width: 100%; box-sizing: border-box; font-size: 16px; font-weight: 400; }
+.smwp-cf7 .wpcf7-form textarea { height: 150px; }
+.smwp-cf7 .wpcf7-form .wpcf7-response-output { margin: 12px 0 0; padding: 12px 14px; border-radius: 12px; }
+.smwp-cf7 .wpcf7-spinner { display: none; }
+.smwp-cf7 .wpcf7-form.submitting .wpcf7-spinner { display: inline-block; }
+.smwp-cf7 .wpcf7-form button.wpcf7-submit { padding-inline: 32px; min-height: 50px; }
+.smwp-cf7 .wpcf7-form p:last-of-type { margin-bottom: 0; }

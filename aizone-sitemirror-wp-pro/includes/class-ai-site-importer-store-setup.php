@@ -364,7 +364,7 @@ class AI_Site_Importer_Store_Setup {
                     /* translators: %s: name of the website */
                     $ok = wp_mail( $to, sprintf( __( 'Test email from %s', 'ai-site-importer' ), get_bloginfo( 'name' ) ), __( 'This is a test. Emails about new orders come to this address.', 'ai-site-importer' ) );
                     if ( ! $ok ) {
-                        self::stop( __( 'Your website could not send the email. Ask your host for SMTP details and put them in an SMTP plugin.', 'ai-site-importer' ) );
+                        self::stop( __( 'Your website could not send the email. Open Messages, Email settings, and choose “Through my mailbox”.', 'ai-site-importer' ) );
                     }
                     $say = __( 'Sent. Look in the inbox now.', 'ai-site-importer' );
                 }
