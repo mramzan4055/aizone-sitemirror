@@ -94,6 +94,8 @@ class AI_Site_Importer_Trouble {
         }
         wp_register_script( 'smwp-ask', AI_SITE_IMPORTER_URL . 'assets/js/ask.js', array(), AI_SITE_IMPORTER_VERSION, true );
         wp_localize_script( 'smwp-ask', 'smwpAskText', array(
+            'yes'     => __( 'Continue', 'ai-site-importer' ),
+            'no'      => __( 'Cancel', 'ai-site-importer' ),
             'login'   => wp_login_url( admin_url( 'admin.php?page=ai-site-importer' ) ),
             'offline' => __( 'No internet connection. Nothing is lost: try again when it is back.', 'ai-site-importer' ),
             'slow'    => __( 'The server did not answer in time. Reload to see whether it worked before you try again.', 'ai-site-importer' ),

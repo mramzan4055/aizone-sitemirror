@@ -314,3 +314,4 @@ html:has(.sm-studio dialog[open]){overflow:hidden}
 .smb-tiles .smb-v{white-space:nowrap}.smb-tiles small{white-space:normal}.smb .sm-address{display:inline-flex;align-items:center;gap:6px;color:var(--sub);min-height:32px}@media(max-width:480px){.smb-tiles .smb-v{font-size:clamp(17px,5.4vw,22px)}}
 
 .smb-tiles .smb-k,.smb-tiles .smb-v{display:block}
+.sm-row .sm-options{row-gap:0}

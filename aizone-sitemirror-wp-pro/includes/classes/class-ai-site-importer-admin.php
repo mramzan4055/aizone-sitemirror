@@ -388,6 +388,7 @@ class AI_Site_Importer_Admin {
         foreach ( $hooks as $hook ) {
             add_action( "admin_print_styles-{$hook}", array( $this, 'print_admin_styles' ) );
             add_action( "admin_print_footer_scripts-{$hook}", array( $this, 'print_admin_scripts' ) );
+            add_action( "admin_print_styles-{$hook}", static function () { wp_enqueue_script( AI_Site_Importer_Trouble::script() ); } );
         }
     }
 
@@ -1185,7 +1186,7 @@ class AI_Site_Importer_Admin {
             'upload_nonce'     => wp_create_nonce( 'ai_site_importer_upload' ),
             'url_import_nonce' => wp_create_nonce( 'ai_site_importer_url_import' ),
             'site_import_nonce' => wp_create_nonce( 'ai_site_importer_site_import' ),
-            'confirm'  => __( 'Are you sure you want to delete this import? This will delete all generated WordPress pages and remove the static assets from the server.', 'ai-site-importer' ),
+            'confirm'  => __( 'Delete this import? All its pages and files are removed from this website. This cannot be undone.', 'ai-site-importer' ),
         ) ); ?>;
         var aiSiteEditorData = <?php echo json_encode( array(
             'ajax_url' => admin_url( 'admin-ajax.php' ),
@@ -1561,18 +1562,9 @@ class AI_Site_Importer_Admin {
 
             // Chunked ZIP upload (2MB chunks, base64 payloads – bypasses ModSecurity / upload_max_filesize / WAF limits).
             // Legacy form POST is kept as automatic fallback for browsers without File.slice().
-            const $formats=$('#importer-upload-form input[name="smwp_import_format"]');
-            $formats.on('change', function(){
-                const wp=this.value==='migration';
-                $('#sm-import-help').text(wp?'Choose a SiteMirror WordPress export with pages, media and menus. Full database backups are unsupported.':'Choose a ZIP with HTML pages, styles and images.');
-                $('#drop-zone .drop-text').text(wp?'Choose a SiteMirror ZIP':'Choose an HTML ZIP');
-                $('#submit-btn .btn-text').text(wp?'Import WordPress site':'Import HTML site');
-            });
             $('#importer-upload-form').on('submit', function(e) {
-                const selectedFormat=$formats.filter(':checked').val();
-                if (!selectedFormat || $('#submit-btn').prop('disabled')) {
-                    e.preventDefault(); if(!selectedFormat)this.reportValidity(); return false;
-                }
+                if ($('#submit-btn').prop('disabled')) { e.preventDefault(); return false; }
+                $('#sm-import-error').remove();
                 if (!$fileInput.val() && !$fileInput[0].files.length) { return true; }
                 const file = $fileInput[0].files[0];
                 if (!file || !window.File || !file.slice) { return true; }
@@ -1596,7 +1588,6 @@ class AI_Site_Importer_Admin {
                     return 'zip_' + Date.now() + '_' + Math.random().toString(36).slice(2, 10);
                 }
 
-                $formats.prop('disabled',true);
                 $btn.prop('disabled',true).css('opacity', '0.6').css('pointer-events', 'none');
                 $btn.find('.btn-text').text('Uploading ZIP...');
                 $btn.find('.loader-spinner').show();
@@ -1611,10 +1602,11 @@ class AI_Site_Importer_Admin {
                 function failUpload(message) {
                     $btn.css('opacity', '1').css('pointer-events', 'auto');
                     $btn.prop('disabled',false);
-                    $formats.prop('disabled',false).filter(':checked').trigger('change');
+                    $btn.find('.btn-text').text('<?php echo esc_js( __( 'Try again', 'ai-site-importer' ) ); ?>');
                     $btn.find('.loader-spinner').hide();
                     $progress.hide();
-                    alert(message || 'Upload failed. Please try again.');
+                    $('#sm-import-error').remove();
+                    $('<p id="sm-import-error" class="notice notice-error inline" role="alert" style="padding:12px 14px;white-space:pre-line">').text(message || 'Upload failed. Please try again.').insertBefore($btn);
                 }
 
                 function restartUploadSession(reason) {
@@ -1697,7 +1689,6 @@ class AI_Site_Importer_Admin {
                             file_id: fileId,
                             file_name: file.name,
                             total_chunks: totalChunks,
-                            smwp_import_format: selectedFormat,
                             exact_copy: $('#ai-site-exact-copy').prop('checked') ? '1' : '0',
                             import_media: $('#ai-site-import-media').prop('checked') ? '1' : '0',
                             blog_as_posts: $('#ai-site-blog-as-posts').prop('checked') ? '1' : '0'
@@ -1715,7 +1706,15 @@ class AI_Site_Importer_Admin {
                             setProgress(100, res.data.message || 'Import complete!');
                             $btn.find('.btn-text').text('Import Complete');
                             $btn.find('.loader-spinner').hide();
-                            setTimeout(function() { window.location.reload(); }, 1500);
+                            // What came in, and where to go from here.
+                            const $done = $('<div class="sm-import-done" role="status" tabindex="-1">').append(
+                                $('<h2>').text('<?php echo esc_js( __( 'Your website is here', 'ai-site-importer' ) ); ?>'),
+                                $('<p>').text(res.data.message || ''),
+                                $('<p>').append(
+                                    $('<a class="button button-primary button-hero" target="_blank" rel="noopener">').attr('href', <?php echo wp_json_encode( home_url( '/' ) ); ?>).text('<?php echo esc_js( __( 'See the website', 'ai-site-importer' ) ); ?>'), ' ',
+                                    $('<a class="button button-hero">').attr('href', <?php echo wp_json_encode( admin_url( 'admin.php?page=ai-site-edit-pages' ) ); ?>).text('<?php echo esc_js( __( 'Change its pages', 'ai-site-importer' ) ); ?>'), ' ',
+                                    $('<a class="button-link">').attr('href', window.location.href).text('<?php echo esc_js( __( 'Import another ZIP', 'ai-site-importer' ) ); ?>')));
+                            $('#importer-upload-form').replaceWith($done); $done.trigger('focus');
                         },
                         error: function() {
                             failUpload('Server error while processing the ZIP. The upload reached the server, but final processing failed.');
@@ -1915,10 +1914,8 @@ class AI_Site_Importer_Admin {
                 });
             });
 
-            $('#parts-detach-btn').on('click', function () {
-                if (!confirm('Every page will get its own copy of the header and footer back, and they will stop being shared. Continue?')) {
-                    return;
-                }
+            $('#parts-detach-btn').on('click', async function () {
+                if (!await smwpSure('Every page gets its own header and footer back. They stop being shared.', 'Give each page its own')) return;
 
                 var $btn = $(this);
                 var $out = $('#parts-results');
@@ -1943,9 +1940,9 @@ class AI_Site_Importer_Admin {
 
 
             // --- Parts repairs (v6.5.1) ----------------------------------
-            function partsRepair(actionName, confirmText) {
+            async function partsRepair(actionName, confirmText) {
                 var $out = $('#parts-repair-results');
-                if (confirmText && !confirm(confirmText)) {
+                if (confirmText && !await smwpSure(confirmText)) {
                     return;
                 }
                 $out.html('<p style="color:#6b7280;font-size:13px;">Working...</p>');
@@ -2015,12 +2012,12 @@ class AI_Site_Importer_Admin {
             });
 
             // Delete import row via AJAX
-            $('.history-list').on('click', '.delete-btn', function(e) {
+            $('.history-list').on('click', '.delete-btn', async function(e) {
                 e.preventDefault();
                 const $btn = $(this);
                 const siteId = $btn.data('id');
                 const $row = $('#import-row-' + siteId);
-                if (!confirm(aiSiteImporter.confirm)) { return; }
+                if (!await smwpSure(aiSiteImporter.confirm, 'Delete')) { return; }
                 $btn.prop('disabled', true).css('opacity', '0.5');
                 $.ajax({
                     url: aiSiteImporter.ajax_url,
@@ -2030,9 +2027,9 @@ class AI_Site_Importer_Admin {
                         if (response.success) {
                             $row.css('background', 'rgba(239, 68, 68, 0.15)');
                             $row.fadeOut(500, function() { $(this).remove(); $('#sm-import-history .counter-badge').text($('.history-item').length); if ($('.history-item').length === 0) { window.location.reload(); } });
-                        } else { alert(response.data.message || 'Error occurred during deletion.'); $btn.prop('disabled', false).css('opacity', '1'); }
+                        } else { smwpSay(response.data.message || 'Error occurred during deletion.'); $btn.prop('disabled', false).css('opacity', '1'); }
                     },
-                    error: function() { alert('Connection error.'); $btn.prop('disabled', false).css('opacity', '1'); }
+                    error: function() { smwpSay('No connection. Nothing was changed. Try again.'); $btn.prop('disabled', false).css('opacity', '1'); }
                 });
             });
 
@@ -2079,12 +2076,12 @@ class AI_Site_Importer_Admin {
                                 });
                             }
                         } else {
-                            alert(response.data.message || 'Error toggling responsive.');
+                            smwpSay(response.data.message || 'Error toggling responsive.');
                         }
                     },
                     error: function() {
                         $btn.css('opacity', '1');
-                        alert('Connection error.');
+                        smwpSay('No connection. Nothing was changed. Try again.');
                     }
                 });
             });
@@ -2115,12 +2112,12 @@ class AI_Site_Importer_Admin {
                             $btn.find('span').css('color', enableVal === '1' ? '#10b981' : '#64748b');
                             $btn.find('span').text(enableVal === '1' ? '✓ Responsive' : '📱 Responsive');
                         } else {
-                            alert(response.data.message || 'Error toggling responsive.');
+                            smwpSay(response.data.message || 'Error toggling responsive.');
                         }
                     },
                     error: function() {
                         $btn.css('opacity', '1');
-                        alert('Connection error.');
+                        smwpSay('No connection. Nothing was changed. Try again.');
                     }
                 });
             });
@@ -2240,7 +2237,7 @@ class AI_Site_Importer_Admin {
         $parser = new AI_Site_Importer_Parser();
         $session_id = 'site_' . uniqid();
         $zip_path = $uploaded_file['file'];
-        $extraction = $extractor->extract_zip( $zip_path, $filename, $_POST['smwp_import_format'] ?? '' );
+        $extraction = $extractor->extract_zip( $zip_path, $filename, empty( $_POST['smwp_import_format'] ) ? null : sanitize_key( wp_unslash( $_POST['smwp_import_format'] ) ) );
         @unlink( $zip_path );
         if ( is_wp_error( $extraction ) ) {
             $this->set_admin_notice( 'error', $extraction->get_error_message() );
@@ -3102,7 +3099,7 @@ class AI_Site_Importer_Admin {
         $parser     = new AI_Site_Importer_Parser();
         $session_id = 'site_' . uniqid();
 
-        $extraction = $extractor->extract_zip( $zip_path, $file_name, $_POST['smwp_import_format'] ?? '' );
+        $extraction = $extractor->extract_zip( $zip_path, $file_name, empty( $_POST['smwp_import_format'] ) ? null : sanitize_key( wp_unslash( $_POST['smwp_import_format'] ) ) );
         @unlink( $zip_path );
 
         if ( is_wp_error( $extraction ) ) {
@@ -3176,23 +3173,20 @@ class AI_Site_Importer_Admin {
         // every import is not a workflow anybody keeps up.
         $purged = class_exists( 'AI_Site_Importer_Cache' ) ? AI_Site_Importer_Cache::purge_all() : array();
 
-        $message = sprintf( __( 'Successfully imported %d pages!', 'ai-site-importer' ), count( $pages_created ) );
+        /* translators: %d: number of pages */
+        $message = sprintf( _n( '%d page came in, with its pictures and styles.', '%d pages came in, with their pictures and styles.', count( $pages_created ), 'ai-site-importer' ), count( $pages_created ) );
         if ( ! empty( $sitemirror_package['detected'] ) ) {
-            $message .= ' ' . sprintf( __( 'SiteMirror package detected: %d routes restored with SEO/AEO metadata and AI-readable page context.', 'ai-site-importer' ), (int) $sitemirror_package['updated'] );
-            if ( ! empty( $sitemirror_package['route_mismatches'] ) ) {
-                $message .= ' ' . sprintf( __( '%d route paths changed; automatic 301 fallbacks were created to protect old URLs.', 'ai-site-importer' ), (int) $sitemirror_package['route_mismatches'] );
-            }
             if ( ! empty( $sitemirror_package['navigation_items'] ) ) {
-                $message .= ' ' . sprintf( __( '%d navigation items were restored and internal links were remapped to the new site.', 'ai-site-importer' ), (int) $sitemirror_package['navigation_items'] );
+                /* translators: %d: number of menu entries */
+                $message .= ' ' . sprintf( __( 'The menu has %d entries.', 'ai-site-importer' ), (int) $sitemirror_package['navigation_items'] );
             }
-            if ( ! empty( $sitemirror_package['sitemap_url'] ) ) {
-                $message .= ' ' . sprintf( __( 'Sitemap ready: %s', 'ai-site-importer' ), esc_url( $sitemirror_package['sitemap_url'] ) );
+            if ( ! empty( $sitemirror_package['route_mismatches'] ) ) {
+                /* translators: %d: number of pages */
+                $message .= ' ' . sprintf( __( '%d pages have a new address. The old one leads there.', 'ai-site-importer' ), (int) $sitemirror_package['route_mismatches'] );
             }
             if ( ! empty( $sitemirror_package['superseded_pages'] ) ) {
-                $message .= ' ' . sprintf( __( '%d older duplicate/obsolete SiteMirror pages from the same source were moved to Trash.', 'ai-site-importer' ), (int) $sitemirror_package['superseded_pages'] );
-            }
-            if ( ! empty( $import_plan['detected'] ) && ! empty( $import_plan['skipped'] ) ) {
-                $message .= ' ' . sprintf( __( '%d blank, utility or non-authoritative HTML files were ignored.', 'ai-site-importer' ), count( $import_plan['skipped'] ) );
+                /* translators: %d: number of pages */
+                $message .= ' ' . sprintf( __( '%d older copies of the same pages are now in the bin.', 'ai-site-importer' ), (int) $sitemirror_package['superseded_pages'] );
             }
         }
         if ( ! empty( $template_slots ) ) {
@@ -6096,7 +6090,7 @@ class AI_Site_Importer_Admin {
                                     <button type="submit" name="ais_menu_up" value="<?php echo esc_attr( $i ); ?>" title="<?php esc_attr_e( 'Move up', 'ai-site-importer' ); ?>">&uarr;</button>
                                     <button type="submit" name="ais_menu_down" value="<?php echo esc_attr( $i ); ?>" title="<?php esc_attr_e( 'Move down', 'ai-site-importer' ); ?>">&darr;</button>
                                     <button type="submit" name="ais_menu_dup" value="<?php echo esc_attr( $i ); ?>" title="<?php esc_attr_e( 'Make a copy of this link', 'ai-site-importer' ); ?>">&plus;</button>
-                                    <button type="submit" name="ais_menu_del" value="<?php echo esc_attr( $i ); ?>" class="is-danger" title="<?php esc_attr_e( 'Remove this link', 'ai-site-importer' ); ?>" onclick="return confirm('<?php echo esc_js( __( 'Remove this menu item?', 'ai-site-importer' ) ); ?>');">&times;</button>
+                                    <button type="submit" name="ais_menu_del" value="<?php echo esc_attr( $i ); ?>" class="is-danger" title="<?php esc_attr_e( 'Remove this link', 'ai-site-importer' ); ?>" data-smwp-sure="<?php esc_attr_e( 'Remove this menu item?', 'ai-site-importer' ); ?>" data-yes="<?php esc_attr_e( 'Remove', 'ai-site-importer' ); ?>">&times;</button>
                                 </span>
                             </div>
                         <?php endforeach; ?>
@@ -7023,10 +7017,10 @@ class AI_Site_Importer_Admin {
                                     </button>
                                 </form>
 
-                                <form method="post" style="margin-top:10px;" onsubmit="return confirm('<?php echo esc_js( __( 'Delete this popup for good?', 'ai-site-importer' ) ); ?>');">
+                                <form method="post" style="margin-top:10px;">
                                     <?php wp_nonce_field( 'ais_popup_delete_' . $popup->ID, 'ais_popup_delete_nonce' ); ?>
                                     <input type="hidden" name="ais_popup_id" value="<?php echo esc_attr( $popup->ID ); ?>" />
-                                    <button type="submit" name="ais_popup_delete_submit" value="1" style="background:none; border:0; color:#b91c1c; font-size:12px; cursor:pointer; padding:0; text-decoration:underline;">
+                                    <button type="submit" name="ais_popup_delete_submit" value="1" data-smwp-sure="<?php esc_attr_e( 'Delete this popup for good?', 'ai-site-importer' ); ?>" data-yes="<?php esc_attr_e( 'Delete', 'ai-site-importer' ); ?>" style="background:none; border:0; color:#b91c1c; font-size:12px; cursor:pointer; padding:0; text-decoration:underline;">
                                         <?php _e( 'Delete this popup', 'ai-site-importer' ); ?>
                                     </button>
                                 </form>
@@ -7215,14 +7209,7 @@ class AI_Site_Importer_Admin {
                         </div>
                         <form method="post" enctype="multipart/form-data" class="importer-form" id="importer-upload-form">
                             <?php wp_nonce_field( 'ai_site_importer_upload', 'ai_site_importer_nonce' ); ?>
-                            <fieldset class="sm-import-format" aria-describedby="sm-import-help">
-                                <legend>What are you importing?</legend>
-                                <div class="sm-transfer-toggle">
-                                    <label><input type="radio" name="smwp_import_format" value="static" required><span>Static HTML</span></label>
-                                    <label><input type="radio" name="smwp_import_format" value="migration" required><span>WordPress</span></label>
-                                </div>
-                            </fieldset>
-                            <p class="sm-transfer-note" id="sm-import-help" aria-live="polite">Choose an HTML website or a WordPress ZIP exported by SiteMirror.</p>
+                            <p class="sm-transfer-note" id="sm-import-help"><?php esc_html_e( 'A ZIP made with Export Site, or any website as a ZIP with its HTML pages, pictures and styles. SiteMirror sees by itself which one it is.', 'ai-site-importer' ); ?></p>
                             <div class="drop-zone" id="drop-zone">
                                 <input type="file" name="site_zip" id="site-zip" required accept=".zip" class="drop-zone-input" />
                                 <div class="drop-zone-prompt">

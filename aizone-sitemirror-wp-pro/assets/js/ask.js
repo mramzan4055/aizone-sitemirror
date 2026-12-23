@@ -24,6 +24,24 @@
         if (r.json && r.json.data && r.json.data.message) { const e = new Error(r.json.data.message); e.told = true; throw e; }
         throw new Error(r.code === 406 || r.code === 403 ? X.block : failed + (r.code >= 400 ? ' ' + X.code.replace('%d', r.code) : ''));
     };
+    // v15.19.0: questions and messages in our own look, in place of the browser's grey boxes.
+    window.smwpSure = (text, yes) => new Promise(done => {
+        const d = document.createElement('dialog'), p = document.createElement('p'), row = document.createElement('div'), no = document.createElement('button'), ok = document.createElement('button'), from = document.activeElement;
+        d.style.cssText = 'border:0;border-radius:18px;padding:24px;width:min(420px,calc(100vw - 32px));box-sizing:border-box;box-shadow:0 24px 70px #0f172a55;font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:#1d2733';
+        p.textContent = text; p.id = 'smwp-sure'; p.style.cssText = 'margin:0 0 20px;font-size:16px;font-weight:600;white-space:pre-line'; row.style.cssText = 'display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end'; d.setAttribute('aria-labelledby', p.id);
+        const b = 'min-height:44px;padding:0 20px;border-radius:12px;font:600 15px/1 inherit;cursor:pointer;'; no.type = ok.type = 'button'; no.textContent = X.no || 'Cancel'; ok.textContent = yes || X.yes || 'Continue'; no.style.cssText = b + 'border:1px solid #cbd5e1;background:#fff;color:#1d2733'; ok.style.cssText = b + 'border:0;background:#b3261e;color:#fff';
+        let v = false; no.onclick = () => d.close(); ok.onclick = () => { v = true; d.close(); }; d.onclose = () => { d.remove(); if (from && from.focus) from.focus(); done(v); };
+        row.append(no, ok); d.append(p, row); document.body.append(d); d.showModal(); no.focus();
+    });
+    window.smwpSay = text => {
+        const s = document.createElement('div'); s.setAttribute('role', 'alert'); s.textContent = text;
+        s.style.cssText = 'position:fixed;z-index:100300;bottom:24px;left:50%;transform:translateX(-50%);box-sizing:border-box;max-width:calc(100vw - 24px);padding:13px 20px;border-radius:14px;background:#7c2d12;color:#fff;font:600 15px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;box-shadow:0 14px 40px #0f172a55';
+        (document.querySelector('dialog[open]') || document.body).append(s); setTimeout(() => s.remove(), 6000);
+    };
+    document.addEventListener('click', e => {
+        const b = e.target.closest && e.target.closest('[data-smwp-sure]'); if (!b || b.dataset.sured) return;
+        e.preventDefault(); e.stopPropagation(); window.smwpSure(b.dataset.smwpSure, b.dataset.yes).then(v => { if (!v) return; b.dataset.sured = 1; b.click(); delete b.dataset.sured; });
+    }, true);
     window.smwpAsk.rest = v => fresh.rest || v;
     window.smwpAsk.renew = (url, action) => key(url, action).then(k => { if (k && k.rest) fresh.rest = k.rest; return !!k; });
 })();

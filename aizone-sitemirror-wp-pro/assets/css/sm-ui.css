@@ -225,3 +225,7 @@ body.sm-ui{
 .sm-transfer .sm-import-format input{cursor:pointer}
 .sm-transfer .sm-import-format span{font-size:15px}
 .sm-transfer #sm-import-help{max-width:430px;margin:0 auto}
+.sm-import-done{text-align:center;padding:22px 6px 10px;outline:0}
+.sm-import-done h2{font-size:26px;letter-spacing:-.03em;margin:0 0 10px}
+.sm-import-done p{font-size:16px;line-height:1.6;color:#4b5563;max-width:60ch;margin:0 auto 18px}
+.sm-import-done p:last-child{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-items:center;max-width:none}
