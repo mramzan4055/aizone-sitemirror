@@ -22,6 +22,7 @@
 - Two people buying the last piece in the same moment could both get it. Now only one does.
 - Saving a product while orders came in brought sold pieces back into stock.
 - On phones the header takes less room while you scroll.
+- The arrows of a banner no longer lie over its words.
 - Building a website again moves its earlier pages to the Trash instead of deleting them.
 
 ## 15.10.0
