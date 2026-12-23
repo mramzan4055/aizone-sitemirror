@@ -502,7 +502,7 @@ class AI_Site_Importer_Builder {
                 $piece = AI_Site_Importer_Sites::dress( $id, $piece, isset( $kinds[ $kind ] ) ? $kind : 'general', $at );
             }
             $piece = self::add_motion( $id, $piece );
-            $html .= $piece . "\n";
+            $html .= ( $profile ? AI_Site_Importer_Sites::write( $piece, AI_Site_Importer_Sites::details() ) : $piece ) . "\n";
             $css  .= '/*ais-s:' . $id . "*/\n" . $section['css'] . "\n";
         }
         return array( $html, $css );
@@ -555,12 +555,12 @@ class AI_Site_Importer_Builder {
         return array( 'home' => array( 'Home', 'home' ), 'about' => array( 'About', 'about' ), 'services' => array( self::kinds()[ $kind ]['page'], 'services' ), 'contact' => array( 'Contact', 'contact' ) );
     }
 
-    public static function site_parts( $brand, $offer, $city, $kind ) {
+    public static function site_parts( $brand, $offer, $city, $kind, $details = null ) {
         $copy = self::copy( $offer, $city, $kind );
         $out  = array();
         foreach ( array( 'header' => 'nav-simple', 'footer' => 'footer-mega' ) as $which => $id ) {
             $s             = AI_Site_Importer_Sections::get( $id );
-            $out[ $which ] = array( 'html' => AI_Site_Importer_Sites::$which( self::fill( $s['html'], $brand, '', '', $copy ), $brand, $city, $kind ), 'css' => $s['css'] );
+            $out[ $which ] = array( 'html' => AI_Site_Importer_Sites::write( AI_Site_Importer_Sites::$which( self::fill( $s['html'], $brand, '', '', $copy ), $brand, $city, $kind ), $details ?? AI_Site_Importer_Sites::details() ), 'css' => $s['css'] );
         }
         return $out;
     }
@@ -571,7 +571,7 @@ class AI_Site_Importer_Builder {
      *
      * @return int Home page id.
      */
-    public static function create_site( $brand, $offer = '', $city = '', $kind = 'auto', $look = 'match' ) {
+    public static function create_site( $brand, $offer = '', $city = '', $kind = 'auto', $look = 'match', $details = null ) {
         $brand = trim( $brand ) ? trim( $brand ) : 'My Business';
         $kind  = self::pick_kind( $kind, $offer );
         // An address that a page of your own already has is left to it.
@@ -582,7 +582,7 @@ class AI_Site_Importer_Builder {
                 $slugs[ $layout ] = $meta[1] . '-new';
             }
         }
-        update_option( 'smwp_site_profile', array( 'offer' => $offer, 'city' => $city, 'kind' => $kind, 'slugs' => $slugs ) );
+        update_option( 'smwp_site_profile', array( 'offer' => $offer, 'city' => $city, 'kind' => $kind, 'slugs' => $slugs, 'details' => $details ? AI_Site_Importer_Sites::clean_details( $details ) : AI_Site_Importer_Sites::details() ) );
         if ( 'keep' !== $look ) {
             update_option( self::DESIGN, self::kind_design( $kind ) );
         }
@@ -699,6 +699,10 @@ class AI_Site_Importer_Builder {
                 <label><?php esc_html_e( 'Business name', 'ai-site-importer' ); ?><input type="text" data-smv-word="brand" value="<?php echo esc_attr( get_bloginfo( 'name' ) ); ?>"></label>
                 <label><?php esc_html_e( 'What do you offer? (a few words)', 'ai-site-importer' ); ?><input type="text" data-smv-word="offer" placeholder="family dental care"></label>
                 <label><?php esc_html_e( 'City or area (optional)', 'ai-site-importer' ); ?><input type="text" data-smv-word="city" placeholder="Lahore"></label>
+                <?php $have = AI_Site_Importer_Sites::details(); ?>
+                <label><?php esc_html_e( 'Phone (optional)', 'ai-site-importer' ); ?><input type="tel" data-smv-word="phone" value="<?php echo esc_attr( $have['phone'] ); ?>" placeholder="0300 1234567"></label>
+                <label><?php esc_html_e( 'Email for customers (optional)', 'ai-site-importer' ); ?><input type="email" data-smv-word="email" value="<?php echo esc_attr( $have['email'] ); ?>"></label>
+                <label><?php esc_html_e( 'Address (optional)', 'ai-site-importer' ); ?><input type="text" data-smv-word="address" value="<?php echo esc_attr( $have['address'] ); ?>"></label>
                 <label><?php esc_html_e( 'Colours and fonts', 'ai-site-importer' ); ?><select data-smv-word="look"><option value="match"><?php esc_html_e( 'Those of the design', 'ai-site-importer' ); ?></option><option value="keep"><?php esc_html_e( 'Keep mine', 'ai-site-importer' ); ?></option></select></label>
             </div>
             <div class="smk">

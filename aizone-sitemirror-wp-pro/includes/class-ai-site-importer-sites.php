@@ -110,7 +110,7 @@ class AI_Site_Importer_Sites {
                 . 'section[data-ais-section="page-title"]:has(.ais-s-ptitle__pic){padding:clamp(72px,8vw,118px) 0}S:has(.ais-s-ptitle__pic) .ais-s-ptitle__in>*{max-width:min(620px,52vw)}'
                 . '@media(max-width:620px){section[data-ais-section="page-title"]:has(.ais-s-ptitle__pic){padding:32px 0 calc(52vw + 28px)}S .ais-s-ptitle__pic{top:auto;bottom:0;width:100%;height:56vw;mask-image:linear-gradient(transparent,#000 30%)}S:has(.ais-s-ptitle__pic) .ais-s-ptitle__in>*{max-width:none}}',
 
-            'contact' => 'S .ais-s-contact__inner>*,S label{min-width:0}'
+            'contact' => 'S bdi a{color:inherit;text-decoration:none}S .ais-s-contact__inner>*,S label{min-width:0}'
                 . "@media({$two}){S .ais-s-contact__inner{grid-template-columns:.86fr 1.14fr;gap:32px}S .ais-s-contact__form{padding:30px 24px}S .ais-s-contact__info{padding:14px;gap:12px}S .ais-s-contact__info p{font-size:15px;overflow-wrap:anywhere}S .ais-s-contact__row{grid-template-columns:1fr;gap:0}}",
 
             'faq' => 'S .ais-s-faq__inner>*{min-width:0}@media(max-width:620px){S summary{padding:18px}S .ais-s-faq__answer{padding:0 18px}}',
@@ -124,7 +124,7 @@ class AI_Site_Importer_Sites {
 
             'cta' => 'S .ais-s-cta__panel{background:linear-gradient(120deg,var(--ais-accent-dark,#c2410c),var(--ais-accent,#ea580c) 62%,color-mix(in srgb,var(--ais-accent,#ea580c) 78%,#fff))}S h2{overflow-wrap:break-word}@media(max-width:760px){section[data-ais-section="cta"]{padding:56px 0}S .ais-s-cta__panel{padding:60px 22px}S .ais-s-cta__inner{padding:0 16px}}',
 
-            'footer-mega' => 'S .ais-s-mfoot__inner>*,S form,S input{min-width:0}S .ais-s-mfoot__news{max-width:380px}S .ais-s-mfoot__news input{width:100%}S .ais-s-mfoot__bar p{color:#94a3b8;flex-wrap:wrap;gap:4px 20px}'
+            'footer-mega' => 'S bdi a{color:inherit}S .ais-s-mfoot__inner>*,S form,S input{min-width:0}S .ais-s-mfoot__news{max-width:380px}S .ais-s-mfoot__news input{width:100%}S .ais-s-mfoot__bar p{color:#94a3b8;flex-wrap:wrap;gap:4px 20px}'
                 . 'S .ais-s-mfoot__col li{font-size:14.5px;line-height:1.5;color:#94a3b8}S .ais-s-mfoot__logo{overflow-wrap:break-word}S .ais-s-mfoot__col h4{color:#fff;letter-spacing:.02em;text-transform:none;font-size:16px}'
                 . 'S .ais-s-mfoot__news:focus-within{border-color:var(--ais-accent-bright,#fb923c)}'
                 . 'S .ais-s-mfoot__big{overflow:hidden;max-width:1200px;margin:0 auto;padding:0 24px;box-sizing:border-box;font-family:var(--ais-font-heading,inherit);font-weight:800;line-height:.95;letter-spacing:-.04em;white-space:nowrap;color:rgba(255,255,255,.09);user-select:none}'
@@ -319,6 +319,129 @@ class AI_Site_Importer_Sites {
             $html = str_replace( '<div class="ais-s-mfoot__bar">', '<div class="ais-s-mfoot__big" aria-hidden="true" style="font-size:min(260px,calc((min(100vw,1200px) - 48px)/' . round( max( 5, $n ) * .62, 2 ) . '))">' . esc_html( $brand ) . '</div><div class="ais-s-mfoot__bar">', $html );
         }
         return self::wire( $html );
+    }
+
+    /* ---------------------------------------------------------------------
+     * Phone, email and address: written once, shown everywhere
+     * ------------------------------------------------------------------- */
+
+    public static function register() {
+        add_action( 'admin_post_smwp_details', static function () {
+            check_admin_referer( 'smwp_details' );
+            if ( ! current_user_can( 'manage_options' ) ) {
+                wp_die( esc_html__( 'Not allowed.', 'ai-site-importer' ), '', array( 'response' => 403 ) );
+            }
+            $in = static fn( $k ) => sanitize_text_field( wp_unslash( $_POST[ $k ] ?? '' ) ); // phpcs:ignore WordPress.Security.NonceVerification
+            $n  = self::save_details( array( 'phone' => $in( 'phone' ), 'email' => $in( 'email' ), 'address' => $in( 'address' ) ) );
+            wp_safe_redirect( add_query_arg( array( 'page' => 'ai-site-importer', 'show' => 'site', 'details' => $n ), admin_url( 'admin.php' ) ) );
+            exit;
+        } );
+    }
+
+    public static function details() {
+        $p = get_option( 'smwp_site_profile', array() );
+        $d = is_array( $p ) && is_array( $p['details'] ?? null ) ? $p['details'] : array();
+        return array_intersect_key( $d, array( 'phone' => 1, 'email' => 1, 'address' => 1 ) ) + array( 'phone' => '', 'email' => '', 'address' => '' );
+    }
+
+    /** What may be saved: a phone number has digits, an email is one. */
+    public static function clean_details( array $d ) {
+        $phone = trim( preg_replace( '/[^0-9+()\-\/. ]/', '', (string) ( $d['phone'] ?? '' ) ) );
+        return array(
+            'phone'   => strlen( preg_replace( '/\D/', '', $phone ) ) > 4 ? substr( $phone, 0, 40 ) : '',
+            'email'   => sanitize_email( (string) ( $d['email'] ?? '' ) ),
+            'address' => mb_substr( trim( (string) ( $d['address'] ?? '' ) ), 0, 160 ),
+        );
+    }
+
+    /** Saves them and writes them on every page of the website, in its header and its footer. Returns how many places changed. */
+    public static function save_details( array $d ) {
+        $d = self::clean_details( $d );
+        $p = get_option( 'smwp_site_profile', array() );
+        $p = is_array( $p ) ? $p : array();
+        $p['details'] = $d;
+        update_option( 'smwp_site_profile', $p );
+        $n = 0;
+        foreach ( get_posts( array( 'post_type' => 'page', 'post_status' => array( 'publish', 'draft', 'private' ), 'numberposts' => 200, 'meta_key' => AI_Site_Importer_Builder::NATIVE ) ) as $page ) {
+            $new = self::write( $page->post_content, $d );
+            if ( $new !== $page->post_content ) {
+                wp_update_post( wp_slash( array( 'ID' => $page->ID, 'post_content' => $new ) ) );
+                ++$n;
+            }
+        }
+        foreach ( array( 'header', 'footer' ) as $which ) {
+            $part = AI_Site_Importer_Parts::get( $which, AI_Site_Importer_Chrome::SESSION );
+            $new  = self::write( (string) ( $part['html'] ?? '' ), $d );
+            if ( $new !== (string) ( $part['html'] ?? '' ) ) {
+                AI_Site_Importer_Parts::save( $which, $new, ! empty( $part['enabled'] ), AI_Site_Importer_Chrome::SESSION );
+                ++$n;
+            }
+        }
+        if ( class_exists( 'AI_Site_Importer_Cache' ) && is_callable( array( 'AI_Site_Importer_Cache', 'clear' ) ) ) {
+            AI_Site_Importer_Cache::clear();
+        }
+        return $n;
+    }
+
+    /** Puts the details where a page shows them. An empty one leaves the page as it is. */
+    public static function write( $html, array $d ) {
+        // First the places of a sample are marked, so that a later change finds them again.
+        foreach ( array( 'phone' => 'Add your phone number|\+1 \(000\) 000-0000', 'email' => 'hello@example\.com', 'address' => '12 Main Street[^<]*|Add your address' ) as $k => $was ) {
+            $html = preg_replace( '~(?<!data-smwp-d="' . $k . '")>(\s*)(' . $was . ')(\s*)<~', '>$1<bdi data-smwp-d="' . $k . '">$2</bdi>$3<', $html ) ?? $html;
+        }
+        $to = array( 'phone' => 'tel:' . preg_replace( '/(?!^\+)\D/', '', $d['phone'] ), 'email' => 'mailto:' . $d['email'], 'address' => '' );
+        $html = preg_replace_callback( '~<a\b[^>]*>(?:(?!</a>).)*</a>|<bdi data-smwp-d="(\w+)">.*?</bdi>~s', static function ( $m ) use ( $d, $to ) {
+            if ( '<bdi' === substr( $m[0], 0, 4 ) ) {
+                $k = $m[1];
+                return empty( $d[ $k ] ) ? $m[0] : '<bdi data-smwp-d="' . $k . '">' . ( $to[ $k ] ? '<a href="' . esc_attr( $to[ $k ] ) . '">' . esc_html( $d[ $k ] ) . '</a>' : esc_html( $d[ $k ] ) ) . '</bdi>';
+            }
+            if ( ! preg_match( '~<bdi data-smwp-d="(\w+)">~', $m[0], $b ) || empty( $d[ $b[1] ] ) ) {
+                return $m[0];
+            }
+            $a = preg_replace_callback( '~<bdi data-smwp-d="\w+">.*?</bdi>~s', static fn() => '<bdi data-smwp-d="' . $b[1] . '">' . esc_html( $d[ $b[1] ] ) . '</bdi>', $m[0] );
+            return $to[ $b[1] ] ? preg_replace( '~\bhref="[^"]*"~', 'href="' . esc_attr( $to[ $b[1] ] ) . '"', $a, 1 ) : $a;
+        }, $html ) ?? $html;
+        if ( $d['phone'] ) {
+            $html = preg_replace( '~(<a\b[^>]*\bhref=")(?:[^"]*/contact[^"/]*/?|tel:[^"]*)("[^>]*>\s*Call us\s*</a>)~', '${1}' . esc_attr( $to['phone'] ) . '$2', $html ) ?? $html;
+        }
+        if ( $d['address'] ) {
+            $html = preg_replace( '~(https://www\.google\.com/maps/search/\?api=1&(?:amp;)?query=)[^"]*~', '${1}' . rawurlencode( $d['address'] ), $html ) ?? $html;
+        }
+        return $html;
+    }
+
+    /** Samples that are still on the pages of the website: what, on which pages, where to change it. */
+    public static function samples() {
+        $parts = '';
+        foreach ( array( 'header', 'footer' ) as $which ) {
+            $p      = 'on' === AI_Site_Importer_Chrome::mode() ? AI_Site_Importer_Parts::get( $which, AI_Site_Importer_Chrome::SESSION ) : array();
+            $parts .= (string) ( $p['html'] ?? '' );
+        }
+        $front = (int) get_option( 'page_on_front' );
+        $pages = get_posts( array( 'post_type' => 'page', 'post_status' => 'publish', 'numberposts' => 40, 'meta_key' => AI_Site_Importer_Builder::NATIVE, 'orderby' => 'menu_order date' ) );
+        usort( $pages, static fn( $a, $b ) => ( $b->ID === $front ) <=> ( $a->ID === $front ) );
+        $look = array(
+            array( '/Add your phone number|\+1 \(000\)|hello@example\.com/', __( 'Phone and email', 'ai-site-importer' ), __( 'Write your own, so customers can reach you.', 'ai-site-importer' ) ),
+            array( '/12 Main Street/', __( 'Address and opening hours', 'ai-site-importer' ), __( 'A made-up street is still shown.', 'ai-site-importer' ) ),
+            array( '/Sample review/', __( 'Customer reviews', 'ai-site-importer' ), __( 'Paste what real customers said, or delete this part.', 'ai-site-importer' ) ),
+            array( '/Sample prices/', __( 'Prices', 'ai-site-importer' ), __( 'Write your own, or delete this part.', 'ai-site-importer' ) ),
+            array( '/Name here/', __( 'Names and photos of your team', 'ai-site-importer' ), __( 'Write who works with you, or delete this part.', 'ai-site-importer' ) ),
+            array( '~/assets/sites/~', __( 'Your own pictures', 'ai-site-importer' ), __( 'Ours may stay, but photos of your work say more.', 'ai-site-importer' ) ),
+        );
+        $out = array();
+        foreach ( $look as $l ) {
+            $on = array_values( array_filter( $pages, static fn( $p ) => (bool) preg_match( $l[0], $p->post_content ) ) );
+            if ( ! $on && ! preg_match( $l[0], $parts ) ) {
+                continue;
+            }
+            $names = array_map( static fn( $p ) => $p->post_title, array_slice( $on, 0, 3 ) );
+            $out[] = array(
+                'name' => $l[1],
+                'why'  => $l[2] . ( $names ? ' ' . /* translators: %s: names of pages */ sprintf( __( 'On: %s.', 'ai-site-importer' ), implode( ', ', $names ) . ( count( $on ) > 3 ? '…' : '' ) ) : ' ' . __( 'In the footer.', 'ai-site-importer' ) ),
+                'to'   => $on ? admin_url( 'admin.php?page=ai-site-editor&post_id=' . $on[0]->ID ) : admin_url( 'admin.php?page=ai-site-chrome' ),
+            );
+        }
+        return $out;
     }
 
     /** Marks the page that is open in a shared header. */

@@ -1,5 +1,50 @@
 # Changelog
 
+## 15.19.0
+
+### A new name and logo: Sazavo
+
+- The plugin is called **Sazavo** on every screen, with its own logo. The folder, your settings and your pages stay as they are. One line changes the name everywhere (see README).
+
+### Import and export
+
+- **Copy a website by its address**: the copy now looks like the original at every width. You are not asked for a format any more; files are recognised.
+- **Exported websites are lighter**: large photos are sent as WebP at a sensible size, pictures below the first screen load when they are reached, videos wait until they are played. Fonts of Google travel with the export.
+- Videos and other files up to 512 MB are included.
+- **Your exports** stay in the list for 60 days with Download, Try missing files again and Delete. They are no longer lost when the server empties its temporary folder.
+
+### Forms, email and spam
+
+- **Spam protection** for contact forms, create account, log in and reviews, without a puzzle for the visitor. Junk is kept in its own tab for 30 days, so nothing real is lost.
+- **Email settings** under Messages: receiver, sender name, sending through your own mailbox, a test button that says what is wrong in plain words, an automatic thank-you.
+- **New customers**: you are told, and they get the welcome email of WooCommerce. Both can be switched off.
+- **Contact Form 7**: its messages are kept in Messages, and one of its forms can take the place of ours in a design.
+
+### Websites without a shop
+
+- All eight designs are new: own pictures for each trade, new colours and fonts, new header with a line on top, new footer that only links to pages you have.
+- **Phone, email and address** are written once and change on every page.
+- The dashboard lists what is still a sample and where.
+- Buttons lead to the page that fits their words. Before, they led nowhere. If your site already had a page called About, the menu now opens the right one.
+- Made-up numbers such as "4.9/5" and "1,200 customers" are gone.
+
+### Store and website designs on every screen
+
+- Headers, category bars, footers and sections were checked at seven widths from 320 to 1440 pixels. Between phone and computer, cards, prices, reviews and pictures now stand side by side instead of one huge column.
+- Long shop names fit the header and footer.
+- Footers show your largest categories and how one can pay.
+
+### Faster
+
+- A page that shows nothing of the shop no longer loads the styles and scripts of WooCommerce.
+- Screens of the plugin no longer load the command search of WordPress (about 3.5 MB of scripts).
+- The rupee sign no longer makes phones download a second font file.
+
+### Fixed
+
+- With "less movement" switched on in the device, pictures and moving parts slid under the next section.
+- The welcome email of WooCommerce showed "u2019" in place of an apostrophe.
+
 ## 15.18.0
 
 ### Easier to find

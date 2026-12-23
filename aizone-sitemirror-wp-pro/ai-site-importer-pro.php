@@ -1902,6 +1902,7 @@ function ai_site_importer_init_front_end_features() {
     AI_Site_Importer_Trouble::start( 'AI_Site_Importer_Messages' );
     AI_Site_Importer_Trouble::start( 'AI_Site_Importer_Mail' );
     AI_Site_Importer_Trouble::start( 'AI_Site_Importer_Guard' );
+    AI_Site_Importer_Trouble::start( 'AI_Site_Importer_Sites' );
     AI_Site_Importer_Trouble::start( 'AI_Site_Importer_Copier' );
     AI_Site_Importer_Trouble::start( 'AI_Site_Importer_Cache' );
 }

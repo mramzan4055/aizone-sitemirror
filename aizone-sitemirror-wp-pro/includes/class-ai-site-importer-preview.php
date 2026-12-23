@@ -183,7 +183,8 @@ class AI_Site_Importer_Preview {
         $brand = self::word( 'brand' ) ?: get_bloginfo( 'name' );
         $offer = self::word( 'offer' );
         $city  = self::word( 'city' );
-        $new   = array( 'smwp_site_profile' => array( 'offer' => $offer, 'city' => $city, 'kind' => $kind ), 'blogname' => $brand, AI_Site_Importer_Chrome::MODE => 'on', AI_Site_Importer_Parts::OPTION_SESSIONS => self::parts( AI_Site_Importer_Builder::site_parts( $brand, $offer, $city, $kind ) ) );
+        $told  = AI_Site_Importer_Sites::clean_details( array( 'phone' => self::word( 'phone' ), 'email' => self::word( 'email' ), 'address' => self::word( 'address' ) ) );
+        $new   = array( 'smwp_site_profile' => array( 'offer' => $offer, 'city' => $city, 'kind' => $kind, 'details' => $told ), 'blogname' => $brand, AI_Site_Importer_Chrome::MODE => 'on', AI_Site_Importer_Parts::OPTION_SESSIONS => self::parts( AI_Site_Importer_Builder::site_parts( $brand, $offer, $city, $kind, $told ) ) );
         if ( 'keep' !== self::word( 'look' ) ) {
             $new[ AI_Site_Importer_Builder::DESIGN ] = AI_Site_Importer_Builder::kind_design( $kind );
         }
@@ -276,7 +277,7 @@ class AI_Site_Importer_Preview {
             $trash[] = $id;
         };
         add_action( 'trashed_post', $note );
-        $home = AI_Site_Importer_Builder::create_site( $w( 'brand' ) ?: get_bloginfo( 'name' ), $w( 'offer' ), $w( 'city' ), $kind, 'keep' === $w( 'look' ) ? 'keep' : 'match' );
+        $home = AI_Site_Importer_Builder::create_site( $w( 'brand' ) ?: get_bloginfo( 'name' ), $w( 'offer' ), $w( 'city' ), $kind, 'keep' === $w( 'look' ) ? 'keep' : 'match', array( 'phone' => $w( 'phone' ), 'email' => $w( 'email' ), 'address' => $w( 'address' ) ) );
         remove_action( 'trashed_post', $note );
         self::applied( $trash );
         $home

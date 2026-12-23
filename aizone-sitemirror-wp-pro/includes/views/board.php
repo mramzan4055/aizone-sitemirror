@@ -36,6 +36,7 @@ $fast = [];
     $mail  = new WP_Query(['post_type'=>AI_Site_Importer_Forms::ENTRY_CPT,'post_status'=>'any','posts_per_page'=>5,'date_query'=>[['column'=>'post_date_gmt','after'=>$since]]]);
     if ('0' === (string)get_option('blog_public','1')) $todo[] = ['name'=>__('Hidden from Google','ai-site-importer'),'why'=>__('WordPress asks search engines to stay away. Switch that off when you are ready.','ai-site-importer'),'to'=>admin_url('options-reading.php')];
     if ($mine && !AI_Site_Importer_Chrome::logo_id()) $todo[] = ['name'=>__('Your logo','ai-site-importer'),'why'=>__('The header shows your name in words until you choose one.','ai-site-importer'),'to'=>$on ? AI_Site_Importer_Store_Setup::url('brand') : admin_url('admin.php?page=ai-site-chrome')];
+    if (get_option('smwp_site_profile')) $todo = array_merge($todo, AI_Site_Importer_Sites::samples());
     $tiles = [
         [__('Pages','ai-site-importer'), number_format_i18n((int)(wp_count_posts('page')->publish ?? 0)), __('Visitors can see them','ai-site-importer'), $go('ai-site-editor'), ''],
         [__('Messages, last 30 days','ai-site-importer'), number_format_i18n($mail->found_posts), __('From your contact forms','ai-site-importer'), $go('ai-site-form-entries'), $mail->found_posts ? 'is-do' : ''],
@@ -64,6 +65,14 @@ if (AI_Site_Importer_Trouble::recent()) array_unshift($todo, ['name'=>__('Someth
         <a class="<?php echo esc_attr($t[4]); ?>" href="<?php echo $t[3]; ?>"><span class="smb-k"><?php echo esc_html($t[0]); ?></span><span class="smb-v"><span<?php echo 'is-do' === $t[4] ? ' data-wait' : ''; ?>><?php echo esc_html($t[1]); ?></span><small><?php echo esc_html($t[2]); ?></small></span></a>
     <?php endforeach; ?></div>
     <?php if ($fast) : ?><nav class="smb-fast" aria-label="<?php esc_attr_e('Quick actions','ai-site-importer'); ?>"><?php foreach ($fast as $f) : ?><a href="<?php echo $f[2]; ?>"><?php $icon($f[0]); ?><span><?php echo esc_html($f[1]); ?></span></a><?php endforeach; ?></nav><?php endif; ?>
+    <?php if ('site' === $show && get_option('smwp_site_profile') && current_user_can('manage_options')) : $det = AI_Site_Importer_Sites::details(); $told = isset($_GET['details']); ?>
+    <details class="smb-card smb-det" <?php if (!$told && !array_filter($det)) echo 'open'; ?>><summary><h2><?php esc_html_e('Phone, email and address','ai-site-importer'); ?></h2><small><?php echo $told ? esc_html__('Saved. Your website shows them now.','ai-site-importer') : esc_html(implode(' · ', array_filter($det)) ?: __('Write them once. They change on every page.','ai-site-importer')); ?></small></summary>
+        <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>"><?php wp_nonce_field('smwp_details'); ?><input type="hidden" name="action" value="smwp_details">
+            <label><?php esc_html_e('Phone','ai-site-importer'); ?><input type="tel" name="phone" autocomplete="tel" value="<?php echo esc_attr($det['phone']); ?>" placeholder="0300 1234567"></label>
+            <label><?php esc_html_e('Email','ai-site-importer'); ?><input type="email" name="email" autocomplete="email" value="<?php echo esc_attr($det['email']); ?>"></label>
+            <label class="is-wide"><?php esc_html_e('Address','ai-site-importer'); ?><input type="text" name="address" autocomplete="street-address" value="<?php echo esc_attr($det['address']); ?>"></label>
+            <button type="submit" class="smb-btn is-main"><?php esc_html_e('Save','ai-site-importer'); ?></button></form></details>
+    <?php endif; ?>
     <div class="smb-two">
         <section class="smb-card"><?php if ('shop' === $show) : ?>
             <?php $wait = $b['wait']; $rows = $wait ?: $b['last']; $words = ['new'=>__('To send','ai-site-importer'),'sent'=>__('On the way','ai-site-importer'),'done'=>__('Delivered','ai-site-importer'),'pay'=>__('Not paid yet','ai-site-importer'),'off'=>__('Cancelled','ai-site-importer')]; ?>
@@ -79,7 +88,7 @@ if (AI_Site_Importer_Trouble::recent()) array_unshift($todo, ['name'=>__('Someth
         <?php endif; ?></section>
         <section class="smb-card"><h2><?php esc_html_e('Needs your attention','ai-site-importer'); ?><?php if ('shop' === $show && $todo) : ?><a href="<?php echo $go('ai-site-store'); ?>"><?php echo esc_html(sprintf(/* translators: 1: done, 2: all */ __('Setup: %1$d of %2$d done','ai-site-importer'), $done, count($every))); ?></a><?php endif; ?></h2>
             <ul><?php if ('shop' === $show) : foreach ($few['list'] as $f) : ?><li class="smb-stock"><label><span><b><?php echo esc_html($f[0]); ?></b><small><?php echo esc_html($f[1] ? __('Running out','ai-site-importer') : __('Sold out','ai-site-importer')); ?></small></span><input type="number" min="0" value="<?php echo (int)$f[1]; ?>" data-stock="<?php echo (int)$f[2]; ?>" data-seen="<?php echo (int)$f[1]; ?>" class="<?php echo $f[1] ? 'is-low' : 'is-none'; ?>" aria-label="<?php echo esc_attr(sprintf(/* translators: %s: product */ __('How many you have: %s','ai-site-importer'), $f[0])); ?>"></label></li><?php endforeach; endif; ?>
-            <?php foreach (array_slice($todo, 0, 'shop' === $show ? 3 : 5) as $c) : ?><li><a href="<?php echo esc_url($c['to']); ?>"><span><b><?php echo esc_html($c['name']); ?></b><small><?php echo esc_html($c['why']); ?></small></span><?php $icon('right'); ?></a></li><?php endforeach; ?></ul>
+            <?php foreach (array_slice($todo, 0, 'shop' === $show ? 3 : 8) as $c) : ?><li><a href="<?php echo esc_url($c['to']); ?>"><span><b><?php echo esc_html($c['name']); ?></b><small><?php echo esc_html($c['why']); ?></small></span><?php $icon('right'); ?></a></li><?php endforeach; ?></ul>
             <?php if (!$todo && ('shop' !== $show || !$few['list'])) : ?><p class="smb-none"><?php esc_html_e('Nothing. Everything is fine.','ai-site-importer'); ?></p><?php endif; ?>
         </section>
     </div>
