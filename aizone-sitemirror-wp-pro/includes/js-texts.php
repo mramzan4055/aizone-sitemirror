@@ -1519,6 +1519,7 @@ return array(
     'bell notification alert alarm notice' => __( 'bell notification alert alarm notice', 'ai-site-importer' ),
     'blur.aisRename keydown.aisRename' => __( 'blur.aisRename keydown.aisRename', 'ai-site-importer' ),
     'briefcase work job portfolio business' => __( 'briefcase work job portfolio business', 'ai-site-importer' ),
+    'button button-hero' => __( 'button button-hero', 'ai-site-importer' ),
     'button button-primary' => __( 'button button-primary', 'ai-site-importer' ),
     'button smp-more' => __( 'button smp-more', 'ai-site-importer' ),
     'calendar date schedule event time' => __( 'calendar date schedule event time', 'ai-site-importer' ),

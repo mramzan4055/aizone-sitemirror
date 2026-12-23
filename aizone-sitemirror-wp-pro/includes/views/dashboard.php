@@ -9,10 +9,12 @@ $manage = [
     'ai-site-templates'=>['layout','Templates'], 'ai-site-popups'=>['popup','Popups'], 'ai-site-form-entries'=>['forms','Form entries'],
     'ai-site-performance'=>['speed','Performance'], 'ai-site-tools'=>['tune','Site status & tools'], 'ai-site-guide'=>['help','Getting started']
 ];
+require __DIR__ . '/board.php';
 ?>
+<details class="smb-old" id="smwp-old" <?php if (!$shop && !$mine) echo 'open'; ?>><summary><?php esc_html_e('Export, import and all tools','ai-site-importer'); $icon('right'); ?></summary></details>
 <div class="sm-board" id="smwp-dashboard">
     <div class="sm-overview">
-        <div><h1>Dashboard</h1><a class="sm-address" target="_blank" rel="noopener" href="<?php echo esc_url(home_url('/')); ?>"><?php $icon('globe');echo esc_html($site); ?></a></div>
+        <div><h2 class="smb-h"><?php esc_html_e('Your website in numbers','ai-site-importer'); ?></h2><a class="sm-address" target="_blank" rel="noopener" href="<?php echo esc_url(home_url('/')); ?>"><?php $icon('globe');echo esc_html($site); ?></a></div>
         <dl class="sm-stats" aria-label="WordPress totals">
             <?php foreach (['Published pages'=>$published,'Published posts'=>$posts,'Imports'=>$imports] as $label=>$count) : ?>
             <div><dt><?php echo esc_html($label); ?></dt><dd><?php echo esc_html(number_format_i18n($count)); ?></dd></div>

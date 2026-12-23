@@ -184,6 +184,15 @@ class AI_Site_Importer_Orders {
     }
 
     /** The last 30 days, day by day, and what sold best. */
+    /** The few numbers the dashboard shows. */
+    public static function brief() {
+        $n = static function ( $step ) {
+            $q = wc_get_orders( array( 'limit' => 1, 'return' => 'ids', 'paginate' => true ) + self::query( $step ) );
+            return (int) $q->total;
+        };
+        return array( 'today' => self::sum( 1 ), 'week' => self::sum( 7 ), 'new' => $n( 'new' ), 'pay' => $n( 'pay' ), 'last' => array_map( array( __CLASS__, 'row' ), wc_get_orders( array( 'limit' => 5 ) + self::query( '' ) ) ) );
+    }
+
     private static function sales() {
         $day  = ( new DateTime( 'today', wp_timezone() ) )->modify( '-29 days' );
         $list = wc_get_orders( array( 'type' => 'shop_order', 'status' => array( 'processing', 'on-hold', 'completed' ), 'limit' => 1000, 'date_created' => '>=' . $day->getTimestamp() ) );

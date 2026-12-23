@@ -66,6 +66,7 @@ class AI_Site_Importer_Store {
             }
             return $out;
         }, 10, 2 );
+        add_filter( 'do_shortcode_tag', static fn( $out, $tag ) => 'woocommerce_my_account' === $tag && ! is_user_logged_in() ? self::door( $out ) : $out, 10, 2 );
         add_action( 'woocommerce_account_dashboard', static function () {
             $icon = array( 'orders' => 'M5 4h14v16l-3-2-2 2-2-2-2 2-2-2-3 2zM9 9h6M9 13h6', 'edit-address' => 'M12 21s7-6.2 7-11.500A7 7 0 0 0 5 9.500C5 14.800 12 21 12 21zM12 12a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5z', 'edit-account' => 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.500 20a7.500 7.500 0 0 1 15 0' );
             echo '<div class="smx-tiles">';
@@ -74,6 +75,27 @@ class AI_Site_Importer_Store {
             }
             echo '</div>';
         } );
+    }
+
+    /** Log in and create account in one card with two tabs. The forms stay WooCommerce's own. */
+    private static function door( $out ) {
+        if ( false === strpos( $out, 'woocommerce-form-login' ) || false !== strpos( $out, 'lost_reset_password' ) ) {
+            return $out;
+        }
+        $two  = false !== strpos( $out, 'woocommerce-form-register' );
+        $new  = $two && ( isset( $_POST['register'] ) || isset( $_GET['new'] ) ); // phpcs:ignore WordPress.Security.NonceVerification
+        $head = static fn( $h, $p ) => '<div class="smx-in__hi"><h2>' . esc_html( $h ) . '</h2><p>' . esc_html( $p ) . '</p></div>';
+        $hi   = $head( __( 'Welcome back', 'ai-site-importer' ), __( 'Log in to see your orders and check out faster.', 'ai-site-importer' ) );
+        $out  = $two
+            ? preg_replace( array( '~(<div class="u-column1 col-1">\s*)<h2>.*?</h2>~s', '~(<div class="u-column2 col-2">\s*)<h2>.*?</h2>~s' ), array( '$1' . $hi, '$1' . $head( __( 'Create your account', 'ai-site-importer' ), __( 'It takes one minute. Only an email and a password.', 'ai-site-importer' ) ) ), $out )
+            : preg_replace( '~<h2>.*?</h2>~s', $hi, $out, 1 );
+        $kit  = AI_Site_Importer_Store_Kits::all()[ AI_Site_Importer_Store_Kits::now() ];
+        $list = '';
+        foreach ( array( __( 'Follow your orders', 'ai-site-importer' ), __( 'Your address is filled in next time', 'ai-site-importer' ), __( 'Pay faster at checkout', 'ai-site-importer' ) ) as $x ) {
+            $list .= '<li><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.500 4.500 4.500L19 7.500"/></svg>' . esc_html( $x ) . '</li>';
+        }
+        $tabs = $two ? '<input type="radio" name="smx-in" id="smx-in-a" class="smx-in__r"' . checked( ! $new, true, false ) . '><input type="radio" name="smx-in" id="smx-in-b" class="smx-in__r"' . checked( $new, true, false ) . '><div class="smx-in__tabs"><label for="smx-in-a">' . esc_html__( 'Log in', 'ai-site-importer' ) . '</label><label for="smx-in-b">' . esc_html__( 'Create account', 'ai-site-importer' ) . '</label></div>' : '';
+        return '<div class="smx-in"><div class="smx-in__pic"><ul>' . $list . '</ul>' . self::pic( empty( $kit['lost'] ) ? 'backpack-green-cut' : $kit['lost'] ) . '</div><div class="smx-in__card">' . $tabs . $out . '</div></div>';
     }
 
     private static function shelf( $title, array $products ) {
@@ -497,7 +519,7 @@ class AI_Site_Importer_Store {
 
     /* ---- One click: a whole store ------------------------------------------------- */
 
-    private static function money( $n ) {
+    public static function money( $n ) {
         // The sample prices suit rupees; other currencies get smaller numbers.
         return ! $n ? '' : ( in_array( get_woocommerce_currency(), array( 'PKR', 'INR', 'BDT', 'LKR', 'NPR' ), true ) ? $n : round( $n / 280 ) - .01 );
     }
@@ -557,11 +579,15 @@ class AI_Site_Importer_Store {
             }
             wp_send_json_success( array( 'done' => ! $ids, 'kept' => $kept, 'say' => $ids ? __( 'Removing sample products…', 'ai-site-importer' ) : $say ) );
         }
+        $with  = '0' !== ( $_POST['samples'] ?? '1' );
+        if ( ! $with ) {
+            $data = array( 'products' => array(), 'categories' => array(), 'together' => array() ) + $data;
+        }
         $per   = 3;
         $last  = (int) ceil( count( $data['products'] ) / $per );
         $whole = ! empty( $_POST['whole'] );
         if ( 0 === $step ) {
-            if ( $whole ) {
+            if ( $whole || ! $with ) {
                 self::clear_others( array_column( $data['products'], 0 ), array_keys( $data['categories'] ) );
             }
             self::categories( $data['categories'] );
@@ -577,7 +603,9 @@ class AI_Site_Importer_Store {
                     $item->save();
                 }
             }
+            AI_Site_Importer_Preview::keep( AI_Site_Importer_Store_Kits::all()[ $kit ]['name'] );
             $home = self::pages( $whole, $kit );
+            AI_Site_Importer_Preview::applied();
             wp_send_json_success( array( 'done' => true, 'say' => __( 'Your store is ready.', 'ai-site-importer' ), 'open' => get_permalink( $home ), 'edit' => admin_url( 'admin.php?page=ai-site-editor&post_id=' . $home ) ) );
         }
         /* translators: 1: number of products so far, 2: all */
@@ -585,6 +613,18 @@ class AI_Site_Importer_Store {
     }
 
     /** Phones do not belong in a clothes shop: untouched samples of another design go to the Trash. */
+    /** Sample products nobody changed. */
+    public static function untouched() {
+        $out = array();
+        foreach ( get_posts( array( 'post_type' => 'product', 'post_status' => 'any', 'meta_key' => self::SAMPLE, 'fields' => 'ids', 'numberposts' => 200 ) ) as $id ) {
+            $item = wc_get_product( $id );
+            if ( $item && self::print_of( $item ) === (string) get_post_meta( $id, self::SAMPLE, true ) ) {
+                $out[] = $id;
+            }
+        }
+        return $out;
+    }
+
     private static function clear_others( array $keys, array $cats ) {
         foreach ( get_posts( array( 'post_type' => 'product', 'post_status' => 'any', 'meta_key' => self::SAMPLE, 'fields' => 'ids', 'numberposts' => 200 ) ) as $id ) {
             $item = wc_get_product( $id );
@@ -763,6 +803,19 @@ class AI_Site_Importer_Store {
         if ( $old && 'trash' !== get_post_status( $old[0] ) ) {
             return $old[0]; // Made before and perhaps edited since: never replaced.
         }
+        list( $html, $css ) = self::compose( $ids );
+        $page = AI_Site_Importer_Builder::create_page( $title, $slug, 'empty', get_bloginfo( 'name' ), false, 'publish' );
+        if ( ! $page ) {
+            return 0;
+        }
+        wp_update_post( array( 'ID' => $page, 'post_content' => wp_slash( "<!-- wp:html -->\n" . $html . '<!-- /wp:html -->' ) ) );
+        update_post_meta( $page, '_ai_site_importer_head', wp_slash( AI_Site_Importer_Builder::page_head( $vars . $css ) ) );
+        update_post_meta( $page, '_smwp_store_page', $slug );
+        return $page;
+    }
+
+    /** Markup and styles of a list of sections; nothing is stored. The preview uses it too. */
+    public static function compose( array $ids ) {
         $html = '';
         $css  = '';
         foreach ( $ids as $id ) {
@@ -777,14 +830,7 @@ class AI_Site_Importer_Store {
             $mark  = '/*ais-s:' . ( is_array( $id ) ? $id[0] : $id ) . '*/';
             $css  .= false === strpos( $css, $mark ) ? $mark . "\n" . $s['css'] . "\n" : '';
         }
-        $page = AI_Site_Importer_Builder::create_page( $title, $slug, 'empty', get_bloginfo( 'name' ), false, 'publish' );
-        if ( ! $page ) {
-            return 0;
-        }
-        wp_update_post( array( 'ID' => $page, 'post_content' => wp_slash( "<!-- wp:html -->\n" . $html . '<!-- /wp:html -->' ) ) );
-        update_post_meta( $page, '_ai_site_importer_head', wp_slash( '<meta name="viewport" content="width=device-width, initial-scale=1"><style id="ais-page-css">' . "\n" . $vars . $css . '</style>' ) );
-        update_post_meta( $page, '_smwp_store_page', $slug );
-        return $page;
+        return array( $html, $css );
     }
 
     /** A page with shop rules, as a draft: the owner still has to answer its questions. */
@@ -797,17 +843,22 @@ class AI_Site_Importer_Store {
         return $id;
     }
 
-    private static function pages( $whole, $kit ) {
-        $k    = AI_Site_Importer_Store_Kits::all()[ $kit ];
-        $was  = AI_Site_Importer_Store_Kits::now();
-        $used = (bool) get_option( AI_Site_Importer_Store_Kits::OPTION );
-        $row  = static fn( $title, $term, $order = 'date', $id = 'store-row' ) => array( $id, array(
+    /** The home page sections of a design, with their rows filled in. */
+    public static function home_sections( $kit ) {
+        $row = static fn( $title, $term, $order = 'date', $id = 'store-row' ) => array( $id, array(
             'data-term="only:sale" data-order="date"' => 'data-term="' . $term . '" data-order="' . $order . '"',
             esc_html( __( 'On sale now', 'ai-site-importer' ) ) => esc_html( $title ),
             esc_url( add_query_arg( 'smx_sale', 1, wc_get_page_permalink( 'shop' ) ) ) => esc_url( 0 === strpos( $term, 'product_cat:' ) && ! is_wp_error( get_term_link( substr( $term, 12 ), 'product_cat' ) ) ? get_term_link( substr( $term, 12 ), 'product_cat' ) : wc_get_page_permalink( 'shop' ) ),
         ) );
+        return AI_Site_Importer_Store_Kits::home( $kit, $row );
+    }
+
+    private static function pages( $whole, $kit ) {
+        $k    = AI_Site_Importer_Store_Kits::all()[ $kit ];
+        $was  = AI_Site_Importer_Store_Kits::now();
+        $used = (bool) get_option( AI_Site_Importer_Store_Kits::OPTION );
         $vars = $k['vars'] ? ':root{' . $k['vars'] . "}\n" : '';
-        $home = self::page( 'store' === $kit ? __( 'Store', 'ai-site-importer' ) : $k['name'], $kit . '-home', AI_Site_Importer_Store_Kits::home( $kit, $row ), $vars );
+        $home = self::page( 'store' === $kit ? __( 'Store', 'ai-site-importer' ) : $k['name'], $kit . '-home', self::home_sections( $kit ), $vars );
         $tag  = 'store' === $kit ? '' : ' (' . $k['name'] . ')';
         $one  = self::page( __( 'Product page design', 'ai-site-importer' ) . $tag, $kit . '-product', $k['pages']['product'], $vars );
         $list = self::page( __( 'Shop page design', 'ai-site-importer' ) . $tag, $kit . '-list', $k['pages']['list'], $vars );
@@ -872,6 +923,9 @@ class AI_Site_Importer_Store {
 
     public static function card() {
         AI_Site_Importer_Store_Kits::card();
+        if ( ! AI_Site_Importer_Shop::on() ) {
+            return;
+        }
         ?>
             <progress max="1" value="0" style="width:100%;max-width:420px" hidden></progress><p role="status" id="smwp-store-say" style="font-weight:600"></p>
         </div>
@@ -879,14 +933,13 @@ class AI_Site_Importer_Store {
         (function () {
             var box = document.getElementById('smwp-store'), bar = box.querySelector('progress'), say = document.getElementById('smwp-store-say'), ask = document.getElementById('smwp-store-ask'), tries = 0, kept = 0, kit = 'store';
             function step(what, n) {
-                var body = new URLSearchParams({ action: 'smwp_store_step', nonce: <?php echo wp_json_encode( wp_create_nonce( 'smwp_store' ) ); ?>, 'do': what, step: n, kept: kept, kit: kit, whole: document.getElementById('smwp-store-whole').checked ? '1' : '' });
+                var body = new URLSearchParams({ action: 'smwp_store_step', nonce: <?php echo wp_json_encode( wp_create_nonce( 'smwp_store' ) ); ?>, 'do': what, step: n, kept: kept, kit: kit });
                 fetch(ajaxurl, { method: 'POST', credentials: 'same-origin', body: body }).then(function (r) { return r.json(); }).then(function (r) {
                     if (!r.success) throw new Error(r.data && r.data.message);
                     tries = 0; kept = r.data.kept || 0; say.textContent = r.data.say; bar.value = r.data.done ? 1 : r.data.part || 0;
                     if (!r.data.done) return step(what, n + 1);
                     box.querySelectorAll('button').forEach(function (b) { b.disabled = false; });
                     if (what === 'remove') box.querySelector('[data-ask=remove]').hidden = true;
-                    if (r.data.open) { [[<?php echo wp_json_encode( __( 'Open the store', 'ai-site-importer' ) ); ?>, r.data.open], [<?php echo wp_json_encode( __( 'Edit the home page', 'ai-site-importer' ) ); ?>, r.data.edit], [<?php echo wp_json_encode( __( 'Set delivery and payment', 'ai-site-importer' ) ); ?>, <?php echo wp_json_encode( AI_Site_Importer_Store_Setup::url() ); ?>]].forEach(function (l) { var a = document.createElement('a'); a.className = 'button'; a.href = l[1]; a.textContent = l[0]; a.style.marginInlineStart = '10px'; say.appendChild(a); }); }
                 }).catch(function (e) {
                     // One slow answer is no reason to give up; finished steps are skipped the second time.
                     if (++tries < 3) return setTimeout(function () { step(what, n); }, 1500);

@@ -467,11 +467,12 @@ class AI_Site_Importer_Builder {
     }
 
     /**
-     * Makes one page from a layout.
+     * The markup and styles of a layout, without storing anything. The page
+     * maker and the preview both use this, so they always show the same.
      *
-     * @return int Page id, or 0.
+     * @return array html, css
      */
-    public static function create_page( $title, $slug, $layout, $brand, $with_frame, $status = 'draft', $lang = 'en' ) {
+    public static function compose( $title, $layout, $brand, $with_frame ) {
         $profile = self::profile();
         $kind    = (string) ( $profile['kind'] ?? 'general' );
         $copy    = self::copy( (string) ( $profile['offer'] ?? '' ), (string) ( $profile['city'] ?? '' ), $kind );
@@ -503,6 +504,21 @@ class AI_Site_Importer_Builder {
             $html .= $piece . "\n";
             $css  .= '/*ais-s:' . $id . "*/\n" . $section['css'] . "\n";
         }
+        return array( $html, $css );
+    }
+
+    /** What a page made here keeps in its head. */
+    public static function page_head( $css ) {
+        return '<meta name="viewport" content="width=device-width, initial-scale=1"><style id="ais-page-css">' . "\n" . $css . '</style>';
+    }
+
+    /**
+     * Makes one page from a layout.
+     *
+     * @return int Page id, or 0.
+     */
+    public static function create_page( $title, $slug, $layout, $brand, $with_frame, $status = 'draft', $lang = 'en' ) {
+        list( $html, $css ) = self::compose( $title, $layout, $brand, $with_frame );
 
         $post_id = wp_insert_post( array(
             'post_type'    => 'page',
@@ -525,10 +541,27 @@ class AI_Site_Importer_Builder {
         if ( '' !== $session ) {
             update_post_meta( $post_id, '_ai_site_importer_session', $session );
         }
-        update_post_meta( $post_id, '_ai_site_importer_head', wp_slash(
-            '<meta name="viewport" content="width=device-width, initial-scale=1"><style id="ais-page-css">' . "\n" . $css . '</style>'
-        ) );
+        update_post_meta( $post_id, '_ai_site_importer_head', wp_slash( self::page_head( $css ) ) );
         return (int) $post_id;
+    }
+
+    public static function kind_design( $kind ) {
+        return array_intersect_key( self::kinds()[ $kind ], array_flip( array( 'accent', 'ink', 'body', 'heading', 'theme', 'motion' ) ) );
+    }
+
+    /** Layout => title and address of the pages of a small website. */
+    public static function site_pages( $kind ) {
+        return array( 'home' => array( 'Home', 'home' ), 'about' => array( 'About', 'about' ), 'services' => array( self::kinds()[ $kind ]['page'], 'services' ), 'contact' => array( 'Contact', 'contact' ) );
+    }
+
+    public static function site_parts( $brand, $offer, $city, $kind ) {
+        $copy = self::copy( $offer, $city, $kind );
+        $out  = array();
+        foreach ( array( 'header' => 'nav-simple', 'footer' => 'footer-mega' ) as $which => $id ) {
+            $s             = AI_Site_Importer_Sections::get( $id );
+            $out[ $which ] = array( 'html' => self::fill( $s['html'], $brand, '', '', $copy ), 'css' => $s['css'] );
+        }
+        return $out;
     }
 
     /**
@@ -541,11 +574,8 @@ class AI_Site_Importer_Builder {
         $brand = trim( $brand ) ? trim( $brand ) : 'My Business';
         $kind  = self::pick_kind( $kind, $offer );
         update_option( 'smwp_site_profile', array( 'offer' => $offer, 'city' => $city, 'kind' => $kind ) );
-        $copy = self::copy( $offer, $city, $kind );
-        $kinds = self::kinds();
         if ( 'keep' !== $look ) {
-            $kp = $kinds[ $kind ];
-            update_option( self::DESIGN, array( 'accent' => $kp['accent'], 'ink' => $kp['ink'], 'body' => $kp['body'], 'heading' => $kp['heading'], 'theme' => $kp['theme'], 'motion' => $kp['motion'] ) );
+            update_option( self::DESIGN, self::kind_design( $kind ) );
         }
         update_option( 'blogname', $brand );
         if ( ! get_option( 'permalink_structure' ) ) {
@@ -553,19 +583,18 @@ class AI_Site_Importer_Builder {
             flush_rewrite_rules( false );
         }
 
-        $nav    = AI_Site_Importer_Sections::get( 'nav-simple' );
-        $footer = AI_Site_Importer_Sections::get( 'footer-mega' );
-        AI_Site_Importer_Parts::save( 'header', self::fill( $nav['html'], $brand, '', '', $copy ), true, AI_Site_Importer_Chrome::SESSION, array( 'css' => $nav['css'] ) );
-        AI_Site_Importer_Parts::save( 'footer', self::fill( $footer['html'], $brand, '', '', $copy ), true, AI_Site_Importer_Chrome::SESSION, array( 'css' => $footer['css'] ) );
+        foreach ( self::site_parts( $brand, $offer, $city, $kind ) as $which => $part ) {
+            AI_Site_Importer_Parts::save( $which, $part['html'], true, AI_Site_Importer_Chrome::SESSION, array( 'css' => $part['css'] ) );
+        }
         update_option( AI_Site_Importer_Chrome::MODE, 'on' );
 
         $made = array();
-        foreach ( array( 'home' => array( 'Home', 'home' ), 'about' => array( 'About', 'about' ), 'services' => array( $kinds[ $kind ]['page'], 'services' ), 'contact' => array( 'Contact', 'contact' ) ) as $layout => $meta ) {
+        foreach ( self::site_pages( $kind ) as $layout => $meta ) {
             $existing = get_page_by_path( $meta[1] );
             if ( $existing && ! get_post_meta( $existing->ID, self::NATIVE, true ) ) {
                 $meta[1] .= '-new';
             } elseif ( $existing ) {
-                wp_delete_post( $existing->ID, true );
+                wp_trash_post( $existing->ID ); // Can be brought back for 30 days.
             }
             $made[ $layout ] = self::create_page( $meta[0], $meta[1], $layout, $brand, false, 'publish' );
         }
@@ -650,26 +679,25 @@ class AI_Site_Importer_Builder {
             echo '<div class="notice notice-error"><p>' . esc_html__( 'The page could not be created.', 'ai-site-importer' ) . '</p></div>';
         }
         ?>
-        <div class="importer-card" style="margin-bottom:20px;">
-            <div class="card-header"><h2><?php esc_html_e( 'Build a whole website', 'ai-site-importer' ); ?></h2><span class="badge"><?php esc_html_e( 'Start here', 'ai-site-importer' ); ?></span></div>
-            <p style="color:#64748b;margin-top:0;"><?php esc_html_e( 'Makes Home, About, Services and Contact from ready sections, with one shared header and footer and the SEO set up. Then open any page and change the text, images and sections.', 'ai-site-importer' ); ?></p>
-            <?php echo $post( 'site' ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
-                <p><label><strong><?php esc_html_e( 'Business name', 'ai-site-importer' ); ?></strong><br>
-                <input type="text" name="brand" value="<?php echo esc_attr( get_bloginfo( 'name' ) ); ?>" class="regular-text" required></label></p>
-                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;">
-                    <p><label><strong><?php esc_html_e( 'What do you offer? (a few words)', 'ai-site-importer' ); ?></strong><br><input type="text" name="offer" class="regular-text" style="width:100%" placeholder="family dental care"></label></p>
-                    <p><label><strong><?php esc_html_e( 'Type of business', 'ai-site-importer' ); ?></strong><br><select name="kind" style="width:100%"><option value="auto"><?php esc_html_e( 'Detect from what I offer', 'ai-site-importer' ); ?></option><?php foreach ( self::kinds() as $kk => $kv ) : ?><option value="<?php echo esc_attr( $kk ); ?>"><?php echo esc_html( $kv['label'] ); ?></option><?php endforeach; ?></select></label></p>
-                    <p><label><strong><?php esc_html_e( 'Colours, fonts and motion', 'ai-site-importer' ); ?></strong><br><select name="look" style="width:100%"><option value="match"><?php esc_html_e( 'A look made for this type of business', 'ai-site-importer' ); ?></option><option value="keep"><?php esc_html_e( 'Keep my Site design settings', 'ai-site-importer' ); ?></option></select></label></p>
-                    <p><label><strong><?php esc_html_e( 'City or area (optional)', 'ai-site-importer' ); ?></strong><br><input type="text" name="city" class="regular-text" style="width:100%" placeholder="Lahore"></label></p>
-                </div>
-                <p class="description"><?php esc_html_e( 'Pages with the same address (about, services, contact) that were made here earlier are replaced. Other pages are left alone.', 'ai-site-importer' ); ?></p>
-                <button type="submit" class="button button-primary button-hero"><?php esc_html_e( 'Build my website', 'ai-site-importer' ); ?></button>
-            </form>
+        <div class="importer-card" id="smwp-sites" style="margin-bottom:20px;">
+            <div class="card-header"><h2><?php esc_html_e( 'Complete websites', 'ai-site-importer' ); ?></h2><span class="badge"><?php esc_html_e( 'Without a shop', 'ai-site-importer' ); ?></span></div>
+            <p style="color:#64748b;margin-top:0;"><?php esc_html_e( 'Home, About, Services and Contact with one header and footer. Type your words, look at the design with them, then apply it.', 'ai-site-importer' ); ?></p>
+            <div class="smv-words">
+                <label><?php esc_html_e( 'Business name', 'ai-site-importer' ); ?><input type="text" data-smv-word="brand" value="<?php echo esc_attr( get_bloginfo( 'name' ) ); ?>"></label>
+                <label><?php esc_html_e( 'What do you offer? (a few words)', 'ai-site-importer' ); ?><input type="text" data-smv-word="offer" placeholder="family dental care"></label>
+                <label><?php esc_html_e( 'City or area (optional)', 'ai-site-importer' ); ?><input type="text" data-smv-word="city" placeholder="Lahore"></label>
+                <label><?php esc_html_e( 'Colours and fonts', 'ai-site-importer' ); ?><select data-smv-word="look"><option value="match"><?php esc_html_e( 'Those of the design', 'ai-site-importer' ); ?></option><option value="keep"><?php esc_html_e( 'Keep mine', 'ai-site-importer' ); ?></option></select></label>
+            </div>
+            <div class="smk">
+            <?php foreach ( self::kinds() as $kk => $kv ) : ?>
+                <article><figure><button type="button" tabindex="-1" aria-hidden="true" data-preview="site:<?php echo esc_attr( $kk ); ?>"><img src="<?php echo esc_url( AI_SITE_IMPORTER_URL . 'assets/store/site-' . $kk . '.webp' ); ?>" alt="" width="480" height="1100" loading="lazy"></button></figure><div><h3><?php echo esc_html( $kv['label'] ); ?></h3><div class="smk-acts"><button type="button" class="button button-primary" data-preview="site:<?php echo esc_attr( $kk ); ?>" aria-label="<?php echo esc_attr( __( 'Preview', 'ai-site-importer' ) . ': ' . $kv['label'] ); ?>"><?php esc_html_e( 'Preview', 'ai-site-importer' ); ?></button><button type="button" class="button" data-preview="site:<?php echo esc_attr( $kk ); ?>" data-apply aria-label="<?php echo esc_attr( __( 'Apply', 'ai-site-importer' ) . ': ' . $kv['label'] ); ?>"><?php esc_html_e( 'Apply', 'ai-site-importer' ); ?></button></div></div></article>
+            <?php endforeach; ?>
+            </div>
         </div>
 
         <div class="importer-card" style="margin-bottom:20px;">
             <div class="card-header"><h2><?php esc_html_e( 'Add one page', 'ai-site-importer' ); ?></h2><span class="badge"><?php esc_html_e( 'From components', 'ai-site-importer' ); ?></span></div>
-            <?php echo $post( 'page' ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
+            <?php echo str_replace( '<form ', '<form id="smv-page" ', $post( 'page' ) ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
                 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;">
                     <p><label><strong><?php esc_html_e( 'Page title', 'ai-site-importer' ); ?></strong><br><input type="text" name="title" class="regular-text" style="width:100%" placeholder="Our menu" required></label></p>
                     <p><label><strong><?php esc_html_e( 'Address (optional)', 'ai-site-importer' ); ?></strong><br><input type="text" name="slug" class="regular-text" style="width:100%" placeholder="our-menu"></label></p>
@@ -688,7 +716,7 @@ class AI_Site_Importer_Builder {
                 <?php else : ?>
                     <p class="description"><?php esc_html_e( 'The site header and footer are added automatically.', 'ai-site-importer' ); ?></p>
                 <?php endif; ?>
-                <button type="submit" class="button button-primary"><?php esc_html_e( 'Create and open in the editor', 'ai-site-importer' ); ?></button>
+                <button type="button" class="button" data-preview="page:"><?php esc_html_e( 'Preview', 'ai-site-importer' ); ?></button> <button type="submit" class="button button-primary"><?php esc_html_e( 'Create and open in the editor', 'ai-site-importer' ); ?></button>
             </form>
         </div>
 

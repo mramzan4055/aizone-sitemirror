@@ -1,0 +1,77 @@
+<?php
+/** v15.11.0: the top of the dashboard. A shop sees orders and stock, a website sees pages and messages. */
+defined('ABSPATH') || exit;
+$on    = AI_Site_Importer_Shop::on() && current_user_can('manage_woocommerce');
+$kit   = $on && get_option(AI_Site_Importer_Store_Kits::OPTION);
+$goods = $on ? (int)(wp_count_posts('product')->publish ?? 0) : 0;
+$shop  = $on && ($kit || $goods);
+if (isset($_GET['show']) && in_array($_GET['show'], ['shop','site'], true)) update_user_meta(get_current_user_id(), 'smwp_board', $_GET['show'], '');
+$show  = $shop && 'site' !== get_user_meta(get_current_user_id(), 'smwp_board', true) ? 'shop' : 'site';
+$go    = static fn($page, $more = []) => esc_url(add_query_arg(['page'=>$page] + $more, admin_url('admin.php')));
+$front = 'page' === get_option('show_on_front') ? (int)get_option('page_on_front') : 0;
+$mine  = $front && get_post_meta($front, '_ai_site_importer_page', true);
+$edit  = $mine ? $go('ai-site-editor', ['post_id'=>$front]) : $go('ai-site-editor');
+$new   = !$shop && !$mine && !$importLog;
+$todo  = [];
+if ('shop' === $show) {
+    $b    = AI_Site_Importer_Orders::brief();
+    $whole = static fn($v) => preg_replace('/[.,]0+(?=\D*$)/u', '', $v); // 1,500.00 is easier to read as 1,500
+    $few  = AI_Site_Importer_Products::ending();
+    $todo = array_values(array_filter(AI_Site_Importer_Store_Setup::checks(), static fn($c) => !$c['ok']));
+    foreach ($todo as &$c) if ('#' === $c['to'][0]) $c['to'] = AI_Site_Importer_Store_Setup::url(substr($c['to'], 1));
+    unset($c);
+    $tiles = [
+        [__('Sales today','ai-site-importer'), $whole($b['today'][1]), sprintf(_n('%d order','%d orders',$b['today'][0],'ai-site-importer'),$b['today'][0]), $go('ai-site-orders'), ''],
+        [__('Last 7 days','ai-site-importer'), $whole($b['week'][1]), sprintf(_n('%d order','%d orders',$b['week'][0],'ai-site-importer'),$b['week'][0]), $go('ai-site-orders'), ''],
+        [__('To send','ai-site-importer'), number_format_i18n($b['new']), $b['new'] ? __('Waiting for you','ai-site-importer') : __('All done','ai-site-importer'), $go('ai-site-orders'), $b['new'] ? 'is-do' : ''],
+        [__('Almost sold out','ai-site-importer'), number_format_i18n($few['n']), $few['n'] ? __('Fill up soon','ai-site-importer') : __('Enough of everything you count','ai-site-importer'), $go('ai-site-products',['view'=>'stock']), $few['n'] ? 'is-low' : ''],
+    ];
+    $fast = [['plus',__('Add a product','ai-site-importer'),$go('ai-site-products',['new'=>1])],['zip',__('Orders','ai-site-importer'),$go('ai-site-orders')],['menus',__('Stock','ai-site-importer'),$go('ai-site-products',['view'=>'stock'])],['edit',__('Edit home page','ai-site-importer'),$edit],['layout',__('Change design','ai-site-importer'),$go('ai-site-build')],['tune',__('Store Settings','ai-site-importer'),$go('ai-site-store')]];
+} else {
+    $since = gmdate('Y-m-d H:i:s', time() - 30 * DAY_IN_SECONDS);
+    $mail  = new WP_Query(['post_type'=>AI_Site_Importer_Forms::ENTRY_CPT,'post_status'=>'any','posts_per_page'=>5,'date_query'=>[['column'=>'post_date_gmt','after'=>$since]]]);
+    if ('0' === (string)get_option('blog_public','1')) $todo[] = ['name'=>__('Hidden from Google','ai-site-importer'),'why'=>__('WordPress asks search engines to stay away. Switch that off when you are ready.','ai-site-importer'),'to'=>admin_url('options-reading.php')];
+    if ($mine && !AI_Site_Importer_Chrome::logo_id()) $todo[] = ['name'=>__('Your logo','ai-site-importer'),'why'=>__('The header shows your name in words until you choose one.','ai-site-importer'),'to'=>$on ? AI_Site_Importer_Store_Setup::url('brand') : admin_url('admin.php?page=ai-site-chrome')];
+    $tiles = [
+        [__('Pages','ai-site-importer'), number_format_i18n((int)(wp_count_posts('page')->publish ?? 0)), __('Visitors can see them','ai-site-importer'), $go('ai-site-editor'), ''],
+        [__('Messages, last 30 days','ai-site-importer'), number_format_i18n($mail->found_posts), __('From your contact forms','ai-site-importer'), $go('ai-site-form-entries'), $mail->found_posts ? 'is-do' : ''],
+        [__('Articles','ai-site-importer'), number_format_i18n((int)(wp_count_posts('post')->publish ?? 0)), __('In your blog','ai-site-importer'), esc_url(admin_url('edit.php')), ''],
+    ];
+    $fast = [['edit',__('Edit home page','ai-site-importer'),$edit],['plus',__('Add a page','ai-site-importer'),$go('ai-site-build').'#smv-page'],['menus',__('Menus','ai-site-importer'),$go('ai-site-menus')],['layout',__('Header & Footer','ai-site-importer'),$go('ai-site-chrome')],['globe',__('Site SEO','ai-site-importer'),$go('ai-site-seo')],['popup',__('Change design','ai-site-importer'),$go('ai-site-build')]];
+}
+?>
+<div class="smb">
+    <div class="smb-top">
+        <div><h1><?php echo esc_html(html_entity_decode(get_bloginfo('name'), ENT_QUOTES, 'UTF-8') ?: $site); ?></h1><a class="sm-address" target="_blank" rel="noopener" href="<?php echo esc_url(home_url('/')); ?>"><?php $icon('globe'); echo esc_html($site); ?></a></div>
+        <?php if ($shop) : ?><nav class="smb-seg" aria-label="<?php esc_attr_e('Show','ai-site-importer'); ?>"><a href="<?php echo $go('ai-site-importer',['show'=>'shop']); ?>" <?php if ('shop' === $show) echo 'aria-current="page"'; ?>><?php esc_html_e('Store','ai-site-importer'); ?></a><a href="<?php echo $go('ai-site-importer',['show'=>'site']); ?>" <?php if ('site' === $show) echo 'aria-current="page"'; ?>><?php esc_html_e('Website','ai-site-importer'); ?></a></nav><?php endif; ?>
+    </div>
+    <?php if ($new) : ?>
+    <section class="smb-start"><h2><?php esc_html_e('What do you want to make?','ai-site-importer'); ?></h2>
+        <a href="<?php echo $go('ai-site-build'); ?>"><?php $icon('zip'); ?><strong><?php esc_html_e('An online store','ai-site-importer'); ?></strong><small><?php esc_html_e('Seven designs with cart, checkout, orders and stock','ai-site-importer'); ?></small></a>
+        <a href="<?php echo $go('ai-site-build'); ?>#smwp-sites"><?php $icon('layout'); ?><strong><?php esc_html_e('A website','ai-site-importer'); ?></strong><small><?php esc_html_e('Eight designs for a business, school, clinic and more','ai-site-importer'); ?></small></a>
+        <a href="<?php echo $go('ai-site-import'); ?>"><?php $icon('import'); ?><strong><?php esc_html_e('Bring in a website I have','ai-site-importer'); ?></strong><small><?php esc_html_e('From a ZIP file or an address','ai-site-importer'); ?></small></a>
+    </section>
+    <?php else : ?>
+    <dl class="smb-tiles is-<?php echo count($tiles); ?>"><?php foreach ($tiles as $t) : ?>
+        <a class="<?php echo esc_attr($t[4]); ?>" href="<?php echo $t[3]; ?>"><dt><?php echo esc_html($t[0]); ?></dt><dd><?php echo esc_html($t[1]); ?><small><?php echo esc_html($t[2]); ?></small></dd></a>
+    <?php endforeach; ?></dl>
+    <nav class="smb-fast" aria-label="<?php esc_attr_e('Quick actions','ai-site-importer'); ?>"><?php foreach ($fast as $f) : ?><a href="<?php echo $f[2]; ?>"><?php $icon($f[0]); ?><span><?php echo esc_html($f[1]); ?></span></a><?php endforeach; ?></nav>
+    <div class="smb-two">
+        <section class="smb-card"><?php if ('shop' === $show) : ?>
+            <h2><?php esc_html_e('Latest orders','ai-site-importer'); ?><a href="<?php echo $go('ai-site-orders'); ?>"><?php esc_html_e('See all','ai-site-importer'); ?></a></h2>
+            <?php $words = ['new'=>__('To send','ai-site-importer'),'sent'=>__('Sent','ai-site-importer'),'done'=>__('Done','ai-site-importer'),'pay'=>__('Not paid yet','ai-site-importer'),'off'=>__('Cancelled','ai-site-importer')]; ?>
+            <?php if (!$b['last']) : ?><p class="smb-none"><?php esc_html_e('No orders yet. Order something yourself once to see how it works.','ai-site-importer'); ?></p><?php endif; ?>
+            <ul><?php foreach ($b['last'] as $o) : ?><li><a href="<?php echo $go('ai-site-orders',['order'=>$o['id']]); ?>"><span><b><?php echo esc_html($o['name'] ?: '#'.$o['no']); ?></b><small>#<?php echo esc_html($o['no'].' · '.$o['when']); ?></small></span><em class="is-<?php echo esc_attr($o['step']); ?>"><?php echo esc_html($words[$o['step']] ?? ''); ?></em><strong><?php echo esc_html($o['total']); ?></strong></a></li><?php endforeach; ?></ul>
+        <?php else : ?>
+            <h2><?php esc_html_e('Latest messages','ai-site-importer'); ?><a href="<?php echo $go('ai-site-form-entries'); ?>"><?php esc_html_e('See all','ai-site-importer'); ?></a></h2>
+            <?php if (!$mail->posts) : ?><p class="smb-none"><?php esc_html_e('No messages in the last 30 days. They appear here when somebody fills in a form on your website.','ai-site-importer'); ?></p><?php endif; ?>
+            <ul><?php foreach ($mail->posts as $m) : ?><li><a href="<?php echo $go('ai-site-form-entries'); ?>"><span><b><?php $v = array_filter((array)get_post_meta($m->ID,'_ais_entry_data',true),'is_scalar'); echo esc_html(wp_html_excerpt((string)(reset($v) ?: get_the_title($m)), 60, '…')); ?></b><small><?php echo esc_html(get_the_date('', $m)); ?></small></span></a></li><?php endforeach; ?></ul>
+        <?php endif; ?></section>
+        <section class="smb-card"><h2><?php esc_html_e('Needs your attention','ai-site-importer'); ?></h2>
+            <ul><?php if ('shop' === $show) : foreach ($few['list'] as $f) : ?><li><a href="<?php echo $go('ai-site-products',['view'=>'stock']); ?>"><span><b><?php echo esc_html($f[0]); ?></b><small><?php echo esc_html($f[1] ? sprintf(_n('%d left','%d left',$f[1],'ai-site-importer'),$f[1]) : __('Sold out','ai-site-importer')); ?></small></span><?php $icon('right'); ?></a></li><?php endforeach; endif; ?>
+            <?php foreach (array_slice($todo, 0, 5) as $c) : ?><li><a href="<?php echo esc_url($c['to']); ?>"><span><b><?php echo esc_html($c['name']); ?></b><small><?php echo esc_html($c['why']); ?></small></span><?php $icon('right'); ?></a></li><?php endforeach; ?></ul>
+            <?php if (!$todo && ('shop' !== $show || !$few['list'])) : ?><p class="smb-none"><?php esc_html_e('Nothing. Everything is fine.','ai-site-importer'); ?></p><?php endif; ?>
+        </section>
+    </div>
+    <?php endif; ?>
+</div>

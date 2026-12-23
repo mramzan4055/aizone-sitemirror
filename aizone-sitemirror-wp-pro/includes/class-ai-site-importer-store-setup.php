@@ -37,6 +37,7 @@ class AI_Site_Importer_Store_Setup {
         add_action( 'load-' . $hook, static function () {
             add_filter( 'admin_body_class', static fn( $c ) => $c . ' sm-ui' );
             add_action( 'admin_enqueue_scripts', static function () {
+                wp_enqueue_media();
                 wp_enqueue_style( 'sm-ui-css', AI_SITE_IMPORTER_URL . 'assets/css/sm-ui.css', array(), AI_SITE_IMPORTER_VERSION );
                 wp_enqueue_style( 'smwp-products', AI_SITE_IMPORTER_URL . 'assets/css/products.css', array(), AI_SITE_IMPORTER_VERSION );
                 wp_enqueue_script( 'smwp-setup', AI_SITE_IMPORTER_URL . 'assets/js/setup.js', array(), AI_SITE_IMPORTER_VERSION, true );
@@ -54,13 +55,17 @@ class AI_Site_Importer_Store_Setup {
             'ready' => __( 'Ready to sell?', 'ai-site-importer' ), 'allok' => __( 'Everything is set. Your store can take orders.', 'ai-site-importer' ), /* translators: 1: done, 2: all */ 'doneof' => __( '%1$d of %2$d done', 'ai-site-importer' ), 'done' => __( 'Done', 'ai-site-importer' ), 'open' => __( 'To do', 'ai-site-importer' ),
             'save' => __( 'Save', 'ai-site-importer' ), 'saved' => __( 'Saved.', 'ai-site-importer' ), 'failed' => __( 'That did not work. Please try again.', 'ai-site-importer' ), 'unsaved' => __( 'Not saved yet', 'ai-site-importer' ),
             'where' => __( 'Country and currency', 'ai-site-importer' ), 'country' => __( 'Your country', 'ai-site-importer' ), 'currency' => __( 'Currency', 'ai-site-importer' ), 'onlyhere' => __( 'Sell only in this country', 'ai-site-importer' ), 'wherehint' => __( 'A new currency changes only the sign. The numbers of your prices stay as they are.', 'ai-site-importer' ),
+            'brand' => __( 'Name and logo', 'ai-site-importer' ), 'brandhint' => __( 'Shown at the top of every page, on computers and phones. Without a logo your shop shows its name.', 'ai-site-importer' ), 'name' => __( 'Name of your shop', 'ai-site-importer' ), 'logo' => __( 'Logo', 'ai-site-importer' ), 'chooselogo' => __( 'Choose a logo', 'ai-site-importer' ), 'otherlogo' => __( 'Choose another', 'ai-site-importer' ), 'nologo' => __( 'Remove the logo', 'ai-site-importer' ), 'logosize' => __( 'Size', 'ai-site-importer' ), 'logohint' => __( 'A PNG or WebP picture without a background looks best.', 'ai-site-importer' ), 'usethis' => __( 'Use this picture', 'ai-site-importer' ),
             'contact' => __( 'Your contact details', 'ai-site-importer' ), 'contacthint' => __( 'Shown in the footer and on the contact page. Empty lines are not shown to visitors.', 'ai-site-importer' ), 'phone' => __( 'Phone', 'ai-site-importer' ), 'wa' => __( 'WhatsApp number with country code', 'ai-site-importer' ), 'email' => __( 'Email for customers', 'ai-site-importer' ), 'address' => __( 'Address or city', 'ai-site-importer' ), 'button' => __( 'Show a WhatsApp button in the corner of the store', 'ai-site-importer' ),
-            'delivery' => __( 'Delivery', 'ai-site-importer' ), 'price' => __( 'Delivery price', 'ai-site-importer' ), 'pricehint' => __( 'Leave empty if delivery is always free.', 'ai-site-importer' ), 'free' => __( 'Free delivery from an order of', 'ai-site-importer' ), 'freehint' => __( 'Leave empty for no free delivery.', 'ai-site-importer' ), 'pickup' => __( 'Customers can also collect the order themselves', 'ai-site-importer' ), 'zones' => __( 'Delivery is already set in WooCommerce for these places. It is changed there, so that nothing gets lost.', 'ai-site-importer' ), 'zoneopen' => __( 'Open delivery in WooCommerce', 'ai-site-importer' ), 'zonemore' => __( 'Different prices per city or country are set in WooCommerce.', 'ai-site-importer' ),
+            'delivery' => __( 'Delivery', 'ai-site-importer' ), 'price' => __( 'Delivery price', 'ai-site-importer' ), 'pricehint' => __( 'Leave empty if delivery is always free.', 'ai-site-importer' ), 'free' => __( 'Free delivery from an order of', 'ai-site-importer' ), 'freehint' => __( 'Leave empty for no free delivery.', 'ai-site-importer' ), 'pickup' => __( 'Customers can also collect the order themselves', 'ai-site-importer' ), 'zones' => __( 'Delivery is already set in WooCommerce for these places. It is changed there, so that nothing gets lost.', 'ai-site-importer' ), 'zoneopen' => __( 'Open delivery in WooCommerce', 'ai-site-importer' ), 'zonemore' => __( 'Prices for other countries are set in WooCommerce.', 'ai-site-importer' ),
             'pay' => __( 'Payment', 'ai-site-importer' ), 'cod' => __( 'Cash on delivery', 'ai-site-importer' ), 'bank' => __( 'Bank or wallet transfer', 'ai-site-importer' ), 'bankhint' => __( 'The customer sees these details after ordering and pays by hand. You check the money before you send.', 'ai-site-importer' ), 'bankname' => __( 'Bank or wallet', 'ai-site-importer' ), 'holder' => __( 'Name on the account', 'ai-site-importer' ), 'number' => __( 'Account or wallet number', 'ai-site-importer' ), 'iban' => __( 'IBAN (if you have one)', 'ai-site-importer' ), 'others' => __( 'Also switched on:', 'ai-site-importer' ), 'cards' => __( 'Cards and online wallets need the plugin of a payment company. After you install one, it appears here.', 'ai-site-importer' ), 'payopen' => __( 'Open payment in WooCommerce', 'ai-site-importer' ),
             'offers' => __( 'Offer codes', 'ai-site-importer' ), 'offershint' => __( 'Customers type the code in the cart. You decide how much it takes off.', 'ai-site-importer' ), 'new' => __( 'New code', 'ai-site-importer' ), 'code' => __( 'Code', 'ai-site-importer' ), 'kind' => __( 'What it does', 'ai-site-importer' ), 'percent' => __( 'Percent off', 'ai-site-importer' ), 'fixed' => __( 'Amount off', 'ai-site-importer' ), 'freeship' => __( 'Free delivery', 'ai-site-importer' ), 'amount' => __( 'How much', 'ai-site-importer' ), 'min' => __( 'From an order of', 'ai-site-importer' ), 'until' => __( 'Last day', 'ai-site-importer' ), 'limit' => __( 'How many times in total', 'ai-site-importer' ), 'once' => __( 'Once per customer', 'ai-site-importer' ), 'optional' => __( 'can stay empty', 'ai-site-importer' ), 'add' => __( 'Add code', 'ai-site-importer' ), 'close' => __( 'Close', 'ai-site-importer' ), 'on' => __( 'Switched on', 'ai-site-importer' ), /* translators: %d: how many orders used the code */ 'used' => __( 'used %d times', 'ai-site-importer' ), 'bin' => __( 'Remove', 'ai-site-importer' ), 'binned' => __( 'The code was removed.', 'ai-site-importer' ), 'undo' => __( 'Undo', 'ai-site-importer' ), 'nocodes' => __( 'No codes yet.', 'ai-site-importer' ),
             'rules' => __( 'Shop rules', 'ai-site-importer' ), 'ruleshint' => __( 'Customers look for these before they buy. Each page has questions in [brackets]. Replace them with your answers, then publish. A lawyer can tell you what the law in your country asks for.', 'ai-site-importer' ), 'make' => __( 'Make this page', 'ai-site-importer' ), 'write' => __( 'Write', 'ai-site-importer' ), 'publish' => __( 'Publish', 'ai-site-importer' ), 'view' => __( 'View', 'ai-site-importer' ), 'live' => __( 'On the site', 'ai-site-importer' ), 'draft' => __( 'Not published', 'ai-site-importer' ), 'missing' => __( 'Not made yet', 'ai-site-importer' ),
             'mail' => __( 'Order emails', 'ai-site-importer' ), 'mailto' => __( 'New orders are sent to', 'ai-site-importer' ), 'test' => __( 'Send a test email', 'ai-site-importer' ), 'mailhint' => __( 'If the test does not arrive, look in Spam. If it is not there either, your host needs an SMTP plugin.', 'ai-site-importer' ),
-            'more' => __( 'More', 'ai-site-importer' ),
+            'more' => __( 'More', 'ai-site-importer' ), 'moreset' => __( 'More options', 'ai-site-importer' ),
+            'days' => __( 'How long it takes', 'ai-site-importer' ), 'daysph' => __( '2 to 4 days', 'ai-site-importer' ), 'areas' => __( 'Another price for some cities', 'ai-site-importer' ), 'places' => __( 'Cities, with commas between them', 'ai-site-importer' ), 'placesph' => __( 'Lahore, Kasur', 'ai-site-importer' ), 'addarea' => __( 'Add cities', 'ai-site-importer' ),
+            'codfee' => __( 'Extra fee for cash on delivery', 'ai-site-importer' ), 'nofee' => __( 'Leave empty for no fee.', 'ai-site-importer' ),
+            'limits' => __( 'Order limits', 'ai-site-importer' ), 'most' => __( 'Most pieces of one product in an order', 'ai-site-importer' ), 'mosthint' => __( 'For example 5. Empty: no limit. A single product can have its own number, in the product form.', 'ai-site-importer' ), 'minorder' => __( 'Smallest order', 'ai-site-importer' ), 'minhint' => __( 'Empty: any order is fine.', 'ai-site-importer' ), 'stock' => __( 'How many pieces you have is set under Products, Stock.', 'ai-site-importer' ),
         );
     }
 
@@ -205,7 +210,7 @@ class AI_Site_Importer_Store_Setup {
 
     /* ---- Ready to sell? ------------------------------------------------------------ */
 
-    private static function checks() {
+    public static function checks() {
         $c      = self::contact();
         $pay    = self::pay();
         $own    = get_posts( array( 'post_type' => 'product', 'post_status' => 'publish', 'fields' => 'ids', 'numberposts' => 1, 'meta_query' => array( array( 'key' => AI_Site_Importer_Store::SAMPLE, 'compare' => 'NOT EXISTS' ) ) ) );
@@ -235,8 +240,8 @@ class AI_Site_Importer_Store_Setup {
         }
         return array(
             'checks' => self::checks(), 'country' => WC()->countries->get_base_country(), 'countries' => array_map( array( __CLASS__, 'plain' ), WC()->countries->get_countries() ), 'currency' => get_woocommerce_currency(), 'currencies' => $list, 'onlyhere' => 'specific' === get_option( 'woocommerce_allowed_countries' ) && array( WC()->countries->get_base_country() ) === array_values( (array) get_option( 'woocommerce_specific_allowed_countries' ) ),
-            'sign' => self::plain( get_woocommerce_currency_symbol() ), 'contact' => self::contact(), 'delivery' => self::delivery(), 'pay' => self::pay(), 'offers' => self::offers(), 'rules' => self::rule_list(), 'mailto' => $mail ? (string) $mail->get_recipient() : '',
-            'zoneurl' => admin_url( 'admin.php?page=wc-settings&tab=shipping' ), 'payurl' => admin_url( 'admin.php?page=wc-settings&tab=checkout' ),
+            'brand' => self::brand(), 'sign' => self::plain( get_woocommerce_currency_symbol() ), 'contact' => self::contact(), 'delivery' => self::delivery(), 'pay' => self::pay(), 'limits' => AI_Site_Importer_Store_Rules::get(), 'offers' => self::offers(), 'rules' => self::rule_list(), 'mailto' => $mail ? (string) $mail->get_recipient() : '',
+            'zoneurl' => admin_url( 'admin.php?page=wc-settings&tab=shipping' ), 'stockurl' => admin_url( 'admin.php?page=ai-site-products&view=stock' ), 'payurl' => admin_url( 'admin.php?page=wc-settings&tab=checkout' ),
             'links' => array_merge(
                 array( $name( __( 'Bring in products from a file', 'ai-site-importer' ), 'edit.php?post_type=product&page=product_importer' ), $name( $wait ? sprintf( /* translators: %d: number of reviews */ _n( 'Reviews (%d waiting)', 'Reviews (%d waiting)', $wait, 'ai-site-importer' ), $wait ) : __( 'Reviews', 'ai-site-importer' ), 'edit.php?post_type=product&page=product-reviews' ) ),
                 array( $name( __( 'Tax', 'ai-site-importer' ), 'admin.php?page=wc-settings' ), $name( __( 'Texts of the emails', 'ai-site-importer' ), 'admin.php?page=wc-settings&tab=email' ) )
@@ -288,6 +293,19 @@ class AI_Site_Importer_Store_Setup {
                     self::place( $z, $c );
                 }
                 break;
+            case 'brand':
+                $name = self::word( 'name' );
+                if ( '' === $name ) {
+                    self::stop( __( 'Please type the name of your shop.', 'ai-site-importer' ) );
+                }
+                self::rename( $name );
+                $id = absint( $_POST['logo'] ?? 0 );
+                update_option( AI_Site_Importer_Chrome::LOGO, array( 'id' => $id && wp_attachment_is_image( $id ) ? $id : 0, 'size' => min( 90, max( 20, absint( $_POST['size'] ?? 40 ) ) ) ) );
+                if ( ! $id && AI_Site_Importer_Chrome::logo_id() ) {
+                    remove_theme_mod( 'custom_logo' );
+                    delete_option( 'site_logo' );
+                }
+                break;
             case 'contact':
                 $mail = self::word( 'email' );
                 if ( '' !== $mail && ! is_email( $mail ) ) {
@@ -301,9 +319,25 @@ class AI_Site_Importer_Store_Setup {
                 break;
             case 'delivery':
                 self::save_delivery( self::amount( 'price' ), self::amount( 'free' ), ! empty( $_POST['pickup'] ) );
+                $areas = array();
+                foreach ( array_slice( (array) json_decode( wp_unslash( $_POST['areas'] ?? '' ), true ), 0, 60 ) as $a ) {
+                    $where = sanitize_text_field( $a['places'] ?? '' );
+                    if ( '' !== $where ) {
+                        $_POST['smwp_a'] = wp_slash( (string) ( $a['price'] ?? '' ) );
+                        $areas[]         = array( 'places' => $where, 'price' => self::amount( 'smwp_a' ) ?: '0', 'days' => sanitize_text_field( $a['days'] ?? '' ) );
+                    }
+                }
+                if ( $areas && '' === self::amount( 'price' ) ) {
+                    self::stop( __( 'Type a delivery price first. The prices for single cities replace it there.', 'ai-site-importer' ) );
+                }
+                AI_Site_Importer_Store_Rules::save( array( 'days' => self::word( 'days' ), 'areas' => $areas ) );
+                break;
+            case 'limits':
+                AI_Site_Importer_Store_Rules::save( array( 'most' => absint( self::word( 'most' ) ), 'min' => self::amount( 'min' ) ) );
                 break;
             case 'pay':
                 self::save_pay();
+                AI_Site_Importer_Store_Rules::save( array( 'codfee' => self::amount( 'codfee' ) ) );
                 break;
             case 'mail':
                 $to = array_filter( array_map( 'trim', explode( ',', self::word( 'to' ) ) ) );
@@ -358,6 +392,28 @@ class AI_Site_Importer_Store_Setup {
     private static function digits( $phone ) {
         $n = preg_replace( '/\D+/', '', (string) $phone );
         return 0 === strpos( $n, '00' ) ? substr( $n, 2 ) : $n;
+    }
+
+    /** A new name also in the header and footer that are in use. */
+    private static function rename( $name ) {
+        $old = get_bloginfo( 'name' );
+        if ( $name === $old ) {
+            return;
+        }
+        update_option( 'blogname', $name );
+        foreach ( AI_Site_Importer_Parts::names() as $which ) {
+            $part = AI_Site_Importer_Parts::get( $which, AI_Site_Importer_Chrome::SESSION );
+            $html = str_replace( '>' . esc_html( $old ) . '<', '>' . esc_html( $name ) . '<', (string) $part['html'] );
+            if ( '' !== $old && $html !== $part['html'] ) {
+                AI_Site_Importer_Parts::save( $which, $html, $part['enabled'], AI_Site_Importer_Chrome::SESSION, array( 'css' => (string) $part['css'] ) );
+            }
+        }
+    }
+
+    private static function brand() {
+        $own = (array) get_option( AI_Site_Importer_Chrome::LOGO, array() );
+        $id  = AI_Site_Importer_Chrome::logo_id();
+        return array( 'name' => self::plain( get_bloginfo( 'name' ) ), 'logo' => $id, 'img' => $id ? (string) wp_get_attachment_image_url( $id, 'medium' ) : '', 'size' => (int) ( $own['size'] ?? 40 ) );
     }
 
     private static function place( $zone, $country ) {

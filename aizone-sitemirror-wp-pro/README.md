@@ -48,15 +48,16 @@ Select anything in the section and open Edit. **Pictures in this section** lists
 ## Make an online store
 
 1. Install and activate the free WooCommerce plugin, and choose your country and currency there.
-2. Open **AI Zone SiteMirror, Build a Page**. Under **Complete online stores** choose a design and press **Make this store**. Wardrobe is for clothes, Pocket for phones, Voltage for electronics and Solo for one brand. Everyday, Bazaar and Studio fit every shop. Keep "whole website" ticked for a new website. Leave it off if your website already has a design; then only the shop pages are made.
+2. Open **AI Zone SiteMirror, Build a Page**. Under **Complete online stores** press **Preview** on a design. Look at its pages on computer, tablet and phone, then press **Apply this design**. Wardrobe is for clothes, Pocket for phones, Voltage for electronics and Solo for one brand. Everyday, Bazaar and Studio fit every shop. Choose sample products or none, and "My whole website" or "Only the shop pages". The second keeps the header, footer and home page you have. **Go back to the design before** is at the top of the same screen.
 3. Open **Products**. Change the samples into your own products, or press **Add a product**.
    - **Pictures**: add several at once, drag to change the order, or press the picture in the list to replace it.
    - **Choices for the customer**: press **Add a choice**, for example Colour, Size or Memory and storage. Type a value and press Enter. A table with every combination appears, each with its own price, sale price and stock. The star marks what is chosen at first.
    - **Sale until** ends a sale by itself.
    - **Remove** moves a product to the bin. **Undo** brings it back.
 4. Open **Edit Pages** and change the words and banners of the store pages. Texts such as "Say how long it takes" are places for your own rules.
-5. When you have your own products, press **Remove the sample products** under Build a Page. Samples that you changed are kept.
-6. Set up payment and delivery in WooCommerce, Settings, and place one test order.
+5. Under **Products, Stock** type how many pieces you have. Under **Store Settings** set your logo, delivery prices, payment and order limits.
+6. When you have your own products, press **Remove the sample products** under Build a Page. Samples that you changed are kept.
+7. Place one test order yourself.
 
 ## Before the first order
 

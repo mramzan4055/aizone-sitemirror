@@ -46,6 +46,9 @@ class AI_Site_Importer_Products {
                 'open'   => isset( $_GET['product'] ) ? absint( $_GET['product'] ) : 0,
                 'fresh'  => (int) isset( $_GET['new'] ),
                 'pub'    => (int) current_user_can( 'publish_products' ),
+                'warn'   => array( (int) get_option( 'woocommerce_notify_low_stock_amount', 2 ), (string) get_option( 'woocommerce_stock_email_recipient', get_option( 'admin_email' ) ), current_user_can( 'manage_woocommerce' ) ),
+                'most'   => AI_Site_Importer_Store_Rules::get()['most'],
+                'view'   => sanitize_key( $_GET['view'] ?? '' ),
                 'text'   => self::texts(),
             ) );
         } );
@@ -53,10 +56,14 @@ class AI_Site_Importer_Products {
 
     private static function texts() {
         return array(
+            'stocktab' => __( 'Stock', 'ai-site-importer' ), 'nolimit' => __( 'No limit', 'ai-site-importer' ), 'stockhint' => __( 'Empty: no limit. 0: sold out.', 'ai-site-importer' ),
+            'stockhelp' => __( 'Type how many you have. Orders take their pieces off by themselves, and the shop never sells more than this. Empty means no limit, 0 means sold out.', 'ai-site-importer' ),
+            'most' => __( 'Most in one order', 'ai-site-importer' ), 'mosthint' => __( 'For example 5. Empty: no limit, or the one from Store Settings.', 'ai-site-importer' ),
+            'warnme' => __( 'Email me when this many are left', 'ai-site-importer' ), 'warnto' => __( 'Goes to %s', 'ai-site-importer' ),
             'add' => __( 'Add a product', 'ai-site-importer' ), 'edit' => __( 'Edit product', 'ai-site-importer' ), 'search' => __( 'Search by name or code', 'ai-site-importer' ), 'allcats' => __( 'All categories', 'ai-site-importer' ),
             'all' => __( 'All products', 'ai-site-importer' ), 'shown' => __( 'On the site', 'ai-site-importer' ), 'hidden' => __( 'Hidden', 'ai-site-importer' ), 'out' => __( 'Sold out', 'ai-site-importer' ), 'low' => __( 'Almost sold out', 'ai-site-importer' ), 'bin' => __( 'In the bin', 'ai-site-importer' ),
             'pic' => __( 'Picture', 'ai-site-importer' ), 'name' => __( 'Name', 'ai-site-importer' ), 'price' => __( 'Price', 'ai-site-importer' ), 'sale' => __( 'Sale price', 'ai-site-importer' ), 'until' => __( 'Sale until (optional)', 'ai-site-importer' ), 'untilhint' => __( 'After this day the normal price returns by itself. A countdown appears on the product.', 'ai-site-importer' ), 'stock' => __( 'Stock', 'ai-site-importer' ), 'cat' => __( 'Category', 'ai-site-importer' ),
-            'in' => __( 'In stock', 'ai-site-importer' ), 'outof' => __( 'Sold out', 'ai-site-importer' ), 'count' => __( 'Count them', 'ai-site-importer' ), 'howmany' => __( 'How many', 'ai-site-importer' ), 'editb' => __( 'Edit', 'ai-site-importer' ), 'copy' => __( 'Copy', 'ai-site-importer' ), 'view' => __( 'View', 'ai-site-importer' ), 'remove' => __( 'Remove', 'ai-site-importer' ), 'restore' => __( 'Put back', 'ai-site-importer' ),
+            'in' => __( 'In stock', 'ai-site-importer' ), 'outof' => __( 'Sold out', 'ai-site-importer' ), 'count' => __( 'Count them', 'ai-site-importer' ), 'howmany' => __( 'How many you have', 'ai-site-importer' ), 'editb' => __( 'Edit', 'ai-site-importer' ), 'copy' => __( 'Copy', 'ai-site-importer' ), 'view' => __( 'View', 'ai-site-importer' ), 'remove' => __( 'Remove', 'ai-site-importer' ), 'restore' => __( 'Put back', 'ai-site-importer' ),
             'removed' => __( 'Moved to the bin.', 'ai-site-importer' ), 'undo' => __( 'Undo', 'ai-site-importer' ), 'saved' => __( 'Saved.', 'ai-site-importer' ), 'copied' => __( 'Copied. The copy is hidden until you show it.', 'ai-site-importer' ), 'failed' => __( 'It could not be saved. Check that you are still logged in and try again.', 'ai-site-importer' ), 'none' => __( 'No product found.', 'ai-site-importer' ), 'first' => __( 'Your shop is empty. Add your first product.', 'ai-site-importer' ),
             'more' => __( 'Show more', 'ai-site-importer' ), 'choices' => __( 'choices', 'ai-site-importer' ), 'change' => __( 'Change picture', 'ai-site-importer' ), 'use' => __( 'Use', 'ai-site-importer' ), 'show' => __( 'Show on the site', 'ai-site-importer' ),
             'pics' => __( 'Pictures', 'ai-site-importer' ), 'picshint' => __( 'The first one is the main picture. Drag to change the order.', 'ai-site-importer' ), 'addpics' => __( 'Add pictures', 'ai-site-importer' ), 'main' => __( 'Main', 'ai-site-importer' ), 'takeout' => __( 'Take out', 'ai-site-importer' ), 'left' => __( 'Move left', 'ai-site-importer' ), 'right' => __( 'Move right', 'ai-site-importer' ),
@@ -129,6 +136,19 @@ class AI_Site_Importer_Products {
         );
     }
 
+    /** Products that are almost or completely sold out, for the dashboard. */
+    public static function ending( $max = 5 ) {
+        global $wpdb;
+        $low  = max( 1, (int) get_option( 'woocommerce_notify_low_stock_amount', 2 ) );
+        $from = "FROM {$wpdb->prefix}wc_product_meta_lookup l JOIN {$wpdb->posts} p ON p.ID = l.product_id AND p.post_status = 'publish' LEFT JOIN {$wpdb->posts} m ON m.ID = p.post_parent WHERE ( p.post_parent = 0 OR m.post_status = 'publish' ) AND l.stock_quantity IS NOT NULL AND l.stock_quantity <= %d";
+        $out  = array();
+        foreach ( $wpdb->get_results( $wpdb->prepare( "SELECT p.ID, l.stock_quantity AS n $from ORDER BY l.stock_quantity ASC, p.ID DESC LIMIT %d", $low, $max ) ) as $r ) { // phpcs:ignore WordPress.DB.PreparedSQL
+            $p     = wc_get_product( $r->ID );
+            $out[] = array( $p ? self::plain( wp_strip_all_tags( $p->get_name() ) ) : '', max( 0, (int) $r->n ) );
+        }
+        return array( 'n' => (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) $from", $low ) ), 'list' => $out ); // phpcs:ignore WordPress.DB.PreparedSQL
+    }
+
     private static function listing() {
         $page  = max( 1, absint( $_POST['page'] ?? 1 ) );
         $state = sanitize_key( $_POST['state'] ?? '' );
@@ -160,7 +180,7 @@ class AI_Site_Importer_Products {
         foreach ( $q->posts as $id ) {
             $p = wc_get_product( $id );
             if ( $p ) {
-                $out[] = self::row( $p );
+                $out[] = empty( $_POST['shelf'] ) ? self::row( $p ) : self::shelf( $p );
             }
         }
         return array( 'list' => $out, 'total' => (int) $q->found_posts, 'more' => $page < $q->max_num_pages );
@@ -231,7 +251,7 @@ class AI_Site_Importer_Products {
         foreach ( array_filter( array_merge( array( $p->get_image_id() ), $p->get_gallery_image_ids() ) ) as $id ) {
             $pics[] = array( 'id' => (int) $id, 'img' => self::pic( $id, 'medium' ) );
         }
-        return self::row( $p ) + array( 'ok' => $ok, 'until' => self::end_of( $p ), 'regular' => $p->is_type( 'variable' ) ? '' : $p->get_regular_price( 'edit' ), 'sku' => $p->get_sku( 'edit' ), 'catids' => $p->get_category_ids(), 'pics' => $pics, 'short' => $p->get_short_description( 'edit' ), 'desc' => $p->get_description( 'edit' ), 'points' => (string) $p->get_meta( AI_Site_Importer_Store_Product::HIGHLIGHTS ), 'specs' => $specs, 'kinds' => $kinds, 'combos' => $combos, 'with' => $with );
+        return self::row( $p ) + array( 'most' => (int) $p->get_meta( AI_Site_Importer_Store_Rules::MOST ), 'ok' => $ok, 'until' => self::end_of( $p ), 'regular' => $p->is_type( 'variable' ) ? '' : $p->get_regular_price( 'edit' ), 'sku' => $p->get_sku( 'edit' ), 'catids' => $p->get_category_ids(), 'pics' => $pics, 'short' => $p->get_short_description( 'edit' ), 'desc' => $p->get_description( 'edit' ), 'points' => (string) $p->get_meta( AI_Site_Importer_Store_Product::HIGHLIGHTS ), 'specs' => $specs, 'kinds' => $kinds, 'combos' => $combos, 'with' => $with );
     }
 
     private static function end_of( $p ) {
@@ -250,15 +270,69 @@ class AI_Site_Importer_Products {
         return is_numeric( $v ) && 0 <= $v ? $v : '';
     }
 
-    private static function put_stock( $item, $v ) {
+    /**
+     * @param mixed $seen The number that was on the screen. What was sold since
+     *                    then is taken off, so saving never brings sold pieces back.
+     */
+    private static function put_stock( $item, $v, $seen = null ) {
+        // One box: empty means no limit, 0 means sold out.
+        if ( '' === $v || null === $v ) {
+            $v = 'in';
+        }
+        if ( 0 === (int) $v && is_numeric( $v ) && 'out' === $seen ) {
+            return;
+        }
         if ( is_numeric( $v ) ) {
+            $v = max( 0, (int) $v );
+            if ( true === $item->get_manage_stock( 'edit' ) && is_numeric( $seen ) ) {
+                if ( $v === (int) $seen ) {
+                    return;
+                }
+                $v = max( 0, $v + (int) $item->get_stock_quantity( 'edit' ) - (int) $seen );
+            }
+            if ( 'yes' !== get_option( 'woocommerce_manage_stock' ) ) {
+                update_option( 'woocommerce_manage_stock', 'yes' ); // Otherwise WooCommerce ignores every number.
+            }
             $item->set_manage_stock( true );
-            $item->set_stock_quantity( (int) $v );
-            $item->set_stock_status( (int) $v > 0 ? 'instock' : 'outofstock' );
+            $item->set_stock_quantity( $v );
+            $item->set_stock_status( $v > 0 ? 'instock' : ( 'no' === $item->get_backorders( 'edit' ) ? 'outofstock' : 'onbackorder' ) );
         } elseif ( in_array( $v, array( 'in', 'out' ), true ) ) {
             $item->set_manage_stock( false );
             $item->set_stock_status( 'in' === $v ? 'instock' : 'outofstock' );
         }
+    }
+
+    /* ---- The stock list -------------------------------------------------------- */
+
+    private static function left( $p ) {
+        return $p->get_manage_stock( 'edit' ) ? (int) $p->get_stock_quantity( 'edit' ) : ( 'outofstock' === $p->get_stock_status( 'edit' ) ? 'out' : 'in' );
+    }
+
+    /** One product with everything in it that can be counted. */
+    private static function shelf( $p ) {
+        $items = array();
+        if ( $p->is_type( 'variable' ) ) {
+            foreach ( $p->get_children() as $id ) {
+                $v = wc_get_product( $id );
+                if ( $v && 'publish' === $v->get_status() ) {
+                    $items[] = array( 'id' => $id, 'name' => self::plain( wp_strip_all_tags( wc_get_formatted_variation( $v, true, false ) ) ), 'img' => self::pic( $v->get_image_id() ), 'left' => self::left( $v ) );
+                }
+            }
+        } elseif ( ! $p->is_type( array( 'grouped', 'external' ) ) ) {
+            $items[] = array( 'id' => $p->get_id(), 'name' => '', 'img' => '', 'left' => self::left( $p ) );
+        }
+        return array( 'id' => $p->get_id(), 'name' => self::plain( $p->get_name() ), 'img' => self::pic( $p->get_image_id() ), 'shared' => $p->is_type( 'variable' ) && $p->get_manage_stock( 'edit' ) ? (int) $p->get_stock_quantity( 'edit' ) : null, 'items' => $items );
+    }
+
+    private static function change_stock( $p ) {
+        self::put_stock( $p, sanitize_text_field( wp_unslash( $_POST['value'] ?? '' ) ), sanitize_text_field( wp_unslash( $_POST['seen'] ?? '' ) ) );
+        $p->save();
+        $top = $p->is_type( 'variation' ) ? $p->get_parent_id() : $p->get_id();
+        if ( $top !== $p->get_id() || $p->is_type( 'variable' ) ) {
+            WC_Product_Variable::sync( $top );
+        }
+        wc_delete_product_transients( $top );
+        return self::shelf( wc_get_product( $top ) );
     }
 
     private static function put_price( $item, $price, $sale, $until = null ) {
@@ -383,6 +457,9 @@ class AI_Site_Importer_Products {
                 $rows[] = '' === $b ? $a : $a . ': ' . $b;
             }
         }
+        if ( isset( $d['most'] ) ) {
+            absint( $d['most'] ) ? $item->update_meta_data( AI_Site_Importer_Store_Rules::MOST, absint( $d['most'] ) ) : $item->delete_meta_data( AI_Site_Importer_Store_Rules::MOST );
+        }
         $item->update_meta_data( AI_Site_Importer_Store_Product::SPECS, implode( "\n", $rows ) );
         if ( $ok ) {
             // Attributes that are only information stay as they are.
@@ -398,7 +475,7 @@ class AI_Site_Importer_Products {
             $item->set_default_attributes( count( $first ) === count( $terms ) ? $first : array() );
             if ( ! $terms ) {
                 self::put_price( $item, $d['regular'] ?? '', $d['sale'] ?? '', $d['until'] ?? '' );
-                self::put_stock( $item, $d['stock'] ?? 'in' );
+                self::put_stock( $item, $d['stock'] ?? 'in', $d['seen'] ?? null );
             }
         }
         $id = $item->save();
@@ -424,7 +501,7 @@ class AI_Site_Importer_Products {
                 if ( ! empty( $c['on'] ) ) {
                     self::put_price( $v, $c['price'] ?? '', $c['sale'] ?? '', $d['until'] ?? '' );
                 }
-                self::put_stock( $v, $c['stock'] ?? 'in' );
+                self::put_stock( $v, $c['stock'] ?? 'in', $c['seen'] ?? null );
                 $face = absint( $c['pic'] ?? 0 );
                 $v->set_image_id( $face && wp_attachment_is_image( $face ) ? $face : 0 );
                 $v->set_menu_order( $n++ );
@@ -452,13 +529,25 @@ class AI_Site_Importer_Products {
         $do = sanitize_key( $_POST['do'] ?? '' );
         $id = absint( $_POST['id'] ?? 0 );
         $p  = $id ? wc_get_product( $id ) : null;
-        if ( $id && ( ! $p || $p->is_type( 'variation' ) || ! current_user_can( 'edit_post', $id ) ) ) {
+        if ( $id && ( ! $p || ( $p->is_type( 'variation' ) && 'stock' !== $do ) || ! current_user_can( 'edit_post', $p->is_type( 'variation' ) ? $p->get_parent_id() : $id ) ) ) {
             wp_send_json_error( array( 'message' => __( 'You cannot edit this product.', 'ai-site-importer' ) ), 403 );
         }
         try {
             switch ( $do ) {
                 case 'list':
                     wp_send_json_success( self::listing() );
+                    // no break
+                case 'stock':
+                    $p ? wp_send_json_success( self::change_stock( $p ) ) : wp_send_json_error();
+                    // no break
+                case 'warn':
+                    if ( ! current_user_can( 'manage_woocommerce' ) ) {
+                        break;
+                    }
+                    update_option( 'woocommerce_notify_low_stock_amount', max( 0, absint( $_POST['value'] ?? 2 ) ) );
+                    update_option( 'woocommerce_notify_low_stock', 'yes' );
+                    update_option( 'woocommerce_notify_no_stock', 'yes' );
+                    wp_send_json_success();
                     // no break
                 case 'get':
                     $p ? wp_send_json_success( self::read( $p ) ) : wp_send_json_error();
@@ -476,7 +565,7 @@ class AI_Site_Importer_Products {
                         self::put_price( $p, wp_unslash( $_POST['price'] ), wp_unslash( $_POST['sale'] ?? '' ) );
                     }
                     if ( isset( $_POST['stock'] ) && $p->is_type( 'simple' ) ) {
-                        self::put_stock( $p, sanitize_text_field( wp_unslash( $_POST['stock'] ) ) );
+                        self::put_stock( $p, sanitize_text_field( wp_unslash( $_POST['stock'] ) ), $_POST['seen'] ?? null );
                     }
                     if ( isset( $_POST['pic'] ) && self::pictures( array( $_POST['pic'] ) ) ) {
                         $p->set_image_id( absint( $_POST['pic'] ) );

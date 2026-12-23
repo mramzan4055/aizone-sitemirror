@@ -253,6 +253,9 @@ class AI_Site_Importer_Shop {
                     woocommerce_show_product_sale_flash();
                 }
                 woocommerce_show_product_images();
+                if ( ! $editing ) {
+                    self::gallery();
+                }
                 break;
             case 'add':
                 if ( ! $editing && is_product() && WC()->structured_data ) {
@@ -460,6 +463,37 @@ class AI_Site_Importer_Shop {
     }
 
     /** Before anything is printed on a product or shop page made here. */
+    /**
+     * The scripts of the picture gallery. Since version 10.4 or so WooCommerce
+     * leaves them out with a block theme, although its gallery markup stays
+     * invisible until they run. Asked for here, whatever the theme or version.
+     */
+    private static function gallery() {
+        static $done = false;
+        if ( $done ) {
+            return;
+        }
+        $done = true;
+        self::prepare();
+        $ask = static function () {
+            foreach ( array( array( 'wc-zoom', 'zoom' ), array( 'wc-flexslider', 'flexslider' ), array( 'wc-photoswipe-ui-default', 'photoswipe-ui-default' ), array( 'wc-single-product' ) ) as $names ) {
+                foreach ( $names as $name ) {
+                    if ( wp_script_is( $name, 'registered' ) ) {
+                        wp_enqueue_script( $name );
+                        break;
+                    }
+                }
+            }
+            if ( wp_style_is( 'photoswipe-default-skin', 'registered' ) ) {
+                wp_enqueue_style( 'photoswipe-default-skin' );
+            }
+            if ( ! has_action( 'wp_footer', 'woocommerce_photoswipe' ) ) {
+                add_action( 'wp_footer', 'woocommerce_photoswipe' );
+            }
+        };
+        did_action( 'wp_enqueue_scripts' ) ? $ask() : add_action( 'wp_enqueue_scripts', $ask, 30 );
+    }
+
     public static function prepare() {
         foreach ( array( 'zoom', 'lightbox', 'slider' ) as $f ) {
             add_theme_support( 'wc-product-gallery-' . $f );
@@ -483,7 +517,7 @@ class AI_Site_Importer_Shop {
         if ( $editing || self::used( $html ) ) {
             $css .= '.smx-shop .price{margin:0;font-size:26px;font-weight:700;color:inherit}.smx-shop .price del{opacity:.55;font-weight:400;font-size:.75em;margin-inline-end:8px}.smx-shop .price ins{text-decoration:none}'
                 . '.smx-shop form.cart{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:0}.smx-shop form.cart:is(.variations_form,.grouped_form){display:block}.smx-shop form.cart .qty,.smx-shop form.cart select{box-sizing:border-box;min-height:46px;border:1px solid #8794af70;border-radius:12px;padding:8px 12px;font:inherit;background:transparent;color:inherit}.smx-shop form.cart .qty{width:84px;text-align:center}.smx-shop table.variations{width:100%;border:0;margin:0 0 14px}.smx-shop table.variations :is(th,td){display:block;padding:4px 0;text-align:start;line-height:1.4;background:none}.smx-shop table.variations select{width:100%;margin:0}.smx-shop .woocommerce-variation-add-to-cart{display:flex;gap:12px;flex-wrap:wrap;margin-top:12px}'
-                . '.smx-shop div.images{position:relative;width:100%!important;float:none!important;margin:0!important}.smx-shop div.images img{display:block;width:100%;height:auto;border-radius:18px}.smx-shop .flex-control-thumbs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:10px 0 0!important;padding:0;list-style:none}.smx-shop .flex-control-thumbs li{width:auto!important;float:none!important}.smx-shop .flex-control-thumbs img{border-radius:10px;opacity:.6;cursor:pointer}.smx-shop .flex-control-thumbs img.flex-active{opacity:1}[data-part=pictures] .smx-shop{position:relative}.smx-shop .woocommerce-product-gallery__trigger{position:absolute;z-index:9;top:12px;inset-inline-end:12px;width:44px;height:44px;border-radius:50%;background:#fff;box-shadow:0 2px 10px #0003;display:flex;align-items:center;justify-content:center;text-decoration:none;font-size:18px}.smx-shop span.onsale{position:absolute;z-index:9;top:14px;inset-inline:14px auto;margin:0;padding:6px 13px;min-width:0;min-height:0;border-radius:99px;background:' . $a . ';color:#fff;font-size:13px;line-height:1.4;font-weight:700}'
+                . '.smx-shop .woocommerce-product-gallery{opacity:1!important}.smx-shop div.images{position:relative;width:100%!important;float:none!important;margin:0!important}.smx-shop div.images img{display:block;width:100%;height:auto;border-radius:18px}.smx-shop .flex-control-thumbs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:10px 0 0!important;padding:0;list-style:none}.smx-shop .flex-control-thumbs li{width:auto!important;float:none!important}.smx-shop .flex-control-thumbs img{border-radius:10px;opacity:.6;cursor:pointer}.smx-shop .flex-control-thumbs img.flex-active{opacity:1}[data-part=pictures] .smx-shop{position:relative}.smx-shop .woocommerce-product-gallery__trigger{position:absolute;z-index:9;top:12px;inset-inline-end:12px;width:44px;height:44px;border-radius:50%;background:#fff;box-shadow:0 2px 10px #0003;display:flex;align-items:center;justify-content:center;text-decoration:none;font-size:18px}.smx-shop span.onsale{position:absolute;z-index:9;top:14px;inset-inline:14px auto;margin:0;padding:6px 13px;min-width:0;min-height:0;border-radius:99px;background:' . $a . ';color:#fff;font-size:13px;line-height:1.4;font-weight:700}'
                 . '.smx-shop .product_meta{font-size:14px;opacity:.8;display:grid;gap:5px}.smx-shop .product_meta>span{display:block}.smx-shop .woocommerce-breadcrumb{font-size:14px;margin:0;opacity:.75;color:inherit}.smx-shop .woocommerce-breadcrumb a,.smx-shop .product_meta a{color:inherit}'
                 . '.smx-shop .woocommerce-tabs ul.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 26px;padding:0;list-style:none;border-bottom:1px solid #8794af45}.smx-shop .woocommerce-tabs ul.tabs:before,.smx-shop .woocommerce-tabs ul.tabs li:is(:before,:after){display:none!important}.smx-shop .woocommerce-tabs ul.tabs li{margin:0;padding:0;border:0;background:none;border-radius:0}.smx-shop .woocommerce-tabs ul.tabs li a{display:block;padding:13px 16px;color:inherit;text-decoration:none;font-weight:600;border-bottom:3px solid transparent}.smx-shop .woocommerce-tabs ul.tabs li.active a{border-color:' . $a . '}.smx-shop .woocommerce-tabs .panel{line-height:1.7;overflow-wrap:anywhere}.smx-shop .woocommerce-tabs .panel>h2:first-child{font-size:22px;margin:0 0 12px}'
                 . '.smx-shop-bar{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;margin:22px 0}.smx-shop-bar p,.smx-shop-bar form{margin:0!important;float:none!important}.smx-shop-bar select{min-height:44px;border:1px solid #8794af70;border-radius:10px;padding:8px 12px;font:inherit;background:transparent;color:inherit}'

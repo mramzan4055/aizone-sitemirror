@@ -1,5 +1,29 @@
 # Changelog
 
+## 15.11.0
+
+### New
+
+- **Preview before you apply**, under Build a Page. Look at any of the 7 stores and 8 websites, page by page, on computer, tablet and phone. Nothing on your website changes until you press Apply. Store previews work before WooCommerce is installed.
+- **With or without sample products.** You choose when you apply a store.
+- **Go back to the design before** with one button. Press it again and the newer design returns.
+- **Dashboard for your kind of site.** A store sees sales, orders to send, stock that runs out and what is still to do. A website sees pages and messages. A new site gets three ways to start.
+- **Stock in one list** (Products, Stock), colours and sizes included. One box per product: empty means no limit, 0 means sold out.
+- **Order limits**: most pieces of a product in one order, for the whole shop or one product, and a smallest order. Checked on the product page, in the cart and at checkout.
+- **Delivery by city**, delivery days, and a fee for cash on delivery, in Store Settings.
+- **Name and logo** in Store Settings, shown in the header on every screen.
+- **New log in page**: one card with two tabs, "Log in" and "Create account".
+
+### Fixes
+
+- **The main product picture was empty** with a block theme and newer WooCommerce versions. It now shows with every theme, even when WooCommerce's gallery script does not load.
+- **The active theme could break the store**, most of all on phones: a second cart under the footer, blue links, large pictures in the cart. Our pages no longer take over anything from the theme. Snippets in functions.php keep working.
+- The cart page could be moved sideways on phones and tablets.
+- Two people buying the last piece in the same moment could both get it. Now only one does.
+- Saving a product while orders came in brought sold pieces back into stock.
+- On phones the header takes less room while you scroll.
+- Building a website again moves its earlier pages to the Trash instead of deleting them.
+
 ## 15.10.0
 
 ### New

@@ -86,7 +86,7 @@
 
     /* ---- Header gets smaller while scrolling down ---- */
     const head = q('.smx-hd');
-    if (head) { let y = scrollY; addEventListener('scroll', () => { const d = scrollY - y; if (Math.abs(d) < 12) return; const strip = q('.smx-hd [data-part=strip]'); head.style.setProperty('--smx-strip', (strip ? strip.offsetHeight + 1 : 0) + 'px'); head.classList.toggle('is-down', d > 0 && scrollY > 260); y = scrollY; }, { passive: true }); }
+    if (head) { let y = scrollY; addEventListener('scroll', () => { const d = scrollY - y; if (Math.abs(d) < 12) return; const strip = q('.smx-hd [data-part=strip]'); head.style.setProperty('--smx-strip', (strip ? strip.offsetHeight + 1 : 0) + 'px'); head.classList.toggle('is-down', scrollY > 260 && (d > 0 || innerWidth < 821)); y = scrollY; }, { passive: true }); }
 
     /* ---- Banners ---- */
     qa('[data-smx-slides]').forEach(box => {
@@ -383,6 +383,15 @@
         }).catch(() => { location.href = a.href; });
     });
     // The picture grows from the card into the product page.
+    /* ---- Pictures of a product when WooCommerce's slider did not come ---- */
+    const plain = () => qa('.smx-pp:not(.is-stack) .woocommerce-product-gallery').forEach(g => {
+        const box = q('.woocommerce-product-gallery__wrapper', g), all = qa('.woocommerce-product-gallery__image', g);
+        if (!box || all.length < 2 || q('.flex-viewport', g) || $.fn.flexslider) return;
+        const view = el('div', 'flex-viewport'), list = el('ol', 'flex-control-nav flex-control-thumbs'); view.style.overflow = 'hidden'; box.before(view); view.append(box);
+        all.forEach((pic, i) => { const li = el('li'), n = el('img', i ? '' : 'flex-active'); n.src = safe(pic.dataset.thumb) || safe(q('img', pic).src); n.alt = pic.dataset.thumbAlt || ''; n.tabIndex = 0; n.setAttribute('role', 'button'); const show = () => { box.prepend(pic); qa('img', list).forEach(x => x.classList.toggle('flex-active', x === n)); }; n.onclick = show; n.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); show(); } }; li.append(n); list.append(li); });
+        g.append(list);
+    });
+    document.readyState === 'complete' ? plain() : addEventListener('load', plain);
     const photo = q('.smx-pp .woocommerce-product-gallery__image img'); if (photo) photo.style.viewTransitionName = 'smx-photo';
     document.addEventListener('click', e => { const a = e.target.closest('.smx-loop article a:not(.button)'), im = a && q('.smx-media img', a.closest('article')); if (im) { if (photo) photo.style.viewTransitionName = ''; im.style.viewTransitionName = 'smx-photo'; } }, true);
     addEventListener('pageshow', e => { if (e.persisted) { qa('.smx-media img').forEach(i => { i.style.viewTransitionName = ''; }); if (photo) photo.style.viewTransitionName = 'smx-photo'; } });

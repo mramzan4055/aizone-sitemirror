@@ -38,16 +38,28 @@
     const cats = h('select', { 'aria-label': T.cat, onchange: e => { ask.cat = e.target.value; load(); } });
     const fillCats = () => { const v = cats.value; cats.replaceChildren(h('option', { value: '' }, T.allcats), ...D.cats.map(c => h('option', { value: String(c[0]) }, c[1] + ' (' + c[2] + ')'))); cats.value = v; };
     fillCats(); let wait;
-    const tabs = h('div', { class: 'smp-tabs', role: 'group' }, [['', T.all], ['shown', T.shown], ['hidden', T.hidden], ['low', T.low], ['out', T.out], ['bin', T.bin]].map(s => h('button', { type: 'button', 'aria-pressed': String(s[0] === ''), onclick: e => { ask.state = s[0]; tabs.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b === e.currentTarget))); load(); } }, s[1])));
-    root.append(h('div', { class: 'smp-bar' }, h('input', { type: 'search', placeholder: T.search, 'aria-label': T.search, oninput: e => { clearTimeout(wait); wait = setTimeout(() => { ask.word = e.target.value; load(); }, 250); } }), cats, D.pub ? h('button', { type: 'button', class: 'button button-primary smp-add', onclick: () => form(null) }, icon(I.plus), T.add) : null), h('div', { class: 'smp-sub' }, tabs, count), list, more);
+    const tabs = h('div', { class: 'smp-tabs', role: 'group' }, [['', T.all], ['stock', T.stocktab], ['shown', T.shown], ['hidden', T.hidden], ['low', T.low], ['out', T.out], ['bin', T.bin]].map(s => h('button', { type: 'button', 'aria-pressed': String(s[0] === ''), 'data-state': s[0], onclick: e => { ask.state = s[0]; tabs.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b === e.currentTarget))); load(); } }, s[1])));
+    const tip = h('div', { class: 'smp-stocktip', hidden: true }, h('p', {}, T.stockhelp), D.warn && D.warn[2] ? h('label', {}, T.warnme + ' ', h('input', { type: 'number', min: '0', value: String(D.warn[0]), onchange: e => call('warn', { value: e.target.value }).then(() => toast(T.saved)).catch(bad) }), h('small', {}, T.warnto.replace('%s', D.warn[1]))) : null);
+    root.append(h('div', { class: 'smp-bar' }, h('input', { type: 'search', placeholder: T.search, 'aria-label': T.search, oninput: e => { clearTimeout(wait); wait = setTimeout(() => { ask.word = e.target.value; load(); }, 250); } }), cats, D.pub ? h('button', { type: 'button', class: 'button button-primary smp-add', onclick: () => form(null) }, icon(I.plus), T.add) : null), h('div', { class: 'smp-sub' }, tabs, count), tip, list, more);
 
     function load(add) {
         if (!add) ask.page = 1; const me = ++turn; list.classList.add('is-busy');
-        return call('list', ask).then(d => {
+        const shelf = ask.state === 'stock'; tip.hidden = !shelf; root.classList.toggle('is-stock', shelf);
+        return call('list', shelf ? Object.assign({}, ask, { state: 'shown', shelf: 1 }) : ask).then(d => {
             if (me !== turn) return; list.classList.remove('is-busy'); if (!add) list.textContent = '';
-            d.list.forEach(p => list.append(line(p))); count.textContent = d.total; more.hidden = !d.more;
+            d.list.forEach(p => list.append(shelf ? shelfRow(p) : line(p))); count.textContent = d.total; more.hidden = !d.more;
             if (!list.children.length) { const empty = !ask.word && !ask.cat && !ask.state; list.append(h('div', { class: 'smp-none' }, h('p', {}, empty ? T.first : T.none), empty && D.pub ? h('button', { type: 'button', class: 'button button-primary', onclick: () => form(null) }, T.add) : null)); }
         }).catch(e => { list.classList.remove('is-busy'); bad(e); });
+    }
+    /* ---- Stock is one box everywhere: empty = no limit, 0 = sold out ---- */
+    const box = (v, label, fn, more) => { const i = h('input', Object.assign({ type: 'number', min: '0', class: 'smp-qty', placeholder: T.nolimit, value: v === 'in' ? '' : v === 'out' ? '0' : String(v), 'aria-label': label }, more)); const paint = () => { i.classList.toggle('is-none', i.value !== '' && +i.value <= 0); i.classList.toggle('is-low', +i.value > 0 && D.warn && +i.value <= D.warn[0]); }; paint(); i.addEventListener('input', paint); if (fn) i.addEventListener('change', () => fn(i.value, i)); return i; };
+    function shelfRow(p) {
+        let row = null;
+        const send = (id, more, from) => { row.classList.add('is-busy'); return call('stock', Object.assign({ id: id }, more)).then(d => { const all = [...row.querySelectorAll('input')], at = all.indexOf(document.activeElement), n = shelfRow(d); row.replaceWith(n); if (at >= 0) (n.querySelectorAll('input')[at] || n.querySelector('input')).focus(); n.classList.add('is-ok'); toast(T.saved); }).catch(e => { row.classList.remove('is-busy'); bad(e); if (from) from.focus(); }); };
+        const one = it => { const name = [p.name, it.name].filter(Boolean).join(', '), i = box(it.left, T.howmany + ': ' + name, (v, n) => send(it.id, { value: v, seen: it.left }, n)); return it.name ? h('label', {}, h('span', {}, it.name), i) : i; };
+        const many = p.items.length > 1 || (p.items[0] && p.items[0].name);
+        row = h('article', { class: 'smp-shelf' + (many ? ' is-many' : '') }, p.img ? h('img', { src: p.img, alt: '' }) : icon(I.pic), h('button', { type: 'button', onclick: () => open(p.id) }, p.name || '#' + p.id), p.shared != null ? one({ id: p.id, name: '', left: p.shared }) : many ? h('div', { class: 'smp-shelf__all' }, p.items.map(one)) : p.items.map(one));
+        return row;
     }
     function line(p) {
         const gone = p.state === 'trash', simple = p.type === 'simple';
@@ -55,8 +67,7 @@
         const send = (more, input) => { row.classList.add('is-busy'); return call('quick', Object.assign({ id: p.id }, more)).then(d => { again(d).classList.add('is-ok'); toast(T.saved); }).catch(e => { row.classList.remove('is-busy'); bad(e); if (input) input.focus(); }); };
         const num = (label, v) => h('label', { class: 'smp-num' }, h('small', {}, label), h('input', { type: 'text', inputmode: 'decimal', value: String(v), 'aria-label': label + ': ' + p.name, onchange: e => send({ price: money[0].querySelector('input').value, sale: money[1].querySelector('input').value }, e.target) }));
         const money = simple && !gone ? [num(T.price, p.price), num(T.sale, p.sale)] : [h('div', { class: 'smp-num is-text' }, h('small', {}, T.price), h('span', {}, simple ? D.money + p.price : p.price)), h('div', { class: 'smp-num is-text' })];
-        const counted = typeof p.stock === 'number';
-        const stock = simple && !gone ? h('label', { class: 'smp-num' }, h('small', {}, T.stock), counted ? h('input', { type: 'number', value: String(p.stock), 'aria-label': T.stock + ': ' + p.name, onchange: e => send({ stock: e.target.value }, e.target) }) : h('select', { 'aria-label': T.stock + ': ' + p.name, onchange: e => send({ stock: e.target.value }) }, h('option', { value: 'in', selected: p.stock === 'in' }, T.in), h('option', { value: 'out', selected: p.stock === 'out' }, T.outof))) : h('div', { class: 'smp-num is-text' }, h('small', {}, T.stock), h('span', {}, counted ? String(p.stock) : p.stock === 'in' ? T.in : T.outof));
+        const stock = simple && !gone ? h('label', { class: 'smp-num' }, h('small', {}, T.stock), box(p.stock, T.stock + ': ' + p.name, (v, n) => send({ stock: v, seen: p.stock }, n))) : h('div', { class: 'smp-num is-text' }, h('small', {}, T.stock), h('span', {}, typeof p.stock === 'number' ? String(p.stock) : p.stock === 'in' ? T.in : T.outof));
         const btn = (ic, label, fn, cls) => h('button', { type: 'button', class: 'smp-ib ' + (cls || ''), title: label, 'aria-label': label + ': ' + p.name, onclick: fn }, icon(ic));
         row = h('article', { class: 'smp-row' + (p.state === 'publish' ? '' : ' is-hidden') },
             h('button', { type: 'button', class: 'smp-pic', disabled: gone, title: T.change, 'aria-label': T.change + ': ' + p.name, onclick: () => media(false, a => a[0] && send({ pic: a[0].id })) }, p.img ? h('img', { src: p.img, alt: '' }) : icon(I.pic), h('span', {}, icon(I.pic))),
@@ -74,7 +85,7 @@
         p = p || { id: 0, ok: true, name: '', regular: '', sale: '', stock: 'in', state: 'publish', sku: '', catids: [], pics: [], short: '', desc: '', points: '', specs: [], kinds: [], combos: [], with: [] };
         let dirty = false; const touch = () => { dirty = true; };
         const F = { pics: p.pics.slice(), kinds: p.kinds.map(k => ({ slug: k.slug, label: k.label, first: k.first, values: k.values.map(v => Object.assign({}, v)) })), specs: p.specs.map(r => r.slice()), with: p.with.slice(), cats: new Set(p.catids) };
-        const combo = new Map(p.combos.map(c => [c.set.join('|'), c]));
+        const combo = new Map(p.combos.map(c => [c.set.join('|'), Object.assign(c, { seen: c.stock })]));
         // A picture that every combination of one value shares belongs to the value.
         F.kinds.forEach((k, i) => { const per = k.values.map(v => new Set(p.combos.filter(c => c.set[i] === v.name).map(c => c.pic))); if (per.every(s => s.size === 1) && new Set(per.map(s => [...s][0])).size > 1 && !F.kinds.some(x => x.values.some(v => v.pic))) k.values.forEach(v => { const c = p.combos.find(c => c.set[i] === v.name); v.pic = c.pic; v.img = c.img; }); });
 
@@ -94,9 +105,8 @@
 
         /* name, price, category */
         const name = text(p.name, { required: true, maxlength: '200' }), price = text(p.regular, { inputmode: 'decimal' }), sale = text(p.sale, { inputmode: 'decimal' }), sku = text(p.sku), until = h('input', { type: 'date', value: p.until || '', oninput: touch });
-        const counted = typeof p.stock === 'number', many = h('input', { type: 'number', value: counted ? String(p.stock) : '10', min: '0', hidden: !counted, 'aria-label': T.howmany, oninput: touch });
-        const stock = h('select', { onchange: () => { touch(); many.hidden = stock.value !== 'count'; } }, [['in', T.in], ['out', T.outof], ['count', T.count]].map(o => h('option', { value: o[0], selected: o[0] === (counted ? 'count' : p.stock) }, o[1])));
-        const one = h('div', { class: 'smp-three' }, field(T.price + ' (' + D.money + ')', price), field(T.sale, sale), field(T.stock, h('div', { class: 'smp-both' }, stock, many)));
+        const stock = box(p.stock, T.howmany, null, { oninput: touch }), most = h('input', { type: 'number', min: '0', value: p.most || '', placeholder: D.most ? String(D.most) : T.nolimit, oninput: touch });
+        const one = h('div', { class: 'smp-three' }, field(T.price + ' (' + D.money + ')', price), field(T.sale, sale), field(T.howmany, stock, T.stockhint));
         const catBox = h('div', { class: 'smp-cats' }), newCat = text('', { placeholder: T.newcat, 'aria-label': T.newcat, onkeydown: e => { if (e.key === 'Enter') { e.preventDefault(); addCat(); } } });
         const drawCats = () => catBox.replaceChildren(...D.cats.map(c => h('label', {}, h('input', { type: 'checkbox', checked: F.cats.has(c[0]), onchange: e => { touch(); if (e.target.checked) F.cats.add(c[0]); else F.cats.delete(c[0]); } }), h('span', {}, c[1].replace(/^(– )+/, m => '\u2003'.repeat(m.length / 2))))));
         const addCat = () => { const v = newCat.value.trim(); if (!v) return; call('cat', { name: v }).then(d => { D.cats = d.cats; F.cats.add(d.id); newCat.value = ''; touch(); drawCats(); fillCats(); }).catch(bad); };
@@ -132,9 +142,9 @@
             if (all.length > D.max) { comboBox.append(h('p', { class: 'smp-warn', role: 'alert' }, T.toomany)); return; }
             const cell = (c, k, label) => h('input', { type: 'text', inputmode: 'decimal', value: String(c[k]), 'aria-label': label + ': ' + c.set.join(', '), oninput: e => { c[k] = e.target.value; touch(); } });
             comboBox.append(h('div', { class: 'smp-kind__top' }, h('h4', {}, T.combos + ' (' + all.length + ')'), h('button', { type: 'button', class: 'smp-link', onclick: () => { const f = get(all[0]); all.forEach(s => { const c = get(s); c.price = f.price; c.sale = f.sale; }); touch(); drawCombos(); } }, T.same)),
-                h('div', { class: 'smp-combos' }, h('table', {}, h('thead', {}, h('tr', {}, h('th', {}, ''), h('th', {}, T.price), h('th', {}, T.sale), h('th', {}, T.stock), h('th', {}, T.offer))), h('tbody', {}, all.map(s => {
-                    const c = get(s), n = typeof c.stock === 'number' || /^\d+$/.test(c.stock), num = h('input', { type: 'number', min: '0', value: n ? String(c.stock) : '10', hidden: !n, 'aria-label': T.howmany + ': ' + s.join(', '), oninput: e => { c.stock = e.target.value || '0'; touch(); } });
-                    const tr = h('tr', { class: c.on ? '' : 'is-off' }, h('th', { scope: 'row' }, s.join(' · ')), h('td', {}, cell(c, 'price', T.price)), h('td', {}, cell(c, 'sale', T.sale)), h('td', {}, h('div', { class: 'smp-both' }, h('select', { 'aria-label': T.stock + ': ' + s.join(', '), onchange: e => { num.hidden = e.target.value !== 'count'; c.stock = num.hidden ? e.target.value : num.value; touch(); } }, [['in', T.in], ['out', T.outof], ['count', T.count]].map(o => h('option', { value: o[0], selected: o[0] === (n ? 'count' : c.stock) }, o[1]))), num)), h('td', {}, h('input', { type: 'checkbox', checked: c.on, 'aria-label': T.offer + ': ' + s.join(', '), onchange: e => { c.on = e.target.checked; tr.className = c.on ? '' : 'is-off'; touch(); } })));
+                h('div', { class: 'smp-combos' }, h('table', {}, h('thead', {}, h('tr', {}, h('th', {}, ''), h('th', {}, T.price), h('th', {}, T.sale), h('th', {}, T.howmany), h('th', {}, T.offer))), h('tbody', {}, all.map(s => {
+                    const c = get(s), num = box(c.stock === undefined ? 'in' : c.stock, T.howmany + ': ' + s.join(', '), null, { oninput: e => { c.stock = e.target.value; touch(); } });
+                    const tr = h('tr', { class: c.on ? '' : 'is-off' }, h('th', { scope: 'row' }, s.join(' · ')), h('td', {}, cell(c, 'price', T.price)), h('td', {}, cell(c, 'sale', T.sale)), h('td', {}, num), h('td', {}, h('input', { type: 'checkbox', checked: c.on, 'aria-label': T.offer + ': ' + s.join(', '), onchange: e => { c.on = e.target.checked; tr.className = c.on ? '' : 'is-off'; touch(); } })));
                     return tr;
                 })))));
         }
@@ -164,7 +174,7 @@
             h('div', { class: 'smp-body' },
                 p.ok ? null : h('p', { class: 'smp-warn' }, T.complex + ' ', h('a', { href: p.woo }, T.woo)),
                 card(T.pics, T.picshint, pics),
-                card(T.basics, '', field(T.name, name), p.ok ? one : null, p.ok ? field(T.until, until, T.untilhint) : null, h('div', { class: 'smp-f' }, h('span', {}, T.cat), catBox, h('div', { class: 'smp-both' }, newCat, h('button', { type: 'button', class: 'button', onclick: addCat }, T.addcat))), field(T.code, sku)),
+                card(T.basics, '', field(T.name, name), p.ok ? one : null, h('div', { class: 'smp-three' }, field(T.most, most, T.mosthint)), p.ok ? field(T.until, until, T.untilhint) : null, h('div', { class: 'smp-f' }, h('span', {}, T.cat), catBox, h('div', { class: 'smp-both' }, newCat, h('button', { type: 'button', class: 'button', onclick: addCat }, T.addcat))), field(T.code, sku)),
                 p.ok ? card(T.kinds, T.kindshint, kindBox, comboBox) : null,
                 card(T.words, '', field(T.short, short), field(T.points, points), h('div', { class: 'smp-f' }, h('label', { for: 'smp-desc' }, h('span', {}, T.long)), desc)),
                 card(T.specs, T.specshint, specBox),
@@ -190,11 +200,12 @@
             const lines = all.map(s => { const c = Object.assign({}, get(s)); if (at >= 0) c.pic = (use[at].values.find(v => v.name === s[at]) || {}).pic || 0; delete c.img; return c; });
             if (p.ok && (all.length ? !lines.some(c => c.on && String(c.price).trim()) : !price.value.trim())) return stop(T.noprice, all.length ? comboBox.querySelector('input') : price);
             const e = ed(); if (e && !e.isHidden()) e.save();
-            const data = { id: p.id, name: name.value, regular: price.value, sale: sale.value, until: until.value, stock: stock.value === 'count' ? Number(many.value || 0) : stock.value, sku: sku.value, catids: [...F.cats], pics: F.pics.map(x => x.id), short: short.value, desc: desc.value, points: points.value, specs: F.specs, kinds: use, combos: lines, with: F.with.map(x => x.id), show: show.checked };
+            const data = { id: p.id, name: name.value, regular: price.value, sale: sale.value, until: until.value, stock: stock.value, seen: p.stock, most: most.value, sku: sku.value, catids: [...F.cats], pics: F.pics.map(x => x.id), short: short.value, desc: desc.value, points: points.value, specs: F.specs, kinds: use, combos: lines, with: F.with.map(x => x.id), show: show.checked };
             save.disabled = next.disabled = true; d.classList.add('is-busy');
             call('save', { data: JSON.stringify(data) }).then(r => { D.kinds = r.kinds; D.cats = r.cats; fillCats(); dirty = false; end(); load().then(() => toast(T.saved, { act: T.view, do: () => window.open(r.row.url, '_blank', 'noopener') })); if (another) form(null); }).catch(x => { save.disabled = next.disabled = false; d.classList.remove('is-busy'); bad(x); });
         }
         if (isNew) name.focus();
     }
-    load().then(() => { if (Number(D.open)) open(D.open); else if (Number(D.fresh) && Number(D.pub)) form(null); });
+    const start = D.view && tabs.querySelector('[data-state="' + CSS.escape(D.view) + '"]');
+    (start ? Promise.resolve(start.click()) : load()).then(() => { if (Number(D.open)) open(D.open); else if (Number(D.fresh) && Number(D.pub)) form(null); });
 })(jQuery);

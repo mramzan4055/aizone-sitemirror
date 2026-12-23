@@ -2,7 +2,7 @@
 /**
  * Plugin Name: AI Zone SiteMirror WordPress Pro
  * Description: Discover and export complete WordPress sites to portable HTML/CSS/JS packages, then import and refine them with route, media, SEO/AEO and visual fidelity preservation. Powered by AI Zone.
- * Version: 15.10.0
+ * Version: 15.11.0
  * Requires at least: 6.0
  * Requires PHP: 8.0
  * Author: AI Zone
@@ -12,7 +12,7 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
 
-define( 'AI_SITE_IMPORTER_VERSION', '15.10.0' );
+define( 'AI_SITE_IMPORTER_VERSION', '15.11.0' );
 define( 'AI_SITE_IMPORTER_PATH', plugin_dir_path( __FILE__ ) );
 define( 'AI_SITE_IMPORTER_URL', plugin_dir_url( __FILE__ ) );
 
@@ -47,6 +47,9 @@ spl_autoload_register( static function ( $class ) {
         'AI_Site_Importer_Products'                => 'includes/class-ai-site-importer-products.php',
         'AI_Site_Importer_Orders'                => 'includes/class-ai-site-importer-orders.php',
         'AI_Site_Importer_Store_Brands'          => 'includes/class-ai-site-importer-store-brands.php',
+        'AI_Site_Importer_Preview'               => 'includes/class-ai-site-importer-preview.php',
+        'AI_Site_Importer_Quiet'                 => 'includes/class-ai-site-importer-quiet.php',
+        'AI_Site_Importer_Store_Rules'           => 'includes/class-ai-site-importer-store-rules.php',
         'AI_Site_Importer_Store_Setup'           => 'includes/class-ai-site-importer-store-setup.php',
         'AI_Site_Importer_Texts'                => 'includes/class-ai-site-importer-texts.php',
         'AI_Site_Importer_Look'                 => 'includes/class-ai-site-importer-look.php',
@@ -1221,6 +1224,7 @@ function ai_site_importer_output_page_document( $page_id, $args = array() ) {
         }
     }
 
+    AI_Site_Importer_Quiet::begin( $page_id );
     $mirror_layout = '1' === get_post_meta( $page_id, '_smwp_keep_layout', true );
     $head_content = get_post_meta( $page_id, '_ai_site_importer_head', true );
     $body_attrs   = get_post_meta( $page_id, '_ai_site_importer_body_attrs', true );
@@ -1841,6 +1845,8 @@ function ai_site_importer_init_front_end_features() {
         AI_Site_Importer_Products::register();
         AI_Site_Importer_Orders::register();
         AI_Site_Importer_Store_Setup::register();
+        AI_Site_Importer_Store_Rules::register();
+        AI_Site_Importer_Quiet::register();
     }
     AI_Site_Importer_Interact::register();
     AI_Site_Importer_Design::register();
@@ -1852,6 +1858,7 @@ function ai_site_importer_init_front_end_features() {
     AI_Site_Importer_Auto_SEO::register();
     AI_Site_Importer_Site_Forms::register();
     AI_Site_Importer_Builder::register();
+    AI_Site_Importer_Preview::register();
 }
 
 

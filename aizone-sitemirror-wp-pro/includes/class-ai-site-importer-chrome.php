@@ -13,6 +13,7 @@ class AI_Site_Importer_Chrome {
     /** '' = the older automatic behaviour, 'on' = one for the site, 'off' = each page its own. */
     const MODE    = 'smwp_site_chrome';
     const SESSION = '__site';
+    const LOGO    = 'smwp_logo';
     const HIDDEN  = '_smwp_hide_chrome';
     const OWN     = '_smwp_own_';
 
@@ -109,6 +110,7 @@ class AI_Site_Importer_Chrome {
             if ( class_exists( 'AI_Site_Importer_Forms' ) ) {
                 $html = AI_Site_Importer_Forms::enhance_forms( $html );
             }
+            $html = self::logo( $html );
             $own  = self::own_region( $body, $which );
             if ( $own ) {
                 $body = substr_replace( $body, $html, $own[0], $own[1] );
@@ -184,6 +186,31 @@ class AI_Site_Importer_Chrome {
             $out .= '<a href="' . esc_url( get_permalink( $id ) ) . '">' . esc_html( get_the_title( $id ) ) . '</a>';
         }
         return $out;
+    }
+
+    /** The logo from Store Settings, or else the one set in WordPress. */
+    public static function logo_id() {
+        $own = (array) get_option( self::LOGO, array() );
+        foreach ( array( $own['id'] ?? 0, get_theme_mod( 'custom_logo' ), get_option( 'site_logo' ) ) as $id ) {
+            if ( $id && wp_attachment_is_image( (int) $id ) ) {
+                return (int) $id;
+            }
+        }
+        return 0;
+    }
+
+    /** Puts the logo where a ready header shows the name of the website. */
+    public static function logo( $html ) {
+        return preg_replace_callback( '~(<a\b[^>]*class="[^"]*(?:-head__logo|-nav__brand|-ndark__brand|-pn__brand)\b[^"]*"[^>]*>)\s*(?:([^<]*)|<img\b[^>]*class="smx-logo"[^>]*>)\s*(</a>)~', static function ( $m ) {
+            $name = esc_html( get_bloginfo( 'name' ) );
+            $id   = self::logo_id();
+            if ( ! $id ) {
+                return '' === trim( $m[2] ) ? $m[1] . $name . $m[3] : $m[0];
+            }
+            $src = wp_get_attachment_image_src( $id, 'medium_large' );
+            $own = (array) get_option( self::LOGO, array() );
+            return $m[1] . '<img class="smx-logo" src="' . esc_url( $src[0] ) . '" width="' . (int) $src[1] . '" height="' . (int) $src[2] . '" alt="' . esc_attr( get_bloginfo( 'name' ) ) . '" style="--smx-logo:' . min( 90, max( 20, (int) ( $own['size'] ?? 40 ) ) ) . 'px" decoding="async">' . $m[3];
+        }, $html ) ?? $html;
     }
 
     public static function preset_markup( $id ) {
