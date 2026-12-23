@@ -2057,7 +2057,7 @@ class AI_Site_Importer_Sections {
             . '.ais-s-download__cover-pages{font-size:13px;color:#fed7aa;font-weight:600;}'
             . '.ais-s-download__eyebrow{font-size:12.5px;font-weight:800;letter-spacing:.22em;text-transform:uppercase;color:#fdba74;margin:0 0 16px;}'
             . '.ais-s-download h2{font-size:clamp(32px,4vw,48px);line-height:1.08;letter-spacing:-.03em;color:#fff;margin:0 0 18px;font-weight:800;}'
-            . '.ais-s-download__sub{font-size:17px;line-height:1.65;color:#9ca3af;margin:0 0 32px;}'
+            . '.ais-s-download__sub{font-size:17px;line-height:1.65;color:#5b6474;margin:0 0 32px;}'
             . '.ais-s-download__form{display:flex;gap:10px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:8px;margin-bottom:16px;}'
             . '.ais-s-download__form input{flex:1;min-width:0;background:transparent;border:0;color:#fff;font-size:15.5px;padding:12px 14px;font-family:inherit;}'
             . '.ais-s-download__form input::placeholder{color:#6b7280;}'

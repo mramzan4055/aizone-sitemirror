@@ -1,5 +1,20 @@
 # Changelog
 
+## 15.14.0
+
+### New
+
+- **The courier file in your courier's own columns** (Store Settings, File for the courier). Paste the row with the headings of the courier's sample: names, phone, city, amount to collect, weight and more are found by themselves. Change what is not right, save once. **Try it with an example** shows how it works.
+- Phone numbers can be written without the country code, the way couriers want them. Weight is in kg, whatever unit the shop uses; it stays empty when a product has no weight.
+
+### Fixes after a full audit
+
+- **Sales were counted from at most 1,000 orders.** A shop with more orders in 30 days saw too little. Every order counts now, and the dashboard needs less memory.
+- The log in page linked to a privacy page that was not published yet. Visitors got a 404.
+- Order numbers, names and star counts are read out completely by screen readers; pale grey words are darker; the "show password" button is large enough.
+- Pages somebody may not open answer 403 instead of a server error.
+- PHP 8.0: quotes in names are read the same way as in newer versions.
+
 ## 15.13.0
 
 ### Ready to open

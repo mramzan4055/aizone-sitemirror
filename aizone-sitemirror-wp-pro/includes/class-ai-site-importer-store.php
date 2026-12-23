@@ -29,6 +29,10 @@ class AI_Site_Importer_Store {
             }
             return $paths;
         } );
+        // WordPress makes a privacy page as a draft and WooCommerce links to it at once: visitors got a 404. Words without a link until it is published.
+        $live = static fn( $id ) => $id && ! is_admin() && 'publish' !== get_post_status( $id ) ? 0 : $id;
+        add_filter( 'woocommerce_privacy_policy_page_id', $live );
+        add_filter( 'woocommerce_terms_and_conditions_page_id', $live );
         add_action( 'woocommerce_product_query', array( __CLASS__, 'query' ) );
         // An empty address in the account starts with the country of the shop, as the checkout does.
         add_filter( 'woocommerce_my_account_edit_address_field_value', static fn( $v, $key ) => '' === (string) $v && preg_match( '/_country$/', (string) $key ) && AI_Site_Importer_Store_Kits::now() ? WC()->countries->get_base_country() : $v, 10, 2 );

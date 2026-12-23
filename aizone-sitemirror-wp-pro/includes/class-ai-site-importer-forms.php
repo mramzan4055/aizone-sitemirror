@@ -402,7 +402,7 @@ class AI_Site_Importer_Forms {
 
     public static function render_entries_screen() {
         if ( ! current_user_can( 'manage_options' ) ) {
-            wp_die( esc_html__( 'Not allowed.', 'ai-site-importer' ) );
+            wp_die( esc_html__( 'Not allowed.', 'ai-site-importer' ), '', array( 'response' => 403 ) );
         }
 
         // Bulk/single delete.

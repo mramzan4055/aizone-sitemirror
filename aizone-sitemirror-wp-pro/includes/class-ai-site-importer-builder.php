@@ -613,7 +613,7 @@ class AI_Site_Importer_Builder {
 
     public static function handle() {
         if ( ! current_user_can( 'manage_options' ) ) {
-            wp_die( 'Not allowed.' );
+            wp_die( esc_html__( 'Not allowed.', 'ai-site-importer' ), '', array( 'response' => 403 ) );
         }
         check_admin_referer( 'smwp_build' );
         $do   = sanitize_key( $_POST['do'] ?? '' );

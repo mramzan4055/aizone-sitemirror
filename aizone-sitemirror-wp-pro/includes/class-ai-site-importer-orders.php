@@ -194,10 +194,35 @@ class AI_Site_Importer_Orders {
         return $r;
     }
 
+    /**
+     * Orders since a moment: [ id, time, what is left of the total after refunds ].
+     * Read as plain rows: a busy shop has thousands and every one of them counts.
+     */
+    private static function since( $from ) {
+        global $wpdb;
+        static $kept = array();
+        foreach ( $kept as $start => $rows ) {
+            if ( $start <= $from ) {
+                return array_values( array_filter( $rows, static fn( $r ) => $r[1] >= $from ) );
+            }
+        }
+        $at   = gmdate( 'Y-m-d H:i:s', $from );
+        $hpos = class_exists( '\Automattic\WooCommerce\Utilities\OrderUtil' ) && \Automattic\WooCommerce\Utilities\OrderUtil::custom_orders_table_usage_is_enabled();
+        // phpcs:disable WordPress.DB.PreparedSQL, WordPress.DB.DirectDatabaseQuery
+        if ( $hpos ) {
+            $t    = $wpdb->prefix . 'wc_orders';
+            $rows = $wpdb->get_results( $wpdb->prepare( "SELECT o.id, o.date_created_gmt AS d, o.total_amount + COALESCE( ( SELECT SUM(r.total_amount) FROM $t r WHERE r.parent_order_id = o.id AND r.type = 'shop_order_refund' ), 0 ) AS n FROM $t o WHERE o.type = 'shop_order' AND o.status IN ('wc-processing','wc-on-hold','wc-completed') AND o.date_created_gmt >= %s", $at ) );
+        } else {
+            $rows = $wpdb->get_results( $wpdb->prepare( "SELECT p.ID AS id, p.post_date_gmt AS d, COALESCE( m.meta_value + 0, 0 ) + COALESCE( ( SELECT SUM( x.meta_value + 0 ) FROM $wpdb->posts r JOIN $wpdb->postmeta x ON x.post_id = r.ID AND x.meta_key = '_order_total' WHERE r.post_parent = p.ID AND r.post_type = 'shop_order_refund' ), 0 ) AS n FROM $wpdb->posts p LEFT JOIN $wpdb->postmeta m ON m.post_id = p.ID AND m.meta_key = '_order_total' WHERE p.post_type = 'shop_order' AND p.post_status IN ('wc-processing','wc-on-hold','wc-completed') AND p.post_date_gmt >= %s", $at ) );
+        }
+        // phpcs:enable
+        $kept[ $from ] = array_map( static fn( $r ) => array( (int) $r->id, (int) strtotime( $r->d . ' UTC' ), (float) $r->n ), $rows );
+        return $kept[ $from ];
+    }
+
     private static function sum( $days ) {
-        $from = ( new DateTime( 'today', wp_timezone() ) )->modify( '-' . ( $days - 1 ) . ' days' )->getTimestamp();
-        $list = wc_get_orders( array( 'type' => 'shop_order', 'status' => array( 'processing', 'on-hold', 'completed' ), 'limit' => 1000, 'date_created' => '>=' . $from ) );
-        return array( count( $list ), self::plain( wc_price( array_sum( array_map( static fn( $o ) => (float) $o->get_total() - (float) $o->get_total_refunded(), $list ) ) ) ) );
+        $rows = self::since( ( new DateTime( 'today', wp_timezone() ) )->modify( '-' . ( $days - 1 ) . ' days' )->getTimestamp() );
+        return array( count( $rows ), self::plain( wc_price( array_sum( array_column( $rows, 2 ) ) ) ) );
     }
 
     /** The last 30 days, day by day, and what sold best. */
@@ -216,27 +241,32 @@ class AI_Site_Importer_Orders {
             $q = self::find( array( 'limit' => 1, 'return' => 'ids', 'paginate' => true ) + self::query( $step ) );
             return (int) $q->total;
         };
-        return array( 'today' => self::sum( 1 ), 'week' => self::sum( 7 ), 'new' => $n( 'new' ), 'pay' => $n( 'pay' ), 'wait' => array_map( array( __CLASS__, 'row' ), self::find( array( 'limit' => 5 ) + self::query( 'new' ) ) ), 'last' => array_map( array( __CLASS__, 'row' ), self::find( array( 'limit' => 5 ) + self::query( '' ) ) ) );
+        $week = self::sum( 7 );
+        return array( 'today' => self::sum( 1 ), 'week' => $week, 'new' => $n( 'new' ), 'pay' => $n( 'pay' ), 'wait' => array_map( array( __CLASS__, 'row' ), self::find( array( 'limit' => 5 ) + self::query( 'new' ) ) ), 'last' => array_map( array( __CLASS__, 'row' ), self::find( array( 'limit' => 5 ) + self::query( '' ) ) ) );
     }
 
     private static function sales() {
         $day  = ( new DateTime( 'today', wp_timezone() ) )->modify( '-29 days' );
-        $list = wc_get_orders( array( 'type' => 'shop_order', 'status' => array( 'processing', 'on-hold', 'completed' ), 'limit' => 1000, 'date_created' => '>=' . $day->getTimestamp() ) );
+        $list = self::since( $day->getTimestamp() );
         $days = array();
         for ( $i = 0; $i < 30; $i++ ) {
             $days[ $day->format( 'Y-m-d' ) ] = array( date_i18n( 'j M', strtotime( $day->format( 'Y-m-d' ) ) ), 0, 0 );
             $day->modify( '+1 day' );
         }
-        $best = array();
         foreach ( $list as $o ) {
-            $d = $o->get_date_created() ? $o->get_date_created()->date( 'Y-m-d' ) : '';
+            $d = wp_date( 'Y-m-d', $o[1] );
             if ( isset( $days[ $d ] ) ) {
                 $days[ $d ][1]++;
-                $days[ $d ][2] += (float) $o->get_total() - (float) $o->get_total_refunded();
+                $days[ $d ][2] += $o[2];
             }
-            foreach ( $o->get_items() as $i ) {
-                $id          = $i->get_product_id();
-                $best[ $id ] = array( $i->get_product_id() && get_post( $id ) ? get_the_title( $id ) : $i->get_name(), ( $best[ $id ][1] ?? 0 ) + $i->get_quantity() );
+        }
+        global $wpdb;
+        $best = array();
+        foreach ( array_chunk( array_column( $list, 0 ), 2000 ) as $ids ) {
+            // phpcs:ignore WordPress.DB.PreparedSQL, WordPress.DB.DirectDatabaseQuery
+            foreach ( $wpdb->get_results( "SELECT p.meta_value AS id, MAX(i.order_item_name) AS name, SUM(q.meta_value + 0) AS n FROM {$wpdb->prefix}woocommerce_order_items i JOIN {$wpdb->prefix}woocommerce_order_itemmeta p ON p.order_item_id = i.order_item_id AND p.meta_key = '_product_id' JOIN {$wpdb->prefix}woocommerce_order_itemmeta q ON q.order_item_id = i.order_item_id AND q.meta_key = '_qty' WHERE i.order_item_type = 'line_item' AND i.order_id IN (" . implode( ',', array_map( 'intval', $ids ) ) . ') GROUP BY p.meta_value, IF( p.meta_value = 0, i.order_item_name, 0 )' ) as $r ) {
+                $k          = $r->id ? $r->id : $r->name;
+                $best[ $k ] = array( $r->id && get_post( (int) $r->id ) ? get_the_title( (int) $r->id ) : $r->name, ( $best[ $k ][1] ?? 0 ) + (int) $r->n );
             }
         }
         usort( $best, static fn( $a, $b ) => $b[1] <=> $a[1] );
@@ -271,9 +301,9 @@ class AI_Site_Importer_Orders {
                 foreach ( array( 'new', 'sent', 'pay' ) as $s ) {
                     $out['counts'][ $s ] = (int) self::find( self::query( $s ) + array( 'limit' => 1, 'paginate' => true, 'return' => 'ids' ) )->total;
                 }
-                $out['today'] = self::sum( 1 );
+                $out['month'] = self::sum( 30 ); // First: the shorter spans are part of it.
                 $out['week']  = self::sum( 7 );
-                $out['month'] = self::sum( 30 );
+                $out['today'] = self::sum( 1 );
             }
             wp_send_json_success( $out );
         }

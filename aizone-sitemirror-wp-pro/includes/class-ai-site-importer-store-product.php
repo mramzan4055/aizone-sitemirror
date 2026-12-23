@@ -268,7 +268,7 @@ class AI_Site_Importer_Store_Product {
         for ( $i = 5; $i; $i-- ) {
             $c     = (int) ( $all[ $i ] ?? 0 );
             /* translators: 1: stars, 2: number of reviews */
-            $bars .= '<button type="button" data-stars="' . $i . '" aria-pressed="false"' . ( $c ? '' : ' disabled' ) . ' aria-label="' . esc_attr( sprintf( __( '%1$d stars, %2$d reviews', 'ai-site-importer' ), $i, $c ) ) . '"><span>' . $i . ' ★</span><i><b style="width:' . ( $sum ? round( 100 * $c / $sum ) : 0 ) . '%"></b></i><small>' . number_format_i18n( $c ) . '</small></button>';
+            $bars .= '<button type="button" data-stars="' . $i . '" aria-pressed="false"' . ( $c ? '' : ' disabled' ) . ' aria-label="' . esc_attr( sprintf( __( '%1$s stars, %2$s reviews', 'ai-site-importer' ), $i . ' ★', number_format_i18n( $c ) ) ) . '"><span>' . $i . ' ★</span><i><b style="width:' . ( $sum ? round( 100 * $c / $sum ) : 0 ) . '%"></b></i><small>' . number_format_i18n( $c ) . '</small></button>';
         }
         $head = '<div class="smx-rate"><div class="smx-rate__sum"><strong>' . ( $sum ? esc_html( number_format_i18n( (float) $p->get_average_rating(), 1 ) ) : '–' ) . '</strong>' . self::stars( $p->get_average_rating() ) . '<span>' . ( $n ? esc_html( sprintf( /* translators: %s: number */ _n( '%s review', '%s reviews', $n, 'ai-site-importer' ), number_format_i18n( $n ) ) ) : esc_html__( 'No reviews yet', 'ai-site-importer' ) ) . '</span></div><div class="smx-rate__bars">' . $bars . '</div><button type="button" class="smx-rate__write" aria-expanded="false">' . esc_html__( 'Write a review', 'ai-site-importer' ) . '</button></div>';
         if ( $editing || ! is_singular( 'product' ) ) {

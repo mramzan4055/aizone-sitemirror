@@ -1741,7 +1741,7 @@ class AI_Site_Importer_Admin {
                     var meta = mediaStatusLabels[item.status] || mediaStatusLabels.unknown;
                     html += '<tr style="border-bottom:1px solid #f1f5f9;vertical-align:top;">' +
                         '<td style="padding:8px 10px;white-space:nowrap;color:' + meta[1] + ';font-weight:600;">' + meta[0] + '</td>' +
-                        '<td style="padding:8px 10px;white-space:nowrap;color:#9ca3af;">' + esc(item.kind) + '</td>' +
+                        '<td style="padding:8px 10px;white-space:nowrap;color:#5b6474;">' + esc(item.kind) + '</td>' +
                         '<td style="padding:8px 10px;word-break:break-all;color:#374151;">' + esc(item.url) +
                         (item.note ? '<div style="color:#6b7280;margin-top:3px;">' + esc(item.note) + '</div>' : '') +
                         '</td></tr>';
@@ -5752,13 +5752,13 @@ class AI_Site_Importer_Admin {
                     <?php foreach ( $pages as $page ) : ?>
                         <a href="<?php echo esc_url( admin_url( 'admin.php?page=ai-site-editor&post_id=' . $page->ID ) ); ?>" class="ais-editor-page-card" data-search="<?php echo esc_attr( strtolower( $page->post_title . ' ' . get_permalink( $page->ID ) ) ); ?>">
                             <span style="display:block; font-size:13px; font-weight:700; color:#111827;"><?php echo esc_html( $page->post_title ); ?></span>
-                            <span style="display:block; font-size:11px; color:#9ca3af; margin-top:3px;"><?php echo esc_html( get_permalink( $page->ID ) ); ?></span>
+                            <span style="display:block; font-size:11px; color:#5b6474; margin-top:3px;"><?php echo esc_html( get_permalink( $page->ID ) ); ?></span>
                         </a>
                     <?php endforeach; ?>
                     <?php foreach ( $popups as $popup ) : ?>
                         <a href="<?php echo esc_url( admin_url( 'admin.php?page=ai-site-editor&post_id=' . $popup->ID ) ); ?>" class="ais-editor-page-card ais-editor-popup-card" data-search="<?php echo esc_attr( strtolower( $popup->post_title . ' popup' ) ); ?>">
                             <span style="display:block; font-size:13px; font-weight:700; color:#111827;"><?php echo esc_html( $popup->post_title ); ?></span>
-                            <span style="display:block; font-size:11px; color:#9ca3af; margin-top:3px;"><?php _e( 'Popup', 'ai-site-importer' ); ?></span>
+                            <span style="display:block; font-size:11px; color:#5b6474; margin-top:3px;"><?php _e( 'Popup', 'ai-site-importer' ); ?></span>
                         </a>
                     <?php endforeach; ?>
                 </div>
@@ -6037,7 +6037,7 @@ class AI_Site_Importer_Admin {
                                     <input type="checkbox" name="ais_add_groups[]" value="<?php echo esc_attr( $part . ':' . $index ); ?>" />
                                     <span>
                                         <strong><?php echo esc_html( $group['label'] ); ?></strong>
-                                        <span style="display:block; font-size:11px; color:#9ca3af;">
+                                        <span style="display:block; font-size:11px; color:#5b6474;">
                                             <?php
                                             printf(
                                                 /* translators: 1: header or footer, 2: item count */
@@ -6814,7 +6814,7 @@ class AI_Site_Importer_Admin {
                             <div style="text-align:center;">
                                 <span style="display:block; width:46px; height:34px; border:1px solid #d1d5db; border-radius:7px; background:<?php echo esc_attr( $palette[ $key ] ); ?>;"></span>
                                 <span style="display:block; font-size:10px; font-weight:700; color:#6b7280; margin-top:5px; text-transform:uppercase; letter-spacing:.05em;"><?php echo esc_html( $label ); ?></span>
-                                <span style="display:block; font-size:10px; color:#9ca3af; font-family:Consolas,Monaco,monospace;"><?php echo esc_html( $palette[ $key ] ); ?></span>
+                                <span style="display:block; font-size:10px; color:#5b6474; font-family:Consolas,Monaco,monospace;"><?php echo esc_html( $palette[ $key ] ); ?></span>
                             </div>
                         <?php endforeach; ?>
                         <div style="align-self:center;">
@@ -7208,12 +7208,12 @@ class AI_Site_Importer_Admin {
 
     private function screen_close() {
         ?>
-            <div class="ais-plugin-credit" style="position: relative; z-index: 2; margin-top: 30px; text-align: center; font-size: 12px; color: #64748b;">
+            <div class="ais-plugin-credit" style="position: relative; z-index: 2; margin-top: 30px; text-align: center; font-size: 12px; color: #566176;">
                 <?php
                 printf(
                     /* translators: 1: linked plugin author name, 2: plugin version */
                     esc_html__( 'AI Zone SiteMirror &mdash; Powered by %1$s &middot; Version %2$s', 'ai-site-importer' ),
-                    '<strong style="color:#f97316;">AI Zone</strong>',
+                    '<strong style="color:#9a3412;">AI Zone</strong>',
                     esc_html( AI_SITE_IMPORTER_VERSION )
                 );
                 ?>

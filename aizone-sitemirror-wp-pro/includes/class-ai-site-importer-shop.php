@@ -559,7 +559,7 @@ class AI_Site_Importer_Shop {
     /** One click on the Templates screen: a page with the ready design, not live yet. */
     public static function make_page() {
         if ( ! current_user_can( 'manage_options' ) ) {
-            wp_die( esc_html__( 'Not allowed.', 'ai-site-importer' ) );
+            wp_die( esc_html__( 'Not allowed.', 'ai-site-importer' ), '', array( 'response' => 403 ) );
         }
         check_admin_referer( 'smwp_shop_page' );
         $slot = 'product_archive' === ( $_POST['slot'] ?? '' ) ? 'product_archive' : 'product';

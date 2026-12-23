@@ -213,7 +213,7 @@ class AI_Site_Importer_Loop {
                 }
                 $found = get_terms( array( 'taxonomy' => $tax->name, 'hide_empty' => false, 'number' => 100 ) );
                 foreach ( is_wp_error( $found ) ? array() : $found as $term ) {
-                    $terms[] = array( 'value' => $tax->name . ':' . $term->slug, 'label' => $tax->labels->singular_name . ': ' . html_entity_decode( $term->name ) );
+                    $terms[] = array( 'value' => $tax->name . ':' . $term->slug, 'label' => $tax->labels->singular_name . ': ' . html_entity_decode( $term->name, ENT_QUOTES, 'UTF-8' ) );
                 }
             }
             if ( 'product' === $type->name && AI_Site_Importer_Shop::on() ) {

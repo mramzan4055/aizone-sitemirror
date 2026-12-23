@@ -131,7 +131,7 @@ class AI_Site_Importer_Access {
                 }
                 continue;
             }
-            if ( ! $taken[ $i ] && isset( self::TEXT[ $el['name'] ] ) && $inline[ $i ] && '' !== trim( html_entity_decode( strip_tags( substr( $html, $el['start'], $el['end'] - $el['start'] ) ) ), " \t\n\r\0\x0B\xC2\xA0" ) ) {
+            if ( ! $taken[ $i ] && isset( self::TEXT[ $el['name'] ] ) && $inline[ $i ] && '' !== trim( html_entity_decode( strip_tags( substr( $html, $el['start'], $el['end'] - $el['start'] ) ), ENT_QUOTES, 'UTF-8' ), " \t\n\r\0\x0B\xC2\xA0" ) ) {
                 $out[ $i ]   = $el + array( 'kind' => 'text' );
                 $taken[ $i ] = true;
             } elseif ( 'a' === $el['name'] && ! $taken[ $i ] ) {
@@ -319,7 +319,7 @@ class AI_Site_Importer_Access {
 
     public static function save_roles() {
         if ( ! current_user_can( 'manage_options' ) ) {
-            wp_die( esc_html__( 'Not allowed.', 'ai-site-importer' ) );
+            wp_die( esc_html__( 'Not allowed.', 'ai-site-importer' ), '', array( 'response' => 403 ) );
         }
         check_admin_referer( 'smwp_roles' );
         $in  = isset( $_POST['roles'] ) && is_array( $_POST['roles'] ) ? wp_unslash( $_POST['roles'] ) : array();

@@ -195,7 +195,7 @@ class AI_Site_Importer_Blog_Templates {
         . $s . ' .ais-template-result:first-child .ais-template-result-title{font-size:clamp(24px,3vw,36px);line-height:1.15;}'
         . $s . ' .ais-template-result:first-child .ais-template-result-title a{color:#fff;}'
         . $s . ' .ais-template-result:first-child .ais-template-result-title a:hover{color:var(--ab-accent);}'
-        . $s . ' .ais-template-result:first-child .ais-template-result-meta{color:#9ca3af;}'
+        . $s . ' .ais-template-result:first-child .ais-template-result-meta{color:#5b6474;}'
         . $s . ' .ais-template-result:first-child .ais-template-result-excerpt{color:#d1d5db;-webkit-line-clamp:4;}'
         . $s . ' .ais-template-result:first-child:hover{transform:none;}'
         . '@media(max-width:860px){'

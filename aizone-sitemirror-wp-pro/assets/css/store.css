@@ -367,3 +367,5 @@ form.register .form-row:has(#reg_password:focus,.woocommerce-password-strength){
 @media(max-width:820px){.smx-in{display:block;max-width:520px;margin:4px auto}.smx-in__pic{display:none}.smx-in__card{padding:18px 18px 24px}.smx-in__tabs{margin-bottom:22px}}
 /* Both arrows of a banner in its corner, never over the words. */
 [data-smx-slides]>.smx-go{top:auto!important;bottom:18px!important;transform:none!important}[data-smx-slides]>.smx-go.is-next{left:auto!important;right:40px!important}[data-smx-slides]>.smx-go.is-prev{left:auto!important;right:96px!important}[dir=rtl] [data-smx-slides]>.smx-go.is-next{right:auto!important;left:40px!important}[dir=rtl] [data-smx-slides]>.smx-go.is-prev{right:auto!important;left:96px!important}
+
+.smx-in .show-password-input{min-width:44px}

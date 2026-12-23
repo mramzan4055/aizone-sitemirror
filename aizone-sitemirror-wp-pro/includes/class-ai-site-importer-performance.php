@@ -228,7 +228,7 @@ class AI_Site_Importer_Performance {
 
     public static function render_screen() {
         if ( ! current_user_can( 'manage_options' ) ) {
-            wp_die( esc_html__( 'Not allowed.', 'ai-site-importer' ) );
+            wp_die( esc_html__( 'Not allowed.', 'ai-site-importer' ), '', array( 'response' => 403 ) );
         }
         $opts = self::get();
         $fields = array(

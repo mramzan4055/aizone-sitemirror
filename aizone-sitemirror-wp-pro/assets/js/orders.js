@@ -63,7 +63,7 @@
         }).catch(e => { list.classList.remove('is-busy'); bad(e); });
     }
     const badge = o => h('span', { class: 'smo-badge is-' + o.step }, T[o.step]);
-    const line = o => h('button', { type: 'button', class: 'smo-row', onclick: () => open(o.id), 'aria-label': T.order + ' ' + o.no + ', ' + o.name }, h('b', {}, '#' + o.no), h('span', {}, h('strong', {}, o.name || '–'), h('small', {}, [o.city, o.phone].filter(Boolean).join(' · '))), h('span', {}, o.when), h('span', {}, o.n + ' ' + (o.n === 1 ? T.thing : T.things)), h('span', {}, h('strong', {}, o.total), h('small', {}, o.pay)), badge(o));
+    const line = o => h('button', { type: 'button', class: 'smo-row', onclick: () => open(o.id) }, h('b', {}, '#' + o.no), h('span', {}, h('strong', {}, o.name || '–'), h('small', {}, [o.city, o.phone].filter(Boolean).join(' · '))), h('span', {}, o.when), h('span', {}, o.n + ' ' + (o.n === 1 ? T.thing : T.things)), h('span', {}, h('strong', {}, o.total), h('small', {}, o.pay)), badge(o));
     const open = id => call('get', { id: id }).then(d => show(d.order)).catch(bad);
 
     // WhatsApp opens with the words ready. Nothing is sent before the owner presses Send there.

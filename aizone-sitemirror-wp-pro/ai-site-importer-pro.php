@@ -647,7 +647,7 @@ function ai_site_importer_parts_health_notice() {
 add_action( 'admin_post_ai_site_importer_dismiss_parts_notice', 'ai_site_importer_dismiss_parts_notice' );
 function ai_site_importer_dismiss_parts_notice() {
     if ( ! current_user_can( 'manage_options' ) || ! check_admin_referer( 'ai_site_importer_dismiss_parts_notice' ) ) {
-        wp_die( esc_html__( 'Not allowed.', 'ai-site-importer' ) );
+        wp_die( esc_html__( 'Not allowed.', 'ai-site-importer' ), '', array( 'response' => 403 ) );
     }
     if ( class_exists( 'AI_Site_Importer_Parts' ) ) {
         $issues = AI_Site_Importer_Parts::diagnostics();

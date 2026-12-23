@@ -57,9 +57,9 @@ $fast = [];
         <a href="<?php echo $go('ai-site-import'); ?>"><?php $icon('import'); ?><strong><?php esc_html_e('Bring in a website I have','ai-site-importer'); ?></strong><small><?php esc_html_e('From a ZIP file or an address','ai-site-importer'); ?></small></a>
     </section>
     <?php else : ?>
-    <dl class="smb-tiles is-<?php echo count($tiles); ?>"><?php foreach ($tiles as $t) : ?>
-        <a class="<?php echo esc_attr($t[4]); ?>" href="<?php echo $t[3]; ?>"><dt><?php echo esc_html($t[0]); ?></dt><dd><span<?php echo 'is-do' === $t[4] ? ' data-wait' : ''; ?>><?php echo esc_html($t[1]); ?></span><small><?php echo esc_html($t[2]); ?></small></dd></a>
-    <?php endforeach; ?></dl>
+    <div class="smb-tiles is-<?php echo count($tiles); ?>"><?php foreach ($tiles as $t) : ?>
+        <a class="<?php echo esc_attr($t[4]); ?>" href="<?php echo $t[3]; ?>"><span class="smb-k"><?php echo esc_html($t[0]); ?></span><span class="smb-v"><span<?php echo 'is-do' === $t[4] ? ' data-wait' : ''; ?>><?php echo esc_html($t[1]); ?></span><small><?php echo esc_html($t[2]); ?></small></span></a>
+    <?php endforeach; ?></div>
     <?php if ($fast) : ?><nav class="smb-fast" aria-label="<?php esc_attr_e('Quick actions','ai-site-importer'); ?>"><?php foreach ($fast as $f) : ?><a href="<?php echo $f[2]; ?>"><?php $icon($f[0]); ?><span><?php echo esc_html($f[1]); ?></span></a><?php endforeach; ?></nav><?php endif; ?>
     <div class="smb-two">
         <section class="smb-card"><?php if ('shop' === $show) : ?>
