@@ -118,3 +118,9 @@ Administrators always have both. The owner gives them to roles under More Tools.
 ## Tests
 
 The tests come in a separate ZIP and are not part of the installed plugin. See `tests/README.md` there. Run them on a test website only.
+
+## Store previews (15.11.0)
+
+`includes/previews/*.json` hold the pages of each ready store as visitors see them. After changing a store design, make them again on a test site: see the head of `tests/tools/make-previews.py`. Previews without sample products, of websites and of single pages are drawn live and need nothing.
+
+Pages made here do not take over output, templates or styles from the active theme (`includes/class-ai-site-importer-quiet.php`). Functions in a theme's `functions.php` stay hooked.
