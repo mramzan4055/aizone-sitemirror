@@ -59,6 +59,10 @@ class AI_Site_Importer_Orders {
             'today' => __( 'Orders today', 'ai-site-importer' ), 'week' => __( 'Last 7 days', 'ai-site-importer' ), 'waiting' => __( 'To send', 'ai-site-importer' ), 'none' => __( 'No orders here.', 'ai-site-importer' ), 'first' => __( 'No orders yet. When a customer places one, it appears here and you get an email.', 'ai-site-importer' ), 'more' => __( 'Show more', 'ai-site-importer' ),
             'open' => __( 'Open', 'ai-site-importer' ), 'marksent' => __( 'Mark as sent', 'ai-site-importer' ), 'markpaid' => __( 'Payment received', 'ai-site-importer' ), 'markdone' => __( 'Mark as delivered', 'ai-site-importer' ), 'cancel' => __( 'Cancel order', 'ai-site-importer' ), 'back' => __( 'Back to "To send"', 'ai-site-importer' ), 'print' => __( 'Print slip', 'ai-site-importer' ), 'close' => __( 'Close', 'ai-site-importer' ), 'woo' => __( 'Open in WooCommerce', 'ai-site-importer' ),
             'order' => __( 'Order', 'ai-site-importer' ), 'items' => __( 'What was ordered', 'ai-site-importer' ), 'customer' => __( 'Customer', 'ai-site-importer' ), 'guest' => __( 'Ordered without an account', 'ai-site-importer' ), 'account' => __( 'Has an account', 'ai-site-importer' ), 'call' => __( 'Call', 'ai-site-importer' ), 'whatsapp' => __( 'WhatsApp', 'ai-site-importer' ), 'email' => __( 'Email', 'ai-site-importer' ), 'address' => __( 'Deliver to', 'ai-site-importer' ), 'paid' => __( 'Payment', 'ai-site-importer' ), 'note' => __( 'Message from the customer', 'ai-site-importer' ), 'total' => __( 'Total', 'ai-site-importer' ),
+            /* translators: %d: number of orders */ 'chosen' => __( '%d chosen', 'ai-site-importer' ), 'choose' => __( 'Choose', 'ai-site-importer' ), 'chooseall' => __( 'Choose all', 'ai-site-importer' ), 'slips' => __( 'Print slips', 'ai-site-importer' ), 'file' => __( 'File for the courier', 'ai-site-importer' ), 'cash' => __( 'To collect', 'ai-site-importer' ), 'nocash' => __( 'Nothing to collect', 'ai-site-importer' ),
+            /* translators: %d: number of orders */ 'sendmany' => __( 'Mark %d orders as sent', 'ai-site-importer' ), 'pastehint' => __( 'Tracking numbers are optional. Copy them from the list of your courier and paste them in the first box: the rest fills itself.', 'ai-site-importer' ), /* translators: 1: done 2: all */ 'busy' => __( '%1$d of %2$d…', 'ai-site-importer' ), /* translators: %d: number of orders */ 'didmany' => __( '%d orders saved.', 'ai-site-importer' ), /* translators: %s: order numbers */ 'notdone' => __( 'Not done: %s', 'ai-site-importer' ),
+            'cols' => array( __( 'Order', 'ai-site-importer' ), __( 'Name', 'ai-site-importer' ), __( 'Phone', 'ai-site-importer' ), __( 'Address', 'ai-site-importer' ), __( 'City', 'ai-site-importer' ), __( 'Province', 'ai-site-importer' ), __( 'Postcode', 'ai-site-importer' ), __( 'To collect', 'ai-site-importer' ), __( 'Pieces', 'ai-site-importer' ), __( 'Products', 'ai-site-importer' ), __( 'Note', 'ai-site-importer' ), __( 'Email', 'ai-site-importer' ) ),
+            /* translators: 1: name 2: shop 3: order number 4: products 5: total 6: address */ 'waask' => __( 'Hello %1$s, thank you for your order at %2$s. Order %3$s: %4$s. Total: %5$s. Address: %6$s. Is everything right? Please answer with yes.', 'ai-site-importer' ), /* translators: 1: name 2: order number 3: shop 4: courier and tracking number */ 'wasent' => __( 'Hello %1$s, your order %2$s from %3$s is on its way. %4$s', 'ai-site-importer' ),
             'courier' => __( 'Courier (optional)', 'ai-site-importer' ), 'number' => __( 'Tracking number (optional)', 'ai-site-importer' ), 'link' => __( 'Tracking link (optional)', 'ai-site-importer' ), 'tell' => __( 'Email the customer', 'ai-site-importer' ), 'send' => __( 'Send the parcel', 'ai-site-importer' ), 'save' => __( 'Save', 'ai-site-importer' ), 'surecancel' => __( 'Cancel this order? The products go back into stock. A payment is not returned by itself.', 'ai-site-importer' ), 'yes' => __( 'Yes, cancel it', 'ai-site-importer' ), 'no' => __( 'Keep it', 'ai-site-importer' ),
             'write' => __( 'Message to the customer', 'ai-site-importer' ), 'private' => __( 'Only for us', 'ai-site-importer' ), 'add' => __( 'Add', 'ai-site-importer' ), 'history' => __( 'What happened', 'ai-site-importer' ), 'saved' => __( 'Saved.', 'ai-site-importer' ), 'failed' => __( 'It did not work. Check that you are still logged in and try again.', 'ai-site-importer' ), 'thing' => __( 'item', 'ai-site-importer' ), 'things' => __( 'items', 'ai-site-importer' ), 'code' => __( 'Code', 'ai-site-importer' ),
         );
@@ -139,7 +143,17 @@ class AI_Site_Importer_Orders {
         $code  = ltrim( (string) WC()->countries->get_country_calling_code( $o->get_billing_country() ), '+' );
         $wa    = '' === $phone ? '' : ( 0 === strpos( trim( $o->get_billing_phone() ), '+' ) || 0 === strpos( (string) preg_replace( '/\s/', '', $o->get_billing_phone() ), '00' ) ? $phone : ( '' !== $code && 0 !== strpos( $phone, $code ) ? $code . ltrim( $phone, '0' ) : $phone ) );
         $lines = preg_split( '~<br\s*/?>~i', $o->get_formatted_shipping_address() ?: $o->get_formatted_billing_address() );
-        return self::row( $o ) + array( 'items' => $items, 'sums' => $sums, 'notes' => $notes, 'email' => $o->get_billing_email(), 'wa' => $wa, 'address' => array_values( array_filter( array_map( array( __CLASS__, 'plain' ), $lines ? $lines : array() ) ) ), 'note' => self::plain( $o->get_customer_note() ), 'member' => (bool) $o->get_customer_id(), 'sent' => $o->get_meta( self::SENT ) ?: null, 'ispaid' => (bool) $o->get_date_paid(), 'woo' => $o->get_edit_order_url() );
+        $to    = $o->has_shipping_address() ? 'shipping' : 'billing';
+        $part  = static fn( $k ) => self::plain( $o->{"get_{$to}_$k"}() );
+        $state = $part( 'state' );
+        $parts = array(
+            'name'  => trim( $part( 'first_name' ) . ' ' . $part( 'last_name' ) ), 'street' => trim( $part( 'address_1' ) . ' ' . $part( 'address_2' ) ), 'city' => $part( 'city' ), 'zip' => $part( 'postcode' ),
+            'state' => self::plain( WC()->countries->get_states( $part( 'country' ) )[ $state ] ?? $state ), 'phone' => ( 'shipping' === $to ? $o->get_shipping_phone() : '' ) ?: $o->get_billing_phone(),
+            // What the courier has to collect. The paid date says nothing here: WooCommerce can set it for cash on delivery before the parcel leaves.
+            'cash'  => 'cod' === $o->get_payment_method() && ! $o->has_status( 'completed' ) && ! $o->get_transaction_id() ? wc_format_decimal( (float) $o->get_total() - (float) $o->get_total_refunded(), wc_get_price_decimals() ) : '0',
+        );
+        $parts['cashsay'] = self::plain( wc_price( $parts['cash'], array( 'currency' => $o->get_currency() ) ) );
+        return self::row( $o ) + array( 'to' => $parts, 'items' => $items, 'sums' => $sums, 'notes' => $notes, 'email' => $o->get_billing_email(), 'wa' => $wa, 'address' => array_values( array_filter( array_map( array( __CLASS__, 'plain' ), $lines ? $lines : array() ) ) ), 'note' => self::plain( $o->get_customer_note() ), 'member' => (bool) $o->get_customer_id(), 'sent' => $o->get_meta( self::SENT ) ?: null, 'ispaid' => (bool) $o->get_date_paid(), 'woo' => $o->get_edit_order_url() );
     }
 
     private static function query( $step ) {
@@ -264,6 +278,16 @@ class AI_Site_Importer_Orders {
         }
         if ( 'sales' === $do ) {
             wp_send_json_success( self::sales() );
+        }
+        if ( 'many' === $do ) {
+            $out = array();
+            foreach ( array_slice( array_unique( array_filter( array_map( 'absint', explode( ',', sanitize_text_field( wp_unslash( $_POST['ids'] ?? '' ) ) ) ) ) ), 0, 100 ) as $id ) {
+                $o = wc_get_order( $id );
+                if ( $o instanceof WC_Order && current_user_can( 'edit_shop_order', $id ) ) {
+                    $out[] = self::read( $o );
+                }
+            }
+            wp_send_json_success( array( 'orders' => $out ) );
         }
         $o = wc_get_order( absint( $_POST['id'] ?? 0 ) );
         if ( ! $o instanceof WC_Order || ! current_user_can( 'edit_shop_order', $o->get_id() ) ) {

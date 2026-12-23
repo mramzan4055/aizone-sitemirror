@@ -71,6 +71,8 @@ Open **Store Settings** and go through the list at the top. A green tick means d
 6. **Order emails**: press **Send a test email**.
 7. Order something yourself.
 
+Then press **Check my shop** at the top of Store Settings and fix what it lists.
+
 ## Every day
 
 Open **AI Zone SiteMirror**. The dashboard shows the work of today.
@@ -85,6 +87,8 @@ Open **AI Zone SiteMirror**. The dashboard shows the work of today.
 Orders are WooCommerce orders and stay in your website, also if you remove this plugin.
 
 - **Orders** shows what has to be sent. Open an order, fill in courier and tracking number if you have them, and press **Mark as sent**. Press **Mark as delivered** when it has arrived. **Cancel order** puts the products back into stock; a payment is not returned by itself.
+- **Several orders at once**: tick them, press **File for the courier** and upload that file at your courier. When the courier gives you the tracking numbers, tick the orders again, press **Mark as sent** and paste the numbers in the first box. With "order number, tracking number" on each line the order of the lines does not matter.
+- **WhatsApp** in an order opens with a message ready. Read it and press Send.
 - **Customers** can order without an account. With an account they see their orders and addresses. Everyone can use the page **Track your order** with the order number and the email or phone of the order.
 - **Contact messages** are in **Form Entries** and are emailed to the address under Settings, General.
 - Emails are sent by your website. Many hosts need an SMTP plugin for this. Place a test order and check that the emails arrive.

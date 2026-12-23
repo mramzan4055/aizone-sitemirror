@@ -40,6 +40,8 @@ class AI_Site_Importer_Store_Setup {
                 wp_enqueue_media();
                 wp_enqueue_style( 'sm-ui-css', AI_SITE_IMPORTER_URL . 'assets/css/sm-ui.css', array(), AI_SITE_IMPORTER_VERSION );
                 wp_enqueue_style( 'smwp-products', AI_SITE_IMPORTER_URL . 'assets/css/products.css', array(), AI_SITE_IMPORTER_VERSION );
+                wp_enqueue_script( 'smwp-golive', AI_SITE_IMPORTER_URL . 'assets/js/golive.js', array(), AI_SITE_IMPORTER_VERSION, true );
+                wp_localize_script( 'smwp-golive', 'smwpGolive', AI_Site_Importer_Golive::texts() );
                 wp_enqueue_script( 'smwp-setup', AI_SITE_IMPORTER_URL . 'assets/js/setup.js', array(), AI_SITE_IMPORTER_VERSION, true );
                 wp_localize_script( 'smwp-setup', 'smwpSetup', array( 'ajax' => admin_url( 'admin-ajax.php' ), 'nonce' => wp_create_nonce( 'smwp_setup' ), 'data' => self::data(), 'text' => self::texts() ) );
             } );

@@ -55,6 +55,64 @@ class AI_Site_Importer_Cache {
     }
 
     /* ======================================================================
+       v15.13.0: CHANGES THAT SHOW ON MANY PAGES
+
+       A cache plugin renews the page that was edited. It cannot know that a
+       price, the shop's phone number or a header is on fifty others.
+       ====================================================================== */
+
+    /** Settings that are printed on pages visitors see. */
+    const SEEN = array( 'blogname', 'blogdescription', 'woocommerce_currency', 'smwp_store_contact', 'smwp_store_rules', 'smwp_logo', 'smwp_site_chrome', 'smwp_scale', 'smwp_screens', 'smwp_design', 'smwp_classes', 'smwp_store_kit', 'smwp_store_parts', 'ai_site_importer_global_styles', 'ai_site_importer_parts', 'ai_site_importer_templates', 'ai_site_importer_post_template', 'ai_site_importer_blog_template', 'ai_site_importer_article_template' );
+
+    private static $later = false;
+
+    public static function register() {
+        $option = static function ( $name ) {
+            if ( in_array( $name, self::SEEN, true ) ) {
+                self::later();
+            }
+        };
+        add_action( 'updated_option', $option );
+        add_action( 'added_option', $option );
+        add_action( 'deleted_option', $option );
+        add_action( 'wp_update_nav_menu', array( __CLASS__, 'later' ) );
+        // By the people who run the shop. An order also saves its products; a busy shop would then never have a cache.
+        $staff = static function () {
+            if ( current_user_can( 'edit_products' ) || current_user_can( 'edit_pages' ) ) {
+                self::later();
+            }
+        };
+        foreach ( array( 'woocommerce_new_product', 'woocommerce_update_product', 'woocommerce_update_product_variation', 'edited_product_cat', 'created_product_cat', 'delete_product_cat' ) as $hook ) {
+            add_action( $hook, $staff );
+        }
+        // Sold out, or back again: this visitors must see, whoever caused it.
+        add_action( 'woocommerce_product_set_stock_status', array( __CLASS__, 'later' ) );
+        add_action( 'woocommerce_variation_set_stock_status', array( __CLASS__, 'later' ) );
+        add_action( 'transition_post_status', static function ( $new, $old, $post ) use ( $staff ) {
+            if ( ( 'publish' === $new || 'publish' === $old ) && ( in_array( $post->post_type, array( 'page', 'product' ), true ) || 0 === strpos( $post->post_type, 'ai_site' ) || 0 === strpos( $post->post_type, 'smwp' ) ) ) {
+                $staff();
+            }
+        }, 10, 3 );
+    }
+
+    /** Once, when the work of this request is done. */
+    public static function later() {
+        if ( self::$later || empty( self::get_settings()['auto_purge'] ) ) {
+            return;
+        }
+        self::$later = true;
+        add_action( 'shutdown', static function () {
+            if ( self::$purged ) {
+                return;
+            }
+            foreach ( self::plugin_purges() as $purge ) {
+                call_user_func( $purge );
+            }
+            self::purge_cloudflare();
+        }, 5 );
+    }
+
+    /* ======================================================================
        PURGING
        ====================================================================== */
 

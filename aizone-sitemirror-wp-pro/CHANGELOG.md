@@ -1,5 +1,20 @@
 # Changelog
 
+## 15.13.0
+
+### Ready to open
+
+- **Several orders at once.** Tick orders and press **Mark as sent**, **Print slips** or **File for the courier**. Paste the tracking numbers from your courier: they go to the right orders by themselves.
+- **File for the courier**: a table with name, phone, address, city and the amount to collect, for the bulk upload of any courier.
+- Slips say in large letters what has to be collected.
+- **WhatsApp opens with the words ready**: "is everything right?" for a new order, the tracking number for a sent one. You press Send yourself.
+- **Check my shop** in Store Settings opens your pages like a customer and lists what to fix: https, missing pages, products without a price, a cart kept by a cache, the sender of emails and more. It changes nothing.
+
+### Fixes
+
+- **With a cache plugin visitors kept seeing old prices, an old phone number or an old shop name.** Every change that shows on several pages now clears the page cache of LiteSpeed, WP Rocket, W3 Total Cache, WP Super Cache, WP Fastest Cache, SiteGround, Breeze, Cache Enabler, Hummingbird, Autoptimize, Hostinger and Cloudflare. Tested with WP Super Cache.
+- A message about something that went wrong on the Orders screen stays long enough to read.
+
 ## 15.12.0
 
 ### Easier to run a shop
