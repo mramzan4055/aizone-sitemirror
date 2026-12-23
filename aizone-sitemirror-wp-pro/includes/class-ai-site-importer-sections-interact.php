@@ -88,7 +88,7 @@ class AI_Site_Importer_Sections_Interact {
             . '<input class="ais-pn__check" type="checkbox" id="ais-pn-toggle" aria-label="Show the menu">'
             . '<label class="ais-pn__burger" for="ais-pn-toggle"><span style="position:absolute;left:-9999px">Menu</span><i></i></label>'
             . '<nav class="ais-pn__menu" aria-label="Main" data-ais-glide><i class="ais-pn__pill" aria-hidden="true"></i>' . self::menu_links()
-            . '<a class="ais-pn__cta" data-ais-noglide href="' . esc_url( home_url( '/contact/' ) ) . '">Get in touch</a></nav>'
+            . '<a class="ais-pn__cta" data-ais-noglide href="' . esc_url( AI_Site_Importer_Sites::url( 'contact' ) ) . '">Get in touch</a></nav>'
             . '</div></header>';
         $css = '.ais-pn{position:sticky;top:0;z-index:50;padding:12px 16px 0;font-family:inherit;pointer-events:none}.ais-pn *{box-sizing:border-box}'
             . '.ais-pn__bar{pointer-events:auto;max-width:1080px;margin:0 auto;display:flex;align-items:center;gap:20px;padding:8px 10px 8px 24px;border-radius:999px;background:rgba(255,255,255,.92);border:1px solid rgba(15,23,42,.08);box-shadow:0 14px 40px -18px rgba(15,23,42,.35)}'

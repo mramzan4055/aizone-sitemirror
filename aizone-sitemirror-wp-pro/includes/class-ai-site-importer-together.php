@@ -62,7 +62,7 @@ class AI_Site_Importer_Together {
         $html = AI_Site_Importer_Shop::fill( $html, false );
         ob_start();
         echo AI_Site_Importer_Shop::css( $html, false ); // phpcs:ignore WordPress.Security.EscapeOutput
-        echo AI_Site_Importer_Motion::head( $html, false ) . AI_Site_Importer_Effects::head( $html, false ) . AI_Site_Importer_Interact::head( $html, false ) . AI_Site_Importer_Tools::head( $html, false ) . AI_Site_Importer_Look::head( $html, false ) . AI_Site_Importer_Screens::picture_css( $html ); // phpcs:ignore WordPress.Security.EscapeOutput
+        echo AI_Site_Importer_Motion::head( $html, false ) . AI_Site_Importer_Effects::head( $html, false ) . AI_Site_Importer_Interact::head( $html, false ) . AI_Site_Importer_Tools::head( $html, false ) . AI_Site_Importer_Sites::head( $html ) . AI_Site_Importer_Look::head( $html, false ) . AI_Site_Importer_Screens::picture_css( $html ); // phpcs:ignore WordPress.Security.EscapeOutput
         $assets .= ob_get_clean();
         // Colours and fonts of the design as variables only; the rest of the page keeps its own look.
         static $vars = false;

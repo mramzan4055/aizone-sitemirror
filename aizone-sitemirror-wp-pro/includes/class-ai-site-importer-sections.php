@@ -529,6 +529,7 @@ class AI_Site_Importer_Sections {
             . '<title>' . esc_html( $name ) . '</title>'
             . '<style>body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:#fff;color:#111;}img{max-width:100%;height:auto;}</style>'
             . '<style>' . $section['css'] . '</style>'
+            . AI_Site_Importer_Sites::head( $section['html'] )
             . $runtime
             . '</head><body>' . $section['html'] . '</body></html>';
     }
@@ -658,15 +659,13 @@ class AI_Site_Importer_Sections {
             . '<a class="ais-s-hero-split__btn ais-s-hero-split__btn--ghost" href="#"><span class="ais-s-hero-split__play">' . $play . '</span>Our services</a>'
             . '</div>'
             . '<div class="ais-s-hero-split__trust">'
-            . '<div class="ais-s-hero-split__avatars"><span>AK</span><span>SR</span><span>MB</span><span>+</span></div>'
-            . '<div><div class="ais-s-hero-split__stars">' . $star . $star . $star . $star . $star . '<strong>4.9/5</strong></div>'
-            . '<p>from happy customers</p></div>'
+            . '<ul class="ais-s-hero-split__plus"><li>' . self::ic( 'check' ) . 'Clear prices</li><li>' . self::ic( 'check' ) . 'Honest advice</li><li>' . self::ic( 'check' ) . 'Quick replies</li></ul>'
             . '</div>'
             . '</div>'
             . '<div class="ais-s-hero-split__media">'
             . '<img src="' . esc_attr( $img ) . '" alt="Product preview">'
-            . '<div class="ais-s-hero-split__float ais-s-hero-split__float--a"><strong>24h</strong><span>typical reply time</span></div>'
-            . '<div class="ais-s-hero-split__float ais-s-hero-split__float--b"><span class="ais-s-hero-split__tick">' . self::ic( 'check' ) . '</span><div><strong>New booking</strong><span>2 minutes ago</span></div></div>'
+            . '<div class="ais-s-hero-split__float ais-s-hero-split__float--a"><strong>1 day</strong><span>and you have our answer</span></div>'
+            . '<div class="ais-s-hero-split__float ais-s-hero-split__float--b"><span class="ais-s-hero-split__tick">' . self::ic( 'check' ) . '</span><div><strong>Price agreed first</strong><span>No surprises later</span></div></div>'
             . '</div>'
             . '</div>'
             . '</section>';
@@ -899,7 +898,7 @@ class AI_Site_Importer_Sections {
             . '<div class="ais-s-about__media">'
             . '<img class="ais-s-about__big" src="' . esc_attr( $img_big ) . '" alt="Our team at work">'
             . '<img class="ais-s-about__small" src="' . esc_attr( $img_small ) . '" alt="Our office">'
-            . '<div class="ais-s-about__badge"><strong>10+</strong><span>years of<br>experience</span></div>'
+            . '<div class="ais-s-about__badge"><strong>6 days</strong><span>a week,<br>open for you</span></div>'
             . '</div>'
             . '<div class="ais-s-about__copy">'
             . '<p class="ais-s-about__eyebrow">About us</p>'
@@ -2125,7 +2124,7 @@ class AI_Site_Importer_Sections {
             . $col( 'Information', array( 'Questions', 'Guides', 'News', 'Areas we cover' ) )
             . $col( 'Company', array( 'About', 'Contact', 'Careers', 'Press' ) )
             . '</div>'
-            . '<div class="ais-s-mfoot__bar"><p>(c) 2026 YourBrand Inc.</p><p><a href="#">Privacy</a><a href="#">Terms</a><a href="#">Cookies</a></p></div>'
+            . '<div class="ais-s-mfoot__bar"><p>&copy; ' . gmdate( 'Y' ) . ' YourBrand</p><p><a href="#">Privacy</a><a href="#">Terms</a><a href="#">Cookies</a></p></div>'
             . '</footer>';
 
         $css = '.ais-s-mfoot{background:#0f172a;padding:80px 0 0;}'

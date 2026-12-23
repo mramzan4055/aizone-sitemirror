@@ -36,7 +36,7 @@ class AI_Site_Importer_Sections_Extra {
     private static function links() {
         $out = array();
         foreach ( array( 'About' => 'about', 'Services' => 'services', 'Contact' => 'contact' ) as $label => $slug ) {
-            $out[ $label ] = home_url( '/' . $slug . '/' );
+            $out[ $label ] = AI_Site_Importer_Sites::url( $slug );
         }
         return $out;
     }
@@ -60,7 +60,7 @@ class AI_Site_Importer_Sections_Extra {
             . '<input class="ais-s-nav__check" type="checkbox" id="ais-nav-toggle" aria-label="Show the menu">'
             . '<label class="ais-s-nav__burger" for="ais-nav-toggle"><span class="screen-reader-text" style="position:absolute;left:-9999px">Menu</span><i></i></label>'
             . '<nav class="ais-s-nav__menu" aria-label="Main">' . self::menu_links()
-            . '<a class="ais-s-nav__cta" href="' . esc_url( home_url( '/contact/' ) ) . '">Get in touch</a></nav>'
+            . '<a class="ais-s-nav__cta" href="' . esc_url( AI_Site_Importer_Sites::url( 'contact' ) ) . '">Get in touch</a></nav>'
             . '</div></header>';
         $css = '.ais-s-nav{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid #e2e8f0;font-family:inherit;}'
             . '.ais-s-nav *{box-sizing:border-box;}'

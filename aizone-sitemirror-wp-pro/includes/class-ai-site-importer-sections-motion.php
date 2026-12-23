@@ -122,7 +122,7 @@ class AI_Site_Importer_Sections_Motion {
             . '<p>Friendly, reliable service from a team that treats every customer like a neighbour. Get in touch today and see the difference.</p>'
             . '<div class="ais-s-hfull__ctas"><a class="ais-s-hfull__btn" href="#">Get in touch<span>' . self::ic( 'arrow' ) . '</span></a><a class="ais-s-hfull__link" href="#">Our services</a></div>'
             . '</div>'
-            . '<div class="ais-s-hfull__facts"><div><strong>10+</strong><span>years of experience</span></div><div><strong>4.9</strong><span>average rating</span></div></div>'
+            . '<div class="ais-s-hfull__facts"><div><strong>6 days</strong><span>a week open for you</span></div></div>'
             . '<span class="ais-s-hfull__cue" aria-hidden="true"></span>'
             . '</section>';
         $css = '.ais-s-hfull{position:relative;min-height:calc(100vh - var(--ais-hh,0px));min-height:calc(100svh - var(--ais-hh,0px));display:flex;align-items:flex-end;color:#fff;overflow:hidden;background:var(--ais-ink,#0f172a)}'
@@ -226,7 +226,7 @@ class AI_Site_Importer_Sections_Motion {
 
     private static function counters() {
         $items = array(
-            array( 10, '+', 'years of experience' ), array( 1200, '+', 'happy customers' ), array( 4.9, '', 'average rating' ), array( 24, 'h', 'reply time' ),
+            array( 6, '', 'days a week open for you' ), array( 1, '', 'working day to get our answer' ), array( 4, '', 'simple steps from hello to done' ), array( 100, '%', 'of prices agreed before we start' ),
         );
         $html = '<section class="ais-s-count" data-ais-section="counters"><div class="ais-s-count__inner" data-ais-stagger="fade-up">';
         foreach ( $items as $it ) {

@@ -33,6 +33,7 @@ spl_autoload_register( static function ( $class ) {
         'AI_Site_Importer_Sections_Interact'    => 'includes/class-ai-site-importer-sections-interact.php',
         'AI_Site_Importer_Interact'             => 'includes/class-ai-site-importer-interact.php',
         'AI_Site_Importer_Sections_Tools'       => 'includes/class-ai-site-importer-sections-tools.php',
+        'AI_Site_Importer_Sites'                => 'includes/class-ai-site-importer-sites.php',
         'AI_Site_Importer_Tools'                => 'includes/class-ai-site-importer-tools.php',
         'AI_Site_Importer_Screens'              => 'includes/class-ai-site-importer-screens.php',
         'AI_Site_Importer_Html'                 => 'includes/class-ai-site-importer-html.php',
@@ -1466,6 +1467,9 @@ function ai_site_importer_output_page_document( $page_id, $args = array() ) {
             }, 7 );
         }
     }
+    if ( ! $is_edit_mode ) {
+        AI_Site_Importer_Sites::light( $body_html );
+    }
     $copied = ! $is_edit_mode && AI_Site_Importer_Copier::alone( $page_id ); // An exact copy brings every rule it needs.
     ob_start();
     wp_head();
@@ -1557,7 +1561,7 @@ function ai_site_importer_output_page_document( $page_id, $args = array() ) {
     // layer (scroll reveals, split headlines, counters, parallax, pinned
     // scenes, marquee). Printed only when the page uses a motion attribute.
     if ( isset( $body_html ) && class_exists( 'AI_Site_Importer_Motion' ) ) {
-        echo AI_Site_Importer_Motion::head( $body_html, ! empty( $is_edit_mode ) ) . AI_Site_Importer_Effects::head( $body_html, ! empty( $is_edit_mode ) ) . AI_Site_Importer_Interact::head( $body_html, ! empty( $is_edit_mode ) ) . AI_Site_Importer_Tools::head( $body_html, ! empty( $is_edit_mode ) ) . AI_Site_Importer_Look::shared_part_styles( $body_html, $page_id ) . AI_Site_Importer_Screens::css( AI_Site_Importer_Look::head( $body_html, ! empty( $is_edit_mode ) ) ) . AI_Site_Importer_Screens::picture_css( $body_html ) . "\n";
+        echo AI_Site_Importer_Motion::head( $body_html, ! empty( $is_edit_mode ) ) . AI_Site_Importer_Effects::head( $body_html, ! empty( $is_edit_mode ) ) . AI_Site_Importer_Interact::head( $body_html, ! empty( $is_edit_mode ) ) . AI_Site_Importer_Tools::head( $body_html, ! empty( $is_edit_mode ) ) . AI_Site_Importer_Sites::head( $body_html, ! empty( $is_edit_mode ) ) . AI_Site_Importer_Look::shared_part_styles( $body_html, $page_id ) . AI_Site_Importer_Screens::css( AI_Site_Importer_Look::head( $body_html, ! empty( $is_edit_mode ) ) ) . AI_Site_Importer_Screens::picture_css( $body_html ) . "\n";
     }
     if ( '' !== $shortcode_head ) {
         echo $shortcode_head . "\n";

@@ -46,7 +46,7 @@ class AI_Site_Importer_Builder {
         $have = array( 'bodoni' => array( 'Bodoni Moda Variable', 'bodoni-moda', '400 900' ), 'onest' => array( 'Onest Variable', 'onest', '100 900' ), 'archivo' => array( 'Archivo Variable', 'archivo', '100 900' ), 'sora' => array( 'Sora Variable', 'sora', '100 800' ) );
         $out  = '';
         foreach ( array_unique( $chosen ) as $f ) {
-            foreach ( isset( $have[ $f ] ) ? array( 'latin-ext' => 'U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+1E00-1E9F,U+1EF2-1EFF,U+20A0-20C0,U+2C60-2C7F,U+A720-A7FF', 'latin' => 'U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212' ) : array() as $set => $range ) {
+            foreach ( isset( $have[ $f ] ) ? array( 'latin-ext' => 'U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+1E00-1E9F,U+1EF2-1EFF,U+20A0-20A7,U+20A9-20C0,U+2C60-2C7F,U+A720-A7FF', 'latin' => 'U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212' ) : array() as $set => $range ) {
                 $out .= '@font-face{font-family:"' . $have[ $f ][0] . '";font-display:swap;font-weight:' . $have[ $f ][2] . ';src:url(' . esc_url_raw( AI_SITE_IMPORTER_URL . 'assets/fonts/' . $have[ $f ][1] . '-' . $set . '.woff2' ) . ') format("woff2");unicode-range:' . $range . '}';
             }
         }
@@ -195,57 +195,57 @@ class AI_Site_Importer_Builder {
                 'label' => 'Any local business', 'words' => '', 'page' => 'Services', 'headline' => '{Offer} you can trust',
                 'home' => array( 'hero-split', 'counters', 'features', 'split-about', 'testimonials', 'cta' ),
                 'work' => 'Our work', 'marquee' => array( 'Quality', 'Care', 'Trust', 'Experience', 'Service' ), 'motion' => 'fade-up', 'theme' => 'clean',
-                'accent' => '#ea580c', 'ink' => '#0f172a', 'body' => 'modern', 'heading' => 'modern',
+                'accent' => '#ea580c', 'ink' => '#1c2436', 'body' => 'onest', 'heading' => 'onest',
                 'steps' => array( array( 'Honest advice', 'We tell you what you need and what you do not.' ), array( 'Careful work', 'Every detail checked before we call it done.' ), array( 'Friendly people', 'The same familiar faces, every single time.' ) ),
             ),
             'food' => array(
                 'work' => 'From our kitchen',
                 'label' => 'Restaurant, cafe or bakery', 'words' => 'restaurant cafe food dining bakery kitchen catering biryani pizza burger coffee sweets', 'page' => 'Menu', 'headline' => '{Offer}, made fresh and served with care',
-                'home' => array( 'hero-full', 'marquee', 'reveal-rows', 'hscroll-gallery', 'testimonials', 'booking', 'location' ),
-                'marquee' => array( 'Fresh', 'Flavour', 'Family', 'Tradition', 'Taste' ), 'motion' => 'blur-in', 'theme' => 'editorial',
-                'accent' => '#b45309', 'ink' => '#1c1917', 'body' => 'modern', 'heading' => 'editorial',
+                'home' => array( 'hero-full', 'marquee', 'cards-image', 'reveal-rows', 'hscroll-gallery', 'testimonials', 'booking', 'location' ),
+                'marquee' => array( 'Fresh', 'Flavour', 'Family', 'Tradition', 'Taste' ), 'motion' => 'blur-in', 'theme' => 'clean',
+                'accent' => '#c2410c', 'ink' => '#23150c', 'body' => 'archivo', 'heading' => 'archivo',
             ),
             'health' => array(
                 'work' => 'Our clinic',
                 'label' => 'Clinic, dentist or health care', 'words' => 'dental dentist clinic doctor medical health care hospital therapy physio pharmacy skin', 'page' => 'Treatments', 'headline' => 'Gentle, caring {offer}',
                 'home' => array( 'hero-split', 'counters', 'features', 'scroll-story', 'split-about', 'testimonials', 'booking', 'faq' ),
                 'marquee' => array( 'Gentle', 'Caring', 'Modern', 'Trusted', 'Family' ), 'motion' => 'fade-up', 'theme' => 'soft',
-                'accent' => '#0e7490', 'ink' => '#0f172a', 'body' => 'modern', 'heading' => 'rounded',
+                'accent' => '#0e7490', 'ink' => '#0f2f3a', 'body' => 'onest', 'heading' => 'onest',
             ),
             'beauty' => array(
                 'label' => 'Salon, spa or gym', 'words' => 'salon beauty hair spa makeup gym fitness yoga training coaching barber nails', 'page' => 'Services', 'headline' => '{Offer} that makes you feel your best',
                 'home' => array( 'hero-scene', 'marquee', 'services', 'hscroll-gallery', 'pricing', 'testimonials', 'cta' ),
-                'marquee' => array( 'Style', 'Glow', 'Confidence', 'Care', 'Craft' ), 'motion' => 'zoom-in', 'theme' => 'bold',
-                'accent' => '#db2777', 'ink' => '#18181b', 'body' => 'rounded', 'heading' => 'rounded',
+                'marquee' => array( 'Style', 'Glow', 'Confidence', 'Care', 'Craft' ), 'motion' => 'zoom-in', 'theme' => 'soft',
+                'accent' => '#c0266d', 'ink' => '#33101f', 'body' => 'onest', 'heading' => 'bodoni',
                 'steps' => array( array( 'Your look, your way', 'We listen first, then we create.' ), array( 'Skilled hands', 'Trained people who love the details.' ), array( 'Feel your best', 'Leave happier than you arrived.' ) ),
             ),
             'professional' => array(
                 'label' => 'Law, finance or consulting', 'words' => 'law legal lawyer advocate accounting tax finance consulting consultancy insurance audit', 'page' => 'Practice areas', 'headline' => 'Clear, confident {offer}',
                 'home' => array( 'hero-full', 'big-statement', 'counters', 'services', 'team', 'faq', 'cta' ),
                 'marquee' => array( 'Integrity', 'Clarity', 'Experience', 'Results', 'Trust' ), 'motion' => 'rise', 'theme' => 'editorial',
-                'accent' => '#1e3a8a', 'ink' => '#0b1220', 'body' => 'classic', 'heading' => 'classic',
+                'accent' => '#1e3a8a', 'ink' => '#0c1730', 'body' => 'onest', 'heading' => 'bodoni',
             ),
             'education' => array(
                 'work' => 'Campus life',
                 'label' => 'School, academy or courses', 'words' => 'school academy education course college tuition training learning kids', 'page' => 'Programs', 'headline' => '{Offer} where every learner can shine',
                 'home' => array( 'hero-split', 'marquee', 'features', 'scroll-story', 'counters', 'team', 'testimonials', 'cta' ),
                 'marquee' => array( 'Curious', 'Kind', 'Creative', 'Confident', 'Together' ), 'motion' => 'zoom-in', 'theme' => 'soft',
-                'accent' => '#15803d', 'ink' => '#0f172a', 'body' => 'rounded', 'heading' => 'rounded',
+                'accent' => '#15803d', 'ink' => '#14291d', 'body' => 'onest', 'heading' => 'sora',
             ),
             'travel' => array(
                 'work' => 'Our tours',
                 'label' => 'Travel, tours or hotels', 'words' => 'travel tour tours trip hotel stay resort holiday umrah visa', 'page' => 'Tours', 'headline' => '{Offer} made simple',
                 'home' => array( 'hero-scene', 'cards-image', 'big-statement', 'hscroll-gallery', 'counters', 'testimonials', 'cta' ),
-                'marquee' => array( 'Explore', 'Discover', 'Wander', 'Relax', 'Enjoy' ), 'motion' => 'slide', 'theme' => 'bold',
-                'accent' => '#0369a1', 'ink' => '#082f49', 'body' => 'modern', 'heading' => 'modern',
+                'marquee' => array( 'Explore', 'Discover', 'Wander', 'Relax', 'Enjoy' ), 'motion' => 'slide', 'theme' => 'clean',
+                'accent' => '#0369a1', 'ink' => '#082f49', 'body' => 'onest', 'heading' => 'archivo',
                 'steps' => array( array( 'Real places', 'Routes we have travelled ourselves.' ), array( 'Smooth planning', 'Hotels, transport and guides all sorted.' ), array( 'Memories made', 'Trips people talk about for years.' ) ),
             ),
             'creative' => array(
                 'work' => 'Selected work',
                 'label' => 'Photographer, designer or studio', 'words' => 'photo photography video film design designer studio agency creative artist wedding', 'page' => 'Work', 'headline' => '{Offer} that tells your story',
                 'home' => array( 'hero-full', 'big-statement', 'hscroll-gallery', 'reveal-rows', 'pricing', 'testimonials', 'cta' ),
-                'marquee' => array( 'Story', 'Light', 'Moment', 'Detail', 'Memory' ), 'motion' => 'blur-in', 'theme' => 'editorial',
-                'accent' => '#6d28d9', 'ink' => '#111111', 'body' => 'modern', 'heading' => 'editorial',
+                'marquee' => array( 'Story', 'Light', 'Moment', 'Detail', 'Memory' ), 'motion' => 'blur-in', 'theme' => 'bold',
+                'accent' => '#6d28d9', 'ink' => '#160b2b', 'body' => 'onest', 'heading' => 'sora',
             ),
         );
         foreach ( $d as $k => $v ) {
@@ -295,7 +295,7 @@ class AI_Site_Importer_Builder {
     private static function copy( $offer, $city, $kind = 'general' ) {
         $kinds = self::kinds();
         $kd    = isset( $kinds[ $kind ] ) ? $kinds[ $kind ] : $kinds['general'];
-        $offer = '' === trim( $offer ) ? 'friendly local service' : trim( $offer );
+        $offer = '' === trim( $offer ) ? AI_Site_Importer_Sites::offer( isset( $kinds[ $kind ] ) ? $kind : 'general' ) : trim( $offer );
         $cap   = ucfirst( $offer );
         $where = '' === trim( $city ) ? 'your area' : trim( $city );
         $q     = array(
@@ -303,12 +303,7 @@ class AI_Site_Importer_Builder {
             'Good work for people who want it done right' => str_replace( array( '{Offer}', '{offer}' ), array( $cap, $offer ), $kd['headline'] ),
             'Say in two short sentences what you do and who you help. Replace this text with your own words.' => 'Friendly, reliable service from a team that treats every customer like a neighbour. Get in touch today and see the difference.',
             'Get in touch' => 'Get in touch',
-            'Our services' => 'Our services',
             'from happy customers' => 'from happy customers',
-            '24h' => '10+',
-            'typical reply time' => 'years of experience',
-            'New booking' => 'Booking confirmed',
-            '2 minutes ago' => 'Just now',
             'Our partners and recognitions' => 'Our partners and recognitions',
             'Everything you need, in one place' => 'Why people choose us',
             'Four clear reasons customers choose you. Replace each one with your own.' => 'What you can expect every time you deal with us.',
@@ -406,7 +401,6 @@ class AI_Site_Importer_Builder {
             'Company' => 'Business',
             'Careers' => 'Jobs',
             'Press' => 'Press',
-            '(c) 2026 YourBrand Inc.' => '(c) ' . gmdate( 'Y' ) . ' YourBrand',
             'Terms' => 'Terms',
             'Services' => $kd['page'],
             'Our work' => $kd['work'],
@@ -419,9 +413,8 @@ class AI_Site_Importer_Builder {
             'Honest advice' => $kd['steps'][0][0], 'We tell you what you need and what you do not.' => $kd['steps'][0][1],
             'Careful work' => $kd['steps'][1][0], 'Every detail checked before we call it done.' => $kd['steps'][1][1],
             'Friendly people' => $kd['steps'][2][0], 'The same familiar faces, every single time.' => $kd['steps'][2][1],
-            'years of<br>experience' => 'years of experience',
         );
-        return $q;
+        return array_merge( $q, AI_Site_Importer_Sites::copy( $kind ) );
     }
 
     /**
@@ -452,9 +445,13 @@ class AI_Site_Importer_Builder {
 
     private static function fill( $html, $brand, $title, $intro = '', $copy = array() ) {
         foreach ( $copy as $from => $to ) {
+            if ( 0 === strpos( $from, 'h3:' ) ) {
+                $html = str_replace( '<h3>' . substr( $from, 3 ) . '<', '<h3>' . esc_html( $to ) . '<', $html );
+                continue;
+            }
             $html = str_replace( '>' . $from . '<', '>' . esc_html( $to ) . '<', $html );
         }
-        $html  = str_replace( array( '+1 (000) 000-0000', 'tel:+10000000000' ), array( 'Add your phone number', esc_url( home_url( '/contact/' ) ) ), $html );
+        $html  = str_replace( array( '+1 (000) 000-0000', 'tel:+10000000000' ), array( 'Add your phone number', esc_url( AI_Site_Importer_Sites::url( 'contact' ) ) ), $html );
         $brand = esc_html( $brand );
         $html  = str_replace( array( 'YourBrand', 'Yourbrand', 'yourbrand' ), array( $brand, $brand, sanitize_title( $brand ) ), $html );
         if ( '' !== $title ) {
@@ -494,12 +491,16 @@ class AI_Site_Importer_Builder {
         }
         $html = '';
         $css  = '';
+        $at   = 'home' === $layout ? 0 : 1 + (int) array_search( $layout, array_keys( $layouts ), true );
         foreach ( $ids as $id ) {
             $section = AI_Site_Importer_Sections::get( $id );
             if ( ! $section ) {
                 continue;
             }
             $piece = self::fill( $section['html'], $brand, $title, $intro, $copy );
+            if ( $profile ) {
+                $piece = AI_Site_Importer_Sites::dress( $id, $piece, isset( $kinds[ $kind ] ) ? $kind : 'general', $at );
+            }
             $piece = self::add_motion( $id, $piece );
             $html .= $piece . "\n";
             $css  .= '/*ais-s:' . $id . "*/\n" . $section['css'] . "\n";
@@ -559,7 +560,7 @@ class AI_Site_Importer_Builder {
         $out  = array();
         foreach ( array( 'header' => 'nav-simple', 'footer' => 'footer-mega' ) as $which => $id ) {
             $s             = AI_Site_Importer_Sections::get( $id );
-            $out[ $which ] = array( 'html' => self::fill( $s['html'], $brand, '', '', $copy ), 'css' => $s['css'] );
+            $out[ $which ] = array( 'html' => AI_Site_Importer_Sites::$which( self::fill( $s['html'], $brand, '', '', $copy ), $brand, $city, $kind ), 'css' => $s['css'] );
         }
         return $out;
     }
@@ -573,7 +574,15 @@ class AI_Site_Importer_Builder {
     public static function create_site( $brand, $offer = '', $city = '', $kind = 'auto', $look = 'match' ) {
         $brand = trim( $brand ) ? trim( $brand ) : 'My Business';
         $kind  = self::pick_kind( $kind, $offer );
-        update_option( 'smwp_site_profile', array( 'offer' => $offer, 'city' => $city, 'kind' => $kind ) );
+        // An address that a page of your own already has is left to it.
+        $slugs = array();
+        foreach ( self::site_pages( $kind ) as $layout => $meta ) {
+            $there = get_page_by_path( $meta[1] );
+            if ( 'home' !== $layout && $there && ! get_post_meta( $there->ID, self::NATIVE, true ) ) {
+                $slugs[ $layout ] = $meta[1] . '-new';
+            }
+        }
+        update_option( 'smwp_site_profile', array( 'offer' => $offer, 'city' => $city, 'kind' => $kind, 'slugs' => $slugs ) );
         if ( 'keep' !== $look ) {
             update_option( self::DESIGN, self::kind_design( $kind ) );
         }
@@ -593,6 +602,10 @@ class AI_Site_Importer_Builder {
             $existing = get_page_by_path( $meta[1] );
             if ( $existing && ! get_post_meta( $existing->ID, self::NATIVE, true ) ) {
                 $meta[1] .= '-new';
+                $old      = get_page_by_path( $meta[1] );
+                if ( $old && get_post_meta( $old->ID, self::NATIVE, true ) ) {
+                    wp_trash_post( $old->ID );
+                }
             } elseif ( $existing ) {
                 wp_trash_post( $existing->ID ); // Can be brought back for 30 days.
             }

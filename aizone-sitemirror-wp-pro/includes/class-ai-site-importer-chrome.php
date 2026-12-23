@@ -110,7 +110,7 @@ class AI_Site_Importer_Chrome {
             if ( class_exists( 'AI_Site_Importer_Forms' ) ) {
                 $html = AI_Site_Importer_Forms::enhance_forms( $html );
             }
-            $html = self::logo( $html );
+            $html = AI_Site_Importer_Sites::current( self::logo( $html ) );
             $own  = self::own_region( $body, $which );
             if ( $own ) {
                 $body = substr_replace( $body, $html, $own[0], $own[1] );

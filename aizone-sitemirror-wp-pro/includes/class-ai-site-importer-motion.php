@@ -135,7 +135,7 @@ class AI_Site_Importer_Motion {
         . '@media(max-width:760px){.ais-js [data-ais-scene]{height:var(--ais-scene-m,230vh)}.ais-js [data-ais-hscroll]{height:var(--ais-scene-m,260vh)}.ais-js .ais-h__track{gap:16px}}'
         . '@media(prefers-reduced-motion:reduce){.ais-js [data-ais-animate],.ais-js [data-ais-split] .ais-w{opacity:1!important;transform:none!important;filter:none!important;transition:none!important}'
         . '.ais-js [data-ais-scrub] .ais-w{opacity:1}.ais-js [data-ais-scene],.ais-js [data-ais-hscroll]{height:auto}'
-        . '.ais-js .ais-scene__stage,.ais-js .ais-h__stage{position:relative;height:auto;min-height:70vh}'
+        . '.ais-js .ais-scene__stage,.ais-js .ais-h__stage{position:relative;top:0;height:auto;min-height:70vh}'
         . '.ais-js [data-ais-step]{position:relative;inset:auto;opacity:1;transform:none;margin-bottom:24px}'
         . '.ais-js .ais-h__track{transform:none!important;flex-wrap:wrap}[data-ais-marquee] .ais-m__run{animation:none}.ais-progress{display:none}@view-transition{navigation:none}}'
         . AI_Site_Importer_Effects::calm_css();
@@ -217,7 +217,7 @@ class AI_Site_Importer_Motion {
         // scroll driven things
         . 'var scenes=q("[data-ais-scene]"),hs=q("[data-ais-hscroll]"),par=q("[data-ais-parallax]"),scr=q("[data-ais-scrub]"),hdr=q("[data-ais-header]");'
         . 'var bar=null;if(!reduce){bar=d.createElement("div");bar.className="ais-progress";d.body.appendChild(bar)}'
-        . 'var ticking=false,lastHH=-1,lastBar=-1;function frame(){ticking=false;var y=w.pageYOffset,vh=w.innerHeight,hh=hdr.length?Math.round(hdr[0].getBoundingClientRect().height):0;'
+        . 'var ticking=false,lastHH=-1,lastBar=-1;function frame(){ticking=false;var y=w.pageYOffset,vh=w.innerHeight,hh=hdr.length?Math.round(hdr[0].getBoundingClientRect().height+Math.min(0,parseFloat(getComputedStyle(hdr[0]).top)||0)):0;'
         // Read everything first, write after: one layout per frame, not one per element.
         . 'var sr=reduce?[]:scenes.map(function(e){return e.getBoundingClientRect()}),hr=reduce?[]:hs.map(function(e){return e.getBoundingClientRect()}),pr=reduce?[]:par.map(function(e){return e.getBoundingClientRect()}),cr=reduce?[]:scr.map(function(e){return e.getBoundingClientRect()});'
         . 'if(hh!==lastHH){lastHH=hh;R.style.setProperty("--ais-hh",hh+"px")}'

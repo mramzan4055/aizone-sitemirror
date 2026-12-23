@@ -377,9 +377,9 @@ form.register .form-row:has(#reg_password:focus,.woocommerce-password-strength){
 /* v15.19.0: every width between phone and desk, and rows with only a few products. */
 .smx-shop :is(.smx-row,.smx-list,.smx-grid) h3{min-height:0}.smx-shop .smx-body h3 a{min-height:0;padding:3px 0}
 @media(min-width:1001px){
-:is(.ais-s-store-row,.ais-s-bazaar-row,.ais-s-bazaar-flash,.ais-s-voltage-row,.ais-s-voltage-deals) .smx-row .smx-loop:not(:has(>:nth-child(6))){grid-auto-columns:calc((100% - 4*14px)/5)}
-:is(.ais-s-store-row,.ais-s-bazaar-row,.ais-s-bazaar-flash,.ais-s-voltage-row,.ais-s-voltage-deals,.ais-s-pocket-row) .smx-row .smx-loop:not(:has(>:nth-child(5))){grid-auto-columns:calc((100% - 3*14px)/4)}
-:is(.ais-s-store-row,.ais-s-bazaar-row,.ais-s-bazaar-flash,.ais-s-voltage-row,.ais-s-voltage-deals,.ais-s-pocket-row) .smx-row .smx-loop:not(:has(>:nth-child(4))){grid-auto-columns:calc((100% - 2*14px)/3)}
+:is(.ais-s-store-row,.ais-s-bazaar-row,.ais-s-bazaar-flash,.ais-s-voltage-row,.ais-s-voltage-deals) .smx-row .smx-loop:not(:has(>:nth-child(6))){grid-auto-columns:calc((100% - 4*14px)/5)!important}
+:is(.ais-s-store-row,.ais-s-bazaar-row,.ais-s-bazaar-flash,.ais-s-voltage-row,.ais-s-voltage-deals,.ais-s-pocket-row) .smx-row .smx-loop:not(:has(>:nth-child(5))){grid-auto-columns:calc((100% - 3*14px)/4)!important}
+:is(.ais-s-store-row,.ais-s-bazaar-row,.ais-s-bazaar-flash,.ais-s-voltage-row,.ais-s-voltage-deals,.ais-s-pocket-row) .smx-row .smx-loop:not(:has(>:nth-child(4))){grid-auto-columns:calc((100% - 2*14px)/3)!important}
 :is(.ais-s-store-row,.ais-s-bazaar-row,.ais-s-bazaar-flash,.ais-s-voltage-row,.ais-s-voltage-deals,.ais-s-pocket-row) .smx-row .smx-loop:not(:has(>:nth-child(4))) .smx-media{aspect-ratio:3/2!important}
 :is(.ais-s-store-row,.ais-s-bazaar-row,.ais-s-bazaar-flash,.ais-s-voltage-row,.ais-s-voltage-deals,.ais-s-pocket-row) .smx-row .smx-loop:not(:has(>:nth-child(4))) .smx-media img{height:100%!important;aspect-ratio:auto!important;object-fit:contain!important}}
 @media(min-width:601px) and (max-width:1000px){
@@ -387,7 +387,7 @@ form.register .form-row:has(#reg_password:focus,.woocommerce-password-strength){
 .smx-grid.smx-grid .smx-loop[style*="--smx-cols"]{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px!important}
 .smx-pp .smx-loop[style*="--smx-cols"]:not(.smx-row .smx-loop){grid-template-columns:repeat(3,minmax(0,1fr))}
 .smx-quad.smx-quad{grid-template-columns:repeat(4,minmax(0,1fr))}
-.ais-s-bazaar-promo .ais-s-bazaar-promo__in{grid-template-columns:repeat(3,minmax(0,1fr))}.ais-s-bazaar-promo .ais-s-bazaar-promo__tile{grid-template-columns:minmax(0,1fr) 42%;padding:6px 4px 6px 14px;min-height:124px}.ais-s-bazaar-promo.ais-s-bazaar-promo h2{font-size:18px}.ais-s-bazaar-promo.ais-s-bazaar-promo p{font-size:14px}
+.ais-s-bazaar-promo .ais-s-bazaar-promo__in{grid-template-columns:repeat(3,minmax(0,1fr));padding-inline:20px}.ais-s-bazaar-promo .ais-s-bazaar-promo__tile{grid-template-columns:minmax(0,1fr) 42%;padding:6px 4px 6px 14px;min-height:124px}.ais-s-bazaar-promo.ais-s-bazaar-promo h2{font-size:18px}.ais-s-bazaar-promo.ais-s-bazaar-promo p{font-size:14px}
 .ais-s-pocket-facts.ais-s-pocket-facts ul{grid-template-columns:repeat(3,minmax(0,1fr))}.ais-s-pocket-facts.ais-s-pocket-facts li{padding:14px}
 .ais-s-voltage-facts.ais-s-voltage-facts ul{grid-template-columns:repeat(3,minmax(0,1fr))}.ais-s-voltage-facts.ais-s-voltage-facts li{padding:16px;gap:12px;font-size:14px}.ais-s-voltage-facts.ais-s-voltage-facts li+li{border-top:0;border-inline-start:1px solid var(--smx-line,#d9e2e2)}
 .ais-s-store-facts .ais-s-store-facts__in{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.ais-s-store-facts.ais-s-store-facts li{padding:14px 12px;gap:10px}
