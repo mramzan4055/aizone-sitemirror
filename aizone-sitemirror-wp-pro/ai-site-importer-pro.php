@@ -112,6 +112,19 @@ spl_autoload_register( static function ( $class ) {
 } );
 
 // Enqueue the external admin CSS & WordPress media modal
+// WordPress loads its search box for commands (3 MB of scripts) on every screen. Ours open faster without it.
+add_action( 'admin_enqueue_scripts', static function () {
+    $page = sanitize_key( $_GET['page'] ?? '' ); // phpcs:ignore WordPress.Security.NonceVerification
+    if ( 0 === strpos( $page, 'ai-site' ) || 0 === strpos( $page, 'aizone-' ) ) {
+        remove_action( 'admin_enqueue_scripts', 'wp_enqueue_command_palette_assets' );
+        remove_action( 'admin_bar_menu', 'wp_admin_bar_command_palette_menu', 55 );
+        add_action( 'admin_enqueue_scripts', static function () {
+            foreach ( array( 'wc-admin-command-palette', 'wc-admin-command-palette-analytics', 'wp-abilities', 'wc-entities' ) as $h ) {
+                wp_dequeue_script( $h ); // The same box, as WooCommerce fills it.
+            }
+        }, 99999 );
+    }
+}, 0 );
 add_action( 'admin_enqueue_scripts', 'ai_site_importer_pro_enqueue_admin_assets' );
 function ai_site_importer_pro_enqueue_admin_assets( $hook ) {
     if ( 'toplevel_page_ai-site-importer' === $hook || str_contains( $hook, 'aizone-sitemirror-export' ) ) return;
