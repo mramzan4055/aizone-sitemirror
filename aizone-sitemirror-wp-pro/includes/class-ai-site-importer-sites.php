@@ -16,7 +16,7 @@ class AI_Site_Importer_Sites {
     /** Styles by section. "S" stands for [data-ais-section="id"]. */
     private static function layer() {
         $two = 'min-width:621px) and (max-width:960px';
-        $eye = '{color:var(--ais-accent-dark,#c2410c);font-size:12.5px;line-height:1.5}';
+        $eye = '{color:var(--ais-accent-dark,#c2410c);font-size:12.5px;line-height:1.5;margin-bottom:12px}';
         return array(
             'nav-simple' => 'S .ais-s-nav__bar{min-height:72px;padding-top:10px;padding-bottom:10px;max-width:1200px}'
                 . 'S .ais-s-nav__brand{display:inline-flex;align-items:center;gap:11px;min-width:0;line-height:1.15;text-wrap:balance;font-family:var(--ais-font-heading,inherit)}'
@@ -79,7 +79,7 @@ class AI_Site_Importer_Sites {
             'reveal-rows' => 'S .ais-s-rows__inner{max-width:1152px;gap:clamp(56px,7vw,96px)}S .ais-s-rows__row>*{min-width:0}S .ais-s-rows__copy h3{font-size:clamp(28px,3.4vw,46px);text-wrap:balance}'
                 . '@media(min-width:621px) and (max-width:900px){section[data-ais-section="reveal-rows"] .ais-s-rows__row{grid-template-columns:1fr 1fr;gap:36px}S .ais-s-rows__row.is-flip .ais-s-rows__img{order:2}}',
 
-            'big-statement' => 'section[data-ais-section="big-statement"]{min-height:0;padding-top:clamp(76px,10vw,136px);padding-bottom:clamp(76px,10vw,136px)}S p{font-size:clamp(26px,3.9vw,52px);text-wrap:pretty}',
+            'big-statement' => 'S .ais-s-state__inner{max-width:1152px}section[data-ais-section="big-statement"]{min-height:0;padding-top:clamp(76px,10vw,136px);padding-bottom:clamp(76px,10vw,136px)}S p{font-size:clamp(26px,3.9vw,52px);text-wrap:pretty}',
 
             'features' => "S .ais-s-features__card h3{font-size:19px}@media({$two}){S{padding:76px 0}}",
 
