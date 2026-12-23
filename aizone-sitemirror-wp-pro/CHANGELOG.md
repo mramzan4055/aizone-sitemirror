@@ -1,5 +1,20 @@
 # Changelog
 
+## 15.16.0
+
+### Fill the shop quickly
+
+- **Products, Add from Excel**: up to 1,000 products from an .xlsx or CSV file, or copied cells. The columns are found by their headings and can be changed. You see what is new, what changes and what has a mistake before anything is written.
+- A product that is in the shop already (same code, or same name) is changed, never added twice. An empty cell changes nothing.
+- **Pictures** by file name (choose all files at once) or by web address. **Colours and sizes** as "S, M, L" in one cell. Categories as "Clothes > Shirts".
+- Breaks the connection? Press the button again and it goes on where it stopped.
+
+### Several products at once
+
+- Tick products, or all that were found, then **Change prices**: start or end a sale, raise or lower by percent or amount, with rounding and a last day. Each old and new price is shown first. A sale never makes a product dearer.
+- Show, hide, add to a category or move to the bin.
+- **Undo** takes back the last import or change as a whole. Pieces sold meanwhile stay sold.
+
 ## 15.15.0
 
 ### Emails that say what happened

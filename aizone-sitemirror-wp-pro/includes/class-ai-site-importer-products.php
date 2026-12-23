@@ -36,6 +36,7 @@ class AI_Site_Importer_Products {
             wp_enqueue_style( 'sm-ui-css', AI_SITE_IMPORTER_URL . 'assets/css/sm-ui.css', array(), AI_SITE_IMPORTER_VERSION );
             wp_enqueue_style( 'smwp-products', AI_SITE_IMPORTER_URL . 'assets/css/products.css', array(), AI_SITE_IMPORTER_VERSION );
             wp_enqueue_script( 'smwp-products', AI_SITE_IMPORTER_URL . 'assets/js/products.js', array( 'jquery', 'wp-util' ), AI_SITE_IMPORTER_VERSION, true );
+            AI_Site_Importer_Bulk::script();
             wp_localize_script( 'smwp-products', 'smwpProducts', array(
                 'ajax'   => admin_url( 'admin-ajax.php' ),
                 'nonce'  => wp_create_nonce( 'smwp_products' ),
@@ -149,7 +150,12 @@ class AI_Site_Importer_Products {
         return array( 'n' => (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) $from", $low ) ), 'list' => $out ); // phpcs:ignore WordPress.DB.PreparedSQL
     }
 
-    private static function listing() {
+    /** Every product of the list as it is filtered now. */
+    public static function found() {
+        return self::listing( true );
+    }
+
+    private static function listing( $only_ids = false ) {
         $page  = max( 1, absint( $_POST['page'] ?? 1 ) );
         $state = sanitize_key( $_POST['state'] ?? '' );
         $args  = array( 'post_type' => 'product', 'post_status' => 'bin' === $state ? 'trash' : ( 'shown' === $state ? 'publish' : ( 'hidden' === $state ? array( 'draft', 'pending', 'private' ) : array( 'publish', 'draft', 'pending', 'private', 'future' ) ) ), 'posts_per_page' => 30, 'paged' => $page, 'orderby' => array( 'date' => 'DESC', 'ID' => 'DESC' ), 'fields' => 'ids' );
@@ -174,6 +180,9 @@ class AI_Site_Importer_Products {
             $sku = get_posts( array( 'posts_per_page' => 50, 'paged' => 1, 'meta_query' => array( array( 'key' => '_sku', 'value' => $word, 'compare' => 'LIKE' ) ) ) + $args );
             $both = array_merge( array( 0 ), $ids, $sku );
             $args['post__in'] = $both; // Both searches already kept to the list above.
+        }
+        if ( $only_ids ) {
+            return array_map( 'intval', get_posts( array( 'posts_per_page' => AI_Site_Importer_Bulk::ROWS, 'paged' => 1, 'fields' => 'ids', 'suppress_filters' => false ) + $args ) );
         }
         $q   = new WP_Query( $args );
         $out = array();
@@ -274,7 +283,7 @@ class AI_Site_Importer_Products {
      * @param mixed $seen The number that was on the screen. What was sold since
      *                    then is taken off, so saving never brings sold pieces back.
      */
-    private static function put_stock( $item, $v, $seen = null ) {
+    public static function put_stock( $item, $v, $seen = null ) {
         // One box: empty means no limit, 0 means sold out.
         if ( '' === $v || null === $v ) {
             $v = 'in';
@@ -335,7 +344,7 @@ class AI_Site_Importer_Products {
         return self::shelf( wc_get_product( $top ) );
     }
 
-    private static function put_price( $item, $price, $sale, $until = null ) {
+    public static function put_price( $item, $price, $sale, $until = null ) {
         $price = self::price( $price );
         $sale  = self::price( $sale );
         if ( '' !== $sale && ( '' === $price || (float) $sale >= (float) $price ) ) {
@@ -374,7 +383,7 @@ class AI_Site_Importer_Products {
         return '' === $label || is_wp_error( AI_Site_Importer_Store::attribute( $slug, $label ) ) ? '' : $slug;
     }
 
-    private static function save( array $d ) {
+    public static function save( array $d ) {
         $id  = absint( $d['id'] ?? 0 );
         $old = $id ? wc_get_product( $id ) : null;
         if ( $id && ( ! $old || ! current_user_can( 'edit_post', $id ) ) || ! $id && ! current_user_can( 'publish_products' ) ) {
@@ -539,6 +548,9 @@ class AI_Site_Importer_Products {
                     // no break
                 case 'stock':
                     $p ? wp_send_json_success( self::change_stock( $p ) ) : wp_send_json_error();
+                    // no break
+                case 'cats':
+                    wp_send_json_success( array( 'cats' => self::cats() ) );
                     // no break
                 case 'warn':
                     if ( ! current_user_can( 'manage_woocommerce' ) ) {

@@ -40,14 +40,17 @@
     fillCats(); let wait;
     const tabs = h('div', { class: 'smp-tabs', role: 'group' }, [['', T.all], ['low', T.low], ['hidden', T.hidden], ['bin', T.bin]].map(s => h('button', { type: 'button', 'aria-pressed': String(s[0] === ''), 'data-state': s[0], onclick: e => { ask.state = s[0]; tabs.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b === e.currentTarget))); load(); } }, s[1])));
     const tip = h('div', { class: 'smp-stocktip', hidden: true }, h('p', {}, T.stockhelp), D.warn && D.warn[2] ? h('label', {}, T.warnme + ' ', h('input', { type: 'number', min: '0', value: String(D.warn[0]), onchange: e => call('warn', { value: e.target.value }).then(() => toast(T.saved)).catch(bad) }), h('small', {}, T.warnto.replace('%s', D.warn[1]))) : null);
-    root.append(h('div', { class: 'smp-bar' }, h('input', { type: 'search', placeholder: T.search, 'aria-label': T.search, oninput: e => { clearTimeout(wait); wait = setTimeout(() => { ask.word = e.target.value; load(); }, 250); } }), cats, D.pub ? h('button', { type: 'button', class: 'button button-primary smp-add', onclick: () => form(null) }, icon(I.plus), T.add) : null), h('div', { class: 'smp-sub' }, tabs, count), tip, list, more);
+    const top = h('div', { class: 'smp-bar' }, h('input', { type: 'search', placeholder: T.search, 'aria-label': T.search, oninput: e => { clearTimeout(wait); wait = setTimeout(() => { ask.word = e.target.value; load(); }, 250); } }), cats, D.pub ? h('button', { type: 'button', class: 'button button-primary smp-add', onclick: () => form(null) }, icon(I.plus), T.add) : null), sub = h('div', { class: 'smp-sub' }, tabs, count); root.append(top, sub, tip, list, more);
+    // What bulk.js needs to work on several products of this list.
+    window.smwpShelf = { h, toast, bad, D, T, load: () => load(), ask, list, root, top, sub, call, cats: r => { if (r && r.cats) { D.cats = r.cats; fillCats(); } return D.cats; } };
+    const pickable = p => window.smwpBulk && ask.state !== 'bin' ? window.smwpBulk.wrap(p, line(p)) : line(p);
 
     function load(add) {
         if (!add) ask.page = 1; const me = ++turn; list.classList.add('is-busy');
         const shelf = ask.state === 'stock'; tip.hidden = !shelf; root.classList.toggle('is-stock', shelf);
         return call('list', shelf ? Object.assign({}, ask, { state: 'shown', shelf: 1 }) : ask).then(d => {
-            if (me !== turn) return; list.classList.remove('is-busy'); if (!add) list.textContent = '';
-            d.list.forEach(p => list.append(shelf ? shelfRow(p) : line(p))); count.textContent = d.total; more.hidden = !d.more;
+            if (me !== turn) return; list.classList.remove('is-busy'); if (!add) { list.textContent = ''; if (window.smwpBulk) window.smwpBulk.clear(); }
+            d.list.forEach(p => list.append(shelf ? shelfRow(p) : pickable(p))); if (window.smwpBulk) window.smwpBulk.fresh(shelf || ask.state === 'bin' ? 0 : d.total); count.textContent = d.total; more.hidden = !d.more;
             if (!list.children.length) { const empty = !ask.word && !ask.cat && !ask.state; list.append(h('div', { class: 'smp-none' }, h('p', {}, empty ? T.first : T.none), empty && D.pub ? h('button', { type: 'button', class: 'button button-primary', onclick: () => form(null) }, T.add) : null)); }
         }).catch(e => { list.classList.remove('is-busy'); bad(e); });
     }

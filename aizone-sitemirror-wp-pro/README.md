@@ -82,6 +82,12 @@ Open **AI Zone SiteMirror**. The dashboard shows the work of today.
 - The bar at the top (on a phone at the bottom) goes to every other shop screen.
 - Export, import, SEO and speed are in the menu under **All tools**.
 
+## Many products
+
+- **Products, Add from Excel.** One product on each row, headings in the first row. **Download an example table** shows how. Look at the summary, then press the button.
+- Write picture files by their name (`blue-shirt.jpg`), then choose all these files at once.
+- Tick products in the list to change prices, start a sale, hide or move many together. **Undo** brings the last change back for one day.
+
 ## Orders, customers and messages
 
 Orders are WooCommerce orders and stay in your website, also if you remove this plugin.
