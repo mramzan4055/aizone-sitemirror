@@ -43,17 +43,11 @@ $tools = [
 ?>
 <div class="wrap sm-studio" id="smwp-app" data-review="<?php echo !empty($review) ? 1 : 0; ?>" data-home="<?php echo esc_url(home_url('/')); ?>">
     <header class="sm-top">
-        <a class="sm-wordmark" href="<?php echo esc_url(admin_url('admin.php?page=ai-site-importer')); ?>" aria-label="SiteMirror dashboard">
-            <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true" fill="none">
-                <defs><linearGradient id="sm-logo" x2="0.38" y2="1"><stop stop-color="#3daaff"/><stop offset="1" stop-color="#0060d9"/></linearGradient></defs>
-                <rect x="1" y="1" width="38" height="38" rx="11" fill="url(#sm-logo)"/>
-                <rect x="9" y="9" width="17" height="17" rx="4.5" stroke="white" stroke-width="2.25" opacity=".74"/>
-                <rect x="14" y="14" width="17" height="17" rx="4.5" fill="#187ff0" stroke="white" stroke-width="2.25"/>
-                <path stroke="white" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 26l7-7m0 6v-6h-6"/>
-            </svg>
-            <span>SiteMirror</span>
+        <a class="sm-wordmark" href="<?php echo esc_url(admin_url('admin.php?page=ai-site-importer')); ?>" aria-label="<?php echo esc_attr(AI_Site_Importer_Brand::name()); ?> dashboard">
+            <?php echo AI_Site_Importer_Brand::svg(34); // phpcs:ignore WordPress.Security.EscapeOutput ?>
+            <span><?php echo esc_html(AI_Site_Importer_Brand::name()); ?></span>
         </a>
-        <nav aria-label="SiteMirror">
+        <nav aria-label="<?php echo esc_attr(AI_Site_Importer_Brand::name()); ?>">
             <?php if (!$dashboard) : ?><a class="sm-nav" href="<?php echo esc_url(admin_url('admin.php?page=ai-site-importer')); ?>" aria-label="Dashboard"><?php $icon('layout'); ?><span>Dashboard</span></a><?php endif; ?>
             <button id="smwp-history-open" type="button" class="sm-nav" aria-label="Export history" aria-haspopup="dialog"><?php $icon('history'); ?><span>History</span></button>
             <button <?php if ($dashboard) echo 'hidden'; ?> id="smwp-tools-open" type="button" class="sm-nav" aria-label="More tools" aria-haspopup="dialog"><?php $icon('tools'); ?><span>Tools</span></button>
@@ -133,7 +127,7 @@ $tools = [
         <?php endforeach; ?>
     </section>
     <?php endif; ?>
-    <footer class="sm-signature">SiteMirror <span>·</span> <?php echo esc_html(SMWP_VERSION); ?></footer>
+    <footer class="sm-signature"><?php echo esc_attr(AI_Site_Importer_Brand::name()); ?> <span>·</span> <?php echo esc_html(SMWP_VERSION); ?></footer>
 
     <dialog id="smwp-options" aria-labelledby="smwp-options-title">
         <form id="smwp-form" novalidate>

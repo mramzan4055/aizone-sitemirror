@@ -1,6 +1,6 @@
 <?php
 /**
- * Plugin Name: SiteMirror – Website & Store Builder
+ * Plugin Name: Sazavo – Website & Store Builder
  * Description: Build and edit your website, run your WooCommerce store from one simple place, and import, export or move complete sites. By AI Zone.
  * Version: 15.19.0
  * Requires at least: 6.0
@@ -53,6 +53,7 @@ spl_autoload_register( static function ( $class ) {
         'AI_Site_Importer_Erase'                 => 'includes/class-ai-site-importer-erase.php',
         'AI_Site_Importer_Bulk'                  => 'includes/class-ai-site-importer-bulk.php',
         'AI_Site_Importer_Trouble'               => 'includes/class-ai-site-importer-trouble.php',
+        'AI_Site_Importer_Brand'                 => 'includes/class-ai-site-importer-brand.php',
         'AI_Site_Importer_Mail'                  => 'includes/class-ai-site-importer-mail.php',
         'AI_Site_Importer_Guard'                 => 'includes/class-ai-site-importer-guard.php',
         'AI_Site_Importer_Messages'              => 'includes/class-ai-site-importer-messages.php',
@@ -1807,6 +1808,7 @@ function ai_site_importer_init_admin() {
    ========================================================================== */
 add_action( 'init', 'ai_site_importer_init_front_end_features', 5 );
 function ai_site_importer_init_front_end_features() {
+    AI_Site_Importer_Trouble::start( 'AI_Site_Importer_Brand' );
     AI_Site_Importer_Trouble::register();
     // v15.9.0: first, because the modules below ask who is editing while they start.
     AI_Site_Importer_Trouble::start( 'AI_Site_Importer_Access' );

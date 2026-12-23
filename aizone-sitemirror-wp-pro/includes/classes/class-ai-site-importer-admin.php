@@ -322,7 +322,7 @@ class AI_Site_Importer_Admin {
 
     /** Two pages, one the mirror of the other. Filled shapes: WordPress colours them like its own icons. */
     private static function menu_icon() {
-        return 'data:image/svg+xml;base64,' . base64_encode( '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20"><path fill="black" fill-rule="evenodd" d="M3.500 1.500h8A2 2 0 0 1 13.500 3.500V5h-2V3.500h-8v8H5v2H3.500a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2z"/><path fill="black" fill-rule="evenodd" d="M8.500 6.500h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-8a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2zm.3 2.200v1.600h7.400V8.700zm0 3.200v4.400h3.200v-4.400zm4.800 0v1.500h2.600v-1.500zm0 2.900v1.500h2.600v-1.500z"/></svg>' ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions
+        return AI_Site_Importer_Brand::menu();
     }
 
     public function add_admin_menu() {
@@ -1611,7 +1611,7 @@ class AI_Site_Importer_Admin {
 
                 function restartUploadSession(reason) {
                     if (sessionRestarts >= MAX_SESSION_RESTARTS) {
-                        failUpload((reason ? reason + '\n\n' : '') + 'The hosting server is clearing SiteMirror upload staging files between requests. Please check wp-content/uploads write permissions and hosting security rules, then try again.');
+                        failUpload((reason ? reason + '\n\n' : '') + 'The hosting server deletes parts of the upload before it is complete. Please check wp-content/uploads write permissions and hosting security rules, then try again.');
                         return;
                     }
                     sessionRestarts++;
@@ -7109,7 +7109,7 @@ class AI_Site_Importer_Admin {
             <?php $small || AI_Site_Importer_Desk::bar( $desk ?: '-' ); ?>
             <?php if ( $small ) : ?>
                 <header class="sm-transfer-header">
-                    <a href="<?php echo esc_url( admin_url( 'admin.php?page=ai-site-importer' ) ); ?>">&lsaquo; SiteMirror</a>
+                    <a href="<?php echo esc_url( admin_url( 'admin.php?page=ai-site-importer' ) ); ?>">&lsaquo; <?php echo esc_html( AI_Site_Importer_Brand::name() ); ?></a>
                     <h1><?php echo esc_html( $subtitle ); ?></h1>
                 </header>
             <?php else : ?>
@@ -8358,6 +8358,7 @@ class AI_Site_Importer_Admin {
                          so this is how a container gets selected at all. -->
                     <nav class="ais-breadcrumbs" id="ais-breadcrumbs" aria-label="<?php esc_attr_e( 'Selected element path', 'ai-site-importer' ); ?>" style="display:none;"></nav>
                     <div class="sidebar-brand">
+                        <?php echo AI_Site_Importer_Brand::svg( 22 ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
                         <span><?php _e( 'SiteMirror', 'ai-site-importer' ); ?></span>
                         <span><?php _e( 'Powered by AI Zone', 'ai-site-importer' ); ?></span>
                     </div>

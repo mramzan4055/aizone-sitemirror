@@ -18,10 +18,10 @@ class AI_Site_Importer_Extractor {
                 return new WP_Error( 'ais_import_choice', 'Choose Static HTML or WordPress before importing.' );
             }
             if ( 'static' === $expected && ! empty( $preflight['has_manifest'] ) ) {
-                return new WP_Error( 'ais_wrong_format', 'This ZIP contains a SiteMirror package. Choose WordPress and try again. No pages were changed.' );
+                return new WP_Error( 'ais_wrong_format', 'This ZIP is a WordPress export. Choose WordPress and try again. No pages were changed.' );
             }
             if ( 'migration' === $expected && empty( $preflight['has_manifest'] ) ) {
-                return new WP_Error( 'ais_wrong_format', 'This ZIP has no SiteMirror manifest. Choose Static HTML for an HTML site, or select a SiteMirror WordPress ZIP. No pages were changed.' );
+                return new WP_Error( 'ais_wrong_format', 'This ZIP is not a WordPress export made with this plugin. Choose Static HTML for an HTML site. No pages were changed.' );
             }
         }
         require_once ABSPATH . 'wp-admin/includes/file.php';
@@ -64,7 +64,7 @@ class AI_Site_Importer_Extractor {
         $active_url      = $entry_point['url'];
         if ( null !== $expected && ( ( 'migration' === $expected ) !== (bool) AI_Site_Importer_SiteMirror_Package::load( $active_dir_path, false ) ) ) {
             $wp_filesystem->delete( $dest_path, true );
-            return new WP_Error( 'ais_manifest_invalid', 'The SiteMirror package is incomplete or invalid. Export a fresh ZIP. No pages were changed.' );
+            return new WP_Error( 'ais_manifest_invalid', 'The export is incomplete. Export a fresh ZIP. No pages were changed.' );
         }
 
         return array(

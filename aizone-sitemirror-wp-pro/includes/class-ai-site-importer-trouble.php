@@ -123,7 +123,7 @@ class AI_Site_Importer_Trouble {
         if ( ! $log || ! is_array( $log ) ) {
             return;
         }
-        $copy = 'SiteMirror ' . AI_SITE_IMPORTER_VERSION . ', WordPress ' . get_bloginfo( 'version' ) . ', WooCommerce ' . ( defined( 'WC_VERSION' ) ? WC_VERSION : '-' ) . ', PHP ' . PHP_VERSION . "\n";
+        $copy = AI_Site_Importer_Brand::name() . ' ' . AI_SITE_IMPORTER_VERSION . ', WordPress ' . get_bloginfo( 'version' ) . ', WooCommerce ' . ( defined( 'WC_VERSION' ) ? WC_VERSION : '-' ) . ', PHP ' . PHP_VERSION . "\n";
         echo '<div class="importer-card is-open" id="trouble"><div class="card-header"><h2>' . esc_html__( 'What went wrong', 'ai-site-importer' ) . '</h2><span class="badge">' . count( $log ) . '</span></div><p class="description">' . esc_html__( 'Your website kept working without these parts. Send this text to whoever helps you with the site.', 'ai-site-importer' ) . '</p><ul class="smf-log">';
         foreach ( $log as $r ) {
             $copy .= wp_date( 'Y-m-d H:i', $r['t'] ) . ' x' . $r['n'] . ' [' . $r['where'] . '] ' . $r['say'] . ' (' . $r['at'] . ")\n";

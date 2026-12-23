@@ -152,7 +152,7 @@
     downloads.add(job.id);
     const url=new URL(job.download,location.href), originals=[...a.childNodes];
     const block=4194304, parts=[];
-    let total=job.zip_bytes||0, offset=0, name='SiteMirror.zip';
+    let total=job.zip_bytes||0, offset=0, name='website.zip';
     a.setAttribute('aria-busy','true');
     try {
       do {
@@ -236,7 +236,7 @@
     const choose=fields.scope.value==='selected';
     $('selection').hidden=!choose;
     $('archive-row').hidden=choose;
-    $('format-note').textContent=fields.format.value==='static'?'For static hosting or editing HTML.':'For importing into another WordPress site with SiteMirror.';
+    $('format-note').textContent=fields.format.value==='static'?'For static hosting or editing HTML.':'To move it into another WordPress site.';
     const methods={auto:'Copy eligible local files directly. Use public requests for pages and other files.',
       browser:'Keep this tab open. This browser reads public files on the same domain without login cookies.',
       server:'WordPress reads public files from the server. Some hosts may block these requests.'};
@@ -313,7 +313,7 @@
     if(!active){
       $('subtitle').textContent=config.format==='static'?
         (chosen?'Save selected pages, images and SEO metadata in one ZIP.':'Save public pages, images and SEO for static hosting.'):
-        'Reimport pages, media and menus with SiteMirror. This ZIP excludes the database and plugins.';
+        'Pages, pictures and menus, to bring into another WordPress. The database and plugins are not in it.';
     }
   }
   async function discover(){

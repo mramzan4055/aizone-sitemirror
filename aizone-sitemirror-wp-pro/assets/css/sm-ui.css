@@ -20,9 +20,7 @@ body.sm-ui #adminmenu .sm-hide-item{display:none}
 .sm-ui .pulse-ring{display:none}
 .sm-ui .importer-header h1{display:flex;align-items:center;gap:12px;font-size:28px;font-weight:700;color:var(--sm-ink);letter-spacing:-.02em;margin:0}
 .sm-ui .importer-header h1::before{content:"";width:40px;height:40px;border-radius:12px;flex:none;
-  background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'><rect x='3' y='4' width='11' height='11' rx='2'/><path d='M10 9h9a2 2 0 0 1 2 2v9H10a2 2 0 0 1-2-2v-3'/></svg>") center/22px no-repeat,
-    linear-gradient(135deg,var(--sm-primary),var(--sm-violet));
-  box-shadow:0 8px 18px -6px rgba(79,70,229,.55)}
+  background:var(--smwp-mark) center/contain no-repeat}
 .sm-ui .header-byline{color:var(--sm-muted);font-size:13px;margin-left:2px}
 .sm-ui .header-byline a,.sm-ui .header-byline strong{color:var(--sm-primary);font-weight:700}
 .sm-ui .importer-header .subtitle{margin:8px 0 0;font-size:15px;color:var(--sm-muted);max-width:640px}
