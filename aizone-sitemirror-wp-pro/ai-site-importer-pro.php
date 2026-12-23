@@ -2,7 +2,7 @@
 /**
  * Plugin Name: AI Zone SiteMirror WordPress Pro
  * Description: Discover and export complete WordPress sites to portable HTML/CSS/JS packages, then import and refine them with route, media, SEO/AEO and visual fidelity preservation. Powered by AI Zone.
- * Version: 15.11.0
+ * Version: 15.12.0
  * Requires at least: 6.0
  * Requires PHP: 8.0
  * Author: AI Zone
@@ -12,7 +12,7 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
 
-define( 'AI_SITE_IMPORTER_VERSION', '15.11.0' );
+define( 'AI_SITE_IMPORTER_VERSION', '15.12.0' );
 define( 'AI_SITE_IMPORTER_PATH', plugin_dir_path( __FILE__ ) );
 define( 'AI_SITE_IMPORTER_URL', plugin_dir_url( __FILE__ ) );
 
@@ -47,6 +47,7 @@ spl_autoload_register( static function ( $class ) {
         'AI_Site_Importer_Products'                => 'includes/class-ai-site-importer-products.php',
         'AI_Site_Importer_Orders'                => 'includes/class-ai-site-importer-orders.php',
         'AI_Site_Importer_Store_Brands'          => 'includes/class-ai-site-importer-store-brands.php',
+        'AI_Site_Importer_Desk'                  => 'includes/class-ai-site-importer-desk.php',
         'AI_Site_Importer_Preview'               => 'includes/class-ai-site-importer-preview.php',
         'AI_Site_Importer_Quiet'                 => 'includes/class-ai-site-importer-quiet.php',
         'AI_Site_Importer_Store_Rules'           => 'includes/class-ai-site-importer-store-rules.php',
@@ -169,6 +170,7 @@ function aizone_sitemirror_reorder_admin_menu() {
         'aizone-sitemirror-export',
         'ai-site-import',
         'ai-site-clone',
+        'ai-site-build',
         'ai-site-editor',
         'ai-site-tools',
     );
@@ -1859,6 +1861,7 @@ function ai_site_importer_init_front_end_features() {
     AI_Site_Importer_Site_Forms::register();
     AI_Site_Importer_Builder::register();
     AI_Site_Importer_Preview::register();
+    AI_Site_Importer_Desk::register();
 }
 
 

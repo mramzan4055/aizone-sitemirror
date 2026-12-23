@@ -38,7 +38,7 @@
     const cats = h('select', { 'aria-label': T.cat, onchange: e => { ask.cat = e.target.value; load(); } });
     const fillCats = () => { const v = cats.value; cats.replaceChildren(h('option', { value: '' }, T.allcats), ...D.cats.map(c => h('option', { value: String(c[0]) }, c[1] + ' (' + c[2] + ')'))); cats.value = v; };
     fillCats(); let wait;
-    const tabs = h('div', { class: 'smp-tabs', role: 'group' }, [['', T.all], ['stock', T.stocktab], ['shown', T.shown], ['hidden', T.hidden], ['low', T.low], ['out', T.out], ['bin', T.bin]].map(s => h('button', { type: 'button', 'aria-pressed': String(s[0] === ''), 'data-state': s[0], onclick: e => { ask.state = s[0]; tabs.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b === e.currentTarget))); load(); } }, s[1])));
+    const tabs = h('div', { class: 'smp-tabs', role: 'group' }, [['', T.all], ['low', T.low], ['hidden', T.hidden], ['bin', T.bin]].map(s => h('button', { type: 'button', 'aria-pressed': String(s[0] === ''), 'data-state': s[0], onclick: e => { ask.state = s[0]; tabs.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b === e.currentTarget))); load(); } }, s[1])));
     const tip = h('div', { class: 'smp-stocktip', hidden: true }, h('p', {}, T.stockhelp), D.warn && D.warn[2] ? h('label', {}, T.warnme + ' ', h('input', { type: 'number', min: '0', value: String(D.warn[0]), onchange: e => call('warn', { value: e.target.value }).then(() => toast(T.saved)).catch(bad) }), h('small', {}, T.warnto.replace('%s', D.warn[1]))) : null);
     root.append(h('div', { class: 'smp-bar' }, h('input', { type: 'search', placeholder: T.search, 'aria-label': T.search, oninput: e => { clearTimeout(wait); wait = setTimeout(() => { ask.word = e.target.value; load(); }, 250); } }), cats, D.pub ? h('button', { type: 'button', class: 'button button-primary smp-add', onclick: () => form(null) }, icon(I.plus), T.add) : null), h('div', { class: 'smp-sub' }, tabs, count), tip, list, more);
 
@@ -206,6 +206,6 @@
         }
         if (isNew) name.focus();
     }
-    const start = D.view && tabs.querySelector('[data-state="' + CSS.escape(D.view) + '"]');
-    (start ? Promise.resolve(start.click()) : load()).then(() => { if (Number(D.open)) open(D.open); else if (Number(D.fresh) && Number(D.pub)) form(null); });
+    if (D.view === 'stock') { ask.state = 'stock'; tabs.hidden = true; } else if (D.view === 'low') tabs.querySelectorAll('button').forEach(b => { const on = b.dataset.state === 'low'; b.setAttribute('aria-pressed', String(on)); if (on) ask.state = 'low'; });
+    load().then(() => { if (Number(D.open)) open(D.open); else if (Number(D.fresh) && Number(D.pub)) form(null); });
 })(jQuery);

@@ -20,7 +20,7 @@
         const rows = s.days.map(x => x[0] + ': ' + x[3] + ', ' + x[1] + ' ' + (x[1] === 1 ? T.order.toLowerCase() : T.orders));
         box.append(h('div', {}, h('h3', {}, T.perday), h('div', { class: 'smo-bars', role: 'img', 'aria-label': rows.filter((x, i) => s.days[i][1]).join('; ') }, s.days.map((x, i) => h('i', { title: rows[i], style: 'height:' + (top ? Math.max(x[2] ? 3 : 0, x[2] / top * 100) : 0) + '%' }))), h('div', { class: 'smo-axis' }, h('span', {}, s.days[0][0]), h('span', {}, s.days[29][0]))), h('div', {}, h('h3', {}, T.best), h('ol', { class: 'smo-best' }, s.best.map(b => h('li', {}, h('span', {}, b[0]), h('b', {}, '× ' + b[1]))))));
     }).catch(e => { box.remove(); sales.open = false; bad(e); }); } }, h('summary', {}, T.sales));
-    root.append(cards, sales, h('div', { class: 'smp-bar' }, find), h('div', { class: 'smp-sub' }, tabs), list, more);
+    root.append(h('div', { class: 'smp-bar' }, find), h('div', { class: 'smp-sub' }, tabs), list, more, cards, sales);
 
     function load(add) {
         if (!add) ask.page = 1; const me = ++turn; list.classList.add('is-busy');
@@ -64,5 +64,6 @@
         doc.body.append(h('h1', {}, D.shop), h('p', {}, T.order + ' #' + o.no + ', ' + o.when), h('div', { class: 'b' }, h('b', {}, T.address), o.address.map(x => [h('br'), x]), o.phone ? [h('br'), o.phone] : null), h('table', {}, h('tbody', {}, o.items.map(i => h('tr', {}, h('td', {}, i.name, h('small', {}, i.more)), h('td', {}, '× ' + i.n), h('td', { class: 'r' }, i.total))), o.sums.map(x => h('tr', {}, h('td', { colspan: '2' }, x[0]), h('td', { class: 'r' }, x[1]))))), h('p', {}, h('b', {}, T.paid + ': '), o.pay || '–'), o.note ? h('p', {}, h('b', {}, T.note + ': '), o.note) : '');
         f.contentWindow.focus(); f.contentWindow.print(); setTimeout(() => f.remove(), 60000);
     }
+    if (T[D.step]) { ask.step = D.step; press(); }
     load().then(() => { if (Number(D.open)) open(D.open); });
 })();

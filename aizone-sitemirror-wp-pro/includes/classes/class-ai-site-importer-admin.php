@@ -337,7 +337,7 @@ class AI_Site_Importer_Admin {
         $screens = array(
             'ai-site-importer'  => array( __( 'Dashboard', 'ai-site-importer' ), 'render_admin_page' ),
             'ai-site-guide'     => array( __( 'Getting Started', 'ai-site-importer' ), 'render_guide_screen' ),
-            'ai-site-build'     => array( __( 'Build a Page', 'ai-site-importer' ), 'render_build_screen' ),
+            'ai-site-build'     => array( __( 'Designs & Pages', 'ai-site-importer' ), 'render_build_screen' ),
             'ai-site-import'    => array( __( 'Import Website', 'ai-site-importer' ), 'render_import_screen' ),
             'ai-site-clone'     => array( __( 'Clone from URL', 'ai-site-importer' ), 'render_clone_screen' ),
             'ai-site-pages'     => array( __( 'Add Page', 'ai-site-importer' ), 'render_pages_screen' ),
@@ -7153,7 +7153,7 @@ class AI_Site_Importer_Admin {
        rather than being pasted into every screen.
        ========================================================================== */
 
-    private function screen_open( $subtitle = '' ) {
+    private function screen_open( $subtitle = '', $title = '', $desk = '' ) {
         $notice = get_transient( 'ai_site_importer_notice' );
         if ( $notice ) {
             delete_transient( 'ai_site_importer_notice' );
@@ -7163,6 +7163,7 @@ class AI_Site_Importer_Admin {
         }
         ?>
         <div class="wrap ai-site-importer-wrap">
+            <?php $desk && AI_Site_Importer_Desk::bar( $desk ); ?>
             <?php if ( in_array( sanitize_key( wp_unslash( $_GET['page'] ?? '' ) ), array( 'ai-site-import','ai-site-clone' ), true ) ) : ?>
                 <header class="sm-transfer-header">
                     <a href="<?php echo esc_url( admin_url( 'admin.php?page=ai-site-importer' ) ); ?>">&lsaquo; SiteMirror</a>
@@ -7172,8 +7173,8 @@ class AI_Site_Importer_Admin {
             <header class="importer-header">
                 <div class="logo-area">
                     <span class="pulse-ring"></span>
-                    <h1><?php _e( 'AI Zone SiteMirror', 'ai-site-importer' ); ?></h1>
-                    <span class="header-byline">
+                    <h1><?php echo esc_html( $title ?: __( 'AI Zone SiteMirror', 'ai-site-importer' ) ); ?></h1>
+                    <span class="header-byline"<?php echo $title ? ' hidden style="display:none"' : ''; ?>>
                         <?php _e( 'Powered by', 'ai-site-importer' ); ?>
                         <strong>AI Zone</strong>
                     </span>
@@ -8037,7 +8038,7 @@ class AI_Site_Importer_Admin {
     }
 
     public function render_build_screen() {
-        $this->screen_open( __( 'Choose a design, look at it on every screen, then apply it.', 'ai-site-importer' ) );
+        $this->screen_open( __( 'Look at a design first. Nothing changes until you press Apply.', 'ai-site-importer' ), __( 'Designs & Pages', 'ai-site-importer' ), 'design' );
         AI_Site_Importer_Preview::window();
         AI_Site_Importer_Preview::back_card();
         AI_Site_Importer_Store::card();

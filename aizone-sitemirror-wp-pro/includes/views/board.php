@@ -5,6 +5,7 @@ $on    = AI_Site_Importer_Shop::on() && current_user_can('manage_woocommerce');
 $kit   = $on && get_option(AI_Site_Importer_Store_Kits::OPTION);
 $goods = $on ? (int)(wp_count_posts('product')->publish ?? 0) : 0;
 $shop  = $on && ($kit || $goods);
+$done  = 0;
 if (isset($_GET['show']) && in_array($_GET['show'], ['shop','site'], true)) update_user_meta(get_current_user_id(), 'smwp_board', $_GET['show'], '');
 $show  = $shop && 'site' !== get_user_meta(get_current_user_id(), 'smwp_board', true) ? 'shop' : 'site';
 $go    = static fn($page, $more = []) => esc_url(add_query_arg(['page'=>$page] + $more, admin_url('admin.php')));
@@ -17,16 +18,18 @@ if ('shop' === $show) {
     $b    = AI_Site_Importer_Orders::brief();
     $whole = static fn($v) => preg_replace('/[.,]0+(?=\D*$)/u', '', $v); // 1,500.00 is easier to read as 1,500
     $few  = AI_Site_Importer_Products::ending();
-    $todo = array_values(array_filter(AI_Site_Importer_Store_Setup::checks(), static fn($c) => !$c['ok']));
+    $every = AI_Site_Importer_Store_Setup::checks();
+    $todo = array_values(array_filter($every, static fn($c) => !$c['ok']));
+    $done = count($every) - count($todo);
     foreach ($todo as &$c) if ('#' === $c['to'][0]) $c['to'] = AI_Site_Importer_Store_Setup::url(substr($c['to'], 1));
     unset($c);
     $tiles = [
         [__('Sales today','ai-site-importer'), $whole($b['today'][1]), sprintf(_n('%d order','%d orders',$b['today'][0],'ai-site-importer'),$b['today'][0]), $go('ai-site-orders'), ''],
         [__('Last 7 days','ai-site-importer'), $whole($b['week'][1]), sprintf(_n('%d order','%d orders',$b['week'][0],'ai-site-importer'),$b['week'][0]), $go('ai-site-orders'), ''],
         [__('To send','ai-site-importer'), number_format_i18n($b['new']), $b['new'] ? __('Waiting for you','ai-site-importer') : __('All done','ai-site-importer'), $go('ai-site-orders'), $b['new'] ? 'is-do' : ''],
-        [__('Almost sold out','ai-site-importer'), number_format_i18n($few['n']), $few['n'] ? __('Fill up soon','ai-site-importer') : __('Enough of everything you count','ai-site-importer'), $go('ai-site-products',['view'=>'stock']), $few['n'] ? 'is-low' : ''],
+        [__('Running out','ai-site-importer'), number_format_i18n($few['n']), $few['n'] ? __('Fill up soon','ai-site-importer') : __('Enough of everything you count','ai-site-importer'), $go('ai-site-products',['view'=>'stock']), $few['n'] ? 'is-low' : ''],
     ];
-    $fast = [['plus',__('Add a product','ai-site-importer'),$go('ai-site-products',['new'=>1])],['zip',__('Orders','ai-site-importer'),$go('ai-site-orders')],['menus',__('Stock','ai-site-importer'),$go('ai-site-products',['view'=>'stock'])],['edit',__('Edit home page','ai-site-importer'),$edit],['layout',__('Change design','ai-site-importer'),$go('ai-site-build')],['tune',__('Store Settings','ai-site-importer'),$go('ai-site-store')]];
+$fast = [];
 } else {
     $since = gmdate('Y-m-d H:i:s', time() - 30 * DAY_IN_SECONDS);
     $mail  = new WP_Query(['post_type'=>AI_Site_Importer_Forms::ENTRY_CPT,'post_status'=>'any','posts_per_page'=>5,'date_query'=>[['column'=>'post_date_gmt','after'=>$since]]]);
@@ -40,10 +43,12 @@ if ('shop' === $show) {
     $fast = [['edit',__('Edit home page','ai-site-importer'),$edit],['plus',__('Add a page','ai-site-importer'),$go('ai-site-build').'#smv-page'],['menus',__('Menus','ai-site-importer'),$go('ai-site-menus')],['layout',__('Header & Footer','ai-site-importer'),$go('ai-site-chrome')],['globe',__('Site SEO','ai-site-importer'),$go('ai-site-seo')],['popup',__('Change design','ai-site-importer'),$go('ai-site-build')]];
 }
 ?>
-<div class="smb">
+<?php if ('shop' === $show) AI_Site_Importer_Desk::bar('home'); ?>
+<div class="smb" <?php if ('shop' === $show) : ?>data-ajax="<?php echo esc_url(admin_url('admin-ajax.php')); ?>" data-orders="<?php echo esc_attr(wp_create_nonce('smwp_orders')); ?>" data-products="<?php echo esc_attr(wp_create_nonce('smwp_products')); ?>" data-sent="<?php esc_attr_e('On the way','ai-site-importer'); ?>" data-undo="<?php esc_attr_e('Undo','ai-site-importer'); ?>" data-failed="<?php esc_attr_e('It did not work. Load this page again and try once more.','ai-site-importer'); ?>"<?php endif; ?>>
     <div class="smb-top">
         <div><h1><?php echo esc_html(html_entity_decode(get_bloginfo('name'), ENT_QUOTES, 'UTF-8') ?: $site); ?></h1><a class="sm-address" target="_blank" rel="noopener" href="<?php echo esc_url(home_url('/')); ?>"><?php $icon('globe'); echo esc_html($site); ?></a></div>
-        <?php if ($shop) : ?><nav class="smb-seg" aria-label="<?php esc_attr_e('Show','ai-site-importer'); ?>"><a href="<?php echo $go('ai-site-importer',['show'=>'shop']); ?>" <?php if ('shop' === $show) echo 'aria-current="page"'; ?>><?php esc_html_e('Store','ai-site-importer'); ?></a><a href="<?php echo $go('ai-site-importer',['show'=>'site']); ?>" <?php if ('site' === $show) echo 'aria-current="page"'; ?>><?php esc_html_e('Website','ai-site-importer'); ?></a></nav><?php endif; ?>
+        <div class="smb-do"><?php if ('shop' === $show) : ?><a class="smb-btn" href="<?php echo $edit; ?>"><?php $icon('edit'); esc_html_e('Edit home page','ai-site-importer'); ?></a><a class="smb-btn is-main" href="<?php echo $go('ai-site-products',['new'=>1]); ?>"><?php $icon('plus'); esc_html_e('Add a product','ai-site-importer'); ?></a><?php endif; ?>
+        <?php if ($shop) : ?><nav class="smb-seg" aria-label="<?php esc_attr_e('Show','ai-site-importer'); ?>"><a href="<?php echo $go('ai-site-importer',['show'=>'shop']); ?>" <?php if ('shop' === $show) echo 'aria-current="page"'; ?>><?php esc_html_e('Store','ai-site-importer'); ?></a><a href="<?php echo $go('ai-site-importer',['show'=>'site']); ?>" <?php if ('site' === $show) echo 'aria-current="page"'; ?>><?php esc_html_e('Website','ai-site-importer'); ?></a></nav><?php endif; ?></div>
     </div>
     <?php if ($new) : ?>
     <section class="smb-start"><h2><?php esc_html_e('What do you want to make?','ai-site-importer'); ?></h2>
@@ -53,23 +58,25 @@ if ('shop' === $show) {
     </section>
     <?php else : ?>
     <dl class="smb-tiles is-<?php echo count($tiles); ?>"><?php foreach ($tiles as $t) : ?>
-        <a class="<?php echo esc_attr($t[4]); ?>" href="<?php echo $t[3]; ?>"><dt><?php echo esc_html($t[0]); ?></dt><dd><?php echo esc_html($t[1]); ?><small><?php echo esc_html($t[2]); ?></small></dd></a>
+        <a class="<?php echo esc_attr($t[4]); ?>" href="<?php echo $t[3]; ?>"><dt><?php echo esc_html($t[0]); ?></dt><dd><span<?php echo 'is-do' === $t[4] ? ' data-wait' : ''; ?>><?php echo esc_html($t[1]); ?></span><small><?php echo esc_html($t[2]); ?></small></dd></a>
     <?php endforeach; ?></dl>
-    <nav class="smb-fast" aria-label="<?php esc_attr_e('Quick actions','ai-site-importer'); ?>"><?php foreach ($fast as $f) : ?><a href="<?php echo $f[2]; ?>"><?php $icon($f[0]); ?><span><?php echo esc_html($f[1]); ?></span></a><?php endforeach; ?></nav>
+    <?php if ($fast) : ?><nav class="smb-fast" aria-label="<?php esc_attr_e('Quick actions','ai-site-importer'); ?>"><?php foreach ($fast as $f) : ?><a href="<?php echo $f[2]; ?>"><?php $icon($f[0]); ?><span><?php echo esc_html($f[1]); ?></span></a><?php endforeach; ?></nav><?php endif; ?>
     <div class="smb-two">
         <section class="smb-card"><?php if ('shop' === $show) : ?>
-            <h2><?php esc_html_e('Latest orders','ai-site-importer'); ?><a href="<?php echo $go('ai-site-orders'); ?>"><?php esc_html_e('See all','ai-site-importer'); ?></a></h2>
-            <?php $words = ['new'=>__('To send','ai-site-importer'),'sent'=>__('Sent','ai-site-importer'),'done'=>__('Done','ai-site-importer'),'pay'=>__('Not paid yet','ai-site-importer'),'off'=>__('Cancelled','ai-site-importer')]; ?>
-            <?php if (!$b['last']) : ?><p class="smb-none"><?php esc_html_e('No orders yet. Order something yourself once to see how it works.','ai-site-importer'); ?></p><?php endif; ?>
-            <ul><?php foreach ($b['last'] as $o) : ?><li><a href="<?php echo $go('ai-site-orders',['order'=>$o['id']]); ?>"><span><b><?php echo esc_html($o['name'] ?: '#'.$o['no']); ?></b><small>#<?php echo esc_html($o['no'].' · '.$o['when']); ?></small></span><em class="is-<?php echo esc_attr($o['step']); ?>"><?php echo esc_html($words[$o['step']] ?? ''); ?></em><strong><?php echo esc_html($o['total']); ?></strong></a></li><?php endforeach; ?></ul>
+            <?php $wait = $b['wait']; $rows = $wait ?: $b['last']; $words = ['new'=>__('To send','ai-site-importer'),'sent'=>__('On the way','ai-site-importer'),'done'=>__('Delivered','ai-site-importer'),'pay'=>__('Not paid yet','ai-site-importer'),'off'=>__('Cancelled','ai-site-importer')]; ?>
+            <h2><?php $wait ? esc_html_e('Send these orders','ai-site-importer') : esc_html_e('Latest orders','ai-site-importer'); ?><a href="<?php echo $go('ai-site-orders'); ?>"><?php echo esc_html($b['new'] > count($wait) && $wait ? sprintf(/* translators: %d: number of orders */ __('All %d','ai-site-importer'), $b['new']) : __('See all','ai-site-importer')); ?></a></h2>
+            <?php if (!$rows) : ?><p class="smb-none"><?php esc_html_e('No orders yet. Order something yourself once to see how it works.','ai-site-importer'); ?></p><?php endif; ?>
+            <ul><?php foreach ($rows as $o) : ?><li class="smb-order"><a href="<?php echo $go('ai-site-orders',['order'=>$o['id']]); ?>"><span><b><?php echo esc_html($o['name'] ?: '#'.$o['no']); ?></b><small><?php echo esc_html(implode(' · ', array_filter(['#'.$o['no'], $o['city'], $whole($o['total']), $wait ? '' : $o['when']]))); ?></small></span><?php if (!$wait) : ?><em class="is-<?php echo esc_attr($o['step']); ?>"><?php echo esc_html($words[$o['step']] ?? ''); ?></em><?php endif; ?></a>
+                <?php if ($wait) : ?><details><summary class="smb-btn"><?php esc_html_e('Mark as sent','ai-site-importer'); ?></summary><form data-send="<?php echo (int)$o['id']; ?>"><label><?php esc_html_e('Tracking number (optional)','ai-site-importer'); ?><input type="text" name="number" autocomplete="off"></label><label class="is-tick"><input type="checkbox" name="tell" value="1" checked> <?php esc_html_e('Email the customer','ai-site-importer'); ?></label><button type="submit" class="smb-btn is-main"><?php esc_html_e('Yes, it is sent','ai-site-importer'); ?></button></form></details><?php endif; ?></li><?php endforeach; ?></ul>
+            <?php if ($b['pay']) : ?><p class="smb-foot"><a href="<?php echo $go('ai-site-orders',['step'=>'pay']); ?>"><?php echo esc_html(sprintf(/* translators: %d: number of orders */ _n('%d order is not paid yet','%d orders are not paid yet',$b['pay'],'ai-site-importer'),$b['pay'])); ?></a></p><?php endif; ?>
         <?php else : ?>
             <h2><?php esc_html_e('Latest messages','ai-site-importer'); ?><a href="<?php echo $go('ai-site-form-entries'); ?>"><?php esc_html_e('See all','ai-site-importer'); ?></a></h2>
             <?php if (!$mail->posts) : ?><p class="smb-none"><?php esc_html_e('No messages in the last 30 days. They appear here when somebody fills in a form on your website.','ai-site-importer'); ?></p><?php endif; ?>
             <ul><?php foreach ($mail->posts as $m) : ?><li><a href="<?php echo $go('ai-site-form-entries'); ?>"><span><b><?php $v = array_filter((array)get_post_meta($m->ID,'_ais_entry_data',true),'is_scalar'); echo esc_html(wp_html_excerpt((string)(reset($v) ?: get_the_title($m)), 60, '…')); ?></b><small><?php echo esc_html(get_the_date('', $m)); ?></small></span></a></li><?php endforeach; ?></ul>
         <?php endif; ?></section>
-        <section class="smb-card"><h2><?php esc_html_e('Needs your attention','ai-site-importer'); ?></h2>
-            <ul><?php if ('shop' === $show) : foreach ($few['list'] as $f) : ?><li><a href="<?php echo $go('ai-site-products',['view'=>'stock']); ?>"><span><b><?php echo esc_html($f[0]); ?></b><small><?php echo esc_html($f[1] ? sprintf(_n('%d left','%d left',$f[1],'ai-site-importer'),$f[1]) : __('Sold out','ai-site-importer')); ?></small></span><?php $icon('right'); ?></a></li><?php endforeach; endif; ?>
-            <?php foreach (array_slice($todo, 0, 5) as $c) : ?><li><a href="<?php echo esc_url($c['to']); ?>"><span><b><?php echo esc_html($c['name']); ?></b><small><?php echo esc_html($c['why']); ?></small></span><?php $icon('right'); ?></a></li><?php endforeach; ?></ul>
+        <section class="smb-card"><h2><?php esc_html_e('Needs your attention','ai-site-importer'); ?><?php if ('shop' === $show && $todo) : ?><a href="<?php echo $go('ai-site-store'); ?>"><?php echo esc_html(sprintf(/* translators: 1: done, 2: all */ __('Setup: %1$d of %2$d done','ai-site-importer'), $done, count($every))); ?></a><?php endif; ?></h2>
+            <ul><?php if ('shop' === $show) : foreach ($few['list'] as $f) : ?><li class="smb-stock"><label><span><b><?php echo esc_html($f[0]); ?></b><small><?php echo esc_html($f[1] ? __('Running out','ai-site-importer') : __('Sold out','ai-site-importer')); ?></small></span><input type="number" min="0" value="<?php echo (int)$f[1]; ?>" data-stock="<?php echo (int)$f[2]; ?>" data-seen="<?php echo (int)$f[1]; ?>" class="<?php echo $f[1] ? 'is-low' : 'is-none'; ?>" aria-label="<?php echo esc_attr(sprintf(/* translators: %s: product */ __('How many you have: %s','ai-site-importer'), $f[0])); ?>"></label></li><?php endforeach; endif; ?>
+            <?php foreach (array_slice($todo, 0, 'shop' === $show ? 3 : 5) as $c) : ?><li><a href="<?php echo esc_url($c['to']); ?>"><span><b><?php echo esc_html($c['name']); ?></b><small><?php echo esc_html($c['why']); ?></small></span><?php $icon('right'); ?></a></li><?php endforeach; ?></ul>
             <?php if (!$todo && ('shop' !== $show || !$few['list'])) : ?><p class="smb-none"><?php esc_html_e('Nothing. Everything is fine.','ai-site-importer'); ?></p><?php endif; ?>
         </section>
     </div>

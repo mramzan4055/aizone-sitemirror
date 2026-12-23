@@ -61,7 +61,7 @@ class AI_Site_Importer_Products {
             'most' => __( 'Most in one order', 'ai-site-importer' ), 'mosthint' => __( 'For example 5. Empty: no limit, or the one from Store Settings.', 'ai-site-importer' ),
             'warnme' => __( 'Email me when this many are left', 'ai-site-importer' ), 'warnto' => __( 'Goes to %s', 'ai-site-importer' ),
             'add' => __( 'Add a product', 'ai-site-importer' ), 'edit' => __( 'Edit product', 'ai-site-importer' ), 'search' => __( 'Search by name or code', 'ai-site-importer' ), 'allcats' => __( 'All categories', 'ai-site-importer' ),
-            'all' => __( 'All products', 'ai-site-importer' ), 'shown' => __( 'On the site', 'ai-site-importer' ), 'hidden' => __( 'Hidden', 'ai-site-importer' ), 'out' => __( 'Sold out', 'ai-site-importer' ), 'low' => __( 'Almost sold out', 'ai-site-importer' ), 'bin' => __( 'In the bin', 'ai-site-importer' ),
+            'all' => __( 'All products', 'ai-site-importer' ), 'shown' => __( 'On the site', 'ai-site-importer' ), 'hidden' => __( 'Hidden', 'ai-site-importer' ), 'out' => __( 'Sold out', 'ai-site-importer' ), 'low' => __( 'Running out', 'ai-site-importer' ), 'bin' => __( 'In the bin', 'ai-site-importer' ),
             'pic' => __( 'Picture', 'ai-site-importer' ), 'name' => __( 'Name', 'ai-site-importer' ), 'price' => __( 'Price', 'ai-site-importer' ), 'sale' => __( 'Sale price', 'ai-site-importer' ), 'until' => __( 'Sale until (optional)', 'ai-site-importer' ), 'untilhint' => __( 'After this day the normal price returns by itself. A countdown appears on the product.', 'ai-site-importer' ), 'stock' => __( 'Stock', 'ai-site-importer' ), 'cat' => __( 'Category', 'ai-site-importer' ),
             'in' => __( 'In stock', 'ai-site-importer' ), 'outof' => __( 'Sold out', 'ai-site-importer' ), 'count' => __( 'Count them', 'ai-site-importer' ), 'howmany' => __( 'How many you have', 'ai-site-importer' ), 'editb' => __( 'Edit', 'ai-site-importer' ), 'copy' => __( 'Copy', 'ai-site-importer' ), 'view' => __( 'View', 'ai-site-importer' ), 'remove' => __( 'Remove', 'ai-site-importer' ), 'restore' => __( 'Put back', 'ai-site-importer' ),
             'removed' => __( 'Moved to the bin.', 'ai-site-importer' ), 'undo' => __( 'Undo', 'ai-site-importer' ), 'saved' => __( 'Saved.', 'ai-site-importer' ), 'copied' => __( 'Copied. The copy is hidden until you show it.', 'ai-site-importer' ), 'failed' => __( 'It could not be saved. Check that you are still logged in and try again.', 'ai-site-importer' ), 'none' => __( 'No product found.', 'ai-site-importer' ), 'first' => __( 'Your shop is empty. Add your first product.', 'ai-site-importer' ),
@@ -142,9 +142,9 @@ class AI_Site_Importer_Products {
         $low  = max( 1, (int) get_option( 'woocommerce_notify_low_stock_amount', 2 ) );
         $from = "FROM {$wpdb->prefix}wc_product_meta_lookup l JOIN {$wpdb->posts} p ON p.ID = l.product_id AND p.post_status = 'publish' LEFT JOIN {$wpdb->posts} m ON m.ID = p.post_parent WHERE ( p.post_parent = 0 OR m.post_status = 'publish' ) AND l.stock_quantity IS NOT NULL AND l.stock_quantity <= %d";
         $out  = array();
-        foreach ( $wpdb->get_results( $wpdb->prepare( "SELECT p.ID, l.stock_quantity AS n $from ORDER BY l.stock_quantity ASC, p.ID DESC LIMIT %d", $low, $max ) ) as $r ) { // phpcs:ignore WordPress.DB.PreparedSQL
+        foreach ( $wpdb->get_results( $wpdb->prepare( "SELECT p.ID, p.post_parent, l.stock_quantity AS n $from ORDER BY l.stock_quantity ASC, p.ID DESC LIMIT %d", $low, $max ) ) as $r ) { // phpcs:ignore WordPress.DB.PreparedSQL
             $p     = wc_get_product( $r->ID );
-            $out[] = array( $p ? self::plain( wp_strip_all_tags( $p->get_name() ) ) : '', max( 0, (int) $r->n ) );
+            $out[] = array( $p ? self::plain( wp_strip_all_tags( $p->get_name() ) ) : '', max( 0, (int) $r->n ), (int) $r->ID );
         }
         return array( 'n' => (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) $from", $low ) ), 'list' => $out ); // phpcs:ignore WordPress.DB.PreparedSQL
     }
@@ -165,7 +165,7 @@ class AI_Site_Importer_Products {
         if ( 'low' === $state ) {
             // Choices are counted one by one, so their product is looked up as well.
             global $wpdb;
-            $few = $wpdb->get_results( $wpdb->prepare( "SELECT p.ID, p.post_parent FROM {$wpdb->prefix}wc_product_meta_lookup l JOIN {$wpdb->posts} p ON p.ID = l.product_id WHERE l.stock_quantity > 0 AND l.stock_quantity <= %d", max( 1, (int) get_option( 'woocommerce_notify_low_stock_amount', 2 ) ) ) );
+            $few = $wpdb->get_results( $wpdb->prepare( "SELECT p.ID, p.post_parent FROM {$wpdb->prefix}wc_product_meta_lookup l JOIN {$wpdb->posts} p ON p.ID = l.product_id WHERE ( l.stock_quantity IS NOT NULL AND l.stock_quantity <= %d ) OR l.stock_status = 'outofstock'", max( 1, (int) get_option( 'woocommerce_notify_low_stock_amount', 2 ) ) ) );
             $args['post__in'] = array_merge( array( 0 ), array_map( static fn( $r ) => (int) ( $r->post_parent ?: $r->ID ), $few ) );
         }
         $word = trim( sanitize_text_field( wp_unslash( $_POST['word'] ?? '' ) ) );
@@ -620,6 +620,9 @@ class AI_Site_Importer_Products {
     }
 
     public static function screen() {
-        echo '<div class="wrap ai-site-importer-wrap smp-wrap"><div class="importer-header"><h1>' . esc_html__( 'Products', 'ai-site-importer' ) . '</h1><p class="subtitle">' . esc_html__( 'Add, change and remove what you sell. Prices, stock and pictures can be changed right in the list.', 'ai-site-importer' ) . '</p></div><div id="smp"></div><noscript>' . esc_html__( 'Please switch on JavaScript.', 'ai-site-importer' ) . '</noscript></div>';
+        $stock = 'stock' === ( $_GET['view'] ?? '' ); // phpcs:ignore WordPress.Security.NonceVerification
+        echo '<div class="wrap ai-site-importer-wrap smp-wrap">';
+        AI_Site_Importer_Desk::bar( $stock ? 'stock' : 'products' );
+        echo '<div class="importer-header"><h1>' . ( $stock ? esc_html__( 'Stock', 'ai-site-importer' ) : esc_html__( 'Products', 'ai-site-importer' ) ) . '</h1><p class="subtitle">' . ( $stock ? esc_html__( 'How many pieces of everything do you have?', 'ai-site-importer' ) : esc_html__( 'Change prices and pictures right in the list. Press a name for everything else.', 'ai-site-importer' ) ) . '</p></div><div id="smp"></div><noscript>' . esc_html__( 'Please switch on JavaScript.', 'ai-site-importer' ) . '</noscript></div>';
     }
 }

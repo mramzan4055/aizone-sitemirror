@@ -695,7 +695,7 @@ class AI_Site_Importer_Builder {
             </div>
         </div>
 
-        <div class="importer-card" style="margin-bottom:20px;">
+        <div class="importer-card" id="smwp-one" style="margin-bottom:20px;">
             <div class="card-header"><h2><?php esc_html_e( 'Add one page', 'ai-site-importer' ); ?></h2><span class="badge"><?php esc_html_e( 'From components', 'ai-site-importer' ); ?></span></div>
             <?php echo str_replace( '<form ', '<form id="smv-page" ', $post( 'page' ) ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
                 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;">
@@ -720,7 +720,7 @@ class AI_Site_Importer_Builder {
             </form>
         </div>
 
-        <div class="importer-card">
+        <div class="importer-card" id="smwp-look">
             <div class="card-header"><h2><?php esc_html_e( 'Site design', 'ai-site-importer' ); ?></h2><span class="badge"><?php esc_html_e( 'Colours and fonts', 'ai-site-importer' ); ?></span></div>
             <p style="color:#64748b;margin-top:0;"><?php esc_html_e( 'Applies to every page made with components. Change the accent colour once and buttons, links, labels and highlights in every section follow it. Imported pages keep their own design.', 'ai-site-importer' ); ?></p>
             <?php echo $post( 'design' ); // phpcs:ignore WordPress.Security.EscapeOutput ?>

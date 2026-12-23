@@ -38,7 +38,7 @@ class AI_Site_Importer_Orders {
             return;
         }
         $admin = current_user_can( 'manage_options' );
-        $n     = (int) wc_orders_count( 'processing' ) + (int) wc_orders_count( 'on-hold' );
+        $n     = current_user_can( 'edit_shop_orders' ) ? self::waiting() : 0;
         $name  = __( 'Orders', 'ai-site-importer' );
         $hook  = add_submenu_page( $admin ? 'ai-site-importer' : 'edit.php?post_type=product', $name, $name . ( $n ? ' <span class="awaiting-mod">' . $n . '</span>' : '' ), 'edit_shop_orders', 'ai-site-orders', array( __CLASS__, 'screen' ) );
         add_action( 'load-' . $hook, static function () {
@@ -47,7 +47,7 @@ class AI_Site_Importer_Orders {
                 wp_enqueue_style( 'sm-ui-css', AI_SITE_IMPORTER_URL . 'assets/css/sm-ui.css', array(), AI_SITE_IMPORTER_VERSION );
                 wp_enqueue_style( 'smwp-products', AI_SITE_IMPORTER_URL . 'assets/css/products.css', array(), AI_SITE_IMPORTER_VERSION );
                 wp_enqueue_script( 'smwp-orders', AI_SITE_IMPORTER_URL . 'assets/js/orders.js', array(), AI_SITE_IMPORTER_VERSION, true );
-                wp_localize_script( 'smwp-orders', 'smwpOrders', array( 'ajax' => admin_url( 'admin-ajax.php' ), 'nonce' => wp_create_nonce( 'smwp_orders' ), 'open' => absint( $_GET['order'] ?? 0 ), 'shop' => html_entity_decode( get_bloginfo( 'name' ), ENT_QUOTES, 'UTF-8' ), 'text' => self::texts() ) );
+                wp_localize_script( 'smwp-orders', 'smwpOrders', array( 'ajax' => admin_url( 'admin-ajax.php' ), 'nonce' => wp_create_nonce( 'smwp_orders' ), 'open' => absint( $_GET['order'] ?? 0 ), 'step' => sanitize_key( $_GET['step'] ?? '' ), 'shop' => html_entity_decode( get_bloginfo( 'name' ), ENT_QUOTES, 'UTF-8' ), 'text' => self::texts() ) );
             } );
         } );
     }
@@ -65,7 +65,9 @@ class AI_Site_Importer_Orders {
     }
 
     public static function screen() {
-        echo '<div class="wrap ai-site-importer-wrap smp-wrap"><div class="importer-header"><h1>' . esc_html__( 'Orders', 'ai-site-importer' ) . '</h1><p class="subtitle">' . esc_html__( 'See who ordered what, send it, and give the tracking number. Customers follow their order on your website.', 'ai-site-importer' ) . '</p></div><div id="smo"></div><noscript>' . esc_html__( 'Please switch on JavaScript.', 'ai-site-importer' ) . '</noscript></div>';
+        echo '<div class="wrap ai-site-importer-wrap smp-wrap">';
+        AI_Site_Importer_Desk::bar( 'orders' );
+        echo '<div class="importer-header"><h1>' . esc_html__( 'Orders', 'ai-site-importer' ) . '</h1><p class="subtitle">' . esc_html__( 'Press an order to see it, send it or call the customer.', 'ai-site-importer' ) . '</p></div><div id="smo"></div><noscript>' . esc_html__( 'Please switch on JavaScript.', 'ai-site-importer' ) . '</noscript></div>';
     }
 
     /** new, sent, done, pay or off */
@@ -185,12 +187,21 @@ class AI_Site_Importer_Orders {
 
     /** The last 30 days, day by day, and what sold best. */
     /** The few numbers the dashboard shows. */
+    /** Orders still to be sent. Counted once per page; the same number as the "To send" tab. */
+    public static function waiting() {
+        static $n = null;
+        if ( null === $n ) {
+            $n = (int) self::find( array( 'limit' => 1, 'return' => 'ids', 'paginate' => true ) + self::query( 'new' ) )->total;
+        }
+        return $n;
+    }
+
     public static function brief() {
         $n = static function ( $step ) {
-            $q = wc_get_orders( array( 'limit' => 1, 'return' => 'ids', 'paginate' => true ) + self::query( $step ) );
+            $q = self::find( array( 'limit' => 1, 'return' => 'ids', 'paginate' => true ) + self::query( $step ) );
             return (int) $q->total;
         };
-        return array( 'today' => self::sum( 1 ), 'week' => self::sum( 7 ), 'new' => $n( 'new' ), 'pay' => $n( 'pay' ), 'last' => array_map( array( __CLASS__, 'row' ), wc_get_orders( array( 'limit' => 5 ) + self::query( '' ) ) ) );
+        return array( 'today' => self::sum( 1 ), 'week' => self::sum( 7 ), 'new' => $n( 'new' ), 'pay' => $n( 'pay' ), 'wait' => array_map( array( __CLASS__, 'row' ), self::find( array( 'limit' => 5 ) + self::query( 'new' ) ) ), 'last' => array_map( array( __CLASS__, 'row' ), self::find( array( 'limit' => 5 ) + self::query( '' ) ) ) );
     }
 
     private static function sales() {
@@ -263,6 +274,10 @@ class AI_Site_Importer_Orders {
             case 'get':
                 break;
             case 'sent':
+                // Cancelled while the list was open: no parcel and no "on its way" email.
+                if ( in_array( $o->get_status(), array( 'cancelled', 'refunded', 'failed' ), true ) ) {
+                    wp_send_json_error( array( 'message' => __( 'This order was cancelled in the meantime. Nothing was sent to the customer.', 'ai-site-importer' ) ) );
+                }
                 $link = esc_url_raw( trim( wp_unslash( $_POST['link'] ?? '' ) ), array( 'http', 'https' ) );
                 $s    = array( 'time' => time(), 'courier' => sanitize_text_field( wp_unslash( $_POST['courier'] ?? '' ) ), 'number' => sanitize_text_field( wp_unslash( $_POST['number'] ?? '' ) ), 'link' => $link );
                 $old  = $o->get_meta( self::SENT );

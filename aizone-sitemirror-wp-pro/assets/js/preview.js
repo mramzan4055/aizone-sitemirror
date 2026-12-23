@@ -76,6 +76,14 @@
         step(S.step);
     }
 
+    // ---- One thing at a time on the screen ----
+    const cards = Object.keys(T.tabs).map(id => document.getElementById(id)).filter(Boolean);
+    if (cards.length > 1) {
+        const bar = h('div', { class: 'smv-seg smv-pages', role: 'group' }, cards.map(c => h('button', { type: 'button', 'data-to': c.id, onclick: () => { pick(c.id); history.replaceState(null, '', '#' + c.id); } }, T.tabs[c.id]))), pick = id => { cards.forEach(c => { c.hidden = c.id !== id; c.style.display = c.hidden ? 'none' : ''; }); bar.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.to === id))); };
+        cards[0].before(bar); const at = () => { const w = location.hash.slice(1); return w === 'smv-page' ? 'smwp-one' : cards.some(c => c.id === w) ? w : /built=design/.test(location.search) ? 'smwp-look' : cards[0].id; };
+        pick(at()); addEventListener('hashchange', () => pick(at()));
+    }
+
     // ---- Buttons on the screen: data-preview="store:pocket", and data-apply to go on to the question ----
     const words = () => { const o = {}; document.querySelectorAll('[data-smv-word]').forEach(i => { o[i.dataset.smvWord] = i.value; }); return o; };
     document.addEventListener('click', e => {

@@ -48,15 +48,15 @@ Select anything in the section and open Edit. **Pictures in this section** lists
 ## Make an online store
 
 1. Install and activate the free WooCommerce plugin, and choose your country and currency there.
-2. Open **AI Zone SiteMirror, Build a Page**. Under **Complete online stores** press **Preview** on a design. Look at its pages on computer, tablet and phone, then press **Apply this design**. Wardrobe is for clothes, Pocket for phones, Voltage for electronics and Solo for one brand. Everyday, Bazaar and Studio fit every shop. Choose sample products or none, and "My whole website" or "Only the shop pages". The second keeps the header, footer and home page you have. **Go back to the design before** is at the top of the same screen.
+2. Open **AI Zone SiteMirror, Designs & Pages**. Under **Complete online stores** press **Preview** on a design. Look at its pages on computer, tablet and phone, then press **Apply this design**. Wardrobe is for clothes, Pocket for phones, Voltage for electronics and Solo for one brand. Everyday, Bazaar and Studio fit every shop. Choose sample products or none, and "My whole website" or "Only the shop pages". The second keeps the header, footer and home page you have. **Go back to the design before** is at the top of the same screen.
 3. Open **Products**. Change the samples into your own products, or press **Add a product**.
    - **Pictures**: add several at once, drag to change the order, or press the picture in the list to replace it.
    - **Choices for the customer**: press **Add a choice**, for example Colour, Size or Memory and storage. Type a value and press Enter. A table with every combination appears, each with its own price, sale price and stock. The star marks what is chosen at first.
    - **Sale until** ends a sale by itself.
    - **Remove** moves a product to the bin. **Undo** brings it back.
 4. Open **Edit Pages** and change the words and banners of the store pages. Texts such as "Say how long it takes" are places for your own rules.
-5. Under **Products, Stock** type how many pieces you have. Under **Store Settings** set your logo, delivery prices, payment and order limits.
-6. When you have your own products, press **Remove the sample products** under Build a Page. Samples that you changed are kept.
+5. Under **Stock** type how many pieces you have. Under **Store Settings** set your logo, delivery prices, payment and order limits.
+6. When you have your own products, press **Remove the sample products** under Designs & Pages. Samples that you changed are kept.
 7. Place one test order yourself.
 
 ## Before the first order
@@ -64,12 +64,21 @@ Select anything in the section and open Edit. **Pictures in this section** lists
 Open **Store Settings** and go through the list at the top. A green tick means done.
 
 1. **Contact details** appear in the footer and on the contact page.
-2. **Country and currency**, then **Delivery**: one price, free from an amount you choose, or collected by the customer. Different prices per city are set in WooCommerce.
+2. **Country and currency**, then **Delivery**: one price, free from an amount you choose, or collected by the customer. Different prices per city are possible too.
 3. **Payment**: cash on delivery, or a transfer to your bank or wallet. For cards install the plugin of your payment company.
 4. **Offer codes** take off a percentage or an amount, or give free delivery.
 5. **Shop rules**: press **Make this page**, then **Write**. Replace every text in [brackets] and press **Publish**.
 6. **Order emails**: press **Send a test email**.
 7. Order something yourself.
+
+## Every day
+
+Open **AI Zone SiteMirror**. The dashboard shows the work of today.
+
+- **Send these orders**: press **Mark as sent**. Pressed by mistake? Press **Undo**.
+- **Needs your attention**: type the new number beside a product that runs out.
+- The bar at the top (on a phone at the bottom) goes to every other shop screen.
+- Export, import, SEO and speed are in the menu under **All tools**.
 
 ## Orders, customers and messages
 

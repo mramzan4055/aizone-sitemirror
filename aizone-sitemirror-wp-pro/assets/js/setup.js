@@ -32,7 +32,7 @@
     const make = {
         ready() {
             const ok = D.checks.filter(c => c.ok).length, all = D.checks.length;
-            return h('section', { class: 'smp-card', id: 'ready' }, h('h2', {}, T.ready), h('p', { class: 'smp-hint' }, ok === all ? T.allok : T.doneof.replace('%1$d', ok).replace('%2$d', all)), h('ol', { class: 'sms-checks' }, D.checks.map(c => h('li', { class: c.ok ? 'is-ok' : '' }, h('a', { href: c.to, onclick: c.to[0] === '#' ? e => { e.preventDefault(); const t = document.querySelector(c.to); t.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); const i = t.querySelector('input,button'); if (i) i.focus({ preventScroll: true }); } : null }, h('i', { 'aria-hidden': 'true' }, c.ok ? '✓' : ''), h('span', {}, h('b', {}, c.name, h('em', { class: 'screen-reader-text' }, ', ' + (c.ok ? T.done : T.open))), c.ok ? null : h('small', {}, c.why)))))));
+            return h('section', { class: 'smp-card', id: 'ready' }, h('h2', {}, T.ready), h('p', { class: 'smp-hint' }, ok === all ? T.allok : T.doneof.replace('%1$d', ok).replace('%2$d', all)), h('ol', { class: 'sms-checks' }, D.checks.map(c => h('li', { class: c.ok ? 'is-ok' : '' }, h('a', { href: c.to, onclick: c.to[0] === '#' ? e => { e.preventDefault(); const t = document.querySelector(c.to); if (t.smsOpen) t.smsOpen(); t.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); const i = t.querySelector('input:not([type=hidden]),.sms-foot button') || t.querySelector('button'); if (i) i.focus({ preventScroll: true }); } : null }, h('i', { 'aria-hidden': 'true' }, c.ok ? '✓' : ''), h('span', {}, h('b', {}, c.name, h('em', { class: 'screen-reader-text' }, ', ' + (c.ok ? T.done : T.open))), c.ok ? null : h('small', {}, c.why)))))));
         },
         brand() {
             const b = D.brand, id = h('input', { type: 'hidden', name: 'logo', value: String(b.logo || '') }), img = h('img', { alt: '', src: b.img || null, hidden: !b.img }), word = h('strong', { hidden: !!b.img }, b.name), show = h('div', { class: 'sms-logo' }, img, word), size = h('input', { type: 'range', name: 'size', min: '20', max: '90', value: String(b.size), 'aria-label': T.logosize });
@@ -70,12 +70,24 @@
         mail() { const f = form('mail', T.mail, 'mail', field('to', T.mailto, D.mailto), hint(T.mailhint)); f.querySelector('.sms-foot').append(h('button', { type: 'button', class: 'button', onclick: () => send('mail', f, { test: '1' }) }, T.test)); return f; },
         more: () => h('section', { class: 'smp-card', id: 'more' }, h('h2', {}, T.more), h('div', { class: 'sms-links' }, D.links.map(l => link(l.to, l.name)))),
     };
+    // Every subject is one line with what is set now; it opens when pressed.
+    const money = v => D.sign + Number(v).toLocaleString(), join = a => a.filter(Boolean).join(', ');
+    const now = {
+        brand: () => D.brand.name, contact: () => join([D.contact.phone || D.contact.whatsapp, D.contact.email]) || T.notset, where: () => (D.countries[D.country] || '') + ', ' + D.sign,
+        delivery: () => !D.delivery.set ? T.notset : !D.delivery.own ? D.delivery.zones.length + ' ×' : D.delivery.price ? join([money(D.delivery.price), D.delivery.free ? T.freefrom.replace('%s', money(D.delivery.free)) : '']) : T.isfree,
+        pay: () => join([D.pay.cod ? T.cod : '', D.pay.bank ? T.bank : '', ...D.pay.others]) || T.notset, limits: () => join([D.limits.most ? T.atmost.replace('%d', D.limits.most) : '', D.limits.min ? T.from.replace('%s', money(D.limits.min)) : '']) || T.nolimits,
+        offers: () => D.offers.length ? T.ncodes.replace('%d', D.offers.filter(o => o.on).length) : T.nocodes, rules: () => T.npages.replace('%1$d', D.rules.filter(r => r.state === 'live').length).replace('%2$d', D.rules.length), mail: () => D.mailto, more: () => '',
+    }, shown = new Set();
+    const fold = (k, n) => {
+        if (!now[k]) return n; const t = n.querySelector('h2'), said = now[k](), b = h('button', { type: 'button', class: 'sms-line', 'aria-expanded': 'false' }, h('span', {}, t.textContent), h('small', { class: said === T.notset ? 'is-open' : '' }, said), h('i', { 'aria-hidden': 'true' }));
+        const set = open => { n.classList.toggle('is-shut', !open); b.setAttribute('aria-expanded', String(open)); open ? shown.add(k) : shown.delete(k); }; b.onclick = () => set(n.classList.contains('is-shut')); n.smsOpen = () => set(true); t.replaceChildren(b); set(shown.has(k)); return n;
+    };
     const order = ['ready', 'brand', 'contact', 'where', 'delivery', 'pay', 'limits', 'offers', 'rules', 'mail', 'more'];
     // A card somebody is still typing in is not drawn again.
     function draw(at) {
         const had = document.activeElement && document.activeElement.closest && document.activeElement.closest('.smp-card');
-        order.forEach(k => { if (cards[k] && dirty.has(k)) return; if (cards[k] && k === 'offers' && at !== 'offers') { const f = cards[k].querySelector('form'); if (f && !f.hidden) return; } const n = make[k](); if (cards[k]) cards[k].replaceWith(n); else root.append(n); cards[k] = n; });
+        order.forEach(k => { if (cards[k] && dirty.has(k)) return; if (cards[k] && k === 'offers' && at !== 'offers') { const f = cards[k].querySelector('form'); if (f && !f.hidden) return; } const n = fold(k, make[k]()); if (cards[k]) cards[k].replaceWith(n); else root.append(n); cards[k] = n; });
         if (had && !had.isConnected && cards[had.id]) { const b = cards[had.id].querySelector('[type=submit]:not([hidden]),button'); if (b) b.focus({ preventScroll: true }); }
     }
-    draw(''); if (location.hash && cards[location.hash.slice(1)]) cards[location.hash.slice(1)].scrollIntoView();
+    draw(''); const go = () => { const want = location.hash && cards[location.hash.slice(1)]; if (want) { if (want.smsOpen) want.smsOpen(); want.scrollIntoView(); } }; go(); addEventListener('hashchange', go);
 })();

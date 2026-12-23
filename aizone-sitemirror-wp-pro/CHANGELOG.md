@@ -1,5 +1,24 @@
 # Changelog
 
+## 15.12.0
+
+### Easier to run a shop
+
+- **One bar on every shop screen**: Home, Orders, Products, Stock, Settings, Design. On a phone it stays at the bottom of the screen.
+- **A short menu.** A shop sees its daily work first. Export, import, SEO and the rest are under **All tools**.
+- **Send orders from the dashboard**: press **Mark as sent**, type the tracking number if you have one, done. **Undo** takes it back.
+- **Change stock on the dashboard**: type the new number beside a product that runs out.
+- **Store Settings is a list of lines.** Each line says what is set now and opens when you press it.
+- **Designs & Pages** (before: Build a Page) shows one subject at a time, with smaller pictures on phones.
+- Products has four tabs instead of seven. **Running out** also shows what is sold out.
+- On phones prices are no longer cut off in the product list.
+
+### Fixes
+
+- An order that was cancelled in the meantime could still be marked as sent, and the customer got an "on its way" email.
+- With WooCommerce's older order storage the dashboard counted parcels that were already sent as still to send.
+- The number beside Orders in the menu also counted unpaid orders. It is now the number of orders to send.
+
 ## 15.11.0
 
 ### New

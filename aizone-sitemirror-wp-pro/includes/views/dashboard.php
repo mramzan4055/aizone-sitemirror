@@ -10,6 +10,7 @@ $manage = [
     'ai-site-performance'=>['speed','Performance'], 'ai-site-tools'=>['tune','Site status & tools'], 'ai-site-guide'=>['help','Getting started']
 ];
 require __DIR__ . '/board.php';
+if ('shop' === $show) wp_enqueue_script('smwp-board', AI_SITE_IMPORTER_URL . 'assets/js/board.js', [], AI_SITE_IMPORTER_VERSION, true);
 ?>
 <details class="smb-old" id="smwp-old" <?php if (!$shop && !$mine) echo 'open'; ?>><summary><?php esc_html_e('Export, import and all tools','ai-site-importer'); $icon('right'); ?></summary></details>
 <div class="sm-board" id="smwp-dashboard">
