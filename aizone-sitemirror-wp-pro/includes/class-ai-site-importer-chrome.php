@@ -439,21 +439,22 @@ class AI_Site_Importer_Chrome {
         $notes = array( 'saved' => 'Saved.', 'nothing' => 'No header or footer was found on that page.', 'badfile' => 'That file could not be read.' );
         $note  = sanitize_key( $_GET['smwp'] ?? '' );
 
-        echo '<div class="wrap"><h1>Header &amp; Footer</h1>';
+        AI_Site_Importer_Desk::open( __( 'Header & Footer', 'ai-site-importer' ), __( 'The top and the bottom of your website, the same on every page.', 'ai-site-importer' ) );
         if ( isset( $notes[ $note ] ) ) {
-            echo '<div class="notice notice-' . ( 'saved' === $note ? 'success' : 'warning' ) . '"><p>' . esc_html( $notes[ $note ] ) . '</p></div>';
+            echo '<div class="smf-say' . ( 'saved' === $note ? '' : ' is-bad' ) . '" role="status"><span>' . esc_html( $notes[ $note ] ) . '</span></div>';
         }
-        echo '<p><strong>Status:</strong> ' . esc_html( 'on' === $mode ? 'One header and footer on every page of this website.' : ( 'off' === $mode ? 'Off. Each page shows its own.' : 'Automatic: taken from your imported pages.' ) ) . '</p>';
+        echo '<div class="importer-card smf-state"><p><strong>Now:</strong> ' . esc_html( 'on' === $mode ? 'One header and footer on every page of this website.' : ( 'off' === $mode ? 'Off. Each page shows its own.' : 'Automatic: taken from your imported pages.' ) ) . '</p>';
         if ( 'on' !== $mode ) {
             self::form( 'on', '<button class="button button-primary">Use one for the whole website</button>' );
         }
         if ( 'off' !== $mode ) {
             self::form( 'off', '<button class="button">Let each page keep its own</button>' );
         }
+        echo '</div><div class="smf-pair">';
 
         foreach ( self::presets() as $which => $list ) {
             $active = 'on' === $mode && AI_Site_Importer_Parts::is_active( $which, self::SESSION );
-            echo '<div class="card" style="max-width:760px"><h2>' . esc_html( ucfirst( $which ) ) . ( $active ? ' <span style="color:#008a20">&#10003; in use</span>' : '' ) . '</h2>';
+            echo '<div class="importer-card"><h2>' . esc_html( ucfirst( $which ) ) . ( $active ? ' <span style="color:#008a20">&#10003; in use</span>' : '' ) . '</h2>';
             if ( $active && $edit ) {
                 echo '<p><a class="button button-primary" href="' . esc_url( admin_url( 'admin.php?page=ai-site-editor&post_id=' . $edit ) ) . '">Edit in the visual editor</a> Click the ' . esc_html( $which ) . ' there; saving changes every page.</p>';
             }
@@ -469,23 +470,24 @@ class AI_Site_Importer_Chrome {
             }
             echo '</div>';
         }
+        echo '</div>';
 
         $options = '';
         foreach ( $pages as $id ) {
             $options .= '<option value="' . (int) $id . '">' . esc_html( get_the_title( $id ) ) . '</option>';
         }
-        echo '<div class="card" style="max-width:760px"><h2>Take them from an existing page</h2>';
+        echo '<div class="importer-card"><h2>Take them from an existing page</h2>';
         self::form( 'from_page', '<select name="page_id">' . $options . '</select> <button class="button">Use its header and footer</button>' );
-        echo '</div><div class="card" style="max-width:760px"><h2>Pages without them</h2><p>Tick landing pages that should not get the shared header and footer.</p>';
+        echo '</div><div class="importer-card"><h2>Pages without them</h2><p>Tick landing pages that should not get the shared header and footer.</p>';
         $boxes = '';
         foreach ( $pages as $id ) {
             $boxes .= '<label style="display:block"><input type="checkbox" name="hide[]" value="' . (int) $id . '"' . checked( self::hidden( $id ), true, false ) . '> ' . esc_html( get_the_title( $id ) ) . '</label>';
         }
         self::form( 'pages', '<div style="max-height:220px;overflow:auto;margin-bottom:10px">' . $boxes . '</div><button class="button">Save pages</button>' );
-        echo '</div><div class="card" style="max-width:760px"><h2>Use them on another website</h2><p>Download from this site, then upload the file on the other one.</p>';
+        echo '</div><div class="importer-card"><h2>Use them on another website</h2><p>Download from this site, then upload the file on the other one.</p>';
         self::form( 'export', '<button class="button">Download header and footer</button>' );
         self::form( 'import', '<input type="file" name="file" accept=".json" required> <button class="button">Upload</button>', 'enctype="multipart/form-data"' );
-        echo '</div><div class="card" style="max-width:760px"><h2>Layout guard</h2><p>Pulls sections that stick out past the screen edge back inside, on phones and in the editor.</p>';
+        echo '</div><div class="importer-card"><h2>Layout guard</h2><p>Pulls sections that stick out past the screen edge back inside, on phones and in the editor.</p>';
         self::form( 'guard', '<label><input type="checkbox" name="guard" value="1"' . checked( '0' !== get_option( 'smwp_layout_guard', '1' ), true, false ) . '> On</label> <button class="button">Save</button>' );
         echo '</div></div>';
     }

@@ -2,7 +2,7 @@
 (function () {
     'use strict';
     const box = document.querySelector('.smb[data-ajax]'); if (!box) return; const D = box.dataset;
-    const post = (action, nonce, more) => fetch(D.ajax, { method: 'POST', credentials: 'same-origin', body: new URLSearchParams(Object.assign({ action: action, nonce: nonce }, more)) }).then(r => r.text()).then(t => { let a = null; try { a = JSON.parse(t); } catch (e) { a = null; } if (a && a.success) return a.data; throw new Error((a && a.data && a.data.message) || D.failed); }, () => { throw new Error(D.failed); });
+    const post = (action, nonce, more) => window.smwpAsk(D.ajax, Object.assign({ action: action, nonce: nonce }, more), D.failed);
     const sorry = (row, e) => { row.classList.remove('is-busy'); let p = row.querySelector('.smb-bad'); if (!p) { p = document.createElement('p'); p.className = 'smb-bad'; p.setAttribute('role', 'alert'); row.append(p); } p.textContent = e.message; };
     const less = () => document.querySelectorAll('.smd b,.smb [data-wait],#toplevel_page_ai-site-importer .awaiting-mod').forEach(b => { const n = Number(b.textContent.replace(/\D/g, '')) - 1; if (n >= 0) b.textContent = n; if (!n && !b.hasAttribute('data-wait')) b.remove(); });
     box.querySelectorAll('.smb-order details').forEach(d => d.addEventListener('toggle', () => { if (!d.open) return; box.querySelectorAll('.smb-order details[open]').forEach(o => { if (o !== d) o.open = false; }); d.querySelector('input').focus(); }));

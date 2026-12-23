@@ -183,7 +183,7 @@ foreach ( $list as $rel ) {
 }
 preg_match( '/^ \* Version:\s*(\S+)/m', file_get_contents( $root . '/ai-site-importer-pro.php' ), $v );
 $q   = static fn( $s ) => '"' . str_replace( array( '\\', '"', "\n", "\t" ), array( '\\\\', '\\"', '\\n', '\\t' ), $s ) . '"';
-$out = "# AI Zone SiteMirror WordPress Pro. Translations go in the same folder as ai-site-importer-<locale>.po and .mo\nmsgid \"\"\nmsgstr \"\"\n\"Project-Id-Version: AI Zone SiteMirror WordPress Pro " . ( $v[1] ?? '' ) . "\\n\"\n\"MIME-Version: 1.0\\n\"\n\"Content-Type: text/plain; charset=UTF-8\\n\"\n\"Content-Transfer-Encoding: 8bit\\n\"\n\"X-Domain: ai-site-importer\\n\"\n";
+$out = "# SiteMirror. Translations go in the same folder as ai-site-importer-<locale>.po and .mo\nmsgid \"\"\nmsgstr \"\"\n\"Project-Id-Version: SiteMirror " . ( $v[1] ?? '' ) . "\\n\"\n\"MIME-Version: 1.0\\n\"\n\"Content-Type: text/plain; charset=UTF-8\\n\"\n\"Content-Transfer-Encoding: 8bit\\n\"\n\"X-Domain: ai-site-importer\\n\"\n";
 foreach ( $pot as $e ) {
     $out .= "\n" . ( $e['note'] ? '#. ' . str_replace( "\n", ' ', $e['note'] ) . "\n" : '' ) . '#: ' . implode( ' ', array_slice( array_keys( $e['at'] ), 0, 6 ) ) . "\n"
         . ( preg_match( '/%(?:\d+\$)?[sd]/', $e['id'] ) ? "#, php-format\n" : '' )

@@ -26,7 +26,7 @@ class AI_Site_Importer_Access {
     public static function register() {
         add_filter( 'user_has_cap', array( __CLASS__, 'grant' ), 10, 4 );
         add_filter( 'the_content', array( __CLASS__, 'number' ), 1 );
-        add_action( 'wp_ajax_smwp_content_save', array( __CLASS__, 'ajax_save' ) );
+        add_action( 'wp_ajax_smwp_content_save', AI_Site_Importer_Trouble::safe( array( __CLASS__, 'ajax_save' ), 'wp_ajax_smwp_content_save' ) );
         // WooCommerce sends people without posts of their own away from the dashboard.
         add_filter( 'woocommerce_prevent_admin_access', static fn( $no ) => self::any() ? false : $no );
         add_action( 'admin_post_smwp_roles', array( __CLASS__, 'save_roles' ) );

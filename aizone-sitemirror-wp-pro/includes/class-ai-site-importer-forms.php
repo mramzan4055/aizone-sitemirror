@@ -26,8 +26,8 @@ class AI_Site_Importer_Forms {
         // After the globals (12) so a form inside a global section works.
         add_filter( 'the_content', array( __CLASS__, 'enhance_forms' ), 13 );
         add_shortcode( 'ais_form', array( __CLASS__, 'shortcode' ) );
-        add_action( 'wp_ajax_ais_submit_form', array( __CLASS__, 'ajax_submit' ) );
-        add_action( 'wp_ajax_nopriv_ais_submit_form', array( __CLASS__, 'ajax_submit' ) );
+        add_action( 'wp_ajax_ais_submit_form', AI_Site_Importer_Trouble::safe( array( __CLASS__, 'ajax_submit' ), 'wp_ajax_ais_submit_form' ) );
+        add_action( 'wp_ajax_nopriv_ais_submit_form', AI_Site_Importer_Trouble::safe( array( __CLASS__, 'ajax_submit' ), 'wp_ajax_nopriv_ais_submit_form' ) );
     }
 
     /* ======================================================================
@@ -114,8 +114,8 @@ class AI_Site_Importer_Forms {
             self::ENTRY_CPT,
             array(
                 'labels'              => array(
-                    'name'          => __( 'Form Entries', 'ai-site-importer' ),
-                    'singular_name' => __( 'Form Entry', 'ai-site-importer' ),
+                    'name'          => __( 'Messages', 'ai-site-importer' ),
+                    'singular_name' => __( 'Message', 'ai-site-importer' ),
                 ),
                 'public'              => false,
                 'show_ui'             => false,
@@ -356,6 +356,7 @@ class AI_Site_Importer_Forms {
         }
         if ( $entry_id ) {
             update_post_meta( $entry_id, '_ais_entry_form', $form_id );
+            update_post_meta( $entry_id, AI_Site_Importer_Messages::FRESH, 1 );
             update_post_meta( $entry_id, '_ais_entry_data', $values );
         }
 
@@ -392,8 +393,8 @@ class AI_Site_Importer_Forms {
     public static function admin_menu() {
         add_submenu_page(
             'ai-site-importer',
-            __( 'Form Entries', 'ai-site-importer' ),
-            __( 'Form Entries', 'ai-site-importer' ),
+            __( 'Messages', 'ai-site-importer' ),
+            __( 'Messages', 'ai-site-importer' ) . ( ( $n = AI_Site_Importer_Messages::fresh() ) ? ' <span class="awaiting-mod smf-n">' . number_format_i18n( $n ) . '</span>' : '' ),
             'manage_options',
             'ai-site-form-entries',
             array( __CLASS__, 'render_entries_screen' )
@@ -401,108 +402,7 @@ class AI_Site_Importer_Forms {
     }
 
     public static function render_entries_screen() {
-        if ( ! current_user_can( 'manage_options' ) ) {
-            wp_die( esc_html__( 'Not allowed.', 'ai-site-importer' ), '', array( 'response' => 403 ) );
-        }
-
-        // Bulk/single delete.
-        if ( isset( $_POST['ais_entry_delete'] ) && check_admin_referer( 'ais_entries_bulk', 'ais_entries_nonce' ) ) {
-            $ids = isset( $_POST['entry_ids'] ) ? array_map( 'absint', (array) $_POST['entry_ids'] ) : array();
-            $deleted = 0;
-            foreach ( $ids as $id ) {
-                $p = get_post( $id );
-                if ( $p && self::ENTRY_CPT === $p->post_type && wp_delete_post( $id, true ) ) {
-                    $deleted++;
-                }
-            }
-            echo '<div class="notice notice-success is-dismissible"><p>' . esc_html( sprintf( __( '%d entries deleted.', 'ai-site-importer' ), $deleted ) ) . '</p></div>';
-        }
-
-        $form_filter = isset( $_GET['form'] ) ? sanitize_key( wp_unslash( $_GET['form'] ) ) : '';
-        $paged       = isset( $_GET['paged'] ) ? max( 1, absint( $_GET['paged'] ) ) : 1;
-
-        $query_args = array(
-            'post_type'      => self::ENTRY_CPT,
-            'post_status'    => 'publish',
-            'posts_per_page' => 20,
-            'paged'          => $paged,
-            'orderby'        => 'date',
-            'order'          => 'DESC',
-        );
-        if ( '' !== $form_filter ) {
-            $query_args['meta_query'] = array(
-                array( 'key' => '_ais_entry_form', 'value' => $form_filter ),
-            );
-        }
-        $query   = new WP_Query( $query_args );
-        $configs = self::configs();
-        ?>
-        <div class="wrap">
-            <h1><?php esc_html_e( 'Form Entries', 'ai-site-importer' ); ?></h1>
-            <p style="color:#6b7280;"><?php esc_html_e( 'Every form submission is stored here and emailed to the site admin.', 'ai-site-importer' ); ?></p>
-            <ul class="subsubsub" style="margin:8px 0 16px;">
-                <li><a href="<?php echo esc_url( remove_query_arg( array( 'form', 'paged' ) ) ); ?>" class="<?php echo '' === $form_filter ? 'current' : ''; ?>"><?php esc_html_e( 'All', 'ai-site-importer' ); ?></a> |</li>
-                <?php foreach ( $configs as $fid => $cfg ) : ?>
-                    <li><a href="<?php echo esc_url( add_query_arg( array( 'form' => $fid ), remove_query_arg( 'paged' ) ) ); ?>" class="<?php echo $form_filter === $fid ? 'current' : ''; ?>"><?php echo esc_html( $cfg['title'] ); ?></a> |</li>
-                <?php endforeach; ?>
-            </ul>
-            <form method="post">
-                <?php wp_nonce_field( 'ais_entries_bulk', 'ais_entries_nonce' ); ?>
-                <table class="widefat striped">
-                    <thead><tr>
-                        <td class="check-column"><input type="checkbox" id="ais-entry-select-all"></td>
-                        <th><?php esc_html_e( 'Date', 'ai-site-importer' ); ?></th>
-                        <th><?php esc_html_e( 'Form', 'ai-site-importer' ); ?></th>
-                        <th><?php esc_html_e( 'Details', 'ai-site-importer' ); ?></th>
-                    </tr></thead>
-                    <tbody>
-                    <?php if ( $query->have_posts() ) : ?>
-                        <?php while ( $query->have_posts() ) : $query->the_post(); ?>
-                            <?php
-                            $eid   = get_the_ID();
-                            $fid   = (string) get_post_meta( $eid, '_ais_entry_form', true );
-                            $fname = isset( $configs[ $fid ] ) ? $configs[ $fid ]['title'] : $fid;
-                            ?>
-                            <tr>
-                                <td><input type="checkbox" name="entry_ids[]" value="<?php echo esc_attr( $eid ); ?>"></td>
-                                <td style="white-space:nowrap;"><?php echo esc_html( get_the_date( 'Y-m-d H:i' ) ); ?></td>
-                                <td><?php echo esc_html( $fname ); ?></td>
-                                <td><?php echo nl2br( esc_html( get_the_content() ) ); ?></td>
-                            </tr>
-                        <?php endwhile; wp_reset_postdata(); ?>
-                    <?php else : ?>
-                        <tr><td colspan="4" style="padding:24px;text-align:center;color:#6b7280;"><?php esc_html_e( 'No entries yet. Submissions from your contact and newsletter forms will appear here.', 'ai-site-importer' ); ?></td></tr>
-                    <?php endif; ?>
-                    </tbody>
-                </table>
-                <p>
-                    <button type="submit" name="ais_entry_delete" class="button button-link-delete" onclick="return confirm('<?php echo esc_js( __( 'Delete the selected entries?', 'ai-site-importer' ) ); ?>');"><?php esc_html_e( 'Delete selected', 'ai-site-importer' ); ?></button>
-                </p>
-            </form>
-            <?php
-            $total_pages = (int) $query->max_num_pages;
-            if ( $total_pages > 1 ) {
-                echo '<div class="tablenav"><div class="tablenav-pages">';
-                echo paginate_links(
-                    array(
-                        'base'      => add_query_arg( 'paged', '%#%' ),
-                        'format'    => '',
-                        'current'   => $paged,
-                        'total'     => $total_pages,
-                        'prev_text' => __( '&laquo;', 'ai-site-importer' ),
-                        'next_text' => __( '&raquo;', 'ai-site-importer' ),
-                    )
-                );
-                echo '</div></div>';
-            }
-            ?>
-        </div>
-        <script>
-        document.getElementById('ais-entry-select-all')?.addEventListener('change', function(e){
-            document.querySelectorAll('input[name="entry_ids[]"]').forEach(function(c){ c.checked = e.target.checked; });
-        });
-        </script>
-        <?php
+        AI_Site_Importer_Messages::screen();
     }
 }
 

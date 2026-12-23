@@ -133,7 +133,7 @@ $tools = [
         <?php endforeach; ?>
     </section>
     <?php endif; ?>
-    <footer class="sm-signature">AI Zone SiteMirror <span>·</span> <?php echo esc_html(SMWP_VERSION); ?></footer>
+    <footer class="sm-signature">SiteMirror <span>·</span> <?php echo esc_html(SMWP_VERSION); ?></footer>
 
     <dialog id="smwp-options" aria-labelledby="smwp-options-title">
         <form id="smwp-form" novalidate>

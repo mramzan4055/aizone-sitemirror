@@ -2,7 +2,7 @@
 (function () {
     'use strict';
     const S = window.smwpShelf, B = window.smwpDealsData; if (!S || !B) return; const { h, toast, bad, D } = S, T = B.text;
-    const call = (what, more) => fetch(D.ajax, { method: 'POST', credentials: 'same-origin', body: new URLSearchParams(Object.assign({ action: 'smwp_deals', nonce: D.nonce, do: what }, more)) }).then(r => r.text()).then(t => { let a = null; try { a = JSON.parse(t); } catch (e) { a = null; } if (a && a.success) return a.data || {}; throw new Error((a && a.data && a.data.message) || S.T.failed); }, () => { throw new Error(S.T.failed); });
+    const call = (what, more) => window.smwpAsk(D.ajax, Object.assign({ action: 'smwp_deals', nonce: D.nonce, do: what }, more), S.T.failed);
     const btn = (t, f, main) => h('button', { type: 'button', class: 'button' + (main ? ' button-primary' : ''), onclick: f }, t), cash = n => D.money + Number(n).toLocaleString(undefined, { maximumFractionDigits: 2 });
     const num = v => { const x = parseFloat(String(v).replace(/[^\d.,]/g, '').replace(/,(?=\d{3}(\D|$))/g, '').replace(',', '.')); return isNaN(x) ? 0 : x; };
 

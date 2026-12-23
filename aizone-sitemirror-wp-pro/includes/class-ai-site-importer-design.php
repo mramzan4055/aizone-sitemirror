@@ -16,8 +16,8 @@ class AI_Site_Importer_Design {
 
     public static function register() {
         add_action( 'wp_head', array( __CLASS__, 'print_css' ), 30 );
-        add_action( 'wp_ajax_smwp_class_save', array( __CLASS__, 'ajax_save' ) );
-        add_action( 'wp_ajax_smwp_class_delete', array( __CLASS__, 'ajax_delete' ) );
+        add_action( 'wp_ajax_smwp_class_save', AI_Site_Importer_Trouble::safe( array( __CLASS__, 'ajax_save' ), 'wp_ajax_smwp_class_save' ) );
+        add_action( 'wp_ajax_smwp_class_delete', AI_Site_Importer_Trouble::safe( array( __CLASS__, 'ajax_delete' ), 'wp_ajax_smwp_class_delete' ) );
     }
 
     public static function all() {

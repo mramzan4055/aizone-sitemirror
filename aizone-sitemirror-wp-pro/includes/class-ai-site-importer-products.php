@@ -14,7 +14,7 @@ class AI_Site_Importer_Products {
 
     public static function register() {
         add_action( 'admin_menu', array( __CLASS__, 'menu' ), 30 );
-        add_action( 'wp_ajax_smwp_products', array( __CLASS__, 'ajax' ) );
+        add_action( 'wp_ajax_smwp_products', AI_Site_Importer_Trouble::safe( array( __CLASS__, 'ajax' ), 'wp_ajax_smwp_products' ) );
     }
 
     public static function url( $args = array() ) {
@@ -35,7 +35,7 @@ class AI_Site_Importer_Products {
             wp_enqueue_editor();
             wp_enqueue_style( 'sm-ui-css', AI_SITE_IMPORTER_URL . 'assets/css/sm-ui.css', array(), AI_SITE_IMPORTER_VERSION );
             wp_enqueue_style( 'smwp-products', AI_SITE_IMPORTER_URL . 'assets/css/products.css', array(), AI_SITE_IMPORTER_VERSION );
-            wp_enqueue_script( 'smwp-products', AI_SITE_IMPORTER_URL . 'assets/js/products.js', array( 'jquery', 'wp-util' ), AI_SITE_IMPORTER_VERSION, true );
+            wp_enqueue_script( 'smwp-products', AI_SITE_IMPORTER_URL . 'assets/js/products.js', array( 'jquery', 'wp-util', AI_Site_Importer_Trouble::script() ), AI_SITE_IMPORTER_VERSION, true );
             AI_Site_Importer_Bulk::script();
             AI_Site_Importer_Deals::script();
             wp_localize_script( 'smwp-products', 'smwpProducts', array(
@@ -122,14 +122,15 @@ class AI_Site_Importer_Products {
 
     private static function row( $p ) {
         $vary = $p->is_type( 'variable' );
+        $deal = (bool) AI_Site_Importer_Deals::get( $p ); // Its prices are read here and changed in the deal.
         return array(
             'id'    => $p->get_id(),
             'name'  => self::plain( $p->get_name() ),
             'img'   => self::pic( $p->get_image_id() ),
             'type'  => $p->get_type(),
             'n'     => $vary ? count( $p->get_children() ) : 0,
-            'price' => $vary ? AI_Site_Importer_Store_Product::money( (float) $p->get_variation_price( 'min' ) ) . ( $p->get_variation_price( 'min' ) !== $p->get_variation_price( 'max' ) ? ' – ' . AI_Site_Importer_Store_Product::money( (float) $p->get_variation_price( 'max' ) ) : '' ) : $p->get_regular_price( 'edit' ),
-            'sale'  => $vary ? '' : $p->get_sale_price( 'edit' ),
+            'price' => $vary ? AI_Site_Importer_Store_Product::money( (float) $p->get_variation_price( 'min' ) ) . ( $p->get_variation_price( 'min' ) !== $p->get_variation_price( 'max' ) ? ' – ' . AI_Site_Importer_Store_Product::money( (float) $p->get_variation_price( 'max' ) ) : '' ) : ( $deal ? AI_Site_Importer_Store_Product::money( (float) $p->get_regular_price( 'edit' ) ) : $p->get_regular_price( 'edit' ) ),
+            'sale'  => $vary ? '' : ( $deal && '' !== $p->get_sale_price( 'edit' ) ? AI_Site_Importer_Store_Product::money( (float) $p->get_sale_price( 'edit' ) ) : $p->get_sale_price( 'edit' ) ),
             'deal'  => AI_Site_Importer_Deals::says( $p ),
             'stock' => AI_Site_Importer_Deals::get( $p ) ? AI_Site_Importer_Deals::stock( $p ) : ( $p->get_manage_stock() ? (int) $p->get_stock_quantity() : ( $p->is_in_stock() ? 'in' : 'out' ) ),
             'cats'  => self::plain( implode( ', ', wp_get_post_terms( $p->get_id(), 'product_cat', array( 'fields' => 'names' ) ) ) ),

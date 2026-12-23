@@ -233,46 +233,35 @@ class AI_Site_Importer_Performance {
         $opts = self::get();
         $fields = array(
             'lazy_images'     => array(
-                __( 'Lazy-load images', 'ai-site-importer' ),
-                __( 'Adds loading="lazy" to images in page content. Above-the-fold images keep their explicit loading attribute; add data-no-lazy to any image to exclude it.', 'ai-site-importer' ),
+                __( 'Load pictures when they are needed', 'ai-site-importer' ),
+                __( 'Pictures further down load when the visitor gets there. The first picture always loads at once.', 'ai-site-importer' ),
             ),
             'minify_css'      => array(
-                __( 'Minify plugin CSS output', 'ai-site-importer' ),
-                __( 'Strips whitespace and comments from the CSS this plugin prints (page styles, section and global-section styles). Your stored CSS is never altered.', 'ai-site-importer' ),
+                __( 'Send smaller style files', 'ai-site-importer' ),
+                __( 'Takes empty space out of the styles before they are sent. What you saved stays as it is.', 'ai-site-importer' ),
             ),
             'font_preconnect' => array(
-                __( 'Preconnect Google Fonts', 'ai-site-importer' ),
-                __( 'When a page loads Google Fonts, print preconnect hints so the font files start downloading earlier.', 'ai-site-importer' ),
+                __( 'Load Google fonts earlier', 'ai-site-importer' ),
+                __( 'Pages with Google fonts connect to Google sooner, so words appear faster.', 'ai-site-importer' ),
             ),
             'disable_emojis'  => array(
-                __( 'Disable WordPress emoji scripts', 'ai-site-importer' ),
-                __( 'Removes the emoji detection script and styles WordPress loads on every page. Native emoji rendering is unaffected in modern browsers.', 'ai-site-importer' ),
+                __( 'Leave out the old emoji files of WordPress', 'ai-site-importer' ),
+                __( 'Phones and computers show emojis by themselves. This saves one file on every page.', 'ai-site-importer' ),
             ),
             'defer_scripts'   => array(
-                __( 'Defer non-critical scripts', 'ai-site-importer' ),
-                __( 'Adds defer to frontend scripts so they load after the page renders. jQuery, its dependents, the admin area and the visual editor are always excluded. Off by default - enable it and check your pages still behave.', 'ai-site-importer' ),
+                __( 'Show the page before its scripts', 'ai-site-importer' ),
+                __( 'Your page appears first and its scripts follow. Off at the start: after switching it on, look at your pages once.', 'ai-site-importer' ),
             ),
         );
         ?>
-        <div class="wrap">
-            <h1><?php esc_html_e( 'Performance', 'ai-site-importer' ); ?></h1>
-            <p style="color:#6b7280;max-width:44rem;"><?php esc_html_e( 'Conservative speed wins for your imported pages. Everything here is safe to leave on: none of these change how a design looks.', 'ai-site-importer' ); ?></p>
-            <form method="post" action="options.php">
+        <?php AI_Site_Importer_Desk::open( __( 'Performance', 'ai-site-importer' ), __( 'Small things that make your website faster. None of them changes how it looks.', 'ai-site-importer' ) ); ?>
+            <?php if ( isset( $_GET['settings-updated'] ) ) : ?><div class="smf-say" role="status"><span><?php esc_html_e( 'Saved.', 'ai-site-importer' ); ?></span></div><?php endif; ?>
+            <form method="post" action="options.php" class="importer-card">
                 <?php settings_fields( 'ai_site_importer_performance' ); ?>
-                <table class="form-table">
-                    <?php foreach ( $fields as $key => $f ) : ?>
-                        <tr>
-                            <th scope="row"><?php echo esc_html( $f[0] ); ?></th>
-                            <td>
-                                <label>
-                                    <input type="checkbox" name="<?php echo esc_attr( self::OPTION ); ?>[<?php echo esc_attr( $key ); ?>]" value="1" <?php checked( 1, ! empty( $opts[ $key ] ) ); ?>>
-                                    <?php echo esc_html( $f[1] ); ?>
-                                </label>
-                            </td>
-                        </tr>
-                    <?php endforeach; ?>
-                </table>
-                <?php submit_button(); ?>
+                <?php foreach ( $fields as $key => $f ) : ?>
+                    <label class="smf-tick"><input type="checkbox" name="<?php echo esc_attr( self::OPTION ); ?>[<?php echo esc_attr( $key ); ?>]" value="1" <?php checked( 1, ! empty( $opts[ $key ] ) ); ?>><span><b><?php echo esc_html( $f[0] ); ?></b><small><?php echo esc_html( $f[1] ); ?></small></span></label>
+                <?php endforeach; ?>
+                <div class="smf-line"><button type="submit" class="button button-primary"><?php esc_html_e( 'Save', 'ai-site-importer' ); ?></button></div>
             </form>
         </div>
         <?php

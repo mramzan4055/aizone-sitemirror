@@ -19,8 +19,8 @@ class AI_Site_Importer_Preview {
 
     public static function register() {
         add_action( 'template_redirect', array( __CLASS__, 'show' ), 0 );
-        add_action( 'wp_ajax_smwp_make_site', array( __CLASS__, 'ajax_site' ) );
-        add_action( 'wp_ajax_smwp_go_back', array( __CLASS__, 'ajax_back' ) );
+        add_action( 'wp_ajax_smwp_make_site', AI_Site_Importer_Trouble::safe( array( __CLASS__, 'ajax_site' ), 'wp_ajax_smwp_make_site' ) );
+        add_action( 'wp_ajax_smwp_go_back', AI_Site_Importer_Trouble::safe( array( __CLASS__, 'ajax_back' ), 'wp_ajax_smwp_go_back' ) );
     }
 
     public static function link( array $args ) {
@@ -318,7 +318,7 @@ class AI_Site_Importer_Preview {
                 'done' => __( 'Done. Your website has its new design.', 'ai-site-importer' ), 'open' => __( 'Open my website', 'ai-site-importer' ), 'edit' => __( 'Change texts and pictures', 'ai-site-importer' ), 'setup' => __( 'Set name, delivery and payment', 'ai-site-importer' ), 'first' => __( 'Add my first product', 'ai-site-importer' ), 'later' => __( 'This works after you apply the design.', 'ai-site-importer' ), 'emptyrow' => __( 'Your shop has no products yet, so product rows are not shown.', 'ai-site-importer' ),
             ),
         );
-        wp_enqueue_script( 'smwp-preview', AI_SITE_IMPORTER_URL . 'assets/js/preview.js', array(), AI_SITE_IMPORTER_VERSION, true );
+        wp_enqueue_script( 'smwp-preview', AI_SITE_IMPORTER_URL . 'assets/js/preview.js', array( AI_Site_Importer_Trouble::script() ), AI_SITE_IMPORTER_VERSION, true );
         wp_localize_script( 'smwp-preview', 'smwpPreview', $data );
         echo '<link rel="stylesheet" href="' . esc_url( AI_SITE_IMPORTER_URL . 'assets/css/preview.css?ver=' . AI_SITE_IMPORTER_VERSION ) . '">'; // phpcs:ignore WordPress.WP.EnqueuedResources
     }

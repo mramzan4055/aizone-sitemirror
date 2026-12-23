@@ -1,8 +1,8 @@
 <?php
 /**
- * Plugin Name: AI Zone SiteMirror WordPress Pro
- * Description: Discover and export complete WordPress sites to portable HTML/CSS/JS packages, then import and refine them with route, media, SEO/AEO and visual fidelity preservation. Powered by AI Zone.
- * Version: 15.17.0
+ * Plugin Name: SiteMirror – Website & Store Builder
+ * Description: Build and edit your website, run your WooCommerce store from one simple place, and import, export or move complete sites. By AI Zone.
+ * Version: 15.18.0
  * Requires at least: 6.0
  * Requires PHP: 8.0
  * Author: AI Zone
@@ -12,7 +12,7 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
 
-define( 'AI_SITE_IMPORTER_VERSION', '15.17.0' );
+define( 'AI_SITE_IMPORTER_VERSION', '15.18.0' );
 define( 'AI_SITE_IMPORTER_PATH', plugin_dir_path( __FILE__ ) );
 define( 'AI_SITE_IMPORTER_URL', plugin_dir_url( __FILE__ ) );
 
@@ -52,6 +52,8 @@ spl_autoload_register( static function ( $class ) {
         'AI_Site_Importer_Emails'                => 'includes/class-ai-site-importer-emails.php',
         'AI_Site_Importer_Erase'                 => 'includes/class-ai-site-importer-erase.php',
         'AI_Site_Importer_Bulk'                  => 'includes/class-ai-site-importer-bulk.php',
+        'AI_Site_Importer_Trouble'               => 'includes/class-ai-site-importer-trouble.php',
+        'AI_Site_Importer_Messages'              => 'includes/class-ai-site-importer-messages.php',
         'AI_Site_Importer_Deals'                 => 'includes/class-ai-site-importer-deals.php',
         'AI_Site_Importer_Desk'                  => 'includes/class-ai-site-importer-desk.php',
         'AI_Site_Importer_Preview'               => 'includes/class-ai-site-importer-preview.php',
@@ -631,7 +633,7 @@ function ai_site_importer_parts_health_notice() {
     }
     ?>
     <div class="notice notice-warning">
-        <p><strong><?php esc_html_e( 'AI Zone SiteMirror: your shared header/footer needs attention.', 'ai-site-importer' ); ?></strong></p>
+        <p><strong><?php esc_html_e( 'SiteMirror: your shared header/footer needs attention.', 'ai-site-importer' ); ?></strong></p>
         <ul style="list-style:disc; margin-left:18px;">
             <?php foreach ( array_slice( $issues, 0, 3 ) as $issue ) : ?>
                 <li><?php echo esc_html( $issue ); ?></li>
@@ -1801,8 +1803,9 @@ function ai_site_importer_init_admin() {
    ========================================================================== */
 add_action( 'init', 'ai_site_importer_init_front_end_features', 5 );
 function ai_site_importer_init_front_end_features() {
+    AI_Site_Importer_Trouble::register();
     // v15.9.0: first, because the modules below ask who is editing while they start.
-    AI_Site_Importer_Access::register();
+    AI_Site_Importer_Trouble::start( 'AI_Site_Importer_Access' );
     if ( class_exists( 'AI_Site_Importer_Templates' ) ) {
         AI_Site_Importer_Templates::init();
     }
@@ -1829,51 +1832,52 @@ function ai_site_importer_init_front_end_features() {
     // optimizations), so they register on every request - never only in
     // wp-admin, where their public hooks would silently never run.
     if ( class_exists( 'AI_Site_Importer_Globals' ) ) {
-        AI_Site_Importer_Globals::register();
+        AI_Site_Importer_Trouble::start( 'AI_Site_Importer_Globals' );
     }
     if ( class_exists( 'AI_Site_Importer_Forms' ) ) {
-        AI_Site_Importer_Forms::register();
+        AI_Site_Importer_Trouble::start( 'AI_Site_Importer_Forms' );
     }
     if ( class_exists( 'AI_Site_Importer_History' ) ) {
-        AI_Site_Importer_History::register();
+        AI_Site_Importer_Trouble::start( 'AI_Site_Importer_History' );
     }
-    AI_Site_Importer_Drafts::register();
+    AI_Site_Importer_Trouble::start( 'AI_Site_Importer_Drafts' );
     if ( class_exists( 'AI_Site_Importer_Performance' ) ) {
-        AI_Site_Importer_Performance::register();
+        AI_Site_Importer_Trouble::start( 'AI_Site_Importer_Performance' );
     }
     // v12.0.0: shared classes print on every page that shows them.
-    AI_Site_Importer_Live::register();
-    AI_Site_Importer_Together::register();
-    AI_Site_Importer_Site_Style::register();
-    AI_Site_Importer_Texts::register();
+    AI_Site_Importer_Trouble::start( 'AI_Site_Importer_Live' );
+    AI_Site_Importer_Trouble::start( 'AI_Site_Importer_Together' );
+    AI_Site_Importer_Trouble::start( 'AI_Site_Importer_Site_Style' );
+    AI_Site_Importer_Trouble::start( 'AI_Site_Importer_Texts' );
     if ( AI_Site_Importer_Shop::on() ) {
-        AI_Site_Importer_Shop::register();
-        AI_Site_Importer_Store::register();
-        AI_Site_Importer_Store_Product::register();
-        AI_Site_Importer_Products::register();
-        AI_Site_Importer_Orders::register();
-        AI_Site_Importer_Store_Setup::register();
-        AI_Site_Importer_Store_Rules::register();
-        AI_Site_Importer_Quiet::register();
+        AI_Site_Importer_Trouble::start( 'AI_Site_Importer_Shop' );
+        AI_Site_Importer_Trouble::start( 'AI_Site_Importer_Store' );
+        AI_Site_Importer_Trouble::start( 'AI_Site_Importer_Store_Product' );
+        AI_Site_Importer_Trouble::start( 'AI_Site_Importer_Products' );
+        AI_Site_Importer_Trouble::start( 'AI_Site_Importer_Orders' );
+        AI_Site_Importer_Trouble::start( 'AI_Site_Importer_Store_Setup' );
+        AI_Site_Importer_Trouble::start( 'AI_Site_Importer_Store_Rules' );
+        AI_Site_Importer_Trouble::start( 'AI_Site_Importer_Quiet' );
     }
-    AI_Site_Importer_Interact::register();
-    AI_Site_Importer_Design::register();
-    AI_Site_Importer_Screens::register();
-    AI_Site_Importer_Loop::register();
-    AI_Site_Importer_Chrome::register();
-    AI_Site_Importer_Canvas::register();
-    AI_Site_Importer_Toolbar::register();
-    AI_Site_Importer_Auto_SEO::register();
-    AI_Site_Importer_Site_Forms::register();
-    AI_Site_Importer_Builder::register();
-    AI_Site_Importer_Preview::register();
-    AI_Site_Importer_Desk::register();
-    AI_Site_Importer_Golive::register();
-    AI_Site_Importer_Emails::register();
-    AI_Site_Importer_Erase::register();
-    AI_Site_Importer_Bulk::register();
-    AI_Site_Importer_Deals::register();
-    AI_Site_Importer_Cache::register();
+    AI_Site_Importer_Trouble::start( 'AI_Site_Importer_Interact' );
+    AI_Site_Importer_Trouble::start( 'AI_Site_Importer_Design' );
+    AI_Site_Importer_Trouble::start( 'AI_Site_Importer_Screens' );
+    AI_Site_Importer_Trouble::start( 'AI_Site_Importer_Loop' );
+    AI_Site_Importer_Trouble::start( 'AI_Site_Importer_Chrome' );
+    AI_Site_Importer_Trouble::start( 'AI_Site_Importer_Canvas' );
+    AI_Site_Importer_Trouble::start( 'AI_Site_Importer_Toolbar' );
+    AI_Site_Importer_Trouble::start( 'AI_Site_Importer_Auto_SEO' );
+    AI_Site_Importer_Trouble::start( 'AI_Site_Importer_Site_Forms' );
+    AI_Site_Importer_Trouble::start( 'AI_Site_Importer_Builder' );
+    AI_Site_Importer_Trouble::start( 'AI_Site_Importer_Preview' );
+    AI_Site_Importer_Trouble::start( 'AI_Site_Importer_Desk' );
+    AI_Site_Importer_Trouble::start( 'AI_Site_Importer_Golive' );
+    AI_Site_Importer_Trouble::start( 'AI_Site_Importer_Emails' );
+    AI_Site_Importer_Trouble::start( 'AI_Site_Importer_Erase' );
+    AI_Site_Importer_Trouble::start( 'AI_Site_Importer_Bulk' );
+    AI_Site_Importer_Trouble::start( 'AI_Site_Importer_Deals' );
+    AI_Site_Importer_Trouble::start( 'AI_Site_Importer_Messages' );
+    AI_Site_Importer_Trouble::start( 'AI_Site_Importer_Cache' );
 }
 
 
@@ -1911,7 +1915,7 @@ function ai_site_importer_admin_footer_text( $text ) {
     if ( ! $screen || strpos( (string) $screen->id, 'ai-site' ) === false ) {
         return $text;
     }
-    return '<strong>' . esc_html__( 'AI Zone SiteMirror', 'ai-site-importer' ) . '</strong> &mdash; ' . esc_html__( 'Powered by AI Zone', 'ai-site-importer' );
+    return '<strong>' . esc_html__( 'SiteMirror', 'ai-site-importer' ) . '</strong> &mdash; ' . esc_html__( 'Powered by AI Zone', 'ai-site-importer' );
 }
 
 /**

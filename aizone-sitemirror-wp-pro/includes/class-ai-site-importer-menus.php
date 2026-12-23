@@ -182,7 +182,7 @@ class AI_Site_Importer_Menus {
 
                 $groups[] = array(
                     'signature' => $signature,
-                    'label'     => self::label_for( $html, $elements, $parent_index ),
+                    'label'     => self::label_for( $html, $elements, $parent_index, $items ),
                     'context'   => self::context_for( $elements, $parent_index ),
                     'parent'    => $parent_index,
                     'start'     => $parent['inner_start'],
@@ -311,17 +311,20 @@ class AI_Site_Importer_Menus {
      * the nearest piece of link or summary text above the group is almost
      * always the right name for it.
      */
-    private static function label_for( $html, $elements, $parent_index ) {
+    private static function label_for( $html, $elements, $parent_index, array $items = array() ) {
         $parent = $elements[ $parent_index ];
         $before = substr( $html, 0, $parent['start'] );
 
-        if ( preg_match_all( '#<(summary|a)\b[^>]*>(.*?)</\1\s*>#is', $before, $m, PREG_SET_ORDER ) ) {
-            for ( $i = count( $m ) - 1; $i >= 0; $i-- ) {
-                $text = trim( preg_replace( '/\s+/', ' ', wp_strip_all_tags( $m[ $i ][2] ) ) );
-                if ( '' !== $text && strlen( $text ) < 40 ) {
-                    return $text;
-                }
-            }
+        // A heading or the link that opens the group stands right in front of it.
+        $near = substr( $before, -2000 );
+        if ( preg_match( '#<(summary|h[1-6]|strong|b)\b[^>]*>\s*([^<>]{2,40}?)\s*</\1>\s*(?:</?(?:div|nav|ul|section|details|summary|li|span)\b[^>]*>\s*)*$#is', $near, $m )
+            || preg_match( '#<(button|a)\b[^>]*>\s*([^<>]{2,40}?)\s*(?:<svg\b.{0,900}?</svg>\s*)?</\1>\s*(?:<(?:div|nav|ul|section)\b[^>]*>\s*)*$#is', $near, $m ) ) {
+            return trim( $m[2] );
+        }
+        // Without one it is known by what is in it: "Cart, My account, Track an order".
+        $names = array_filter( array_map( static fn( $i ) => trim( (string) ( $i['label'] ?? '' ) ), $items ) );
+        if ( $names ) {
+            return implode( ', ', array_slice( $names, 0, 3 ) ) . ( count( $names ) > 3 ? '…' : '' );
         }
 
         $class = self::first_class( $parent['class'] );

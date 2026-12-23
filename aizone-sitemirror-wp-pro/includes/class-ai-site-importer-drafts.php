@@ -19,7 +19,7 @@ class AI_Site_Importer_Drafts {
 
     public static function register() {
         foreach ( array( 'open', 'beat', 'release', 'draft', 'draft_get', 'draft_drop', 'session', 'guide' ) as $name ) {
-            add_action( 'wp_ajax_smwp_edit_' . $name, array( __CLASS__, 'ajax_' . $name ) );
+            add_action( 'wp_ajax_smwp_edit_' . $name, AI_Site_Importer_Trouble::safe( array( __CLASS__, 'ajax_' . $name ), 'wp_ajax_smwp_edit_' . $name ) );
         }
         add_action( 'wp_scheduled_delete', array( __CLASS__, 'clean_up' ) );
         add_action( 'deleted_post', array( __CLASS__, 'forget_page' ) );

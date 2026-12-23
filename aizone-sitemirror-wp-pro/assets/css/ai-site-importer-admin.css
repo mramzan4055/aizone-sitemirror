@@ -21,7 +21,7 @@
     font-size: 28px;
     width: 28px;
     height: 28px;
-    color: #f97316;
+    color: #0566d8;
 }
 
 .ai-site-importer-wrap > .description {
@@ -75,7 +75,7 @@
 .tab-btn.active {
     background: #fff;
     color: #1d2327;
-    box-shadow: inset 0 -2px 0 #f97316;
+    box-shadow: inset 0 -2px 0 #0566d8;
 }
 
 /* ── Tab Content ──────────────────────────────────────── */
@@ -122,7 +122,7 @@
 }
 
 .ai-site-importer-form input[type="file"]:hover {
-    border-color: #f97316;
+    border-color: #0566d8;
 }
 
 .ai-site-importer-form .description {
@@ -159,7 +159,7 @@
     max-width: 520px;
 }
 .ais-import-fields input[type="file"]:hover {
-    border-color: #f97316;
+    border-color: #0566d8;
 }
 .ais-import-fields .submit-btn {
     align-self: flex-start;
@@ -270,7 +270,7 @@
 .progress-fill {
     height: 100%;
     width: 0%;
-    background: linear-gradient(90deg, #f97316, #ea580c);
+    background: linear-gradient(90deg, #0566d8, #ea580c);
     border-radius: 4px;
     transition: width .4s ease;
 }
@@ -385,7 +385,7 @@
     }
 
     .tab-btn.active {
-        box-shadow: inset 3px 0 0 #f97316;
+        box-shadow: inset 3px 0 0 #0566d8;
     }
 
     .ai-site-importer-form .form-table th {
@@ -443,7 +443,7 @@
 .ai-image-anchor-title {
     font-size: 16px;
     font-weight: 700;
-    color: #c2410c;
+    color: #0550ae;
     display: flex;
     align-items: center;
     gap: 8px;
@@ -464,7 +464,7 @@
 
 .ai-sync-btn {
     background: rgba(249, 115, 22, 0.12);
-    color: #c2410c;
+    color: #0550ae;
     border: 1px solid rgba(249, 115, 22, 0.35);
     border-radius: 6px;
     padding: 5px 12px;
@@ -570,7 +570,7 @@
 .ai-site-progress-fill {
     height: 100%;
     width: 0%;
-    background: #f97316;
+    background: #0566d8;
     border-radius: 6px;
     transition: width 0.3s ease;
 }
@@ -667,7 +667,7 @@
     border-radius: 10px;
     background:#fff;
 }
-#ais-editor-page-search:focus { border-color:#f97316; box-shadow:0 0 0 1px #f97316; outline:none; }
+#ais-editor-page-search:focus { border-color:#0566d8; box-shadow:0 0 0 1px #0566d8; outline:none; }
 .ais-editor-page-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));

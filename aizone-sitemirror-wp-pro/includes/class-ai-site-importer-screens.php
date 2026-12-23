@@ -17,7 +17,7 @@ class AI_Site_Importer_Screens {
     const PHONE  = 767;
 
     public static function register() {
-        add_action( 'wp_ajax_smwp_screens_save', array( __CLASS__, 'ajax_save' ) );
+        add_action( 'wp_ajax_smwp_screens_save', AI_Site_Importer_Trouble::safe( array( __CLASS__, 'ajax_save' ), 'wp_ajax_smwp_screens_save' ) );
     }
 
     /** @return array tablet and mobile: the widest screen, in pixels, that counts as one. */

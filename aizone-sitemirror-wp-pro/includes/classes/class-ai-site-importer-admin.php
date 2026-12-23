@@ -320,15 +320,20 @@ class AI_Site_Importer_Admin {
         $this->set_admin_notice( 'success', __( 'Blog settings saved.', 'ai-site-importer' ) );
     }
 
+    /** Two pages, one the mirror of the other. Filled shapes: WordPress colours them like its own icons. */
+    private static function menu_icon() {
+        return 'data:image/svg+xml;base64,' . base64_encode( '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20"><path fill="black" fill-rule="evenodd" d="M3.500 1.500h8A2 2 0 0 1 13.500 3.500V5h-2V3.500h-8v8H5v2H3.500a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2z"/><path fill="black" fill-rule="evenodd" d="M8.500 6.500h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-8a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2zm.3 2.200v1.600h7.400V8.700zm0 3.200v4.400h3.200v-4.400zm4.800 0v1.500h2.600v-1.500zm0 2.900v1.500h2.600v-1.500z"/></svg>' ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions
+    }
+
     public function add_admin_menu() {
         $this->page_hook = add_menu_page(
-            __( 'AI Zone SiteMirror', 'ai-site-importer' ),
-            __( 'AI Zone SiteMirror', 'ai-site-importer' ),
+            __( 'SiteMirror', 'ai-site-importer' ),
+            __( 'SiteMirror', 'ai-site-importer' ),
             'manage_options',
             'ai-site-importer',
             array( $this, 'render_admin_page' ),
-            'dashicons-download',
-            80
+            self::menu_icon(),
+            '55.3' // Right above WooCommerce, which stands at 55.5.
         );
 
         // One screen per job. Everything used to live on a single page, which
@@ -507,7 +512,7 @@ class AI_Site_Importer_Admin {
                         <span style="flex:0 0 8px; width:8px; height:8px; border-radius:50%; background:<?php echo esc_attr( $dots[ $row['state'] ] ); ?>;"></span>
                         <span style="flex:0 0 190px; font-size:13px; font-weight:700; color:#111827;"><?php echo esc_html( $row['label'] ); ?></span>
                         <span style="flex:1 1 220px; font-size:13px; color:<?php echo 'warn' === $row['state'] || 'off' === $row['state'] ? '#b45309' : '#4b5563'; ?>;"><?php echo esc_html( $row['value'] ); ?></span>
-                        <a href="<?php echo esc_url( $row['link'] ); ?>" style="flex:0 0 auto; font-size:12px; font-weight:600; color:#f97316; text-decoration:none;"><?php echo esc_html( $row['cta'] ); ?> &rarr;</a>
+                        <a href="<?php echo esc_url( $row['link'] ); ?>" style="flex:0 0 auto; font-size:12px; font-weight:600; color:#0566d8; text-decoration:none;"><?php echo esc_html( $row['cta'] ); ?> &rarr;</a>
                     </div>
                 <?php endforeach; ?>
             </div>
@@ -558,14 +563,14 @@ class AI_Site_Importer_Admin {
             font-weight: 500;
         }
         .header-byline a {
-            color: #f97316;
+            color: #0566d8;
             font-weight: 700;
             text-decoration: none;
         }
         .header-byline a:hover { text-decoration: underline; }
         .pulse-ring {
             width: 12px; height: 12px;
-            background: #f97316;
+            background: #0566d8;
             border-radius: 50%;
             box-shadow: 0 0 0 0 rgba(249, 115, 22, 0.7);
             animation: pulse 1.8s infinite;
@@ -618,7 +623,7 @@ class AI_Site_Importer_Admin {
         }
         .badge {
             background: rgba(249, 115, 22, 0.12);
-            color: #c2410c;
+            color: #0550ae;
             border: 1px solid rgba(249, 115, 22, 0.35);
             font-size: 11px;
             padding: 4px 10px;
@@ -654,7 +659,7 @@ class AI_Site_Importer_Admin {
         }
         .drop-zone:hover, .drop-zone.drag-over {
             background: rgba(249, 115, 22, 0.08);
-            border-color: #f97316;
+            border-color: #0566d8;
         }
         .drop-zone-input {
             position: absolute;
@@ -662,7 +667,7 @@ class AI_Site_Importer_Admin {
             opacity: 0; cursor: pointer;
         }
         .icon-container {
-            color: #f97316;
+            color: #0566d8;
             margin-bottom: 15px;
             transition: transform 0.3s;
         }
@@ -719,11 +724,11 @@ class AI_Site_Importer_Admin {
             top: 2px; left: 2px;
             transition: transform 0.3s;
         }
-        .toggle-control input:checked + .control-indicator { background: #f97316; }
+        .toggle-control input:checked + .control-indicator { background: #0566d8; }
         .toggle-control input:checked + .control-indicator::after { transform: translateX(20px); }
         .control-label { font-size: 14px; color: #374151; }
         .submit-btn {
-            background: linear-gradient(135deg, #f97316 0%, #ea580c 100%);
+            background: linear-gradient(135deg, #0566d8 0%, #0550ae 100%);
             border: none; color: #ffffff;
             padding: 14px 24px;
             border-radius: 10px;
@@ -827,8 +832,8 @@ class AI_Site_Importer_Admin {
         }
         .item-pages-list li:not(:last-child) { border-bottom: 1px solid #f1f5f9; }
         .item-pages-list .page-title { font-weight: 500; }
-        .item-pages-list .links a { color: #f97316; text-decoration: none; font-weight: 500; transition: color 0.3s; }
-        .item-pages-list .links a:hover { color: #ea580c; }
+        .item-pages-list .links a { color: #0566d8; text-decoration: none; font-weight: 500; transition: color 0.3s; }
+        .item-pages-list .links a:hover { color: #0550ae; }
         .item-pages-list .links .sep { color: #d1d5db; margin: 0 4px; }
         .importer-alert {
             display: flex; align-items: center; gap: 15px;
@@ -860,7 +865,7 @@ class AI_Site_Importer_Admin {
             width: 0%;
             height: 100%;
             border-radius: 20px;
-            background: linear-gradient(90deg, #f97316, #fb923c);
+            background: linear-gradient(90deg, #0566d8, #5aa2f0);
             transition: width 0.3s ease;
         }
         .progress-meta {
@@ -871,7 +876,7 @@ class AI_Site_Importer_Admin {
             font-size: 13px;
         }
         .progress-status { color: #6b7280; font-weight: 500; }
-        .progress-percent { color: #c2410c; font-weight: 700; }
+        .progress-percent { color: #0550ae; font-weight: 700; }
 
         /* ==================================================================
            5.8 REFINEMENT LAYER
@@ -914,7 +919,7 @@ class AI_Site_Importer_Admin {
         }
         .header-byline { font-size: 12px; font-weight: 600; color: #94a3b8; }
         .header-byline a { color: #64748b; font-weight: 700; }
-        .header-byline a:hover { color: #f97316; }
+        .header-byline a:hover { color: #0566d8; }
         .importer-header .subtitle { font-weight: 400; max-width: 68ch; line-height: 1.65; }
         @media (max-width: 782px) {
             .importer-header { margin-bottom: 24px; padding-bottom: 18px; }
@@ -973,7 +978,7 @@ class AI_Site_Importer_Admin {
         .ai-site-importer-wrap select:focus,
         .ai-site-importer-wrap textarea:focus {
             outline: none;
-            border-color: #f97316 !important;
+            border-color: #0566d8 !important;
             box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.14);
         }
         .ai-site-importer-wrap .submit-btn { font-weight: 700; letter-spacing: -0.01em; }
@@ -1006,14 +1011,14 @@ class AI_Site_Importer_Admin {
             margin: 0 0 18px;
             background: #f8fafc;
             border: 1px solid #e8edf5;
-            border-left: 3px solid #f97316;
+            border-left: 3px solid #0566d8;
             border-radius: 9px;
             font-size: 13px;
             line-height: 1.65;
             color: #475569;
         }
         .ais-hint strong { color: #0f172a; }
-        .ais-hint-icon { flex: 0 0 auto; margin-top: 1px; color: #f97316; }
+        .ais-hint-icon { flex: 0 0 auto; margin-top: 1px; color: #0566d8; }
 
         .ais-steps { counter-reset: ais-step; margin: 0; padding: 0; list-style: none; }
         .ais-steps > li {
@@ -1031,7 +1036,7 @@ class AI_Site_Importer_Admin {
             top: -2px;
             width: 26px; height: 26px;
             display: flex; align-items: center; justify-content: center;
-            background: #f97316;
+            background: #0566d8;
             color: #fff;
             border-radius: 50%;
             font-size: 12px;
@@ -5725,63 +5730,34 @@ class AI_Site_Importer_Admin {
     }
 
     private function render_editor_picker() {
-        $pages  = $this->imported_page_list( 200 );
+        $pages  = $this->imported_page_list( 300 );
         $popups = class_exists( 'AI_Site_Importer_Popups' ) ? AI_Site_Importer_Popups::all() : array();
-
-        $this->screen_open( __( 'Pick the page you want to open in the visual editor.', 'ai-site-importer' ) );
-        ?>
-        <div class="importer-card" style="position: relative; z-index: 2;">
-            <div class="card-header">
-                <h2><?php _e( 'Edit Pages', 'ai-site-importer' ); ?></h2>
-                <span class="badge"><?php _e( 'Choose a page', 'ai-site-importer' ); ?></span>
-            </div>
-
-            <?php if ( empty( $pages ) && empty( $popups ) ) : ?>
-                <p style="font-size:13px; color:#92400e; background:#fffbeb; border:1px solid #fde68a; border-radius:8px; padding:12px 14px; margin:0;">
-                    <?php echo wp_kses_post( sprintf( __( 'Nothing to edit yet. <a href="%1$s">Build a page from components</a> or <a href="%2$s">import a site</a>.', 'ai-site-importer' ), esc_url( admin_url( 'admin.php?page=ai-site-build' ) ), esc_url( admin_url( 'admin.php?page=ai-site-import' ) ) ) ); ?>
-                </p>
-            <?php else : ?>
-                <div class="ais-editor-picker-head">
-                    <div>
-                        <strong><?php echo esc_html( sprintf( _n( '%d editable page', '%d editable pages', count( $pages ), 'ai-site-importer' ), count( $pages ) ) ); ?></strong>
-                        <span><?php _e( 'Choose a page and start editing. No setup required.', 'ai-site-importer' ); ?></span>
-                    </div>
-                    <input type="search" id="ais-editor-page-search" placeholder="<?php esc_attr_e( 'Search pages…', 'ai-site-importer' ); ?>" autocomplete="off" />
-                </div>
-                <div class="ais-editor-page-grid" id="ais-editor-page-grid">
-                    <?php foreach ( $pages as $page ) : ?>
-                        <a href="<?php echo esc_url( admin_url( 'admin.php?page=ai-site-editor&post_id=' . $page->ID ) ); ?>" class="ais-editor-page-card" data-search="<?php echo esc_attr( strtolower( $page->post_title . ' ' . get_permalink( $page->ID ) ) ); ?>">
-                            <span style="display:block; font-size:13px; font-weight:700; color:#111827;"><?php echo esc_html( $page->post_title ); ?></span>
-                            <span style="display:block; font-size:11px; color:#5b6474; margin-top:3px;"><?php echo esc_html( get_permalink( $page->ID ) ); ?></span>
-                        </a>
-                    <?php endforeach; ?>
-                    <?php foreach ( $popups as $popup ) : ?>
-                        <a href="<?php echo esc_url( admin_url( 'admin.php?page=ai-site-editor&post_id=' . $popup->ID ) ); ?>" class="ais-editor-page-card ais-editor-popup-card" data-search="<?php echo esc_attr( strtolower( $popup->post_title . ' popup' ) ); ?>">
-                            <span style="display:block; font-size:13px; font-weight:700; color:#111827;"><?php echo esc_html( $popup->post_title ); ?></span>
-                            <span style="display:block; font-size:11px; color:#5b6474; margin-top:3px;"><?php _e( 'Popup', 'ai-site-importer' ); ?></span>
-                        </a>
-                    <?php endforeach; ?>
-                </div>
-                <p id="ais-editor-page-empty" class="ais-editor-page-empty" style="display:none;"><?php _e( 'No editable pages match that search.', 'ai-site-importer' ); ?></p>
-                <script>
-                (function(){
-                    var input=document.getElementById('ais-editor-page-search');
-                    var grid=document.getElementById('ais-editor-page-grid');
-                    var empty=document.getElementById('ais-editor-page-empty');
-                    if(!input||!grid)return;
-                    input.addEventListener('input',function(){
-                        var q=(input.value||'').toLowerCase().trim(), shown=0;
-                        grid.querySelectorAll('.ais-editor-page-card').forEach(function(card){
-                            var ok=!q||(card.getAttribute('data-search')||'').indexOf(q)!==-1;
-                            card.style.display=ok?'block':'none'; if(ok)shown++;
-                        });
-                        if(empty)empty.style.display=shown?'none':'block';
-                    });
-                })();
-                </script>
-            <?php endif; ?>
-        </div>
-        <?php
+        $front  = 'page' === get_option( 'show_on_front' ) ? (int) get_option( 'page_on_front' ) : 0;
+        $groups = array( 'home' => array( __( 'Home page', 'ai-site-importer' ), array() ), 'store' => array( __( 'Pages of your store', 'ai-site-importer' ), array() ), 'other' => array( __( 'Other pages', 'ai-site-importer' ), array() ), 'popup' => array( __( 'Popups', 'ai-site-importer' ), $popups ) );
+        foreach ( $pages as $p ) {
+            $groups[ $front === (int) $p->ID ? 'home' : ( get_post_meta( $p->ID, '_smwp_store_page', true ) ? 'store' : 'other' ) ][1][] = $p;
+        }
+        $this->screen_open( __( 'Choose a page to change its words, pictures and design.', 'ai-site-importer' ), __( 'Edit Pages', 'ai-site-importer' ) );
+        if ( ! $pages && ! $popups ) {
+            echo '<div class="smf-none"><h2>' . esc_html__( 'No pages to edit yet.', 'ai-site-importer' ) . '</h2><p>' . esc_html__( 'Choose a ready design, or bring in a website you have.', 'ai-site-importer' ) . '</p><p><a class="button button-primary" href="' . esc_url( admin_url( 'admin.php?page=ai-site-build' ) ) . '">' . esc_html__( 'See the designs', 'ai-site-importer' ) . '</a> <a class="button" href="' . esc_url( admin_url( 'admin.php?page=ai-site-import' ) ) . '">' . esc_html__( 'Import Website', 'ai-site-importer' ) . '</a></p></div>';
+            $this->screen_close();
+            return;
+        }
+        echo '<div class="smf-top"><input type="search" id="ais-editor-page-search" placeholder="' . esc_attr__( 'Search pages…', 'ai-site-importer' ) . '" aria-label="' . esc_attr__( 'Search pages…', 'ai-site-importer' ) . '" autocomplete="off"><a class="button button-primary" href="' . esc_url( admin_url( 'admin.php?page=ai-site-build#smv-page' ) ) . '">' . esc_html__( 'Add a page', 'ai-site-importer' ) . '</a></div><div id="ais-editor-page-grid">';
+        foreach ( $groups as $key => $g ) {
+            if ( ! $g[1] ) {
+                continue;
+            }
+            echo '<section class="smf-group"><h2>' . esc_html( $g[0] ) . ( count( $g[1] ) > 1 ? ' <i>' . count( $g[1] ) . '</i>' : '' ) . '</h2><div class="smf-pages-list">';
+            foreach ( $g[1] as $p ) {
+                $url  = get_permalink( $p->ID );
+                $path = 'popup' === $key ? '' : rawurldecode( '/' . ltrim( str_replace( home_url( '/' ), '', $url ), '/' ) );
+                echo '<article class="ais-editor-page-card" data-search="' . esc_attr( mb_strtolower( $p->post_title . ' ' . $path ) ) . '"><a href="' . esc_url( admin_url( 'admin.php?page=ai-site-editor&post_id=' . $p->ID ) ) . '"><b>' . esc_html( $p->post_title ?: '#' . $p->ID ) . '</b><small>' . esc_html( $path ) . '</small><small>' . esc_html( sprintf( /* translators: %s: time, such as 3 days */ __( 'Changed %s ago', 'ai-site-importer' ), human_time_diff( (int) get_post_modified_time( 'U', true, $p ) ) ) ) . '</small></a>'
+                    . ( 'popup' === $key ? '' : '<a class="smf-look" target="_blank" rel="noopener" href="' . esc_url( $url ) . '" title="' . esc_attr__( 'View', 'ai-site-importer' ) . '" aria-label="' . esc_attr( __( 'View', 'ai-site-importer' ) . ': ' . $p->post_title ) . '"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></a>' ) . '</article>';
+            }
+            echo '</div></section>';
+        }
+        echo '</div><p id="ais-editor-page-empty" class="smf-none" hidden>' . esc_html__( 'No editable pages match that search.', 'ai-site-importer' ) . '</p>';
         $this->screen_close();
     }
 
@@ -5847,7 +5823,7 @@ class AI_Site_Importer_Admin {
         $imported = count( $this->imported_page_list( 500 ) );
         $has_site = $imported > 0;
 
-        $this->screen_open( __( 'What each part of this plugin does, and the order to use it in.', 'ai-site-importer' ) );
+        $this->screen_open( __( 'What each part of this plugin does, and the order to use it in.', 'ai-site-importer' ), __( 'Getting Started', 'ai-site-importer' ) );
         ?>
         <div class="importer-card" style="position: relative; z-index: 2;">
             <div class="card-header">
@@ -5949,7 +5925,7 @@ class AI_Site_Importer_Admin {
                     ?>
                     <a href="<?php echo esc_url( admin_url( 'admin.php?page=' . $slug ) ); ?>" style="display:block; padding:15px 16px; border:1px solid #e5e7eb; border-radius:10px; background:#fff; text-decoration:none;">
                         <span style="display:block; font-size:14px; font-weight:800; color:#0f172a;"><?php echo esc_html( $meta[0] ); ?></span>
-                        <span style="display:block; font-size:12px; color:#94a3b8; margin-top:3px;"><?php echo esc_html( $meta[1] ); ?></span>
+                        <span style="display:block; font-size:12px; color:#5b6779; margin-top:3px;"><?php echo esc_html( $meta[1] ); ?></span>
                     </a>
                 <?php endforeach; ?>
             </div>
@@ -5959,7 +5935,7 @@ class AI_Site_Importer_Admin {
     }
 
     public function render_menus_screen() {
-        $this->screen_open( __( 'Your header and footer menus, as lists you can edit - no HTML required.', 'ai-site-importer' ) );
+        $this->screen_open( __( 'Your header and footer menus, as lists you can edit - no HTML required.', 'ai-site-importer' ), __( 'Menus', 'ai-site-importer' ) );
 
         if ( ! class_exists( 'AI_Site_Importer_Menus' ) || ! class_exists( 'AI_Site_Importer_Parts' ) ) {
             $this->screen_close();
@@ -6118,7 +6094,7 @@ class AI_Site_Importer_Admin {
                 <?php if ( isset( $badges[ $context ] ) ) : ?>
                     <span class="ais-tag <?php echo esc_attr( $badges[ $context ][0] ); ?>"><?php echo esc_html( $badges[ $context ][1] ); ?></span>
                 <?php endif; ?>
-                <span style="font-weight:500; color:#94a3b8; font-size:12px;">
+                <span style="font-weight:500; color:#5b6779; font-size:12px;">
                     <?php
                     printf(
                         /* translators: 1: item count, 2: header or footer */
@@ -6860,7 +6836,7 @@ class AI_Site_Importer_Admin {
                             <span style="font-size:13px; font-weight:700; color:#111827;"><?php echo esc_html( $slot['label'] ); ?></span>
                             <span style="font-size:11px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:#6b7280;"><?php echo esc_html( $badge[1] ); ?></span>
                             <?php if ( $can_preview ) : ?>
-                                <a href="<?php echo esc_url( AI_Site_Importer_Templates::preview_url( $slot_key ) ); ?>" target="_blank" rel="noopener noreferrer" style="margin-left:auto; font-size:12px; font-weight:600; color:#f97316; text-decoration:none;">
+                                <a href="<?php echo esc_url( AI_Site_Importer_Templates::preview_url( $slot_key ) ); ?>" target="_blank" rel="noopener noreferrer" style="margin-left:auto; font-size:12px; font-weight:600; color:#0566d8; text-decoration:none;">
                                     <?php _e( 'Preview', 'ai-site-importer' ); ?> &rarr;
                                 </a>
                             <?php endif; ?>
@@ -7161,10 +7137,12 @@ class AI_Site_Importer_Admin {
         if ( '' === $subtitle ) {
             $subtitle = __( 'Convert static AI designs into fully functional WordPress pages with pixel-perfect accuracy.', 'ai-site-importer' );
         }
+        AI_Site_Importer_Desk::looks();
+        $small = in_array( sanitize_key( wp_unslash( $_GET['page'] ?? '' ) ), array( 'ai-site-import', 'ai-site-clone' ), true );
         ?>
-        <div class="wrap ai-site-importer-wrap">
-            <?php $desk && AI_Site_Importer_Desk::bar( $desk ); ?>
-            <?php if ( in_array( sanitize_key( wp_unslash( $_GET['page'] ?? '' ) ), array( 'ai-site-import','ai-site-clone' ), true ) ) : ?>
+        <div class="wrap ai-site-importer-wrap smf">
+            <?php $small || AI_Site_Importer_Desk::bar( $desk ?: '-' ); ?>
+            <?php if ( $small ) : ?>
                 <header class="sm-transfer-header">
                     <a href="<?php echo esc_url( admin_url( 'admin.php?page=ai-site-importer' ) ); ?>">&lsaquo; SiteMirror</a>
                     <h1><?php echo esc_html( $subtitle ); ?></h1>
@@ -7173,7 +7151,7 @@ class AI_Site_Importer_Admin {
             <header class="importer-header">
                 <div class="logo-area">
                     <span class="pulse-ring"></span>
-                    <h1><?php echo esc_html( $title ?: __( 'AI Zone SiteMirror', 'ai-site-importer' ) ); ?></h1>
+                    <h1><?php echo esc_html( $title ?: __( 'SiteMirror', 'ai-site-importer' ) ); ?></h1>
                     <span class="header-byline"<?php echo $title ? ' hidden style="display:none"' : ''; ?>>
                         <?php _e( 'Powered by', 'ai-site-importer' ); ?>
                         <strong>AI Zone</strong>
@@ -7212,8 +7190,8 @@ class AI_Site_Importer_Admin {
                 <?php
                 printf(
                     /* translators: 1: linked plugin author name, 2: plugin version */
-                    esc_html__( 'AI Zone SiteMirror &mdash; Powered by %1$s &middot; Version %2$s', 'ai-site-importer' ),
-                    '<strong style="color:#9a3412;">AI Zone</strong>',
+                    esc_html__( 'SiteMirror &mdash; Powered by %1$s &middot; Version %2$s', 'ai-site-importer' ),
+                    '<strong style="color:#0550ae;">AI Zone</strong>',
                     esc_html( AI_SITE_IMPORTER_VERSION )
                 );
                 ?>
@@ -7742,14 +7720,14 @@ class AI_Site_Importer_Admin {
                     </p>
                     <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 18px; margin-bottom: 16px;">
                         <?php foreach ( $templates as $id => $tpl ) : ?>
-                            <label style="display:block; cursor:pointer; border:2px solid <?php echo $id === $selected ? '#f97316' : '#e5e7eb'; ?>; border-radius:12px; overflow:hidden; background:#fff; transition:border-color .15s ease;">
+                            <label style="display:block; cursor:pointer; border:2px solid <?php echo $id === $selected ? '#0566d8' : '#e5e7eb'; ?>; border-radius:12px; overflow:hidden; background:#fff; transition:border-color .15s ease;">
                                 <input type="radio" name="ais_blog_template" value="<?php echo esc_attr( $id ); ?>" <?php checked( $selected, $id ); ?> style="position:absolute; opacity:0; pointer-events:none;" />
                                 <?php echo AI_Site_Importer_Blog_Templates::preview_html( $id ); ?>
                                 <div style="padding:14px 16px; border-top:1px solid #f3f4f6;">
                                     <div style="display:flex; align-items:center; gap:8px; margin-bottom:6px;">
                                         <span style="font-size:14px; font-weight:700; color:#111827;"><?php echo esc_html( $tpl['name'] ); ?></span>
                                         <?php if ( $id === $selected ) : ?>
-                                            <span style="font-size:11px; font-weight:700; color:#fff; background:#f97316; border-radius:999px; padding:2px 10px;"><?php _e( 'Active', 'ai-site-importer' ); ?></span>
+                                            <span style="font-size:11px; font-weight:700; color:#fff; background:#0566d8; border-radius:999px; padding:2px 10px;"><?php _e( 'Active', 'ai-site-importer' ); ?></span>
                                         <?php endif; ?>
                                     </div>
                                     <p style="font-size:12px; color:#6b7280; line-height:1.6; margin:0;"><?php echo esc_html( $tpl['description'] ); ?></p>
@@ -7788,14 +7766,14 @@ class AI_Site_Importer_Admin {
                         <p style="font-size:12px; font-weight:600; color:#374151; margin:14px 0 10px;"><?php _e( 'Post design', 'ai-site-importer' ); ?></p>
                         <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 18px; margin-bottom: 16px;">
                             <?php foreach ( $post_templates as $id => $tpl ) : ?>
-                                <label style="display:block; cursor:pointer; border:2px solid <?php echo $id === $post_selected ? '#f97316' : '#e5e7eb'; ?>; border-radius:12px; overflow:hidden; background:#fff; transition:border-color .15s ease;">
+                                <label style="display:block; cursor:pointer; border:2px solid <?php echo $id === $post_selected ? '#0566d8' : '#e5e7eb'; ?>; border-radius:12px; overflow:hidden; background:#fff; transition:border-color .15s ease;">
                                     <input type="radio" name="ais_post_template" value="<?php echo esc_attr( $id ); ?>" <?php checked( $post_selected, $id ); ?> style="position:absolute; opacity:0; pointer-events:none;" />
                                     <?php echo AI_Site_Importer_Post_Templates::preview_html( $id ); ?>
                                     <div style="padding:14px 16px; border-top:1px solid #f3f4f6;">
                                         <div style="display:flex; align-items:center; gap:8px; margin-bottom:6px;">
                                             <span style="font-size:14px; font-weight:700; color:#111827;"><?php echo esc_html( $tpl['name'] ); ?></span>
                                             <?php if ( $id === $post_selected ) : ?>
-                                                <span style="font-size:11px; font-weight:700; color:#fff; background:#f97316; border-radius:999px; padding:2px 10px;"><?php _e( 'Active', 'ai-site-importer' ); ?></span>
+                                                <span style="font-size:11px; font-weight:700; color:#fff; background:#0566d8; border-radius:999px; padding:2px 10px;"><?php _e( 'Active', 'ai-site-importer' ); ?></span>
                                             <?php endif; ?>
                                         </div>
                                         <p style="font-size:12px; color:#6b7280; line-height:1.6; margin:0;"><?php echo esc_html( $tpl['description'] ); ?></p>
@@ -8053,7 +8031,7 @@ class AI_Site_Importer_Admin {
     }
 
     public function render_pages_screen() {
-        $this->screen_open( __( 'Add a single page, replace one that is already live, or build one from code.', 'ai-site-importer' ) );
+        $this->screen_open( __( 'Add a single page, replace one that is already live, or build one from code.', 'ai-site-importer' ), __( 'Add Page', 'ai-site-importer' ) );
         $this->render_add_pages_card();
         $this->card_new_page();
         $this->card_shortcodes();
@@ -8064,29 +8042,33 @@ class AI_Site_Importer_Admin {
         // v6.8.0 order: site-wide template slots first, then the unified Blog
         // card (listing + posts), then shared header/footer, with diagnostics
         // last - it is a support tool, not a daily setting.
-        $this->screen_open( __( 'The designs WordPress falls back to: 404s, search, your blog, archives and site-wide locks.', 'ai-site-importer' ) );
+        $this->screen_open( __( 'What visitors see when a page has no design of its own: page not found, search, blog, coming soon.', 'ai-site-importer' ), __( 'Templates', 'ai-site-importer' ) );
         $this->render_templates_card( $this->imported_page_list() );
         if ( AI_Site_Importer_Shop::on() ) {
             AI_Site_Importer_Shop::card();
         }
         $this->card_blog();
         $this->card_parts();
+        // This one builds a whole page to look at it. That page must not use up the scripts of this screen.
+        $keep = array( wp_scripts(), wp_styles() );
+        $GLOBALS['wp_scripts'] = clone $keep[0]; // phpcs:ignore WordPress.WP.GlobalVariablesOverride
+        $GLOBALS['wp_styles']  = clone $keep[1]; // phpcs:ignore WordPress.WP.GlobalVariablesOverride
         $this->card_template_diagnostics();
+        list( $GLOBALS['wp_scripts'], $GLOBALS['wp_styles'] ) = $keep; // phpcs:ignore WordPress.WP.GlobalVariablesOverride
         $this->screen_close();
     }
 
     public function render_popups_screen() {
-        $this->screen_open( __( 'Popups and modals built from your own designs, with full control over when they appear.', 'ai-site-importer' ) );
+        $this->screen_open( __( 'Popups and modals built from your own designs, with full control over when they appear.', 'ai-site-importer' ), __( 'Popups', 'ai-site-importer' ) );
         $this->render_popups_card( $this->imported_page_list() );
         $this->screen_close();
     }
 
     public function render_tools_screen() {
-        $this->screen_open( __( 'Advanced controls are kept here so the normal export/import workflow stays simple.', 'ai-site-importer' ) );
+        $this->screen_open( __( 'Things you need now and then. Press a line to open it.', 'ai-site-importer' ), __( 'More Tools', 'ai-site-importer' ) );
         ?>
-        <div class="importer-card" style="margin-bottom:20px;">
-            <div class="card-header"><h2><?php esc_html_e( 'Advanced workspace', 'ai-site-importer' ); ?></h2><span class="badge"><?php esc_html_e( 'Optional', 'ai-site-importer' ); ?></span></div>
-            <p style="color:#64748b;margin-top:0;"><?php esc_html_e( 'Use these only when you want to refine the imported WordPress site after the migration.', 'ai-site-importer' ); ?></p>
+        <div class="importer-card is-open" style="margin-bottom:20px;">
+            <div class="card-header"><h2><?php esc_html_e( 'More screens', 'ai-site-importer' ); ?></h2></div>
             <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;">
                 <?php
                 $advanced_links = array(
@@ -8103,6 +8085,7 @@ class AI_Site_Importer_Admin {
             </div>
         </div>
         <?php
+        AI_Site_Importer_Trouble::card();
         AI_Site_Importer_Access::card();
         $this->card_status_overview();
         $this->card_sitemirror_migration_protection();
@@ -8417,7 +8400,7 @@ class AI_Site_Importer_Admin {
                          so this is how a container gets selected at all. -->
                     <nav class="ais-breadcrumbs" id="ais-breadcrumbs" aria-label="<?php esc_attr_e( 'Selected element path', 'ai-site-importer' ); ?>" style="display:none;"></nav>
                     <div class="sidebar-brand">
-                        <span><?php _e( 'AI Zone SiteMirror', 'ai-site-importer' ); ?></span>
+                        <span><?php _e( 'SiteMirror', 'ai-site-importer' ); ?></span>
                         <span><?php _e( 'Powered by AI Zone', 'ai-site-importer' ); ?></span>
                     </div>
                     <div class="sidebar-content">

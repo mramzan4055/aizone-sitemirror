@@ -13,7 +13,7 @@ class AI_Site_Importer_Bulk {
     const PART = 20;   // Products in one request.
 
     public static function register() {
-        add_action( 'wp_ajax_smwp_bulk', array( __CLASS__, 'ajax' ) );
+        add_action( 'wp_ajax_smwp_bulk', AI_Site_Importer_Trouble::safe( array( __CLASS__, 'ajax' ), 'wp_ajax_smwp_bulk' ) );
     }
 
     public static function ajax() {

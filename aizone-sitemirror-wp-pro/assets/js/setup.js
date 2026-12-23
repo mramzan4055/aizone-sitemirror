@@ -6,7 +6,7 @@
     const S = window.smwpSetup || {}, T = S.text || {}, root = document.getElementById('smp'); if (!root) return;
     let D = S.data;
     const h = (tag, attrs, ...kids) => { const n = document.createElement(tag); Object.entries(attrs || {}).forEach(([k, v]) => { if (v == null || v === false) return; if (k.startsWith('on')) n.addEventListener(k.slice(2), v); else if (k === 'class') n.className = v; else if (k in n && typeof v !== 'string') n[k] = v; else n.setAttribute(k, v === true ? '' : v); }); kids.flat(2).forEach(k => { if (k != null && k !== false && k !== '') n.append(k); }); return n; };
-    const call = (what, more) => fetch(S.ajax, { method: 'POST', credentials: 'same-origin', body: new URLSearchParams(Object.assign({ action: 'smwp_setup', nonce: S.nonce, do: what }, more)) }).then(r => r.text()).then(t => { let a = null; try { a = JSON.parse(t); } catch (e) { a = null; } if (a && a.success) return a.data; throw new Error((a && a.data && a.data.message) || T.failed); }, () => { throw new Error(T.failed); });
+    const call = (what, more) => window.smwpAsk(S.ajax, Object.assign({ action: 'smwp_setup', nonce: S.nonce, do: what }, more), T.failed);
     let note = null;
     const toast = (text, bad, undo) => { if (note) note.remove(); note = h('div', { class: 'smp-toast' + (bad ? ' is-bad' : ''), role: bad ? 'alert' : 'status' }, text, undo ? h('button', { type: 'button', onclick: () => { note.remove(); undo(); } }, T.undo) : null); document.body.append(note); const n = note; setTimeout(() => n.remove(), undo ? 8000 : bad ? 6000 : 3000); };
 

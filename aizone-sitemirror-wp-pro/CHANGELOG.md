@@ -1,5 +1,34 @@
 # Changelog
 
+## 15.18.0
+
+### Easier to find
+
+- The menu now stands **right above WooCommerce**, with its own icon, and is called **SiteMirror**. In the list of plugins: "SiteMirror – Website & Store Builder". The folder, your settings and your designs stay as they are.
+- Every screen has the same top: the shop bar, its name and one line that says what it is for. One blue for all main buttons.
+- **More Tools** and **Templates** are one line for each part. Press a line to open it; it stays open while you work there.
+- **Edit Pages** shows your home page first, then the pages of your store, then the others, each with its address and when it was changed.
+- Header & Footer, Site SEO, Performance and Menus are rewritten in plain words and work on a phone. Menus are named after their links instead of "Div".
+
+### Messages (was: Form Entries)
+
+- New messages are counted in the menu and on the dashboard.
+- Answer by email, WhatsApp or phone with one press. Search, one tab for each form, download for Excel.
+- Deleting moves to the bin, with Undo.
+
+### When something goes wrong
+
+- **Logged out in the middle of work**: you are told, what you typed stays, and after logging in the same form can be saved.
+- No internet, a server that stops, a security filter of the web host: each is said in words, and the button can be pressed again. A notice printed by another plugin no longer makes a saved change look failed.
+- **A broken part never takes the page down.** The visitor sees the rest of the page; the dashboard tells you, and More Tools has a text to send to whoever helps you.
+- WooCommerce switched off: the dashboard says so, and links to shop screens lead there.
+
+### Fixed
+
+- Templates: the scripts of this screen were missing, so the phone menu of WordPress did not open there.
+- Templates said that pages "lost their styles" although nothing was wrong with them.
+- A category without a picture shows its newest product instead of a letter.
+
 ## 15.17.0
 
 ### Package deals: several products for one price

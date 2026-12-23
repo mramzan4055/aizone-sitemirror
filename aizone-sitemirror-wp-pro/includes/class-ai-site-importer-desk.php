@@ -15,6 +15,15 @@ class AI_Site_Importer_Desk {
     public static function register() {
         add_action( 'admin_menu', array( __CLASS__, 'menu' ), 120 );
         add_action( 'admin_footer', array( __CLASS__, 'fold' ), 20 );
+        add_action( 'admin_page_access_denied', array( __CLASS__, 'asleep' ) );
+    }
+
+    /** A saved link to a shop screen while WooCommerce is switched off: the dashboard says what to do. */
+    public static function asleep() {
+        if ( ! AI_Site_Importer_Shop::on() && current_user_can( 'manage_options' ) && in_array( $_GET['page'] ?? '', array( 'ai-site-orders', 'ai-site-products', 'ai-site-store' ), true ) ) { // phpcs:ignore WordPress.Security.NonceVerification
+            wp_safe_redirect( admin_url( 'admin.php?page=ai-site-importer' ) );
+            exit;
+        }
     }
 
     /** Is there a shop to run here? */
@@ -52,6 +61,31 @@ class AI_Site_Importer_Desk {
             echo '<a href="' . esc_url( 'stock' === $key ? self::stock_url() : ( 'home' === $key ? admin_url( 'admin.php?page=ai-site-importer&show=shop' ) : menu_page_url( $i[1], false ) ) ) . '"' . ( $now === $key ? ' aria-current="page"' : '' ) . '><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' . esc_attr( $i[3] ) . '"/></svg><span>' . esc_html( $i[2] ) . '</span>' . ( 'orders' === $key && $n ? '<b>' . esc_html( number_format_i18n( $n ) ) . '</b>' : '' ) . '</a>';
         }
         echo '<a class="smd-out" href="' . esc_url( home_url( '/' ) ) . '" target="_blank" rel="noopener">' . esc_html__( 'Open my store', 'ai-site-importer' ) . '</a></nav>';
+    }
+
+    /** The frame of every small screen: shop bar, name, one line about it. */
+    public static function open( $title, $sub = '', $now = '-' ) {
+        self::looks();
+        echo '<div class="wrap ai-site-importer-wrap smf">';
+        self::bar( $now );
+        echo '<div class="importer-header"><h1>' . esc_html( $title ) . '</h1>' . ( '' !== $sub ? '<p class="subtitle">' . esc_html( $sub ) . '</p>' : '' ) . '</div>';
+    }
+
+    public static function close() {
+        echo '</div>';
+    }
+
+    /** Styles and the small script of these screens. */
+    public static function looks() {
+        static $done = false;
+        if ( $done ) {
+            return;
+        }
+        $done = true;
+        foreach ( array( 'sm-ui', 'screens' ) as $css ) {
+            echo '<link rel="stylesheet" href="' . esc_url( AI_SITE_IMPORTER_URL . 'assets/css/' . $css . '.css?ver=' . AI_SITE_IMPORTER_VERSION ) . '">'; // phpcs:ignore WordPress.WP.EnqueuedResources
+        }
+        wp_enqueue_script( 'smwp-screens', AI_SITE_IMPORTER_URL . 'assets/js/screens.js', array(), AI_SITE_IMPORTER_VERSION, true );
     }
 
     /* ---- The menu -------------------------------------------------------------------- */

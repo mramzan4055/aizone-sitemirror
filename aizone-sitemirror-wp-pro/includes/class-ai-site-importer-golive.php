@@ -8,7 +8,7 @@ defined( 'ABSPATH' ) || exit;
 class AI_Site_Importer_Golive {
 
     public static function register() {
-        add_action( 'wp_ajax_smwp_golive', array( __CLASS__, 'ajax' ) );
+        add_action( 'wp_ajax_smwp_golive', AI_Site_Importer_Trouble::safe( array( __CLASS__, 'ajax' ), 'wp_ajax_smwp_golive' ) );
         add_action( 'wp_footer', array( __CLASS__, 'stamp' ), 99 );
     }
 

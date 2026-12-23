@@ -17,7 +17,7 @@ class AI_Site_Importer_Store {
         add_filter( 'smwp_sections', array( __CLASS__, 'sections' ), 6 );
         add_filter( 'smwp_sections', array( 'AI_Site_Importer_Store_Kits', 'sections' ), 7 );
         add_filter( 'smwp_sections', array( 'AI_Site_Importer_Store_Brands', 'sections' ), 8 );
-        add_action( 'wp_ajax_smwp_store_step', array( __CLASS__, 'ajax_step' ) );
+        add_action( 'wp_ajax_smwp_store_step', AI_Site_Importer_Trouble::safe( array( __CLASS__, 'ajax_step' ), 'wp_ajax_smwp_store_step' ) );
         add_action( 'wp', array( __CLASS__, 'pages_ready' ) );
         // WordPress lets browsers fetch pages ahead. A cart or account fetched before logging in would be shown after it.
         add_filter( 'wp_speculation_rules_href_exclude_paths', static function ( $paths ) {
@@ -233,7 +233,7 @@ class AI_Site_Importer_Store {
                 $out = '';
                 $now = is_product_taxonomy() ? get_queried_object_id() : 0;
                 foreach ( self::cats() as $t ) {
-                    $img  = (int) get_term_meta( $t->term_id, 'thumbnail_id', true );
+                    $img  = self::cat_picture( $t );
                     $pic  = $img ? wp_get_attachment_image( $img, 'thumbnail' === $part ? 'thumbnail' : 'medium', false, array( 'alt' => '', 'loading' => 'strip' === $part ? 'eager' : 'lazy' ) ) : '<i>' . esc_html( mb_substr( $t->name, 0, 1 ) ) . '</i>';
                     $out .= '<a href="' . esc_url( get_term_link( $t ) ) . '"' . ( $now === $t->term_id ? ' aria-current="page"' : '' ) . '><span>' . $pic . '</span><b>' . esc_html( $t->name ) . '</b></a>';
                 }
@@ -243,7 +243,7 @@ class AI_Site_Importer_Store {
             case 'links':
                 $out = '';
                 foreach ( self::cats() as $i => $t ) {
-                    $img  = 'links' === $part ? 0 : (int) get_term_meta( $t->term_id, 'thumbnail_id', true );
+                    $img  = 'links' === $part ? 0 : self::cat_picture( $t );
                     $out .= '<a href="' . esc_url( get_term_link( $t ) ) . '">' . ( $img ? wp_get_attachment_image( $img, 'thumbnail', false, array( 'alt' => '', 'loading' => 'lazy' ) ) : '' ) . '<span>' . esc_html( $t->name ) . '</span></a>';
                 }
                 if ( '' === $out ) {
@@ -421,6 +421,16 @@ class AI_Site_Importer_Store {
         return '<div data-smx="shop" data-part="' . $part . '"' . $more . '><div class="smx-shop"></div></div>';
     }
 
+    /** The picture of a category; without one, that of its newest product. */
+    private static function cat_picture( $t ) {
+        $img = (int) get_term_meta( $t->term_id, 'thumbnail_id', true );
+        if ( $img ) {
+            return $img;
+        }
+        $p = get_posts( array( 'post_type' => 'product', 'post_status' => 'publish', 'numberposts' => 1, 'fields' => 'ids', 'meta_key' => '_thumbnail_id', 'tax_query' => array( array( 'taxonomy' => $t->taxonomy, 'terms' => $t->term_id ) ) ) );
+        return $p ? (int) get_post_thumbnail_id( $p[0] ) : 0;
+    }
+
     private static function pic( $name ) {
         return '<img src="' . esc_url( AI_SITE_IMPORTER_URL . 'assets/store/' . $name . '.webp' ) . '" alt="" width="640" height="640" loading="lazy" decoding="async">';
     }
@@ -520,7 +530,7 @@ class AI_Site_Importer_Store {
             '<section class="ais-s-store-track smx-tp" data-ais-section="store-track"><div class="ais-s-store-track__in"><h1>' . $e( __( 'Track your order', 'ai-site-importer' ) ) . '</h1><p>' . $e( __( 'You find the order number in your confirmation email.', 'ai-site-importer' ) ) . '</p>' . self::box( 'track' ) . '</div></section>',
             '.ais-s-store-track{' . $base . ';background:var(--smx-bg,#f2f4f3);padding:clamp(28px,5vw,64px) 0 clamp(48px,7vw,96px);min-height:56vh}.ais-s-store-track__in{box-sizing:border-box;width:100%;max-width:820px;margin:0 auto;padding-left:16px;padding-right:16px}.ais-s-store-track h1{margin:0 0 6px;font-family:var(--ais-font-heading,inherit);font-size:clamp(28px,4vw,46px);letter-spacing:-.035em;line-height:1.08;font-weight:800}.ais-s-store-track__in>p{margin:0 0 24px;font-size:17px;color:#46534e}' );
         $field = static fn( $label, $name, $type, $more = '' ) => '<label><span>' . $e( $label ) . '</span>' . ( 'textarea' === $type ? '<textarea name="' . $name . '" rows="6"' . $more . '></textarea>' : '<input type="' . $type . '" name="' . $name . '"' . $more . '>' ) . '</label>';
-        $s( 'store-contact', __( 'Store: contact page', 'ai-site-importer' ), __( 'A contact form beside your phone, WhatsApp, email and address. Messages arrive in Form Entries and by email.', 'ai-site-importer' ),
+        $s( 'store-contact', __( 'Store: contact page', 'ai-site-importer' ), __( 'A contact form beside your phone, WhatsApp, email and address. Messages arrive in Messages and by email.', 'ai-site-importer' ),
             '<section class="ais-s-store-contact" data-ais-section="store-contact"><div class="ais-s-store-contact__in"><div class="ais-s-store-contact__side"><h1>' . $e( __( 'How can we help?', 'ai-site-importer' ) ) . '</h1><p>' . $e( __( 'Say when you are open and how fast you usually answer.', 'ai-site-importer' ) ) . '</p>' . self::box( 'talk' ) . '<a href="' . $track . '">' . $e( __( 'Where is my order?', 'ai-site-importer' ) ) . '</a></div>'
             . '<form method="post" data-ais-form-id="contact"><div>' . $field( __( 'Name', 'ai-site-importer' ), 'ais_name', 'text', ' required autocomplete="name"' ) . $field( __( 'Email', 'ai-site-importer' ), 'ais_email', 'email', ' required autocomplete="email"' ) . '</div>' . $field( __( 'Subject', 'ai-site-importer' ), 'ais_subject', 'text' ) . $field( __( 'Message', 'ai-site-importer' ), 'ais_message', 'textarea', ' required' ) . '<button type="submit">' . $e( __( 'Send message', 'ai-site-importer' ) ) . '</button></form></div></section>',
             '.ais-s-store-contact{' . $base . ';background:var(--smx-bg,#f2f4f3);padding:clamp(28px,5vw,64px) 0 clamp(48px,7vw,96px)}.ais-s-store-contact__in{' . $in . ';display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:clamp(24px,5vw,80px);align-items:start}.ais-s-store-contact h1{margin:0 0 12px;font-family:var(--ais-font-heading,inherit);font-size:clamp(30px,4.6vw,58px);letter-spacing:-.04em;line-height:1.04;font-weight:800;text-wrap:balance}.ais-s-store-contact p{margin:0 0 26px;font-size:17px;line-height:1.6;color:#46534e}.ais-s-store-contact ul{list-style:none;margin:0 0 18px;padding:0}.ais-s-store-contact li{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;padding:14px 0;border-top:1px solid #cfd6d3;font-size:16px}.ais-s-store-contact__side>a{display:inline-flex;align-items:center;min-height:44px;color:var(--ais-accent,#0b5d4b);font-weight:650;text-underline-offset:5px}.ais-s-store-contact form{background:#fff;border:1px solid var(--smx-line,#e4e8e6);border-radius:var(--smx-r,22px);padding:clamp(18px,2.6vw,34px);display:grid;gap:16px}.ais-s-store-contact form>div:not([class]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.ais-s-store-contact label span{display:block;margin-bottom:6px;font-weight:600;font-size:15px}.ais-s-store-contact :is(input,textarea):not([type=hidden]){box-sizing:border-box;width:100%;min-height:50px;border:1px solid #b9c5c0;border-radius:var(--smx-r3,12px);padding:11px 14px;font:inherit;font-size:16px;color:inherit;background:#fff}.ais-s-store-contact button{min-height:54px;border:0;border-radius:var(--smx-r3,12px);background:var(--ais-accent,#0b5d4b);color:#fff;font-weight:700;font-size:16px;line-height:1;font-family:inherit;cursor:pointer}@media(max-width:860px){.ais-s-store-contact__in{grid-template-columns:minmax(0,1fr)}.ais-s-store-contact form>div:not([class]){grid-template-columns:minmax(0,1fr)}}' );

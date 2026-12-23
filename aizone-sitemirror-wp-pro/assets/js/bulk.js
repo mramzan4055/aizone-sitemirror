@@ -4,7 +4,7 @@
     const S = window.smwpShelf, B = window.smwpBulkData; if (!S || !B) return;
     ['part', 'rows', 'files'].forEach(k => { B[k] = Number(B[k]); }); // WordPress hands numbers over as text.
     const { h, toast, bad, D } = S, T = B.text, put = (t, ...a) => { let i = 0; return t.replace(/%(?:(\d)\$)?[ds]/g, (m, n) => a[n ? n - 1 : i++]); };
-    const call = (what, data, more) => fetch(D.ajax, { method: 'POST', credentials: 'same-origin', body: new URLSearchParams(Object.assign({ action: 'smwp_bulk', nonce: D.nonce, do: what, data: JSON.stringify(data || {}) }, more)) }).then(r => r.text()).then(t => { let a = null; try { a = JSON.parse(t); } catch (e) { a = null; } if (a && a.success) return a.data || {}; throw new Error((a && a.data && a.data.message) || S.T.failed); }, () => { throw new Error(S.T.failed); });
+    const call = (what, data, more) => window.smwpAsk(D.ajax, Object.assign({ action: 'smwp_bulk', nonce: D.nonce, do: what, data: JSON.stringify(data || {}) }, more), S.T.failed);
     const btn = (t, f, main) => h('button', { type: 'button', class: 'button' + (main ? ' button-primary' : ''), onclick: f }, t);
     const undo = async () => { try { let n = 1; while (n) n = (await call('undo')).left; await S.load(); toast(T.undone); } catch (e) { bad(e); } };
     function win(title, body, foot, busy) {
@@ -78,7 +78,7 @@
         }
         async function photos(list, lost) {
             const stem = x => x.toLowerCase().replace(/\.\w{2,5}$/, ''), want = list.map(f => [f, lost.find(l => l === f.name.toLowerCase()) || lost.find(l => stem(l) === stem(f.name))]).filter(x => x[1]), st = foot.firstChild, wrong = []; tell(''); if (!want.length) { check(); return; }
-            busy = true; go.hidden = true; let n = 0; for (const [f, key] of want) { st.textContent = put(T.busypic, ++n, want.length); try { const form = new FormData(); form.append('file', f, f.name); const r = await fetch(B.upload, { method: 'POST', credentials: 'same-origin', headers: { 'X-WP-Nonce': B.rest }, body: form }), j = await r.json(); if (!r.ok) throw new Error(j.message || ''); files[key] = j.id; } catch (e) { wrong.push(f.name + ': ' + (e.message || S.T.failed)); } }
+            busy = true; go.hidden = true; let n = 0; for (const [f, key] of want) { st.textContent = put(T.busypic, ++n, want.length); try { const put1 = () => { const form = new FormData(); form.append('file', f, f.name); return fetch(B.upload, { method: 'POST', credentials: 'same-origin', headers: { 'X-WP-Nonce': window.smwpAsk.rest(B.rest) }, body: form }); }; let r = await put1(); if (r.status === 403 && await window.smwpAsk.renew(D.ajax, 'smwp_bulk')) r = await put1(); const j = await r.json(); if (!r.ok) throw new Error(j.message || ''); files[key] = j.id; } catch (e) { wrong.push(f.name + ': ' + (e.message || S.T.failed)); } }
             busy = false; st.textContent = ''; if (wrong.length) { tell(wrong.join(' · ')); say.scrollIntoView({ block: 'center' }); } check();
         }
         async function run() {

@@ -23,7 +23,7 @@ class AI_Site_Importer_Loop {
     const ATTR  = '(?:\s+[^\s"\'<>/=]+(?:\s*=\s*(?:"[^"]*"|\'[^\']*\'|[^\s"\'>]+))?)*';
 
     public static function register() {
-        add_action( 'wp_ajax_smwp_loop_preview', array( __CLASS__, 'ajax_preview' ) );
+        add_action( 'wp_ajax_smwp_loop_preview', AI_Site_Importer_Trouble::safe( array( __CLASS__, 'ajax_preview' ), 'wp_ajax_smwp_loop_preview' ) );
     }
 
     private static function allowed_type( $type ) {
@@ -192,7 +192,7 @@ class AI_Site_Importer_Loop {
                 foreach ( $attrs as $a ) {
                     $raw[ $a[1] ] = html_entity_decode( $a[2], ENT_QUOTES | ENT_HTML5, 'UTF-8' );
                 }
-                return $m[1] . $m[2] . self::render( $raw ) . '</div></section>';
+                return $m[1] . $m[2] . AI_Site_Importer_Trouble::shown( static fn() => self::render( $raw ), 'products and lists' ) . '</div></section>';
             },
             $body
         );

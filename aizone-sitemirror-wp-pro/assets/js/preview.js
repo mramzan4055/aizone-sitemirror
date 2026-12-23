@@ -60,10 +60,10 @@
             h('p', { class: 'smv-safe' }, store ? T.safe : T.safesite), bar, say, h('div', { class: 'smv-acts' }, yes, no)]));
         about(); ask.hidden = false; title.focus();
     }
-    const post = (action, more) => fetch(D.ajax, { method: 'POST', credentials: 'same-origin', body: new URLSearchParams(Object.assign({ action: action }, more)) }).then(r => r.text()).then(t => { let a = null; try { a = JSON.parse(t); } catch (e) { a = null; } if (a && a.success) return a.data || {}; const x = new Error((a && a.data && a.data.message) || ''); x.told = !!(a && a.data && a.data.message); throw x; });
+    const post = (action, more) => window.smwpAsk(D.ajax, Object.assign({ action: action }, more), T.stopped);
     function work(bar, say, yes, no) {
         S.busy = S.changed = true; yes.disabled = no.disabled = true; ask.querySelectorAll('input').forEach(i => { i.disabled = true; }); bar.hidden = false; say.textContent = T.working; let tries = 0;
-        const stop = e => { S.busy = false; yes.disabled = no.disabled = false; bar.hidden = true; say.textContent = e.told ? e.message : T.stopped; };
+        const stop = e => { S.busy = false; yes.disabled = no.disabled = false; bar.hidden = true; say.textContent = e.message || T.stopped; };
         const fin = r => {
             S.busy = false; const store = S.type === 'store';
             ask.firstChild.replaceChildren(h('div', { class: 'smv-ok', 'aria-hidden': 'true' }, icon('m5 12 5 5 9-10')), h('h2', { tabindex: '-1', id: 'smv-done' }, T.done), h('div', { class: 'smv-acts is-list' }, h('a', { class: 'button button-primary button-hero', href: r.open }, T.open), h('a', { class: 'button button-hero', href: r.edit }, T.edit), store ? h('a', { class: 'button button-hero', href: D.setup }, T.setup) : null, store && !S.samples && !D.own ? h('a', { class: 'button button-hero', href: D.products }, T.first) : null));

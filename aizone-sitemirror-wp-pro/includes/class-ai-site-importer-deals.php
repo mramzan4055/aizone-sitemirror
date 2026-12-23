@@ -20,7 +20,7 @@ class AI_Site_Importer_Deals {
         if ( ! AI_Site_Importer_Shop::on() ) {
             return;
         }
-        add_action( 'wp_ajax_smwp_deals', array( __CLASS__, 'ajax' ) );
+        add_action( 'wp_ajax_smwp_deals', AI_Site_Importer_Trouble::safe( array( __CLASS__, 'ajax' ), 'wp_ajax_smwp_deals' ) );
         add_action( 'init', array( __CLASS__, 'clock' ), 30 );
         foreach ( array( 'woocommerce_update_product', 'woocommerce_update_product_variation', 'woocommerce_delete_product_variation' ) as $hook ) {
             add_action( $hook, array( __CLASS__, 'touched' ) );

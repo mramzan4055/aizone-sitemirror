@@ -184,7 +184,7 @@ class AI_Site_Importer_Site_Style {
     }
 
     public static function register() {
-        add_action( 'wp_ajax_smwp_style_preview', array( __CLASS__, 'ajax_preview' ) );
+        add_action( 'wp_ajax_smwp_style_preview', AI_Site_Importer_Trouble::safe( array( __CLASS__, 'ajax_preview' ), 'wp_ajax_smwp_style_preview' ) );
     }
 
     /** The colours and fonts being tried out, as a stylesheet. Stores nothing. */

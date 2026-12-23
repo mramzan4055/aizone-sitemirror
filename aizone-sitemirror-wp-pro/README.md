@@ -1,4 +1,4 @@
-# AI Zone SiteMirror WordPress Pro 15.9.0
+# SiteMirror: Website & Store Builder
 
 Export the public front end of a WordPress website as clean HTML or as a SiteMirror migration package. The original editor, importer and repair tools are included.
 
@@ -48,7 +48,7 @@ Select anything in the section and open Edit. **Pictures in this section** lists
 ## Make an online store
 
 1. Install and activate the free WooCommerce plugin, and choose your country and currency there.
-2. Open **AI Zone SiteMirror, Designs & Pages**. Under **Complete online stores** press **Preview** on a design. Look at its pages on computer, tablet and phone, then press **Apply this design**. Wardrobe is for clothes, Pocket for phones, Voltage for electronics and Solo for one brand. Everyday, Bazaar and Studio fit every shop. Choose sample products or none, and "My whole website" or "Only the shop pages". The second keeps the header, footer and home page you have. **Go back to the design before** is at the top of the same screen.
+2. Open **SiteMirror, Designs & Pages**. Under **Complete online stores** press **Preview** on a design. Look at its pages on computer, tablet and phone, then press **Apply this design**. Wardrobe is for clothes, Pocket for phones, Voltage for electronics and Solo for one brand. Everyday, Bazaar and Studio fit every shop. Choose sample products or none, and "My whole website" or "Only the shop pages". The second keeps the header, footer and home page you have. **Go back to the design before** is at the top of the same screen.
 3. Open **Products**. Change the samples into your own products, or press **Add a product**.
    - **Pictures**: add several at once, drag to change the order, or press the picture in the list to replace it.
    - **Choices for the customer**: press **Add a choice**, for example Colour, Size or Memory and storage. Type a value and press Enter. A table with every combination appears, each with its own price, sale price and stock. The star marks what is chosen at first.
@@ -75,7 +75,7 @@ Then press **Check my shop** at the top of Store Settings and fix what it lists.
 
 ## Every day
 
-Open **AI Zone SiteMirror**. The dashboard shows the work of today.
+Open **SiteMirror**. The dashboard shows the work of today.
 
 - **Send these orders**: press **Mark as sent**. Pressed by mistake? Press **Undo**.
 - **Needs your attention**: type the new number beside a product that runs out.
@@ -99,7 +99,7 @@ Orders are WooCommerce orders and stay in your website, also if you remove this 
 - **Emails**: the customer hears by itself when the order arrives, is sent, is delivered or refunded. When you cancel, you choose. Change the words under WooCommerce, Settings, Emails.
 - **WhatsApp** in an order opens with a message ready. Read it and press Send.
 - **Customers** can order without an account. With an account they see their orders and addresses. Everyone can use the page **Track your order** with the order number and the email or phone of the order.
-- **Contact messages** are in **Form Entries** and are emailed to the address under Settings, General.
+- **Contact messages** are in **Messages**. Each one is also emailed; the address is under All tools, Site SEO.
 - Emails are sent by your website. Many hosts need an SMTP plugin for this. Place a test order and check that the emails arrive.
 - Payment methods and delivery costs are set in WooCommerce, Settings.
 
@@ -133,7 +133,7 @@ In the editor open Add Elements and search for Hero, FAQ, Feature, Pricing, Cont
 1. Back up the website. Let an existing export finish and keep copies of any ZIPs you need.
 2. If the standalone SiteMirror exporter is active, deactivate it first. The standalone and combined plugins share classes.
 3. In WordPress choose **Plugins → Add New Plugin → Upload Plugin**. Select **SiteMirror-15.9.0-WordPress.zip** directly. Choose **Replace current with uploaded** if prompted and activate the plugin.
-4. Reload **AI Zone SiteMirror**. Version 10.0 supports saved jobs from 8.4 through 9.0 while their storage is available.
+4. Reload **SiteMirror**. Version 10.0 supports saved jobs from 8.4 through 9.0 while their storage is available.
 
 Requires WordPress 6.0 or later, PHP 8.0 or later, PHP DOM/XML and ZIP, and a Linux-style private writable directory outside the web root. For custom storage define SMWP_EXPORT_DIR in wp-config.php as a private absolute directory. Exports and reports are stored outside the public site. The scheduled cleanup removes workspaces inactive for seven days when WordPress cron runs. Temporary directories can be cleared earlier by the host.
 

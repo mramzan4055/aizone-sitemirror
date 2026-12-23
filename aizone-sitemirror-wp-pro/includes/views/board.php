@@ -23,6 +23,7 @@ if ('shop' === $show) {
     $done = count($every) - count($todo);
     foreach ($todo as &$c) if ('#' === $c['to'][0]) $c['to'] = AI_Site_Importer_Store_Setup::url(substr($c['to'], 1));
     unset($c);
+    if ($letters = AI_Site_Importer_Messages::fresh()) array_unshift($todo, ['name'=>sprintf(/* translators: %d: number of messages */ _n('%d new message','%d new messages',$letters,'ai-site-importer'),$letters),'why'=>__('From the forms on your website.','ai-site-importer'),'to'=>AI_Site_Importer_Messages::url()]);
     $tiles = [
         [__('Sales today','ai-site-importer'), $whole($b['today'][1]), sprintf(_n('%d order','%d orders',$b['today'][0],'ai-site-importer'),$b['today'][0]), $go('ai-site-orders'), ''],
         [__('Last 7 days','ai-site-importer'), $whole($b['week'][1]), sprintf(_n('%d order','%d orders',$b['week'][0],'ai-site-importer'),$b['week'][0]), $go('ai-site-orders'), ''],
@@ -42,6 +43,8 @@ $fast = [];
     ];
     $fast = [['edit',__('Edit home page','ai-site-importer'),$edit],['plus',__('Add a page','ai-site-importer'),$go('ai-site-build').'#smv-page'],['menus',__('Menus','ai-site-importer'),$go('ai-site-menus')],['layout',__('Header & Footer','ai-site-importer'),$go('ai-site-chrome')],['globe',__('Site SEO','ai-site-importer'),$go('ai-site-seo')],['popup',__('Change design','ai-site-importer'),$go('ai-site-build')]];
 }
+if (!AI_Site_Importer_Shop::on() && get_option(AI_Site_Importer_Store_Kits::OPTION)) array_unshift($todo, ['name'=>__('WooCommerce is switched off','ai-site-importer'),'why'=>__('Your shop is asleep: customers cannot order. Your products and orders are safe. Switch it on under Plugins.','ai-site-importer'),'to'=>admin_url('plugins.php?s=woocommerce')]);
+if (AI_Site_Importer_Trouble::recent()) array_unshift($todo, ['name'=>__('Something went wrong','ai-site-importer'),'why'=>__('Your website kept working. See what happened.','ai-site-importer'),'to'=>admin_url('admin.php?page=ai-site-tools#trouble')]);
 ?>
 <?php if ('shop' === $show) AI_Site_Importer_Desk::bar('home'); ?>
 <div class="smb" <?php if ('shop' === $show) : ?>data-ajax="<?php echo esc_url(admin_url('admin-ajax.php')); ?>" data-orders="<?php echo esc_attr(wp_create_nonce('smwp_orders')); ?>" data-products="<?php echo esc_attr(wp_create_nonce('smwp_products')); ?>" data-sent="<?php esc_attr_e('On the way','ai-site-importer'); ?>" data-undo="<?php esc_attr_e('Undo','ai-site-importer'); ?>" data-failed="<?php esc_attr_e('It did not work. Load this page again and try once more.','ai-site-importer'); ?>"<?php endif; ?>>

@@ -299,7 +299,8 @@ class AI_Site_Importer_Default_Templates {
 
         $broken = array();
         foreach ( AI_Site_Importer_Parts::imported_page_ids() as $id ) {
-            if ( ! self::page_has_styles( $id ) ) {
+            // A page made here carries its look in its own sections. It has no imported style sheet to lose.
+            if ( ! get_post_meta( $id, '_smwp_native', true ) && ! self::page_has_styles( $id ) ) {
                 $broken[] = (int) $id;
             }
         }

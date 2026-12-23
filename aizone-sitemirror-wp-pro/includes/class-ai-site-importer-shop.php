@@ -26,7 +26,7 @@ class AI_Site_Importer_Shop {
         add_filter( 'smwp_dynamic_fields', array( __CLASS__, 'fields' ), 5, 2 );
         add_filter( 'smwp_dynamic_value', array( __CLASS__, 'value' ), 5, 4 );
         add_filter( 'woocommerce_add_to_cart_fragments', array( __CLASS__, 'fragments' ) );
-        add_action( 'wp_ajax_smwp_shop_preview', array( __CLASS__, 'ajax_preview' ) );
+        add_action( 'wp_ajax_smwp_shop_preview', AI_Site_Importer_Trouble::safe( array( __CLASS__, 'ajax_preview' ), 'wp_ajax_smwp_shop_preview' ) );
         add_action( 'admin_post_smwp_shop_page', array( __CLASS__, 'make_page' ) );
     }
 
@@ -434,7 +434,7 @@ class AI_Site_Importer_Shop {
             if ( 'cart' === $o['part'] && ! $editing ) {
                 wp_enqueue_script( 'wc-cart-fragments' );
             }
-            $filled = self::render( $o['part'], $o, $editing );
+            $filled = AI_Site_Importer_Trouble::shown( static fn() => self::render( $o['part'], $o, $editing ), $o['part'], $editing );
             $cuts[] = '' === $filled ? array( $el['open'], $el['close'], '' ) : array( $el['start'], $el['end'], '<div class="smx-shop woocommerce' . ( is_singular( 'product' ) || $editing ? ' product' : '' ) . '">' . $filled . '</div>' );
         }
         return AI_Site_Importer_Html::splice( $html, $editing ? $cuts : array_merge( $cuts, self::bare( $html, $all, $cuts ) ) );
@@ -550,7 +550,7 @@ class AI_Site_Importer_Shop {
         $out  = array();
         foreach ( array_slice( is_array( $list ) ? $list : array(), 0, 60 ) as $o ) {
             $o     = array_filter( is_array( $o ) ? $o : array(), 'is_scalar' );
-            $out[] = '<div class="smx-shop woocommerce product">' . self::render( sanitize_key( $o['part'] ?? '' ), $o, true ) . '</div>';
+            $out[] = '<div class="smx-shop woocommerce product">' . AI_Site_Importer_Trouble::shown( static fn() => self::render( sanitize_key( $o['part'] ?? '' ), $o, true ), sanitize_key( $o['part'] ?? '' ), true ) . '</div>';
         }
         wp_send_json_success( array( 'html' => $out ) );
     }

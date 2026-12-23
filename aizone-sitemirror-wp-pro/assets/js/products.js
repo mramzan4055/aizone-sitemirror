@@ -13,7 +13,7 @@
     };
     const icon = d => { const s = h('span', { class: 'smp-i', 'aria-hidden': 'true' }); s.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="' + d + '"/></svg>'; return s; };
     const I = { plus: 'M12 5v14M5 12h14', x: 'm6 6 12 12M18 6 6 18', edit: 'm4 20 4-1L19 8l-3-3L5 16zM14 7l3 3', copy: 'M9 9h11v11H9zM5 15H4V4h11v1', eye: 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z', bin: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5', back: 'M4 9h11a5 5 0 0 1 0 10H8M8 5 4 9l4 4', pic: 'M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6M15.5 9.5h.01', grip: 'M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01', star: 'm12 4 2.4 5 5.6.8-4 3.9 1 5.5-5-2.700-5 2.700 1-5.500-4-3.900 5.600-.8z' };
-    const call = (what, more) => fetch(D.ajax, { method: 'POST', credentials: 'same-origin', body: new URLSearchParams(Object.assign({ action: 'smwp_products', nonce: D.nonce, do: what }, more)) }).then(r => r.text()).then(t => { let a = null; try { a = JSON.parse(t); } catch (e) { a = null; } if (a && a.success) return a.data || {}; throw new Error((a && a.data && a.data.message) || T.failed); }, () => { throw new Error(T.failed); });
+    const call = (what, more) => window.smwpAsk(D.ajax, Object.assign({ action: 'smwp_products', nonce: D.nonce, do: what }, more), T.failed);
 
     /* ---- Messages ---- */
     let note = null;
@@ -74,7 +74,7 @@
         let row = null; const again = d => { const n = line(d.row); row.replaceWith(n); return n; };
         const send = (more, input) => { row.classList.add('is-busy'); return call('quick', Object.assign({ id: p.id }, more)).then(d => { again(d).classList.add('is-ok'); toast(T.saved); }).catch(e => { row.classList.remove('is-busy'); bad(e); if (input) input.focus(); }); };
         const num = (label, v) => h('label', { class: 'smp-num' }, h('small', {}, label), h('input', { type: 'text', inputmode: 'decimal', value: String(v), 'aria-label': label + ': ' + p.name, onchange: e => send({ price: money[0].querySelector('input').value, sale: money[1].querySelector('input').value }, e.target) }));
-        const money = simple && !gone ? [num(T.price, p.price), num(T.sale, p.sale)] : [h('div', { class: 'smp-num is-text' }, h('small', {}, T.price), h('span', {}, simple || p.deal ? D.money + p.price : p.price)), h('div', { class: 'smp-num is-text' }, p.deal && p.sale !== '' ? [h('small', {}, T.sale), h('span', {}, D.money + p.sale)] : null)];
+        const money = simple && !gone ? [num(T.price, p.price), num(T.sale, p.sale)] : [h('div', { class: 'smp-num is-text' }, h('small', {}, T.price), h('span', {}, simple ? D.money + p.price : p.price)), h('div', { class: 'smp-num is-text' }, p.deal && p.sale !== '' ? [h('small', {}, T.sale), h('span', {}, p.sale)] : null)];
         const stock = simple && !gone ? h('label', { class: 'smp-num' }, h('small', {}, T.stock), box(p.stock, T.stock + ': ' + p.name, (v, n) => send({ stock: v, seen: p.stock }, n))) : h('div', { class: 'smp-num is-text' }, h('small', {}, T.stock), h('span', {}, typeof p.stock === 'number' ? String(p.stock) : p.stock === 'in' ? T.in : T.outof));
         const btn = (ic, label, fn, cls) => h('button', { type: 'button', class: 'smp-ib ' + (cls || ''), title: label, 'aria-label': label + ': ' + p.name, onclick: fn }, icon(ic));
         row = h('article', { class: 'smp-row' + (p.state === 'publish' ? '' : ' is-hidden') },

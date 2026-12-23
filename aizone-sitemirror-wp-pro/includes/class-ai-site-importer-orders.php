@@ -14,7 +14,7 @@ class AI_Site_Importer_Orders {
 
     public static function register() {
         add_action( 'admin_menu', array( __CLASS__, 'menu' ), 30 );
-        add_action( 'wp_ajax_smwp_orders', array( __CLASS__, 'ajax' ) );
+        add_action( 'wp_ajax_smwp_orders', AI_Site_Importer_Trouble::safe( array( __CLASS__, 'ajax' ), 'wp_ajax_smwp_orders' ) );
         add_action( 'woocommerce_order_details_before_order_table', array( __CLASS__, 'in_account' ) );
         add_filter( 'woocommerce_my_account_my_orders_actions', array( __CLASS__, 'action' ), 10, 2 );
     }
@@ -47,7 +47,7 @@ class AI_Site_Importer_Orders {
                 wp_enqueue_style( 'sm-ui-css', AI_SITE_IMPORTER_URL . 'assets/css/sm-ui.css', array(), AI_SITE_IMPORTER_VERSION );
                 wp_enqueue_style( 'smwp-products', AI_SITE_IMPORTER_URL . 'assets/css/products.css', array(), AI_SITE_IMPORTER_VERSION );
                 AI_Site_Importer_Courier::script();
-                wp_enqueue_script( 'smwp-orders', AI_SITE_IMPORTER_URL . 'assets/js/orders.js', array(), AI_SITE_IMPORTER_VERSION, true );
+                wp_enqueue_script( 'smwp-orders', AI_SITE_IMPORTER_URL . 'assets/js/orders.js', array( AI_Site_Importer_Trouble::script() ), AI_SITE_IMPORTER_VERSION, true );
                 wp_localize_script( 'smwp-orders', 'smwpOrders', array( 'ajax' => admin_url( 'admin-ajax.php' ), 'nonce' => wp_create_nonce( 'smwp_orders' ), 'open' => absint( $_GET['order'] ?? 0 ), 'step' => sanitize_key( $_GET['step'] ?? '' ), 'shop' => html_entity_decode( get_bloginfo( 'name' ), ENT_QUOTES, 'UTF-8' ), 'text' => self::texts() ) );
             } );
         } );
@@ -113,7 +113,7 @@ class AI_Site_Importer_Orders {
         );
     }
 
-    private static function digits( $phone ) {
+    public static function digits( $phone ) {
         $n = preg_replace( '/\D+/', '', (string) $phone );
         return 0 === strpos( $n, '00' ) ? substr( $n, 2 ) : $n;
     }

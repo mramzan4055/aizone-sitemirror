@@ -318,7 +318,7 @@ class AI_Site_Importer_SiteMirror_Package {
         if ( empty( $redirects[ $path ] ) ) return;
         $target = esc_url_raw( (string) $redirects[ $path ] );
         if ( ! $target || self::normalized_route_path( $target ) === $path ) return;
-        wp_safe_redirect( $target, 301, 'AI Zone SiteMirror' );
+        wp_safe_redirect( $target, 301, 'SiteMirror' );
         exit;
     }
 

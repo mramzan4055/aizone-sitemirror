@@ -18,13 +18,13 @@
     const run = async (box, btn) => {
         btn.disabled = true; btn.textContent = T.busy; box.setAttribute('aria-busy', 'true');
         try {
-            const r = await fetch(G.ajax, { method: 'POST', credentials: 'same-origin', body: new URLSearchParams({ action: 'smwp_golive', nonce: G.nonce }) }).then(x => x.json()); if (!r.success) throw 0;
+            const r = { data: await window.smwpAsk(G.ajax, { action: 'smwp_golive', nonce: G.nonce }, T.failed) };
             let all = r.data.list; for (let i = 0; i < r.data.pages.length; i++) { btn.textContent = T.busy + ' ' + (i + 1) + '/' + r.data.pages.length; all = all.concat(await page(r.data.pages[i], !i)); }
             const of = s => all.filter(x => x.state === s), bad = of('bad'), warn = of('warn'), ok = of('ok');
             const row = x => h('li', { class: 'is-' + x.state }, h('i', { 'aria-hidden': 'true' }, x.state === 'ok' ? '✓' : '!'), h('span', {}, h('b', {}, x.name), x.why ? h('small', {}, x.why) : null), x.to ? h('a', { class: 'button', href: x.to, target: x.look ? '_blank' : null, rel: x.look ? 'noopener' : null }, x.look ? T.look : T.fix) : null);
             box.replaceChildren(...[!bad.length && !warn.length ? h('p', { class: 'smg-good' }, T.good) : null, bad.length ? h('h3', {}, T.mustn.replace('%d', bad.length)) : null, bad.length ? h('ul', {}, bad.map(row)) : null, warn.length ? h('h3', {}, T.coulds.replace('%d', warn.length)) : null, warn.length ? h('ul', {}, warn.map(row)) : null, h('details', {}, h('summary', {}, T.fine.replace('%d', ok.length)), h('ul', {}, ok.map(row)))].filter(Boolean));
             btn.textContent = T.again;
-        } catch (e) { box.replaceChildren(h('p', { class: 'smp-warn', role: 'alert' }, T.failed)); btn.textContent = T.check; }
+        } catch (e) { box.replaceChildren(h('p', { class: 'smp-warn', role: 'alert' }, e.message || T.failed)); btn.textContent = T.check; }
         btn.disabled = false; box.removeAttribute('aria-busy');
     };
     window.smwpGoliveCard = () => { const box = h('div', { class: 'smg-out', 'aria-live': 'polite' }), btn = h('button', { type: 'button', class: 'button button-primary', onclick: () => run(box, btn) }, T.check); return h('div', { class: 'smg' }, h('div', { class: 'smg-top' }, btn, h('span', {}, T.hint)), box); };

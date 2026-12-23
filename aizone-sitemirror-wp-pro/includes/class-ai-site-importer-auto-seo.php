@@ -482,19 +482,26 @@ class AI_Site_Importer_Auto_SEO {
                 'form_to' => sanitize_email( wp_unslash( $_POST['form_to'] ?? '' ) ),
             );
             update_option( self::OPTION, $settings );
-            echo '<div class="notice notice-success"><p>' . esc_html__( 'Saved.', 'ai-site-importer' ) . '</p></div>';
+            $saved = true;
         }
-        echo '<div class="wrap"><h1>' . esc_html__( 'Site SEO', 'ai-site-importer' ) . '</h1>';
+        AI_Site_Importer_Desk::open( __( 'Site SEO', 'ai-site-importer' ), __( 'Page titles, descriptions and the sitemap are made by themselves. Here is the little that only you know.', 'ai-site-importer' ) );
+        if ( ! empty( $saved ) ) {
+            echo '<div class="smf-say" role="status"><span>' . esc_html__( 'Saved.', 'ai-site-importer' ) . '</span></div>';
+        }
         if ( self::seo_plugin_active() ) {
             echo '<p>' . esc_html( sprintf( __( '%s is active, so it prints the SEO tags. SiteMirror stays out of its way.', 'ai-site-importer' ), AI_Site_Importer_SEO::plugin_label() ) ) . '</p>';
         }
         echo '<form method="post">';
         wp_nonce_field( 'smwp_seo_settings', 'smwp_seo_settings_nonce' );
-        echo '<table class="form-table"><tr><th><label for="smwp-google">' . esc_html__( 'Google Search Console verification', 'ai-site-importer' ) . '</label></th><td><input id="smwp-google" class="regular-text" name="google" value="' . esc_attr( $settings['google'] ?? '' ) . '"></td></tr>';
-        echo '<tr><th><label for="smwp-image">' . esc_html__( 'Default share image address', 'ai-site-importer' ) . '</label></th><td><input id="smwp-image" class="regular-text" name="image" value="' . esc_attr( $settings['image'] ?? '' ) . '"></td></tr>';
-        echo '<tr><th><label for="smwp-form-to">' . esc_html__( 'Send form messages to', 'ai-site-importer' ) . '</label></th><td><input id="smwp-form-to" type="email" class="regular-text" name="form_to" value="' . esc_attr( $settings['form_to'] ?? '' ) . '" placeholder="' . esc_attr( get_option( 'admin_email' ) ) . '"></td></tr></table>';
-        submit_button();
-        echo '</form><p><a href="' . esc_url( home_url( '/wp-sitemap.xml' ) ) . '">' . esc_html__( 'Sitemap', 'ai-site-importer' ) . '</a> | <a href="' . esc_url( home_url( '/robots.txt' ) ) . '">robots.txt</a></p></div>';
+        $line = static function ( $id, $name, $label, $hint, $value, $more = '' ) {
+            echo '<div class="smf-f"><label for="' . esc_attr( $id ) . '">' . esc_html( $label ) . '</label><input id="' . esc_attr( $id ) . '" name="' . esc_attr( $name ) . '" value="' . esc_attr( $value ) . '" ' . $more . '><small>' . esc_html( $hint ) . '</small></div>'; // phpcs:ignore WordPress.Security.EscapeOutput
+        };
+        echo '<div class="importer-card">';
+        $line( 'smwp-google', 'google', __( 'Google Search Console verification', 'ai-site-importer' ), __( 'Paste the code or the whole line that Google gives you.', 'ai-site-importer' ), $settings['google'] ?? '', 'type="text"' );
+        $line( 'smwp-image', 'image', __( 'Default share image address', 'ai-site-importer' ), __( 'Shown when a page without its own picture is shared on WhatsApp or Facebook.', 'ai-site-importer' ), $settings['image'] ?? '', 'type="url" placeholder="https://"' );
+        $line( 'smwp-form-to', 'form_to', __( 'Send form messages to', 'ai-site-importer' ), __( 'Messages from your forms go to this address. Empty: the address of the website.', 'ai-site-importer' ), $settings['form_to'] ?? '', 'type="email" placeholder="' . esc_attr( get_option( 'admin_email' ) ) . '"' );
+        echo '<div class="smf-line"><button type="submit" class="button button-primary">' . esc_html__( 'Save', 'ai-site-importer' ) . '</button><a class="button" target="_blank" rel="noopener" href="' . esc_url( home_url( '/wp-sitemap.xml' ) ) . '">' . esc_html__( 'Sitemap', 'ai-site-importer' ) . '</a><a class="button" target="_blank" rel="noopener" href="' . esc_url( home_url( '/robots.txt' ) ) . '">robots.txt</a></div></div></form>';
+        AI_Site_Importer_Desk::close();
     }
 
     public static function notices() {
