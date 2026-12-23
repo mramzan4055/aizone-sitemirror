@@ -29,7 +29,7 @@
     function bar() {
         const n = took.size, boxes = list.querySelectorAll('.smo-pick input'); every.hidden = boxes.length < 2; every.firstChild.checked = !!n && n >= boxes.length; many.hidden = !n; root.classList.toggle('is-picking', !!n); if (!n) return;
         const b = (t, f, main) => h('button', { type: 'button', class: 'button' + (main ? ' button-primary' : ''), onclick: e => { e.target.disabled = true; Promise.resolve(f()).catch(bad).then(() => { e.target.disabled = false; }); } }, t);
-        many.replaceChildren(h('b', { 'aria-live': 'polite' }, T.chosen.replace('%d', n)), ask.step === 'new' ? b(T.marksent, sendMany, true) : b(T.markdone, () => each([...took.keys()], 'done', () => ({})), true), b(T.slips, () => read().then(slips)), b(T.file, () => read().then(file)), h('button', { type: 'button', class: 'smp-ib', 'aria-label': T.close, title: T.close, onclick: drop }, '×'));
+        many.replaceChildren(h('b', { 'aria-live': 'polite' }, T.chosen.replace('%d', n)), ask.step === 'new' ? b(T.marksent, sendMany, true) : b(T.markdone, () => each([...took.keys()], 'done', () => ({})), true), b(T.slips, () => read().then(slips)), b(T.file, () => read().then(r => window.smwpCourier.save(r))), h('button', { type: 'button', class: 'smp-ib', 'aria-label': T.close, title: T.close, onclick: drop }, '×'));
     }
     // One after the other: each order sends its own email and an order that fails does not stop the rest.
     async function each(ids, what, more, say, end) {
@@ -49,12 +49,6 @@
         const m = h('dialog', { class: 'smp-form sm-ui smo-form smo-manyform', 'aria-label': T.marksent, onclose: () => m.remove(), oncancel: e => { if (go.disabled) e.preventDefault(); } }, h('header', {}, h('h2', {}, T.marksent), h('button', { type: 'button', class: 'smp-ib', 'aria-label': T.close, onclick: () => { if (!go.disabled) m.close(); } }, '×')),
             h('div', { class: 'smp-body' }, h('section', { class: 'smp-card' }, h('label', { class: 'smp-f' }, h('span', {}, T.courier), who), h('p', { class: 'smp-hint' }, T.pastehint), h('ul', { class: 'smo-nums' }, all.map((o, i) => h('li', {}, h('span', {}, h('b', {}, '#' + o.no + ' ' + o.name), h('small', {}, [o.city, o.total].filter(Boolean).join(' · '))), nums[i]))), h('label', {}, tell, ' ', T.tell))), h('footer', {}, say, go), h('datalist', { id: 'smo-c2' }, used().map(x => h('option', { value: x }))));
         document.body.append(m); m.showModal();
-    }
-    // For the bulk upload of any courier. A cell that begins like a formula is kept as text.
-    function file(orders) {
-        const cell = v => { let x = String(v == null ? '' : v).replace(/\s*[\r\n]+\s*/g, ', '); if (/^[=+\-@\t]/.test(x) && !/^\+?[\d\s()-]+$/.test(x)) x = "'" + x; return '"' + x.replace(/"/g, '""') + '"'; };
-        const rows = [T.cols].concat(orders.map(o => [o.no, o.to.name || o.name, o.to.phone, o.to.street, o.to.city, o.to.state, o.to.zip, o.to.cash, o.n, o.items.map(i => i.n + ' x ' + i.name + (i.more ? ' (' + i.more + ')' : '')).join('; '), o.note, o.email]));
-        const a = h('a', { download: 'courier-' + new Date().toLocaleDateString('sv') + '.csv', href: URL.createObjectURL(new Blob(['\ufeff' + rows.map(x => x.map(cell).join(',')).join('\r\n')], { type: 'text/csv' })) }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 9000);
     }
     const used = () => { try { return JSON.parse(localStorage.getItem('smo-c') || '[]'); } catch (e) { return []; } }, keep = c => { if (c) try { localStorage.setItem('smo-c', JSON.stringify([c].concat(used().filter(x => x !== c)).slice(0, 6))); } catch (e) { /* private window */ } };
     root.append(h('div', { class: 'smp-bar' }, find), h('div', { class: 'smp-sub' }, tabs, every), many, list, more, cards, sales);

@@ -57,6 +57,7 @@
             return form('pay', T.pay, 'pay', tick('cod', T.cod, p.cod, { onchange: e => { fee.hidden = !e.target.checked; } }), fee, tick('bank', T.bank, p.bank, { onchange: e => { box.hidden = !e.target.checked; } }), box, h('p', { class: 'smp-hint' }, p.others.length ? T.others + ' ' + p.others.join(', ') + '. ' : '', T.cards, ' ', link(D.payurl, T.payopen)));
         },
         where: () => form('where', T.where, 'where', h('div', { class: 'sms-two' }, pick('country', T.country, D.country, D.countries), pick('currency', T.currency, D.currency, D.currencies)), hint(T.wherehint), tick('onlyhere', T.onlyhere, D.onlyhere)),
+        courier: () => { window.smwpCourier.set(D.courier); return window.smwpCourier.card(h, form, field, send); },
         limits: () => form('limits', T.limits, 'limits', h('div', { class: 'sms-two' }, field('most', T.most, D.limits.most || '', { type: 'number', min: '1' }, T.mosthint), field('min', T.minorder + ' (' + D.sign + ')', D.limits.min, { inputmode: 'decimal' }, T.minhint)), h('p', { class: 'smp-hint' }, link(D.stockurl, T.stock))),
         offers() {
             const kinds = { percent: T.percent, fixed: T.fixed }; if (D.delivery.own && D.delivery.price) kinds.freeship = T.freeship;
@@ -76,13 +77,14 @@
         brand: () => D.brand.name, contact: () => join([D.contact.phone || D.contact.whatsapp, D.contact.email]) || T.notset, where: () => (D.countries[D.country] || '') + ', ' + D.sign,
         delivery: () => !D.delivery.set ? T.notset : !D.delivery.own ? D.delivery.zones.length + ' ×' : D.delivery.price ? join([money(D.delivery.price), D.delivery.free ? T.freefrom.replace('%s', money(D.delivery.free)) : '']) : T.isfree,
         pay: () => join([D.pay.cod ? T.cod : '', D.pay.bank ? T.bank : '', ...D.pay.others]) || T.notset, limits: () => join([D.limits.most ? T.atmost.replace('%d', D.limits.most) : '', D.limits.min ? T.from.replace('%s', money(D.limits.min)) : '']) || T.nolimits,
+        courier: () => D.courier.cols.length ? D.courier.name || smwpCourierData.text.yours : smwpCourierData.text.own,
         offers: () => D.offers.length ? T.ncodes.replace('%d', D.offers.filter(o => o.on).length) : T.nocodes, rules: () => T.npages.replace('%1$d', D.rules.filter(r => r.state === 'live').length).replace('%2$d', D.rules.length), mail: () => D.mailto, more: () => '',
     }, shown = new Set();
     const fold = (k, n) => {
         if (!now[k]) return n; const t = n.querySelector('h2'), said = now[k](), b = h('button', { type: 'button', class: 'sms-line', 'aria-expanded': 'false' }, h('span', {}, t.textContent), h('small', { class: said === T.notset ? 'is-open' : '' }, said), h('i', { 'aria-hidden': 'true' }));
         const set = open => { n.classList.toggle('is-shut', !open); b.setAttribute('aria-expanded', String(open)); open ? shown.add(k) : shown.delete(k); }; b.onclick = () => set(n.classList.contains('is-shut')); n.smsOpen = () => set(true); t.replaceChildren(b); set(shown.has(k)); return n;
     };
-    const order = ['ready', 'brand', 'contact', 'where', 'delivery', 'pay', 'limits', 'offers', 'rules', 'mail', 'more'];
+    const order = ['ready', 'brand', 'contact', 'where', 'delivery', 'pay', 'limits', 'courier', 'offers', 'rules', 'mail', 'more'];
     // A card somebody is still typing in is not drawn again.
     function draw(at) {
         const had = document.activeElement && document.activeElement.closest && document.activeElement.closest('.smp-card');

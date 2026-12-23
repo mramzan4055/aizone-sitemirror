@@ -40,6 +40,7 @@ class AI_Site_Importer_Store_Setup {
                 wp_enqueue_media();
                 wp_enqueue_style( 'sm-ui-css', AI_SITE_IMPORTER_URL . 'assets/css/sm-ui.css', array(), AI_SITE_IMPORTER_VERSION );
                 wp_enqueue_style( 'smwp-products', AI_SITE_IMPORTER_URL . 'assets/css/products.css', array(), AI_SITE_IMPORTER_VERSION );
+                AI_Site_Importer_Courier::script();
                 wp_enqueue_script( 'smwp-golive', AI_SITE_IMPORTER_URL . 'assets/js/golive.js', array(), AI_SITE_IMPORTER_VERSION, true );
                 wp_localize_script( 'smwp-golive', 'smwpGolive', AI_Site_Importer_Golive::texts() );
                 wp_enqueue_script( 'smwp-setup', AI_SITE_IMPORTER_URL . 'assets/js/setup.js', array(), AI_SITE_IMPORTER_VERSION, true );
@@ -245,7 +246,7 @@ class AI_Site_Importer_Store_Setup {
         }
         return array(
             'checks' => self::checks(), 'country' => WC()->countries->get_base_country(), 'countries' => array_map( array( __CLASS__, 'plain' ), WC()->countries->get_countries() ), 'currency' => get_woocommerce_currency(), 'currencies' => $list, 'onlyhere' => 'specific' === get_option( 'woocommerce_allowed_countries' ) && array( WC()->countries->get_base_country() ) === array_values( (array) get_option( 'woocommerce_specific_allowed_countries' ) ),
-            'brand' => self::brand(), 'sign' => self::plain( get_woocommerce_currency_symbol() ), 'contact' => self::contact(), 'delivery' => self::delivery(), 'pay' => self::pay(), 'limits' => AI_Site_Importer_Store_Rules::get(), 'offers' => self::offers(), 'rules' => self::rule_list(), 'mailto' => $mail ? (string) $mail->get_recipient() : '',
+            'courier' => AI_Site_Importer_Courier::get(), 'brand' => self::brand(), 'sign' => self::plain( get_woocommerce_currency_symbol() ), 'contact' => self::contact(), 'delivery' => self::delivery(), 'pay' => self::pay(), 'limits' => AI_Site_Importer_Store_Rules::get(), 'offers' => self::offers(), 'rules' => self::rule_list(), 'mailto' => $mail ? (string) $mail->get_recipient() : '',
             'zoneurl' => admin_url( 'admin.php?page=wc-settings&tab=shipping' ), 'stockurl' => admin_url( 'admin.php?page=ai-site-products&view=stock' ), 'payurl' => admin_url( 'admin.php?page=wc-settings&tab=checkout' ),
             'links' => array_merge(
                 array( $name( __( 'Bring in products from a file', 'ai-site-importer' ), 'edit.php?post_type=product&page=product_importer' ), $name( $wait ? sprintf( /* translators: %d: number of reviews */ _n( 'Reviews (%d waiting)', 'Reviews (%d waiting)', $wait, 'ai-site-importer' ), $wait ) : __( 'Reviews', 'ai-site-importer' ), 'edit.php?post_type=product&page=product-reviews' ) ),
@@ -339,6 +340,11 @@ class AI_Site_Importer_Store_Setup {
                 break;
             case 'limits':
                 AI_Site_Importer_Store_Rules::save( array( 'most' => absint( self::word( 'most' ) ), 'min' => self::amount( 'min' ) ) );
+                break;
+            case 'courier':
+                if ( ! AI_Site_Importer_Courier::save( self::word( 'name' ), wp_unslash( $_POST['cols'] ?? '' ) ) ) {
+                    self::stop( __( 'These columns could not be read. Paste the headings again.', 'ai-site-importer' ) );
+                }
                 break;
             case 'pay':
                 self::save_pay();
