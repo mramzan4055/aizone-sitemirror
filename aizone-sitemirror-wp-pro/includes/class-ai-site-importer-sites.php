@@ -30,7 +30,7 @@ class AI_Site_Importer_Sites {
                 . 'S .ais-s-nav__menu>a:not([class*="cta"])::after{content:"";position:absolute;left:2px;right:2px;bottom:4px;height:2px;border-radius:2px;background:var(--ais-accent,#ea580c);transform:scaleX(0);transform-origin:0 50%;transition:transform .25s ease}'
                 . 'S .ais-s-nav__menu>a:not([class*="cta"]):is(:hover,[aria-current])::after{transform:none}'
                 . 'S .ais-s-nav__menu a.ais-s-nav__cta{padding:12px 22px;white-space:nowrap}}'
-                . 'S .ais-s-nav__menu>a[aria-current]:not([class*="cta"]){color:var(--ais-ink,#0f172a)}'
+                . 'S .ais-s-nav__menu>a[aria-current]:not([class*="cta"]){color:var(--ais-ink,#0f172a)}@media(max-width:860px){S .ais-s-nav__menu>a[aria-current]:not([class*="cta"]){color:var(--ais-accent-dark,#c2410c);font-weight:700}}'
                 . '@media(max-width:860px){S .ais-s-nav__bar{min-height:64px;padding:9px 20px;gap:0 12px}S .ais-s-nav__strip a{display:none}S .ais-s-nav__strip>div{padding:0 20px;justify-content:space-between}'
                 . 'S .ais-s-nav__brand{font-size:19px;flex:1 1 0}S .ais-s-nav__burger{border-color:rgba(var(--ais-ink-rgb,15,23,42),.16)}S .ais-s-nav__burger i{transition:box-shadow .2s ease,transform .2s ease;position:relative}'
                 . 'S .ais-s-nav__burger i::after{content:"";position:absolute;inset:0;background:currentColor;opacity:0}'
@@ -43,7 +43,7 @@ class AI_Site_Importer_Sites {
                 . 'S .ais-s-hero-split__plus{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:10px 22px;font-size:15px;font-weight:600;color:var(--ais-ink,#0f172a)}S .ais-s-hero-split__plus li{display:inline-flex;align-items:center;gap:8px}S .ais-s-hero-split__plus svg{width:20px;height:20px;padding:4px;border-radius:50%;box-sizing:border-box;background:var(--ais-accent-soft,#fff7ed);color:var(--ais-accent-dark,#c2410c)}'
                 . '@media(min-width:1261px){S .ais-s-hero-split__float--a{right:-22px}}@media(max-width:1260px){S .ais-s-hero-split__float--a{right:-8px}S .ais-s-hero-split__float--b{left:-8px}}'
                 . "@media({$two}){S{padding:64px 0}S .ais-s-hero-split__inner{grid-template-columns:1.06fr .94fr;gap:40px}S h1{font-size:clamp(32px,5vw,46px)}S .ais-s-hero-split__sub{font-size:16.5px}S .ais-s-hero-split__media img{aspect-ratio:4/5}S .ais-s-hero-split__btn{padding:14px 20px}}"
-                . '@media(max-width:620px){S{padding:44px 0 60px}S .ais-s-hero-split__inner{gap:40px}S .ais-s-hero-split__media img{aspect-ratio:1/1}S .ais-s-hero-split__btn{flex:1 1 auto;justify-content:center;padding:15px 18px}S .ais-s-hero-split__sub{font-size:17px;margin-bottom:26px}S .ais-s-hero-split__ctas{gap:10px;margin-bottom:28px}S h1{font-size:clamp(33px,10vw,44px)}S .ais-s-hero-split__play{display:none}}',
+                . '@media(max-width:620px){S{padding:44px 0 60px}S .ais-s-hero-split__inner{gap:40px}S .ais-s-hero-split__media img{aspect-ratio:1/1}S .ais-s-hero-split__btn{flex:1 1 auto;justify-content:center;padding:15px 18px}S .ais-s-hero-split__sub{font-size:17px;margin-bottom:26px}S .ais-s-hero-split__ctas{gap:10px;margin-bottom:28px}S h1{font-size:clamp(33px,10vw,44px)}S .ais-s-hero-split__play{display:none}S .ais-s-hero-split__float{padding:9px 13px;gap:9px;border-radius:13px}S .ais-s-hero-split__float strong,S .ais-s-hero-split__float--a strong{font-size:16px}S .ais-s-hero-split__float span{font-size:12px}S .ais-s-hero-split__float--a{top:14px}S .ais-s-hero-split__float--b{bottom:14px}S .ais-s-hero-split__tick{width:28px;height:28px}}',
 
             'hero-full' => 'S .ais-s-hfull__bg img{object-position:72% 50%}@media(min-width:761px){S .ais-s-hfull__bg{left:8%}S p{max-width:min(480px,40vw)!important}}S .ais-s-hfull__shade{background:linear-gradient(90deg,rgb(var(--ais-ink-rgb,15,23,42)) 8%,rgba(var(--ais-ink-rgb,15,23,42),.72) 28%,rgba(var(--ais-ink-rgb,15,23,42),.34) 48%,rgba(var(--ais-ink-rgb,15,23,42),0) 72%),linear-gradient(180deg,transparent 60%,rgba(var(--ais-ink-rgb,15,23,42),.55) 100%)}'
                 . 'S h1{font-size:clamp(40px,6vw,88px);line-height:1.02;max-width:12em;text-wrap:balance;overflow-wrap:break-word}S .ais-s-hfull__facts{display:none}S .ais-s-hfull__inner{padding-top:110px}'
@@ -52,7 +52,7 @@ class AI_Site_Importer_Sites {
                 . '@media(max-width:760px){S .ais-s-hfull__bg{inset:0 0 auto;height:56%}S .ais-s-hfull__bg img{height:100%;object-position:78% 50%}S .ais-s-hfull__shade{background:linear-gradient(180deg,rgba(var(--ais-ink-rgb,15,23,42),0) 18%,rgba(var(--ais-ink-rgb,15,23,42),.94) 54%,rgb(var(--ais-ink-rgb,15,23,42)) 57%)}'
                 . 'S .ais-s-hfull__inner{padding:min(46vh,330px) 20px 72px;gap:15px}S h1{font-size:clamp(34px,10.4vw,48px)}S .ais-s-hfull__cue{display:none}S .ais-s-hfull__ctas{gap:12px 22px}}',
 
-            'hero-scene' => 'S .ais-s-hscene__bg img{object-position:72% 50%}@media(min-width:761px){S .ais-s-hscene__bg{left:8%}S p{max-width:min(480px,40vw)!important}}S h1{font-size:clamp(40px,6vw,88px);text-wrap:balance;overflow-wrap:break-word}S h2{font-size:clamp(40px,6.4vw,96px)}'
+            'hero-scene' => '@media(min-width:761px){S .ais-s-hscene__step{padding-left:max(24px,calc((100% - 1152px)/2));padding-right:max(24px,calc((100% - 1152px)/2))}}S .ais-s-hscene__bg img{object-position:72% 50%}@media(min-width:761px){S .ais-s-hscene__bg{left:8%}S p{max-width:min(480px,40vw)!important}}S h1{font-size:clamp(40px,6vw,88px);text-wrap:balance;overflow-wrap:break-word}S h2{font-size:clamp(40px,6.4vw,96px)}'
                 . 'S .ais-s-hscene__shade{background:linear-gradient(90deg,rgb(var(--ais-ink-rgb,15,23,42)) 8%,rgba(var(--ais-ink-rgb,15,23,42),.72) 28%,rgba(var(--ais-ink-rgb,15,23,42),.34) 48%,rgba(var(--ais-ink-rgb,15,23,42),0) 72%)}'
                 . '@media(min-width:761px){S .ais-s-hscene__step>*{max-width:min(620px,56vw)}}'
                 . '@media(min-width:761px) and (max-width:960px){S .ais-s-hscene__bg{left:26%}S .ais-s-hscene__shade{background:linear-gradient(90deg,rgb(var(--ais-ink-rgb,15,23,42)) 27%,rgba(var(--ais-ink-rgb,15,23,42),.62) 46%,rgba(var(--ais-ink-rgb,15,23,42),0) 74%)}}'
@@ -61,7 +61,7 @@ class AI_Site_Importer_Sites {
                 . '@media(prefers-reduced-motion:reduce){S .ais-s-hscene__step{padding-top:64px;padding-bottom:64px}S .ais-s-hscene__step~.ais-s-hscene__step{padding-top:0}.ais-js S .ais-s-hscene__step{margin:0}S .ais-s-hscene__cue{display:none}S .ais-s-hscene__stage{overflow:hidden}'
                 . 'S .ais-s-hscene__bg,S .ais-s-hscene__shade{bottom:auto;height:min(100%,760px)}S .ais-s-hscene__bg img{mask-image:linear-gradient(#000 70%,transparent)}@media(max-width:760px){S .ais-s-hscene__bg,S .ais-s-hscene__shade{height:420px}S .ais-s-hscene__step{padding-top:250px}}}',
 
-            'scroll-story' => 'S .ais-s-story__step>*{min-width:0}S .ais-s-story__no{font-size:clamp(60px,8vw,112px)}S .ais-s-story__vis{width:100%}'
+            'scroll-story' => '@media(min-width:901px){S .ais-s-story__step,S .ais-s-story__stage{padding-left:max(24px,calc((100% - 1152px)/2));padding-right:max(24px,calc((100% - 1152px)/2))}}S .ais-s-story__step>*{min-width:0}S .ais-s-story__no{font-size:clamp(60px,8vw,112px)}S .ais-s-story__vis{width:100%}'
                 . '@media(min-width:621px) and (max-width:900px){S .ais-s-story__step{grid-template-columns:1fr 1fr;gap:34px;align-content:center;align-items:center;padding-left:24px;padding-right:24px}S .ais-s-story__vis{order:0;max-height:46vh;aspect-ratio:1/1}S .ais-s-story__stage{padding-left:24px;padding-right:24px}}'
                 . '@media(max-width:620px){S .ais-s-story__vis{max-height:36svh;aspect-ratio:4/3}S .ais-s-story__no{font-size:46px}}'
                 . '@media(prefers-reduced-motion:reduce){section[data-ais-section="scroll-story"] .ais-s-story__step.ais-s-story__step{padding:0;margin:0 0 36px}S .ais-s-story__stage{min-height:0;gap:36px;padding-top:80px;padding-bottom:44px}S .ais-s-story__vis{max-height:340px}}',
@@ -73,7 +73,7 @@ class AI_Site_Importer_Sites {
 
             'marquee' => 'S i{align-self:center}',
 
-            'counters' => 'S .ais-s-count__inner{max-width:1152px}S .ais-s-count__item{padding:6px 24px 6px 28px}S .ais-s-count__item strong{font-size:clamp(42px,5vw,70px);font-family:var(--ais-font-heading,inherit)}'
+            'counters' => 'S .ais-s-count__inner{max-width:1152px}S .ais-s-count__item{padding:6px 24px 6px 28px}S .ais-s-count__item strong{font-size:clamp(42px,5vw,70px);font-family:var(--ais-font-heading,inherit)}@media(min-width:901px){S .ais-s-count__item:first-child{padding-left:0}}'
                 . '@media(max-width:900px){S .ais-s-count__item{padding:4px 16px 4px 20px}S .ais-s-count__item:nth-child(odd){border-left:0;padding-left:0}}',
 
             'reveal-rows' => 'S .ais-s-rows__inner{max-width:1152px;gap:clamp(56px,7vw,96px)}S .ais-s-rows__row>*{min-width:0}S .ais-s-rows__copy h3{font-size:clamp(28px,3.4vw,46px);text-wrap:balance}'
@@ -83,14 +83,14 @@ class AI_Site_Importer_Sites {
 
             'features' => "S .ais-s-features__card h3{font-size:19px}@media({$two}){S{padding:76px 0}}",
 
-            'split-about' => 'S .ais-s-about__inner>*{min-width:0}S .ais-s-about__big{aspect-ratio:5/6;object-fit:cover}S .ais-s-about__small{aspect-ratio:1/1;object-fit:cover}'
+            'split-about' => 'S .ais-s-about__copy .ais-s-about__eyebrow' . $eye . 'S .ais-s-about__inner>*{min-width:0}S .ais-s-about__big{aspect-ratio:5/6;object-fit:cover}S .ais-s-about__small{aspect-ratio:1/1;object-fit:cover}'
                 . '@media(max-width:1260px){S .ais-s-about__badge{left:10px}}'
                 . "@media({$two}){S .ais-s-about__inner{grid-template-columns:.9fr 1.1fr;gap:40px}S .ais-s-about__badge{padding:12px 16px}S .ais-s-about__badge strong{font-size:26px}}",
 
-            'services' => 'S .ais-s-services__inner{max-width:1200px}S .ais-s-services__body p{max-width:46rem}'
-                . '@media(min-width:1000px){S .ais-s-services__inner{display:grid;grid-template-columns:.62fr 1.38fr;column-gap:72px;grid-template-rows:auto 1fr}S .ais-s-services__list{grid-column:2;grid-row:1/3}S h2{margin:0;line-height:1.12}}',
+            'services' => 'S h2{line-height:1.14}S .ais-s-services__inner{max-width:1200px}S .ais-s-services__body p{max-width:46rem}'
+                . '@media(min-width:1000px){S .ais-s-services__inner{display:grid;grid-template-columns:.62fr 1.38fr;column-gap:72px;grid-template-rows:auto 1fr}S .ais-s-services__list{grid-column:2;grid-row:1/3}S h2{margin:0;line-height:1.12;align-self:start}}',
 
-            'testimonials' => 'S .ais-s-testimonials__inner,S .ais-s-testimonials__grid{min-width:0}'
+            'testimonials' => 'S h2{line-height:1.14}S .ais-s-testimonials__inner,S .ais-s-testimonials__grid{min-width:0}'
                 . '@media(min-width:681px) and (max-width:900px){S .ais-s-testimonials__grid{grid-template-columns:repeat(3,minmax(0,1fr));max-width:none;gap:16px}S .ais-s-testimonials__card{padding:24px 20px}S blockquote{font-size:15.5px;margin-bottom:20px}S figcaption{gap:10px}S .ais-s-testimonials__avatar{width:40px;height:40px;font-size:12px}}',
 
             'pricing' => 'S .ais-s-pricing__head .ais-s-pricing__eyebrow' . $eye . 'S h2{line-height:1.12}'
@@ -113,7 +113,7 @@ class AI_Site_Importer_Sites {
             'contact' => 'S bdi a{color:inherit;text-decoration:none}S .ais-s-contact__inner>*,S label{min-width:0}'
                 . "@media({$two}){S .ais-s-contact__inner{grid-template-columns:.86fr 1.14fr;gap:32px}S .ais-s-contact__form{padding:30px 24px}S .ais-s-contact__info{padding:14px;gap:12px}S .ais-s-contact__info p{font-size:15px;overflow-wrap:anywhere}S .ais-s-contact__row{grid-template-columns:1fr;gap:0}}",
 
-            'faq' => 'S .ais-s-faq__inner>*{min-width:0}@media(max-width:620px){S summary{padding:18px}S .ais-s-faq__answer{padding:0 18px}}',
+            'faq' => 'S .ais-s-faq__side .ais-s-faq__eyebrow' . $eye . 'S h2{line-height:1.12}S .ais-s-faq__inner>*{min-width:0}@media(max-width:620px){S summary{padding:18px}S .ais-s-faq__answer{padding:0 18px}}',
 
             'booking' => 'section[data-ais-section="booking"]{background:var(--ais-accent-soft,#eff6ff)}S .ais-s-booking__eyebrow,S .ais-s-booking__meta svg{color:var(--ais-accent-dark,#2563eb)}S .ais-s-booking__inner>*,S form,S input{min-width:0;max-width:100%}S input{box-sizing:border-box;width:100%}'
                 . 'S .ais-s-booking__card{box-shadow:0 30px 70px -24px rgba(var(--ais-accent-rgb,37,99,235),.3)}S .ais-s-booking__slot:hover{border-color:var(--ais-accent-bright,#93c5fd)}S .ais-s-booking__slot--sel{background:var(--ais-accent-soft,#dbeafe);border-color:var(--ais-accent,#2563eb);color:var(--ais-accent-ink,#1d4ed8)}'
@@ -246,6 +246,9 @@ class AI_Site_Importer_Sites {
                 $html = str_replace( '<div class="ais-s-ptitle__in">', '<img class="ais-s-ptitle__pic" src="' . esc_url( self::picture( $kind, 'wide' ) ) . '" alt="" width="1280" height="800" decoding="async"><div class="ais-s-ptitle__in">', $html );
             }
         }
+        if ( 'services' === $id ) {
+            $html = preg_replace( '~<span class="ais-s-services__tags">(?:<span>[^<]*</span>)*</span>~', '', $html );
+        }
         if ( 'hscroll-gallery' === $id ) {
             foreach ( array( 'Featured', 'Highlight', 'Latest', 'Popular', 'Classic', 'Special' ) as $n => $word ) {
                 $html = str_replace( '</b>' . $word . '<', '</b>' . esc_html( self::items( $kind )[ $n ][0] ) . '<', $html );
@@ -310,7 +313,7 @@ class AI_Site_Importer_Sites {
         $items = array_map( static fn( $i ) => $a( 'services', $i[0] ), array_slice( self::items( $kind ), 0, 4 ) );
         $cols = $col( 'Pages', array( $a( '', 'Home' ), $a( 'about', 'About' ), $a( 'services', $page ), $a( 'contact', 'Contact' ) ) )
             . $col( $page, $items )
-            . $col( 'Talk to us', array( $a( 'contact', 'Send a message' ), 'Add your phone number', esc_html( '' === trim( $city ) ? 'Add your address' : trim( $city ) ) ) );
+            . $col( 'Talk to us', array( $a( 'contact', 'Send a message' ), 'Add your phone number', '<bdi data-smwp-d="address">' . esc_html( '' === trim( $city ) ? 'Add your address' : trim( $city ) ) . '</bdi>' ) );
         $html = preg_replace( '~(<div class="ais-s-mfoot__col">.*?</ul></div>)+(?=</div><div class="ais-s-mfoot__bar">)~s', str_replace( '$', '\$', $cols ), $html, 1 );
         $law  = get_privacy_policy_url();
         $html = preg_replace( '~<div class="ais-s-mfoot__bar">.*?</div>~s', '<div class="ais-s-mfoot__bar"><p>&copy; ' . gmdate( 'Y' ) . ' ' . str_replace( '$', '\$', esc_html( $brand ) ) . '</p>' . ( $law ? '<p><a href="' . esc_url( $law ) . '">Privacy</a></p>' : '' ) . '</div>', $html, 1 );

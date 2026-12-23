@@ -313,7 +313,7 @@ class AI_Site_Importer_Builder {
             'You know what it costs before any work starts.' => 'You know what it costs before we start. No surprises and nothing hidden.',
             'Quick replies' => 'Quick response',
             'Send a message and hear back from a real person.' => 'Send us a message and we reply the same working day.',
-            'Careful work' => 'Local and personal',
+            'h3:Careful work' => 'Local and personal',
             'Every detail is checked before we call it done.' => 'Proudly serving ' . $where . ' with service you can walk in and talk about.',
             'Built by people who care about the job' => 'A local team that cares about the details',
             'Tell your story here: how you started, what you learned and why customers come back.' => 'We started small, with a simple idea: do the work properly and treat people fairly. That is still how we work today.',
@@ -410,9 +410,9 @@ class AI_Site_Importer_Builder {
             'Free 14-day trial &middot; No credit card &middot; Cancel anytime' => 'No obligation &middot; Honest advice &middot; Quick reply',
             '12 Main Street, Your City' => '12 Main Street, ' . $where,
             'Quality' => $kd['marquee'][0], 'Care' => $kd['marquee'][1], 'Trust' => $kd['marquee'][2], 'Experience' => $kd['marquee'][3], 'Service' => $kd['marquee'][4],
-            'Honest advice' => $kd['steps'][0][0], 'We tell you what you need and what you do not.' => $kd['steps'][0][1],
-            'Careful work' => $kd['steps'][1][0], 'Every detail checked before we call it done.' => $kd['steps'][1][1],
-            'Friendly people' => $kd['steps'][2][0], 'The same familiar faces, every single time.' => $kd['steps'][2][1],
+            'h2:Honest advice' => $kd['steps'][0][0], 'We tell you what you need and what you do not.' => $kd['steps'][0][1],
+            'h2:Careful work' => $kd['steps'][1][0], 'Every detail checked before we call it done.' => $kd['steps'][1][1],
+            'h2:Friendly people' => $kd['steps'][2][0], 'The same familiar faces, every single time.' => $kd['steps'][2][1],
         );
         return array_merge( $q, AI_Site_Importer_Sites::copy( $kind ) );
     }
@@ -445,8 +445,9 @@ class AI_Site_Importer_Builder {
 
     private static function fill( $html, $brand, $title, $intro = '', $copy = array() ) {
         foreach ( $copy as $from => $to ) {
-            if ( 0 === strpos( $from, 'h3:' ) ) {
-                $html = str_replace( '<h3>' . substr( $from, 3 ) . '<', '<h3>' . esc_html( $to ) . '<', $html );
+            if ( preg_match( '/^h[23]:/', $from ) ) {
+                $tag  = '<' . substr( $from, 0, 2 ) . '>';
+                $html = str_replace( $tag . substr( $from, 3 ) . '<', $tag . esc_html( $to ) . '<', $html );
                 continue;
             }
             $html = str_replace( '>' . $from . '<', '>' . esc_html( $to ) . '<', $html );
