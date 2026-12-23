@@ -75,3 +75,8 @@
 #smo .smo-cards{margin-top:22px}
 @media(max-width:782px){.smp-tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -10px;padding:0 10px}.smp-tabs button{flex:none}.smp-sub{flex-wrap:nowrap}.smp-bar .smp-add{order:-1;flex:1 1 100%;justify-content:center;min-height:50px!important}.smp-bar select{flex:1 1 100%}.smp-toast{bottom:86px}.sms .smp-card.is-shut{padding:0 16px}.sms-line{flex-wrap:wrap;gap:2px 12px;padding:11px 0;align-content:center}.sms-line>span{flex:1 1 calc(100% - 40px);order:0}.sms-line i{order:1}.sms-line small{order:2;flex:1 1 100%;text-align:start}.sms-line[aria-expanded=true] small{display:none}}
 @media(max-width:600px){.smp-row{display:flex;flex-wrap:wrap;gap:10px}.smp-row .smp-pic{width:56px;height:56px}.smp-row .smp-name{flex:1 1 calc(100% - 70px)}.smp-row .smp-num{flex:1 1 28%;min-width:0}.smp-row .smp-num input{padding-inline:9px!important;font-size:16px!important}.smp-row .smp-num.is-text:empty{display:none}.smp-row .smp-acts{margin-inline-start:auto}.smp-count{display:none}}
+@keyframes smwpwait{50%{opacity:.45}}
+#smp .smp-list:empty,#smo .smo-list:empty,#smo .smp-list:empty{min-height:330px;background:repeating-linear-gradient(#fff 0 13px,#e9edf5 13px 53px,#fff 53px 66px)!important;animation:smwpwait 1.2s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){#smp .smp-list:empty,#smo .smo-list:empty,#smo .smp-list:empty{animation:none}}
+#smp.is-stock .smp-add{display:none}
+@media(max-width:782px){#smp.is-stock .smp-stocktip{padding:14px 16px}#smp.is-stock .smp-stocktip p{margin:0 0 8px}}
