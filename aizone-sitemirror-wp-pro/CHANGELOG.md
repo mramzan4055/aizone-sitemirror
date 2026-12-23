@@ -1,5 +1,20 @@
 # Changelog
 
+## 15.15.0
+
+### Emails that say what happened
+
+- **Sent**: the customer gets "Your order #1024 from your shop is on its way", with courier, number and a button to your tracking page. Before, the subject was "A note has been added to your order".
+- **Delivered**: the email says "was delivered". Before, WooCommerce wrote "is on its way" at this moment.
+- **Cancelled**: you choose whether the customer gets an email. Before, the customer heard nothing.
+- The first email about an order has the button to the tracking page too; the order number is filled in there.
+- Your logo is at the top of the emails when it is a PNG, JPG or GIF and WooCommerce has no other.
+- Subjects and headings that you wrote yourself in WooCommerce stay as they are.
+
+### Clean removal
+
+- All tools, Advanced tools: a choice to delete the plugin's own settings, saved designs, drafts and form messages when the plugin is deleted. Off by default. Products, orders, customers, pages and pictures always stay.
+
 ## 15.14.0
 
 ### New

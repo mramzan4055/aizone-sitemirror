@@ -89,6 +89,7 @@ Orders are WooCommerce orders and stay in your website, also if you remove this 
 - **Orders** shows what has to be sent. Open an order, fill in courier and tracking number if you have them, and press **Mark as sent**. Press **Mark as delivered** when it has arrived. **Cancel order** puts the products back into stock; a payment is not returned by itself.
 - **Several orders at once**: tick them, press **File for the courier** and upload that file at your courier. When the courier gives you the tracking numbers, tick the orders again, press **Mark as sent** and paste the numbers in the first box. With "order number, tracking number" on each line the order of the lines does not matter.
 - **Your courier's own table**: Store Settings, **File for the courier**. Open the sample file of your courier, copy the row with the headings and paste it. Check the list, save. Upload one parcel first and see whether the courier accepts it.
+- **Emails**: the customer hears by itself when the order arrives, is sent, is delivered or refunded. When you cancel, you choose. Change the words under WooCommerce, Settings, Emails.
 - **WhatsApp** in an order opens with a message ready. Read it and press Send.
 - **Customers** can order without an account. With an account they see their orders and addresses. Everyone can use the page **Track your order** with the order number and the email or phone of the order.
 - **Contact messages** are in **Form Entries** and are emailed to the address under Settings, General.

@@ -350,7 +350,9 @@ class AI_Site_Importer_Orders {
                 /* translators: %s: tracking number */
                 $say .= '' !== $s['number'] ? ' ' . sprintf( __( 'Tracking number: %s.', 'ai-site-importer' ), $s['number'] ) : '';
                 $say .= '' !== $link ? ' ' . $link : '';
-                $o->add_order_note( esc_html( $say ), $tell ? 1 : 0, true );
+                AI_Site_Importer_Emails::during( 'sent', static function () use ( $o, $say, $tell ) {
+                    $o->add_order_note( esc_html( $say ), $tell ? 1 : 0, true );
+                } );
                 break;
             case 'paid':
                 if ( 'pay' === self::step( $o ) ) {
@@ -358,7 +360,9 @@ class AI_Site_Importer_Orders {
                 }
                 break;
             case 'done':
-                $o->update_status( 'completed', '', true );
+                AI_Site_Importer_Emails::during( 'done', static function () use ( $o ) {
+                    $o->update_status( 'completed', '', true );
+                } );
                 break;
             case 'back':
                 $o->delete_meta_data( self::SENT );
@@ -368,7 +372,7 @@ class AI_Site_Importer_Orders {
                 }
                 break;
             case 'cancel':
-                $o->update_status( 'cancelled', '', true );
+                AI_Site_Importer_Emails::cancel( $o, $tell );
                 break;
             case 'note':
                 $text = sanitize_textarea_field( wp_unslash( $_POST['text'] ?? '' ) );

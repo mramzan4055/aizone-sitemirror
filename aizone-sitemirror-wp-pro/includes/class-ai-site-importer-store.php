@@ -399,6 +399,12 @@ class AI_Site_Importer_Store {
     private static $links = array();
 
     /** The address of the tracking or contact page of the store in use. */
+    /** The address of a page of the store that is on the site, or nothing. */
+    public static function live_page( $what ) {
+        self::link( $what );
+        return self::$links[ AI_Site_Importer_Store_Kits::now() . $what ] ?? '';
+    }
+
     public static function link( $what ) {
         $kit = AI_Site_Importer_Store_Kits::now();
         if ( empty( self::$links[ $kit . $what ] ) ) {

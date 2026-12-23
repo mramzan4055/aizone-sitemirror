@@ -95,3 +95,5 @@
 @media(max-width:600px){.smc-row{grid-template-columns:minmax(0,1fr);gap:6px;padding:12px 0}.smc-row.is-head{display:none}}
 .smp-count{color:#566176}.smo-pick:has(input:checked) small{color:#475569}
 @media(max-width:960px){.smo-pick:has(input:checked) .smo-row>span:nth-child(3),.smo-pick:has(input:checked) .smo-row>span:nth-child(4){color:#475569}}
+
+.smo-tell{display:flex;align-items:center;gap:8px;min-height:44px}.smo-tell input{width:20px;height:20px;margin:0}

@@ -1,0 +1,39 @@
+<?php
+/**
+ * Runs when the plugin is deleted under Plugins. Removes the plugin's own data
+ * only where the owner asked for it (All tools, Advanced tools).
+ * Products, orders, customers, pages, pictures and what is written on them stay.
+ */
+defined( 'WP_UNINSTALL_PLUGIN' ) || exit;
+
+function smwp_uninstall_site() {
+    global $wpdb;
+    wp_clear_scheduled_hook( 'smwp_export_cleanup' );
+    if ( ! get_option( 'smwp_erase' ) ) {
+        return;
+    }
+    foreach ( get_posts( array( 'post_type' => 'ais_form_entry', 'post_status' => 'any', 'numberposts' => -1, 'fields' => 'ids' ) ) as $id ) {
+        wp_delete_post( $id, true );
+    }
+    // phpcs:disable WordPress.DB.DirectDatabaseQuery
+    foreach ( array( 'smwp_', 'ai_site_importer_', 'aizone_sitemirror_' ) as $ours ) {
+        foreach ( array( '', '_transient_', '_transient_timeout_' ) as $kind ) {
+            foreach ( $wpdb->get_col( $wpdb->prepare( "SELECT option_name FROM $wpdb->options WHERE option_name LIKE %s", $wpdb->esc_like( $kind . $ours ) . '%' ) ) as $name ) {
+                delete_option( $name );
+            }
+        }
+        $wpdb->query( $wpdb->prepare( "DELETE FROM $wpdb->usermeta WHERE meta_key LIKE %s", $wpdb->esc_like( $ours ) . '%' ) );
+    }
+    // phpcs:enable
+    wp_cache_flush();
+}
+
+if ( is_multisite() ) {
+    foreach ( get_sites( array( 'fields' => 'ids', 'number' => 0 ) ) as $smwp_site ) {
+        switch_to_blog( $smwp_site );
+        smwp_uninstall_site();
+        restore_current_blog();
+    }
+} else {
+    smwp_uninstall_site();
+}

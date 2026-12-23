@@ -8110,6 +8110,7 @@ class AI_Site_Importer_Admin {
         $this->card_repair_asset_links();
         $this->card_media_check();
         $this->card_repair_icons();
+        AI_Site_Importer_Erase::card();
         $this->screen_close();
     }
 

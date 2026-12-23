@@ -1,58 +1,58 @@
 # AI Zone SiteMirror WordPress Pro. Translations go in the same folder as ai-site-importer-<locale>.po and .mo
 msgid ""
 msgstr ""
-"Project-Id-Version: AI Zone SiteMirror WordPress Pro 15.14.0\n"
+"Project-Id-Version: AI Zone SiteMirror WordPress Pro 15.15.0\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "X-Domain: ai-site-importer\n"
 
-#: ai-site-importer-pro.php:570
+#: ai-site-importer-pro.php:572
 msgid "This page was imported as a complete HTML document."
 msgstr ""
 
-#: ai-site-importer-pro.php:571
+#: ai-site-importer-pro.php:573
 msgid "SEO settings here save normally. Changes to the page content do not: the design is kept exactly as it is and is edited in the visual editor."
 msgstr ""
 
-#: ai-site-importer-pro.php:573
+#: ai-site-importer-pro.php:575
 msgid "Open the visual editor"
 msgstr ""
 
-#: ai-site-importer-pro.php:592
+#: ai-site-importer-pro.php:594
 msgid "Saved. Your SEO settings were stored, and the imported page design was kept exactly as it was."
 msgstr ""
 
-#: ai-site-importer-pro.php:594
+#: ai-site-importer-pro.php:596
 msgid "Edit the design in the visual editor"
 msgstr ""
 
-#: ai-site-importer-pro.php:630
+#: ai-site-importer-pro.php:632
 msgid "AI Zone SiteMirror: your shared header/footer needs attention."
 msgstr ""
 
-#: ai-site-importer-pro.php:636
+#: ai-site-importer-pro.php:638
 #, php-format
 msgid "&hellip;and %d more."
 msgstr ""
 
-#: ai-site-importer-pro.php:640
+#: ai-site-importer-pro.php:642
 msgid "Open Templates & repair"
 msgstr ""
 
-#: ai-site-importer-pro.php:641 assets/js/editor-main.js
+#: ai-site-importer-pro.php:643 assets/js/editor-main.js
 msgid "Dismiss"
 msgstr ""
 
-#: ai-site-importer-pro.php:650 includes/class-ai-site-importer-access.php:322 includes/class-ai-site-importer-builder.php:616 includes/class-ai-site-importer-chrome.php:314 includes/class-ai-site-importer-cloud.php:144 includes/class-ai-site-importer-cloud.php:160
+#: ai-site-importer-pro.php:652 includes/class-ai-site-importer-access.php:322 includes/class-ai-site-importer-builder.php:616 includes/class-ai-site-importer-chrome.php:314 includes/class-ai-site-importer-cloud.php:144 includes/class-ai-site-importer-cloud.php:160
 msgid "Not allowed."
 msgstr ""
 
-#: ai-site-importer-pro.php:1896 ai-site-importer-pro.php:1906 includes/classes/class-ai-site-importer-admin.php:8420
+#: ai-site-importer-pro.php:1900 ai-site-importer-pro.php:1910 includes/classes/class-ai-site-importer-admin.php:8421
 msgid "Powered by AI Zone"
 msgstr ""
 
-#: ai-site-importer-pro.php:1906 includes/classes/class-ai-site-importer-admin.php:325 includes/classes/class-ai-site-importer-admin.php:326 includes/classes/class-ai-site-importer-admin.php:7176 includes/classes/class-ai-site-importer-admin.php:8419
+#: ai-site-importer-pro.php:1910 includes/classes/class-ai-site-importer-admin.php:325 includes/classes/class-ai-site-importer-admin.php:326 includes/classes/class-ai-site-importer-admin.php:7176 includes/classes/class-ai-site-importer-admin.php:8420
 msgid "AI Zone SiteMirror"
 msgstr ""
 
@@ -72,11 +72,11 @@ msgstr ""
 msgid "Back to the full editor"
 msgstr ""
 
-#: includes/class-ai-site-importer-access.php:286 includes/classes/class-ai-site-importer-admin.php:338 includes/classes/class-ai-site-importer-admin.php:8292 includes/views/home.php
+#: includes/class-ai-site-importer-access.php:286 includes/classes/class-ai-site-importer-admin.php:338 includes/classes/class-ai-site-importer-admin.php:8293 includes/views/home.php
 msgid "Dashboard"
 msgstr ""
 
-#: includes/class-ai-site-importer-access.php:287 includes/classes/class-ai-site-importer-admin.php:8295
+#: includes/class-ai-site-importer-access.php:287 includes/classes/class-ai-site-importer-admin.php:8296
 msgid "Switch page"
 msgstr ""
 
@@ -88,7 +88,7 @@ msgstr ""
 msgid "Computer"
 msgstr ""
 
-#: includes/class-ai-site-importer-access.php:290 includes/class-ai-site-importer-preview.php:311 includes/classes/class-ai-site-importer-admin.php:8316 includes/classes/class-ai-site-importer-admin.php:8318 includes/classes/class-ai-site-importer-admin.php:8714 includes/classes/class-ai-site-importer-admin.php:9459
+#: includes/class-ai-site-importer-access.php:290 includes/class-ai-site-importer-preview.php:311 includes/classes/class-ai-site-importer-admin.php:8317 includes/classes/class-ai-site-importer-admin.php:8319 includes/classes/class-ai-site-importer-admin.php:8715 includes/classes/class-ai-site-importer-admin.php:9460
 msgid "Tablet"
 msgstr ""
 
@@ -96,7 +96,7 @@ msgstr ""
 msgid "Phone"
 msgstr ""
 
-#: includes/class-ai-site-importer-access.php:293 includes/class-ai-site-importer-products.php:67 includes/class-ai-site-importer-store-setup.php:67 includes/classes/class-ai-site-importer-admin.php:6231 includes/classes/class-ai-site-importer-admin.php:9427 assets/js/editor-drafts.js
+#: includes/class-ai-site-importer-access.php:293 includes/class-ai-site-importer-products.php:67 includes/class-ai-site-importer-store-setup.php:67 includes/classes/class-ai-site-importer-admin.php:6231 includes/classes/class-ai-site-importer-admin.php:9428 assets/js/editor-drafts.js
 msgid "Undo"
 msgstr ""
 
@@ -104,7 +104,7 @@ msgstr ""
 msgid "View live"
 msgstr ""
 
-#: includes/class-ai-site-importer-access.php:295 includes/class-ai-site-importer-access.php:365 includes/class-ai-site-importer-orders.php:66 includes/class-ai-site-importer-products.php:75 includes/class-ai-site-importer-store-setup.php:61 includes/classes/class-ai-site-importer-admin.php:8369
+#: includes/class-ai-site-importer-access.php:295 includes/class-ai-site-importer-access.php:365 includes/class-ai-site-importer-erase.php:42 includes/class-ai-site-importer-orders.php:66 includes/class-ai-site-importer-products.php:75 includes/class-ai-site-importer-store-setup.php:61
 msgid "Save"
 msgstr ""
 
@@ -128,7 +128,7 @@ msgstr ""
 msgid "Administrators can always do everything. Give your client or staff \"Text and pictures only\": they can change words, pictures and links on every SiteMirror page, but not the design."
 msgstr ""
 
-#: includes/class-ai-site-importer-access.php:349 includes/class-ai-site-importer-auto-seo.php:485 includes/class-ai-site-importer-orders.php:67 includes/class-ai-site-importer-products.php:67 includes/class-ai-site-importer-store-setup.php:61 includes/class-ai-site-importer-store-setup.php:279
+#: includes/class-ai-site-importer-access.php:349 includes/class-ai-site-importer-auto-seo.php:485 includes/class-ai-site-importer-erase.php:37 includes/class-ai-site-importer-orders.php:67 includes/class-ai-site-importer-products.php:67 includes/class-ai-site-importer-store-setup.php:61
 msgid "Saved."
 msgstr ""
 
@@ -221,7 +221,7 @@ msgstr ""
 msgid "Open the setting"
 msgstr ""
 
-#: includes/class-ai-site-importer-block-parser.php:1682 includes/class-ai-site-importer-desk.php:40 includes/class-ai-site-importer-store-kits.php:95 includes/class-ai-site-importer-store-kits.php:105 includes/class-ai-site-importer-store.php:446 includes/classes/class-ai-site-importer-parser.php:201
+#: includes/class-ai-site-importer-block-parser.php:1682 includes/class-ai-site-importer-desk.php:40 includes/class-ai-site-importer-store-kits.php:95 includes/class-ai-site-importer-store-kits.php:105 includes/class-ai-site-importer-store.php:452 includes/classes/class-ai-site-importer-parser.php:201
 msgid "Home"
 msgstr ""
 
@@ -321,7 +321,7 @@ msgstr ""
 msgid "Preview"
 msgstr ""
 
-#: includes/class-ai-site-importer-builder.php:693 includes/class-ai-site-importer-store-kits.php:203 includes/classes/class-ai-site-importer-admin.php:8630 assets/js/editor-iframe.js assets/js/editor-main.js includes/views/home.php
+#: includes/class-ai-site-importer-builder.php:693 includes/class-ai-site-importer-store-kits.php:203 includes/classes/class-ai-site-importer-admin.php:8631 assets/js/editor-iframe.js assets/js/editor-main.js includes/views/home.php
 msgid "Apply"
 msgstr ""
 
@@ -443,7 +443,7 @@ msgstr ""
 msgid "Leave empty"
 msgstr ""
 
-#: includes/class-ai-site-importer-courier.php:17 includes/class-ai-site-importer-orders.php:467
+#: includes/class-ai-site-importer-courier.php:17 includes/class-ai-site-importer-orders.php:471
 msgid "Order number"
 msgstr ""
 
@@ -605,7 +605,7 @@ msgstr ""
 msgid "Order"
 msgstr ""
 
-#: includes/class-ai-site-importer-courier.php:92 includes/class-ai-site-importer-forms.php:50 includes/class-ai-site-importer-forms.php:66 includes/class-ai-site-importer-interact.php:43 includes/class-ai-site-importer-products.php:65 includes/class-ai-site-importer-store.php:513
+#: includes/class-ai-site-importer-courier.php:92 includes/class-ai-site-importer-forms.php:50 includes/class-ai-site-importer-forms.php:66 includes/class-ai-site-importer-interact.php:43 includes/class-ai-site-importer-products.php:65 includes/class-ai-site-importer-store.php:519
 msgid "Name"
 msgstr ""
 
@@ -641,7 +641,7 @@ msgstr ""
 msgid "Email"
 msgstr ""
 
-#: includes/class-ai-site-importer-default-templates.php:597 includes/class-ai-site-importer-store.php:875
+#: includes/class-ai-site-importer-default-templates.php:597 includes/class-ai-site-importer-store.php:881
 msgid "Page not found"
 msgstr ""
 
@@ -711,7 +711,7 @@ msgstr ""
 msgid "Stock"
 msgstr ""
 
-#: includes/class-ai-site-importer-desk.php:44 includes/classes/class-ai-site-importer-admin.php:8489
+#: includes/class-ai-site-importer-desk.php:44 includes/classes/class-ai-site-importer-admin.php:8490
 msgid "Settings"
 msgstr ""
 
@@ -751,6 +751,56 @@ msgstr ""
 msgid "The draft could not be read."
 msgstr ""
 
+#. translators: 1: order number 2: name of the shop
+#: includes/class-ai-site-importer-emails.php:62
+#, php-format
+msgid "Your order #%1$s from %2$s is on its way"
+msgstr ""
+
+#. translators: 1: order number 2: name of the shop
+#: includes/class-ai-site-importer-emails.php:62
+#, php-format
+msgid "Your order #%1$s from %2$s was delivered"
+msgstr ""
+
+#: includes/class-ai-site-importer-emails.php:70
+msgid "Your order is on its way"
+msgstr ""
+
+#: includes/class-ai-site-importer-emails.php:70
+msgid "Your order was delivered"
+msgstr ""
+
+#: includes/class-ai-site-importer-emails.php:79
+msgid "Good news about your order:"
+msgstr ""
+
+#: includes/class-ai-site-importer-emails.php:80
+msgid "Your order was delivered. We hope you like it. Is something wrong with it? Just answer this email."
+msgstr ""
+
+#: includes/class-ai-site-importer-emails.php:109 includes/class-ai-site-importer-emails.php:112
+msgid "Follow your order"
+msgstr ""
+
+#. translators: %s: order number
+#: includes/class-ai-site-importer-emails.php:133
+#, php-format
+msgid "Order %s was cancelled."
+msgstr ""
+
+#: includes/class-ai-site-importer-erase.php:36
+msgid "When you delete this plugin"
+msgstr ""
+
+#: includes/class-ai-site-importer-erase.php:40
+msgid "Also delete its settings, saved designs, drafts and the messages from your forms"
+msgstr ""
+
+#: includes/class-ai-site-importer-erase.php:41
+msgid "This cannot be undone. Leave it off when you only want to install a newer version. Your products, orders, customers, pages and pictures always stay. Pages made with this plugin need it to look right."
+msgstr ""
+
 #: includes/class-ai-site-importer-forms.php:46 assets/js/editor-elements-registry.js
 msgid "Contact form"
 msgstr ""
@@ -763,11 +813,11 @@ msgstr ""
 msgid "Thank you! Your message has been sent. We will get back to you soon."
 msgstr ""
 
-#: includes/class-ai-site-importer-forms.php:52 includes/class-ai-site-importer-store.php:513
+#: includes/class-ai-site-importer-forms.php:52 includes/class-ai-site-importer-store.php:519
 msgid "Subject"
 msgstr ""
 
-#: includes/class-ai-site-importer-forms.php:53 includes/class-ai-site-importer-store.php:513 assets/js/editor-elements-registry.js assets/js/editor-iframe.js
+#: includes/class-ai-site-importer-forms.php:53 includes/class-ai-site-importer-store.php:519 assets/js/editor-elements-registry.js assets/js/editor-iframe.js
 msgid "Message"
 msgstr ""
 
@@ -914,7 +964,7 @@ msgstr ""
 msgid "Delete the selected entries?"
 msgstr ""
 
-#: includes/class-ai-site-importer-forms.php:479 includes/classes/class-ai-site-importer-admin.php:9430
+#: includes/class-ai-site-importer-forms.php:479 includes/classes/class-ai-site-importer-admin.php:9431
 msgid "Delete selected"
 msgstr ""
 
@@ -970,7 +1020,7 @@ msgstr ""
 msgid "Could not delete the global section."
 msgstr ""
 
-#: includes/class-ai-site-importer-golive.php:34 includes/class-ai-site-importer-live.php:71 includes/class-ai-site-importer-preview.php:312 includes/class-ai-site-importer-store.php:519
+#: includes/class-ai-site-importer-golive.php:34 includes/class-ai-site-importer-live.php:71 includes/class-ai-site-importer-preview.php:312 includes/class-ai-site-importer-store.php:525
 msgid "Home page"
 msgstr ""
 
@@ -986,7 +1036,7 @@ msgstr ""
 msgid "Cart"
 msgstr ""
 
-#: includes/class-ai-site-importer-golive.php:38 includes/class-ai-site-importer-golive.php:58 includes/class-ai-site-importer-preview.php:312 includes/class-ai-site-importer-shop.php:129 includes/class-ai-site-importer-store-kits.php:137 includes/class-ai-site-importer-store.php:500
+#: includes/class-ai-site-importer-golive.php:38 includes/class-ai-site-importer-golive.php:58 includes/class-ai-site-importer-preview.php:312 includes/class-ai-site-importer-shop.php:129 includes/class-ai-site-importer-store-kits.php:137 includes/class-ai-site-importer-store.php:506
 msgid "Checkout"
 msgstr ""
 
@@ -1464,7 +1514,7 @@ msgstr ""
 msgid "On the way"
 msgstr ""
 
-#: includes/class-ai-site-importer-orders.php:58 includes/class-ai-site-importer-orders.php:401 includes/views/board.php:66
+#: includes/class-ai-site-importer-orders.php:58 includes/class-ai-site-importer-orders.php:405 includes/views/board.php:66
 msgid "Delivered"
 msgstr ""
 
@@ -1556,7 +1606,7 @@ msgstr ""
 msgid "Print slip"
 msgstr ""
 
-#: includes/class-ai-site-importer-orders.php:61 includes/class-ai-site-importer-products.php:75 includes/class-ai-site-importer-store-setup.php:67 includes/class-ai-site-importer-store.php:163 includes/classes/class-ai-site-importer-admin.php:8382 includes/classes/class-ai-site-importer-admin.php:9423
+#: includes/class-ai-site-importer-orders.php:61 includes/class-ai-site-importer-products.php:75 includes/class-ai-site-importer-store-setup.php:67 includes/class-ai-site-importer-store.php:163 includes/classes/class-ai-site-importer-admin.php:8383 includes/classes/class-ai-site-importer-admin.php:9424
 msgid "Close"
 msgstr ""
 
@@ -1592,7 +1642,7 @@ msgstr ""
 msgid "Deliver to"
 msgstr ""
 
-#: includes/class-ai-site-importer-orders.php:62 includes/class-ai-site-importer-store-setup.php:66 includes/class-ai-site-importer-store-setup.php:189 includes/class-ai-site-importer-store-setup.php:230 includes/class-ai-site-importer-store.php:424 includes/class-ai-site-importer-store.php:472
+#: includes/class-ai-site-importer-orders.php:62 includes/class-ai-site-importer-store-setup.php:66 includes/class-ai-site-importer-store-setup.php:189 includes/class-ai-site-importer-store-setup.php:230 includes/class-ai-site-importer-store.php:430 includes/class-ai-site-importer-store.php:478
 msgid "Payment"
 msgstr ""
 
@@ -1702,7 +1752,7 @@ msgstr ""
 msgid "Only for us"
 msgstr ""
 
-#: includes/class-ai-site-importer-orders.php:67 includes/class-ai-site-importer-products.php:70 includes/classes/class-ai-site-importer-admin.php:8402 assets/js/editor-main.js assets/js/editor-sections.js
+#: includes/class-ai-site-importer-orders.php:67 includes/class-ai-site-importer-products.php:70 includes/classes/class-ai-site-importer-admin.php:8403 assets/js/editor-main.js assets/js/editor-sections.js
 msgid "Add"
 msgstr ""
 
@@ -1750,72 +1800,72 @@ msgstr ""
 msgid "Tracking number: %s."
 msgstr ""
 
-#: includes/class-ai-site-importer-orders.php:394
+#: includes/class-ai-site-importer-orders.php:398
 msgid "This order was refunded."
 msgstr ""
 
-#: includes/class-ai-site-importer-orders.php:394
+#: includes/class-ai-site-importer-orders.php:398
 msgid "The payment of this order did not work."
 msgstr ""
 
-#: includes/class-ai-site-importer-orders.php:394
+#: includes/class-ai-site-importer-orders.php:398
 msgid "This order was cancelled."
 msgstr ""
 
-#: includes/class-ai-site-importer-orders.php:398
+#: includes/class-ai-site-importer-orders.php:402
 msgid "Order received"
 msgstr ""
 
-#: includes/class-ai-site-importer-orders.php:399
+#: includes/class-ai-site-importer-orders.php:403
 msgid "Waiting for payment"
 msgstr ""
 
-#: includes/class-ai-site-importer-orders.php:399
+#: includes/class-ai-site-importer-orders.php:403
 msgid "Being packed"
 msgstr ""
 
-#: includes/class-ai-site-importer-orders.php:400
+#: includes/class-ai-site-importer-orders.php:404
 msgid "On its way"
 msgstr ""
 
-#: includes/class-ai-site-importer-orders.php:409
+#: includes/class-ai-site-importer-orders.php:413
 msgid "Courier"
 msgstr ""
 
-#: includes/class-ai-site-importer-orders.php:409
+#: includes/class-ai-site-importer-orders.php:413
 msgid "Tracking number"
 msgstr ""
 
-#: includes/class-ai-site-importer-orders.php:409 includes/class-ai-site-importer-orders.php:423
+#: includes/class-ai-site-importer-orders.php:413 includes/class-ai-site-importer-orders.php:427
 msgid "Follow the parcel"
 msgstr ""
 
-#: includes/class-ai-site-importer-orders.php:432
+#: includes/class-ai-site-importer-orders.php:436
 msgid "We found no order with these details. Check the number in your confirmation email, and use the email or phone you ordered with."
 msgstr ""
 
-#: includes/class-ai-site-importer-orders.php:439
+#: includes/class-ai-site-importer-orders.php:443
 msgid "Too many tries. Please wait ten minutes and try again."
 msgstr ""
 
-#: includes/class-ai-site-importer-orders.php:467
+#: includes/class-ai-site-importer-orders.php:471
 msgid "For example 1024"
 msgstr ""
 
-#: includes/class-ai-site-importer-orders.php:467
+#: includes/class-ai-site-importer-orders.php:471
 msgid "Email or phone"
 msgstr ""
 
-#: includes/class-ai-site-importer-orders.php:467
+#: includes/class-ai-site-importer-orders.php:471
 msgid "The one you ordered with"
 msgstr ""
 
-#: includes/class-ai-site-importer-orders.php:467
+#: includes/class-ai-site-importer-orders.php:471
 msgid "Track"
 msgstr ""
 
 #. translators: %s: order number
-#: includes/class-ai-site-importer-orders.php:478
+#: includes/class-ai-site-importer-orders.php:482
 #, php-format
 msgid "Order %s"
 msgstr ""
@@ -2120,7 +2170,7 @@ msgstr ""
 msgid "One product"
 msgstr ""
 
-#: includes/class-ai-site-importer-preview.php:312 includes/class-ai-site-importer-store-brands.php:111 includes/class-ai-site-importer-store-brands.php:112 includes/class-ai-site-importer-store-kits.php:137 includes/class-ai-site-importer-store-kits.php:138 includes/class-ai-site-importer-store.php:500
+#: includes/class-ai-site-importer-preview.php:312 includes/class-ai-site-importer-store-brands.php:111 includes/class-ai-site-importer-store-brands.php:112 includes/class-ai-site-importer-store-kits.php:137 includes/class-ai-site-importer-store-kits.php:138 includes/class-ai-site-importer-store.php:506
 msgid "Contact"
 msgstr ""
 
@@ -2282,7 +2332,7 @@ msgstr ""
 msgid "Yes, change it"
 msgstr ""
 
-#: includes/class-ai-site-importer-preview.php:335 includes/class-ai-site-importer-store-kits.php:209 includes/classes/class-ai-site-importer-admin.php:9308 assets/js/editor-drafts.js assets/js/editor-iframe.js assets/js/editor-screens-panel.js
+#: includes/class-ai-site-importer-preview.php:335 includes/class-ai-site-importer-store-kits.php:209 includes/classes/class-ai-site-importer-admin.php:9309 assets/js/editor-drafts.js assets/js/editor-iframe.js assets/js/editor-screens-panel.js
 msgid "Cancel"
 msgstr ""
 
@@ -2355,7 +2405,7 @@ msgstr ""
 msgid "In the bin"
 msgstr ""
 
-#: includes/class-ai-site-importer-products.php:65 includes/classes/class-ai-site-importer-admin.php:8566 assets/js/editor-iframe-screens.js assets/js/editor-iframe.js assets/js/editor-main.js
+#: includes/class-ai-site-importer-products.php:65 includes/classes/class-ai-site-importer-admin.php:8567 assets/js/editor-iframe-screens.js assets/js/editor-iframe.js assets/js/editor-main.js
 msgid "Picture"
 msgstr ""
 
@@ -2387,11 +2437,11 @@ msgstr ""
 msgid "How many you have"
 msgstr ""
 
-#: includes/class-ai-site-importer-products.php:66 includes/classes/class-ai-site-importer-admin.php:8401 assets/js/editor-main.js
+#: includes/class-ai-site-importer-products.php:66 includes/classes/class-ai-site-importer-admin.php:8402 assets/js/editor-main.js
 msgid "Edit"
 msgstr ""
 
-#: includes/class-ai-site-importer-products.php:66 includes/classes/class-ai-site-importer-admin.php:8629 includes/classes/class-ai-site-importer-admin.php:9337 assets/js/editor-iframe.js assets/js/editor-main.js
+#: includes/class-ai-site-importer-products.php:66 includes/classes/class-ai-site-importer-admin.php:8630 includes/classes/class-ai-site-importer-admin.php:9338 assets/js/editor-iframe.js assets/js/editor-main.js
 msgid "Copy"
 msgstr ""
 
@@ -2399,7 +2449,7 @@ msgstr ""
 msgid "View"
 msgstr ""
 
-#: includes/class-ai-site-importer-products.php:66 includes/class-ai-site-importer-store-setup.php:67 includes/classes/class-ai-site-importer-admin.php:8571 includes/classes/class-ai-site-importer-admin.php:8580 assets/js/editor-design.js assets/js/editor-live.js
+#: includes/class-ai-site-importer-products.php:66 includes/class-ai-site-importer-store-setup.php:67 includes/classes/class-ai-site-importer-admin.php:8572 includes/classes/class-ai-site-importer-admin.php:8581 assets/js/editor-design.js assets/js/editor-live.js
 msgid "Remove"
 msgstr ""
 
@@ -2511,7 +2561,7 @@ msgstr ""
 msgid "Type a value and press Enter"
 msgstr ""
 
-#: includes/class-ai-site-importer-products.php:71 includes/class-ai-site-importer-products.php:98 includes/class-ai-site-importer-store-brands.php:357 includes/class-ai-site-importer-store.php:668
+#: includes/class-ai-site-importer-products.php:71 includes/class-ai-site-importer-products.php:98 includes/class-ai-site-importer-store-brands.php:357 includes/class-ai-site-importer-store.php:674
 msgid "Colour"
 msgstr ""
 
@@ -2575,7 +2625,7 @@ msgstr ""
 msgid "Add a row"
 msgstr ""
 
-#: includes/class-ai-site-importer-products.php:74 includes/class-ai-site-importer-store-brands.php:117 includes/class-ai-site-importer-store-kits.php:146 includes/class-ai-site-importer-store-product.php:28 includes/class-ai-site-importer-store.php:485
+#: includes/class-ai-site-importer-products.php:74 includes/class-ai-site-importer-store-brands.php:117 includes/class-ai-site-importer-store-kits.php:146 includes/class-ai-site-importer-store-product.php:28 includes/class-ai-site-importer-store.php:491
 msgid "Buy it together"
 msgstr ""
 
@@ -2623,11 +2673,11 @@ msgstr ""
 msgid "Give every choice at least one value, or take it out."
 msgstr ""
 
-#: includes/class-ai-site-importer-products.php:98 includes/class-ai-site-importer-store-brands.php:156 includes/class-ai-site-importer-store-product.php:206 includes/class-ai-site-importer-store-setup.php:63 includes/class-ai-site-importer-store.php:670 includes/classes/class-ai-site-importer-admin.php:8806
+#: includes/class-ai-site-importer-products.php:98 includes/class-ai-site-importer-store-brands.php:156 includes/class-ai-site-importer-store-product.php:206 includes/class-ai-site-importer-store-setup.php:63 includes/class-ai-site-importer-store.php:676 includes/classes/class-ai-site-importer-admin.php:8807
 msgid "Size"
 msgstr ""
 
-#: includes/class-ai-site-importer-products.php:98 includes/class-ai-site-importer-store.php:669
+#: includes/class-ai-site-importer-products.php:98 includes/class-ai-site-importer-store.php:675
 msgid "Memory and storage"
 msgstr ""
 
@@ -2727,7 +2777,7 @@ msgstr ""
 msgid "Pictures beside name, price and Add to cart, with description, reviews and related products below."
 msgstr ""
 
-#: includes/class-ai-site-importer-shop.php:90 includes/class-ai-site-importer-store-brands.php:119 includes/class-ai-site-importer-store-kits.php:147 includes/class-ai-site-importer-store.php:488
+#: includes/class-ai-site-importer-shop.php:90 includes/class-ai-site-importer-store-brands.php:119 includes/class-ai-site-importer-store-kits.php:147 includes/class-ai-site-importer-store.php:494
 msgid "You may also like"
 msgstr ""
 
@@ -2755,7 +2805,7 @@ msgstr ""
 msgid "Product code"
 msgstr ""
 
-#: includes/class-ai-site-importer-shop.php:129 includes/class-ai-site-importer-store-brands.php:111 includes/class-ai-site-importer-store-kits.php:137 includes/class-ai-site-importer-store.php:500 includes/class-ai-site-importer-store.php:881
+#: includes/class-ai-site-importer-shop.php:129 includes/class-ai-site-importer-store-brands.php:111 includes/class-ai-site-importer-store-kits.php:137 includes/class-ai-site-importer-store.php:506 includes/class-ai-site-importer-store.php:887
 msgid "My account"
 msgstr ""
 
@@ -2789,11 +2839,11 @@ msgid_plural "Cart, %d items"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/class-ai-site-importer-shop.php:575 includes/class-ai-site-importer-store.php:869
+#: includes/class-ai-site-importer-shop.php:575 includes/class-ai-site-importer-store.php:875
 msgid "Product page design"
 msgstr ""
 
-#: includes/class-ai-site-importer-shop.php:575 includes/class-ai-site-importer-store.php:870
+#: includes/class-ai-site-importer-shop.php:575 includes/class-ai-site-importer-store.php:876
 msgid "Shop page design"
 msgstr ""
 
@@ -2937,15 +2987,15 @@ msgstr ""
 msgid "For the kitchen"
 msgstr ""
 
-#: includes/class-ai-site-importer-store-brands.php:110 includes/class-ai-site-importer-store-kits.php:87 includes/class-ai-site-importer-store.php:368 includes/class-ai-site-importer-store.php:499
+#: includes/class-ai-site-importer-store-brands.php:110 includes/class-ai-site-importer-store-kits.php:87 includes/class-ai-site-importer-store.php:368 includes/class-ai-site-importer-store.php:505
 msgid "On sale"
 msgstr ""
 
-#: includes/class-ai-site-importer-store-brands.php:111 includes/class-ai-site-importer-store-kits.php:137 includes/class-ai-site-importer-store.php:500
+#: includes/class-ai-site-importer-store-brands.php:111 includes/class-ai-site-importer-store-kits.php:137 includes/class-ai-site-importer-store.php:506
 msgid "Your order"
 msgstr ""
 
-#: includes/class-ai-site-importer-store-brands.php:118 includes/class-ai-site-importer-store-brands.php:237 includes/class-ai-site-importer-store-kits.php:146 includes/class-ai-site-importer-store-kits.php:185 includes/class-ai-site-importer-store-setup.php:252 includes/class-ai-site-importer-store.php:487
+#: includes/class-ai-site-importer-store-brands.php:118 includes/class-ai-site-importer-store-brands.php:237 includes/class-ai-site-importer-store-kits.php:146 includes/class-ai-site-importer-store-kits.php:185 includes/class-ai-site-importer-store-setup.php:252 includes/class-ai-site-importer-store.php:493
 msgid "Reviews"
 msgstr ""
 
@@ -2977,7 +3027,7 @@ msgstr ""
 msgid "Coats and knits"
 msgstr ""
 
-#: includes/class-ai-site-importer-store-brands.php:130 includes/class-ai-site-importer-store.php:444 includes/class-ai-site-importer-store.php:465
+#: includes/class-ai-site-importer-store-brands.php:130 includes/class-ai-site-importer-store.php:450 includes/class-ai-site-importer-store.php:471
 msgid "Shop now"
 msgstr ""
 
@@ -2993,7 +3043,7 @@ msgstr ""
 msgid "Four tall products beside each other, to slide through."
 msgstr ""
 
-#: includes/class-ai-site-importer-store-brands.php:134 includes/class-ai-site-importer-store-brands.php:175 includes/class-ai-site-importer-store-brands.php:217 includes/class-ai-site-importer-store-brands.php:261 includes/class-ai-site-importer-store-kits.php:117 includes/class-ai-site-importer-store.php:458
+#: includes/class-ai-site-importer-store-brands.php:134 includes/class-ai-site-importer-store-brands.php:175 includes/class-ai-site-importer-store-brands.php:217 includes/class-ai-site-importer-store-brands.php:261 includes/class-ai-site-importer-store-kits.php:117 includes/class-ai-site-importer-store.php:464
 msgid "See all"
 msgstr ""
 
@@ -3249,7 +3299,7 @@ msgstr ""
 msgid "Links and contact details on your dark colour."
 msgstr ""
 
-#: includes/class-ai-site-importer-store-brands.php:191 includes/class-ai-site-importer-store-brands.php:234 includes/class-ai-site-importer-store-kits.php:140 includes/class-ai-site-importer-store.php:498
+#: includes/class-ai-site-importer-store-brands.php:191 includes/class-ai-site-importer-store-brands.php:234 includes/class-ai-site-importer-store-kits.php:140 includes/class-ai-site-importer-store.php:504
 msgid "One or two lines about your shop."
 msgstr ""
 
@@ -3705,7 +3755,7 @@ msgstr ""
 msgid "Your categories on the left, sliding banners, and two smaller offers."
 msgstr ""
 
-#: includes/class-ai-site-importer-store-kits.php:103 includes/class-ai-site-importer-store.php:445
+#: includes/class-ai-site-importer-store-kits.php:103 includes/class-ai-site-importer-store.php:451
 msgid "Shoes and bags"
 msgstr ""
 
@@ -3733,7 +3783,7 @@ msgstr ""
 msgid "A softer place to sit"
 msgstr ""
 
-#: includes/class-ai-site-importer-store-kits.php:105 includes/class-ai-site-importer-store.php:446
+#: includes/class-ai-site-importer-store-kits.php:105 includes/class-ai-site-importer-store.php:452
 msgid "Shop home"
 msgstr ""
 
@@ -3757,7 +3807,7 @@ msgstr ""
 msgid "A heading and products close together, to slide through."
 msgstr ""
 
-#: includes/class-ai-site-importer-store-kits.php:117 includes/class-ai-site-importer-store.php:458 includes/class-ai-site-importer-store.php:856
+#: includes/class-ai-site-importer-store-kits.php:117 includes/class-ai-site-importer-store.php:464 includes/class-ai-site-importer-store.php:862
 msgid "On sale now"
 msgstr ""
 
@@ -3781,7 +3831,7 @@ msgstr ""
 msgid "Three coloured tiles side by side."
 msgstr ""
 
-#: includes/class-ai-site-importer-store-kits.php:124 includes/class-ai-site-importer-store.php:467
+#: includes/class-ai-site-importer-store-kits.php:124 includes/class-ai-site-importer-store.php:473
 msgid "Work anywhere"
 msgstr ""
 
@@ -3797,7 +3847,7 @@ msgstr ""
 msgid "Kettles, mugs, pans"
 msgstr ""
 
-#: includes/class-ai-site-importer-store-kits.php:124 includes/class-ai-site-importer-store.php:462
+#: includes/class-ai-site-importer-store-kits.php:124 includes/class-ai-site-importer-store.php:468
 msgid "Pack and go"
 msgstr ""
 
@@ -3853,7 +3903,7 @@ msgstr ""
 msgid "Say in one line what your brand stands for."
 msgstr ""
 
-#: includes/class-ai-site-importer-store-kits.php:157 includes/class-ai-site-importer-store.php:445
+#: includes/class-ai-site-importer-store-kits.php:157 includes/class-ai-site-importer-store.php:451
 msgid "See the collection"
 msgstr ""
 
@@ -4228,7 +4278,7 @@ msgstr ""
 msgid "Show a WhatsApp button in the corner of the store"
 msgstr ""
 
-#: includes/class-ai-site-importer-store-setup.php:65 includes/class-ai-site-importer-store-setup.php:229 includes/class-ai-site-importer-store-setup.php:458 includes/class-ai-site-importer-store.php:424 includes/class-ai-site-importer-store.php:472
+#: includes/class-ai-site-importer-store-setup.php:65 includes/class-ai-site-importer-store-setup.php:229 includes/class-ai-site-importer-store-setup.php:458 includes/class-ai-site-importer-store.php:430 includes/class-ai-site-importer-store.php:478
 msgid "Delivery"
 msgstr ""
 
@@ -4884,7 +4934,7 @@ msgstr ""
 msgid "Things you add appear here."
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:62 includes/class-ai-site-importer-store.php:519
+#: includes/class-ai-site-importer-store.php:62 includes/class-ai-site-importer-store.php:525
 msgid "Popular in the shop"
 msgstr ""
 
@@ -5034,7 +5084,7 @@ msgstr ""
 msgid "%s%% off"
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:163 includes/class-ai-site-importer-store.php:504 includes/class-ai-site-importer-store.php:881 includes/class-ai-site-importer-store.php:882
+#: includes/class-ai-site-importer-store.php:163 includes/class-ai-site-importer-store.php:510 includes/class-ai-site-importer-store.php:887 includes/class-ai-site-importer-store.php:888
 msgid "Your cart"
 msgstr ""
 
@@ -5098,11 +5148,11 @@ msgstr ""
 msgid "Log out"
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:229 includes/classes/class-ai-site-importer-admin.php:8366 assets/js/editor-main.js assets/js/editor-sections.js
+#: includes/class-ai-site-importer-store.php:229 includes/classes/class-ai-site-importer-admin.php:8367 assets/js/editor-main.js assets/js/editor-sections.js
 msgid "Saved"
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:239 includes/class-ai-site-importer-store.php:455
+#: includes/class-ai-site-importer-store.php:239 includes/class-ai-site-importer-store.php:461
 msgid "Shop by category"
 msgstr ""
 
@@ -5136,281 +5186,281 @@ msgstr ""
 msgid "Buy now"
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:424 includes/class-ai-site-importer-store.php:472
+#: includes/class-ai-site-importer-store.php:430 includes/class-ai-site-importer-store.php:478
 msgid "Say how long it takes"
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:424 includes/class-ai-site-importer-store.php:472
+#: includes/class-ai-site-importer-store.php:430 includes/class-ai-site-importer-store.php:478
 msgid "Returns"
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:424 includes/class-ai-site-importer-store.php:472
+#: includes/class-ai-site-importer-store.php:430 includes/class-ai-site-importer-store.php:478
 msgid "Say what your rules are"
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:424 includes/class-ai-site-importer-store.php:472
+#: includes/class-ai-site-importer-store.php:430 includes/class-ai-site-importer-store.php:478
 msgid "Say how people can pay"
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:438
+#: includes/class-ai-site-importer-store.php:444
 msgid "Store: header with search and categories"
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:438
+#: includes/class-ai-site-importer-store.php:444
 msgid "Logo, large product search, account, saved items and cart, with your categories below."
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:442
+#: includes/class-ai-site-importer-store.php:448
 msgid "Store: sliding banners"
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:442
+#: includes/class-ai-site-importer-store.php:448
 msgid "Large banners that change by themselves. Swipe, arrows and dots included."
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:444
+#: includes/class-ai-site-importer-store.php:450
 msgid "Mobiles and tablets"
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:444
+#: includes/class-ai-site-importer-store.php:450
 msgid "A new phone for a new year"
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:444 includes/class-ai-site-importer-store.php:445 includes/class-ai-site-importer-store.php:446
+#: includes/class-ai-site-importer-store.php:450 includes/class-ai-site-importer-store.php:451 includes/class-ai-site-importer-store.php:452
 msgid "Write one short line about your offer here."
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:445
+#: includes/class-ai-site-importer-store.php:451
 msgid "Step out in something new"
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:446
+#: includes/class-ai-site-importer-store.php:452
 msgid "Make your room feel like yours"
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:454
+#: includes/class-ai-site-importer-store.php:460
 msgid "Store: category tiles"
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:454
+#: includes/class-ai-site-importer-store.php:460
 msgid "Your product categories as tiles with pictures."
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:457
+#: includes/class-ai-site-importer-store.php:463
 msgid "Store: sliding row of products"
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:457
+#: includes/class-ai-site-importer-store.php:463
 msgid "A heading, a link and products to slide through. Choose the products in Edit."
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:461
+#: includes/class-ai-site-importer-store.php:467
 msgid "Store: boxes with four products"
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:461
+#: includes/class-ai-site-importer-store.php:467
 msgid "Three boxes, each with four products of one category."
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:462
+#: includes/class-ai-site-importer-store.php:468
 msgid "Sound for every day"
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:462
+#: includes/class-ai-site-importer-store.php:468
 msgid "For your kitchen"
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:466
+#: includes/class-ai-site-importer-store.php:472
 msgid "Store: two offer tiles"
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:466
+#: includes/class-ai-site-importer-store.php:472
 msgid "Two coloured tiles with a picture, for offers or categories."
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:467
+#: includes/class-ai-site-importer-store.php:473
 msgid "Laptops, screens and keyboards"
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:467
+#: includes/class-ai-site-importer-store.php:473
 msgid "Listen better"
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:467
+#: includes/class-ai-site-importer-store.php:473
 msgid "Headphones, earbuds and speakers"
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:471
+#: includes/class-ai-site-importer-store.php:477
 msgid "Store: delivery, returns and payment"
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:471
+#: includes/class-ai-site-importer-store.php:477
 msgid "Four short facts. Write your own rules here."
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:472
+#: includes/class-ai-site-importer-store.php:478
 msgid "Help"
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:472
+#: includes/class-ai-site-importer-store.php:478
 msgid "Say where to reach you"
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:475
+#: includes/class-ai-site-importer-store.php:481
 msgid "Store: recently viewed"
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:475
+#: includes/class-ai-site-importer-store.php:481
 msgid "What this visitor looked at before. Shows itself only when there is something."
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:478
+#: includes/class-ai-site-importer-store.php:484
 msgid "Store: list page with filters"
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:478
+#: includes/class-ai-site-importer-store.php:484
 msgid "Filters on the left, sorted products on the right. For the shop and its categories."
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:483
+#: includes/class-ai-site-importer-store.php:489
 msgid "Store: product page"
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:483
+#: includes/class-ai-site-importer-store.php:489
 msgid "Pictures, choices with their own price, highlights, description, specifications, reviews and related products."
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:497
+#: includes/class-ai-site-importer-store.php:503
 msgid "Store: footer"
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:497
+#: includes/class-ai-site-importer-store.php:503
 msgid "Columns of links and your contact details."
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:503
+#: includes/class-ai-site-importer-store.php:509
 msgid "Store: cart, checkout or account"
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:503
+#: includes/class-ai-site-importer-store.php:509
 msgid "A clean frame around the WooCommerce cart, checkout or account."
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:507
+#: includes/class-ai-site-importer-store.php:513
 msgid "Store: track an order"
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:507
+#: includes/class-ai-site-importer-store.php:513
 msgid "A customer fills in the order number and the email or phone, and sees where the order is."
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:508 includes/class-ai-site-importer-store.php:872
+#: includes/class-ai-site-importer-store.php:514 includes/class-ai-site-importer-store.php:878
 msgid "Track your order"
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:508
+#: includes/class-ai-site-importer-store.php:514
 msgid "You find the order number in your confirmation email."
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:511
+#: includes/class-ai-site-importer-store.php:517
 msgid "Store: contact page"
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:511
+#: includes/class-ai-site-importer-store.php:517
 msgid "A contact form beside your phone, WhatsApp, email and address. Messages arrive in Form Entries and by email."
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:512
+#: includes/class-ai-site-importer-store.php:518
 msgid "How can we help?"
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:512
+#: includes/class-ai-site-importer-store.php:518
 msgid "Say when you are open and how fast you usually answer."
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:512
+#: includes/class-ai-site-importer-store.php:518
 msgid "Where is my order?"
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:513 assets/js/editor-elements-registry.js
+#: includes/class-ai-site-importer-store.php:519 assets/js/editor-elements-registry.js
 msgid "Send message"
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:515
+#: includes/class-ai-site-importer-store.php:521
 msgid "Store: text page"
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:515
+#: includes/class-ai-site-importer-store.php:521
 msgid "Questions and answers in a calm column, for delivery, returns and other rules."
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:516 includes/class-ai-site-importer-store.php:845
+#: includes/class-ai-site-importer-store.php:522 includes/class-ai-site-importer-store.php:851
 msgid "Title of the page"
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:516 includes/class-ai-site-importer-store.php:845
+#: includes/class-ai-site-importer-store.php:522 includes/class-ai-site-importer-store.php:851
 msgid "A question"
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:516 includes/class-ai-site-importer-store.php:845
+#: includes/class-ai-site-importer-store.php:522 includes/class-ai-site-importer-store.php:851
 msgid "The answer in one or two sentences."
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:518
+#: includes/class-ai-site-importer-store.php:524
 msgid "Store: page not found"
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:518
+#: includes/class-ai-site-importer-store.php:524
 msgid "A friendly page for addresses that do not exist, with search, categories and popular products."
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:519
+#: includes/class-ai-site-importer-store.php:525
 msgid "This page is not here"
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:519
+#: includes/class-ai-site-importer-store.php:525
 msgid "The address may be old or mistyped. Search for a product, or start again from the shop."
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:581
+#: includes/class-ai-site-importer-store.php:587
 msgid "The sample products are in the Trash, where you can get them back for 30 days. Your pages, pictures and own products stay."
 msgstr ""
 
 #. translators: %d: number of products
-#: includes/class-ai-site-importer-store.php:584
+#: includes/class-ai-site-importer-store.php:590
 #, php-format
 msgid "%d sample that you had changed was kept."
 msgid_plural "%d samples that you had changed were kept."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/class-ai-site-importer-store.php:586
+#: includes/class-ai-site-importer-store.php:592
 msgid "Removing sample products…"
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:615
+#: includes/class-ai-site-importer-store.php:621
 msgid "Your store is ready."
 msgstr ""
 
 #. translators: 1: number of products so far, 2: all
-#: includes/class-ai-site-importer-store.php:618
+#: includes/class-ai-site-importer-store.php:624
 #, php-format
 msgid "%1$d of %2$d products"
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:618
+#: includes/class-ai-site-importer-store.php:624
 msgid "Categories are ready"
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:746
+#: includes/class-ai-site-importer-store.php:752
 msgid "This is a sample product. Write your own description here."
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:867 includes/views/board.php:51
+#: includes/class-ai-site-importer-store.php:873 includes/views/board.php:51
 msgid "Store"
 msgstr ""
 
-#: includes/class-ai-site-importer-store.php:952
+#: includes/class-ai-site-importer-store.php:958
 msgid "It stopped. Press the button again to go on where it stopped."
 msgstr ""
 
@@ -5951,7 +6001,7 @@ msgstr ""
 msgid "Import successfully deleted."
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:3384 includes/classes/class-ai-site-importer-admin.php:9317 assets/js/editor-sections.js
+#: includes/classes/class-ai-site-importer-admin.php:3384 includes/classes/class-ai-site-importer-admin.php:9318 assets/js/editor-sections.js
 msgid "Insert"
 msgstr ""
 
@@ -6452,7 +6502,7 @@ msgstr ""
 msgid "Search pages…"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:5761 includes/classes/class-ai-site-importer-admin.php:8299
+#: includes/classes/class-ai-site-importer-admin.php:5761 includes/classes/class-ai-site-importer-admin.php:8300
 msgid "Popup"
 msgstr ""
 
@@ -6718,11 +6768,11 @@ msgstr ""
 msgid "<strong>Most designs list the same menu twice</strong> - one for wide screens, one for phones. They are both here, tagged so you can tell them apart. Change a link in only one and it breaks on the other, which is why the box above writes to both at once."
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:6111 includes/classes/class-ai-site-importer-admin.php:8312 includes/classes/class-ai-site-importer-admin.php:8314 includes/classes/class-ai-site-importer-admin.php:8711 includes/classes/class-ai-site-importer-admin.php:9458 assets/js/editor-design.js
+#: includes/classes/class-ai-site-importer-admin.php:6111 includes/classes/class-ai-site-importer-admin.php:8313 includes/classes/class-ai-site-importer-admin.php:8315 includes/classes/class-ai-site-importer-admin.php:8712 includes/classes/class-ai-site-importer-admin.php:9459 assets/js/editor-design.js
 msgid "Desktop"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:6112 includes/classes/class-ai-site-importer-admin.php:8320 includes/classes/class-ai-site-importer-admin.php:8322 includes/classes/class-ai-site-importer-admin.php:8717
+#: includes/classes/class-ai-site-importer-admin.php:6112 includes/classes/class-ai-site-importer-admin.php:8321 includes/classes/class-ai-site-importer-admin.php:8323 includes/classes/class-ai-site-importer-admin.php:8718
 msgid "Mobile"
 msgstr ""
 
@@ -6949,7 +6999,7 @@ msgstr ""
 msgid "On (%s of markup)"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:6606 includes/classes/class-ai-site-importer-admin.php:8618
+#: includes/classes/class-ai-site-importer-admin.php:6606 includes/classes/class-ai-site-importer-admin.php:8619
 msgid "Off"
 msgstr ""
 
@@ -6957,7 +7007,7 @@ msgstr ""
 msgid "Pages that lost their styles"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:6616 includes/classes/class-ai-site-importer-admin.php:7032 includes/classes/class-ai-site-importer-admin.php:8606 includes/classes/class-ai-site-importer-admin.php:8898 includes/classes/class-ai-site-importer-admin.php:8908 includes/classes/class-ai-site-importer-admin.php:9025
+#: includes/classes/class-ai-site-importer-admin.php:6616 includes/classes/class-ai-site-importer-admin.php:7032 includes/classes/class-ai-site-importer-admin.php:8607 includes/classes/class-ai-site-importer-admin.php:8899 includes/classes/class-ai-site-importer-admin.php:8909 includes/classes/class-ai-site-importer-admin.php:9026
 msgid "None"
 msgstr ""
 
@@ -7071,7 +7121,7 @@ msgstr ""
 msgid "Muted"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:6800 includes/classes/class-ai-site-importer-admin.php:8737 assets/js/editor-design.js assets/js/editor-section-panel.js
+#: includes/classes/class-ai-site-importer-admin.php:6800 includes/classes/class-ai-site-importer-admin.php:8738 assets/js/editor-design.js assets/js/editor-section-panel.js
 msgid "Background"
 msgstr ""
 
@@ -7175,7 +7225,7 @@ msgstr ""
 msgid "The pages that rule applies to"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:7018 includes/classes/class-ai-site-importer-admin.php:8814
+#: includes/classes/class-ai-site-importer-admin.php:7018 includes/classes/class-ai-site-importer-admin.php:8815
 msgid "Position"
 msgstr ""
 
@@ -7814,1013 +7864,1013 @@ msgstr ""
 msgid "Add / Replace Page"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8138
+#: includes/classes/class-ai-site-importer-admin.php:8139
 msgid "Cache settings saved."
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8159
+#: includes/classes/class-ai-site-importer-admin.php:8160
 msgid "Caches"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8160
+#: includes/classes/class-ai-site-importer-admin.php:8161
 msgid "Server, plugin and CDN"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8168
+#: includes/classes/class-ai-site-importer-admin.php:8169
 msgid "<strong>Just imported and the old site is still showing?</strong> That is a cache, not the import. The plugin now clears them for you every time it changes something, and this button does it on demand."
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8173
+#: includes/classes/class-ai-site-importer-admin.php:8174
 msgid "Clear All Caches Now"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8184
+#: includes/classes/class-ai-site-importer-admin.php:8185
 msgid "Clear caches automatically"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8185
+#: includes/classes/class-ai-site-importer-admin.php:8186
 msgid "After every import, page save and SEO change."
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8189
+#: includes/classes/class-ai-site-importer-admin.php:8190
 msgid "Cloudflare"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8191
+#: includes/classes/class-ai-site-importer-admin.php:8192
 msgid "Cloudflare caches your pages before they ever reach your server, so clearing the server alone leaves the old site being served at the edge. Add a token and the plugin purges it too. In Cloudflare: <strong>My Profile → API Tokens → Create Token → Zone / Cache Purge</strong>. The Zone ID is on your domain's Overview page."
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8196
+#: includes/classes/class-ai-site-importer-admin.php:8197
 msgid "Zone ID"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8200
+#: includes/classes/class-ai-site-importer-admin.php:8201
 msgid "API token"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8206
+#: includes/classes/class-ai-site-importer-admin.php:8207
 msgid "Save Cache Settings"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8218
+#: includes/classes/class-ai-site-importer-admin.php:8219
 msgid "Repair Broken Asset Links"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8219
+#: includes/classes/class-ai-site-importer-admin.php:8220
 msgid "Missing logo, images, stylesheets"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8222
+#: includes/classes/class-ai-site-importer-admin.php:8223
 msgid "Importing a site again puts its files in a new folder and removes the old one. Anything stored outside a page - your shared header and footer above all - keeps naming the folder that has gone, and its images stop loading site-wide. This finds every such link and repoints it at the file that is actually there."
 msgstr ""
 
 #. translators: %d: number of links
-#: includes/classes/class-ai-site-importer-admin.php:8230
+#: includes/classes/class-ai-site-importer-admin.php:8231
 #, php-format
 msgid "%d link in your shared header or footer points at a file that is not there."
 msgid_plural "%d links in your shared header or footer point at files that are not there."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8240
+#: includes/classes/class-ai-site-importer-admin.php:8241
 msgid "Repair Asset Links"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8250
+#: includes/classes/class-ai-site-importer-admin.php:8251
 msgid "You do not have permission to access this page."
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8296
+#: includes/classes/class-ai-site-importer-admin.php:8297
 msgid "Switch page without leaving the editor"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8299 assets/js/editor-iframe.js
+#: includes/classes/class-ai-site-importer-admin.php:8300 assets/js/editor-iframe.js
 msgid "Post"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8327
+#: includes/classes/class-ai-site-importer-admin.php:8328
 msgid "Undo (Ctrl+Z)"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8330
+#: includes/classes/class-ai-site-importer-admin.php:8331
 msgid "Redo (Ctrl+Shift+Z)"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8334
+#: includes/classes/class-ai-site-importer-admin.php:8335
 msgid "Version history - every save is snapshotted, restore any version"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8336 includes/views/home.php
+#: includes/classes/class-ai-site-importer-admin.php:8337 includes/views/home.php
 msgid "History"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8338
+#: includes/classes/class-ai-site-importer-admin.php:8339
 msgid "Test mode - click accordions, tabs and links right here, without editing"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8340 assets/js/editor-main.js
+#: includes/classes/class-ai-site-importer-admin.php:8341 assets/js/editor-main.js
 msgid "Test Mode"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8342
+#: includes/classes/class-ai-site-importer-admin.php:8343
 msgid "Navigator (page structure)"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8344 includes/classes/class-ai-site-importer-admin.php:8381
+#: includes/classes/class-ai-site-importer-admin.php:8345 includes/classes/class-ai-site-importer-admin.php:8382
 msgid "Navigator"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8346
+#: includes/classes/class-ai-site-importer-admin.php:8347
 msgid "Spotlight mode - dim everything except the selected element"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8349
+#: includes/classes/class-ai-site-importer-admin.php:8350
 msgid "Open this page in WordPress's own editor - for revisions, SEO and anything this editor does not cover"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8351
+#: includes/classes/class-ai-site-importer-admin.php:8352
 msgid "WP Editor"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8353
+#: includes/classes/class-ai-site-importer-admin.php:8354
 msgid "Open the live page in a new tab"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8355
+#: includes/classes/class-ai-site-importer-admin.php:8356
 msgid "View Live"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8357
+#: includes/classes/class-ai-site-importer-admin.php:8358
 msgid "Keyboard shortcuts"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8358
+#: includes/classes/class-ai-site-importer-admin.php:8359
 msgid "Shortcuts"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8361
+#: includes/classes/class-ai-site-importer-admin.php:8362
 msgid "Show or hide advanced editing controls"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8362
+#: includes/classes/class-ai-site-importer-admin.php:8363
 msgid "Simple"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8363
+#: includes/classes/class-ai-site-importer-admin.php:8364
 msgid "Pro"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8365
+#: includes/classes/class-ai-site-importer-admin.php:8366
 msgid "Turn the page's own scripts off if the editor hangs or content stays hidden"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8365
+#: includes/classes/class-ai-site-importer-admin.php:8366
 msgid "Safe mode on"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8365
+#: includes/classes/class-ai-site-importer-admin.php:8366
 msgid "Safe mode"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8387
+#: includes/classes/class-ai-site-importer-admin.php:8388
 msgid "Dropdowns &amp; Mega Menus"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8388 assets/js/editor-main.js
+#: includes/classes/class-ai-site-importer-admin.php:8389 assets/js/editor-main.js
 msgid "Open all"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8391
+#: includes/classes/class-ai-site-importer-admin.php:8392
 msgid "These panels only appear on hover, so open one here to edit its text, links and images."
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8403 assets/js/editor-main.js
+#: includes/classes/class-ai-site-importer-admin.php:8404 assets/js/editor-main.js
 msgid "Sections"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8404
+#: includes/classes/class-ai-site-importer-admin.php:8405
 msgid "Site Styles"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8407
+#: includes/classes/class-ai-site-importer-admin.php:8408
 msgid "SEO"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8411
+#: includes/classes/class-ai-site-importer-admin.php:8412
 msgid "Click anything to edit it"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8412
+#: includes/classes/class-ai-site-importer-admin.php:8413
 msgid "Text, images, buttons and sections can be edited directly. Switch to Pro only when you need advanced layout or SEO controls."
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8417
+#: includes/classes/class-ai-site-importer-admin.php:8418
 msgid "Selected element path"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8426
+#: includes/classes/class-ai-site-importer-admin.php:8427
 msgid "Select any element on the page to customize its styling."
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8430 includes/classes/class-ai-site-importer-admin.php:8438 assets/js/editor-design.js assets/js/editor-elements-registry.js assets/js/editor-main.js
+#: includes/classes/class-ai-site-importer-admin.php:8431 includes/classes/class-ai-site-importer-admin.php:8439 assets/js/editor-design.js assets/js/editor-elements-registry.js assets/js/editor-main.js
 msgid "Content"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8431
+#: includes/classes/class-ai-site-importer-admin.php:8432
 msgid "Style"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8432 assets/js/editor-design.js assets/js/editor-elements-registry.js assets/js/editor-main.js
+#: includes/classes/class-ai-site-importer-admin.php:8433 assets/js/editor-design.js assets/js/editor-elements-registry.js assets/js/editor-main.js
 msgid "Advanced"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8434
+#: includes/classes/class-ai-site-importer-admin.php:8435
 msgid "Editing: "
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8440 assets/js/editor-design.js assets/js/editor-iframe-screens.js assets/js/editor-iframe.js assets/js/editor-main.js
+#: includes/classes/class-ai-site-importer-admin.php:8441 assets/js/editor-design.js assets/js/editor-iframe-screens.js assets/js/editor-iframe.js assets/js/editor-main.js
 msgid "Text"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8441
+#: includes/classes/class-ai-site-importer-admin.php:8442
 msgid "Type text here..."
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8442
+#: includes/classes/class-ai-site-importer-admin.php:8443
 msgid "This element contains other elements. Editing the text here will replace them with plain text."
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8445
+#: includes/classes/class-ai-site-importer-admin.php:8446
 msgid "Heading Tag"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8456
+#: includes/classes/class-ai-site-importer-admin.php:8457
 msgid "Link URL"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8458
+#: includes/classes/class-ai-site-importer-admin.php:8459
 msgid "Leave empty to remove the link. The element keeps its own tag and styling."
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8461
+#: includes/classes/class-ai-site-importer-admin.php:8462
 msgid "Open in New Tab"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8468
+#: includes/classes/class-ai-site-importer-admin.php:8469
 msgid "Add nofollow"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8475 assets/js/editor-elements-registry.js
+#: includes/classes/class-ai-site-importer-admin.php:8476 assets/js/editor-elements-registry.js
 msgid "Custom HTML"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8477
+#: includes/classes/class-ai-site-importer-admin.php:8478
 msgid "Paste any HTML - it is applied live and saved with the page."
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8481
+#: includes/classes/class-ai-site-importer-admin.php:8482
 msgid "Whole section"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8483 assets/js/editor-section-panel.js includes/views/board.php:43
+#: includes/classes/class-ai-site-importer-admin.php:8484 assets/js/editor-section-panel.js includes/views/board.php:43
 msgid "Change design"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8484
+#: includes/classes/class-ai-site-importer-admin.php:8485
 msgid "Colors, spaces and settings go back to the design. Words and pictures stay."
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8484
+#: includes/classes/class-ai-site-importer-admin.php:8485
 msgid "Reset look"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8487
+#: includes/classes/class-ai-site-importer-admin.php:8488
 msgid "This is a shared section. To change its look or items on this page only, detach it under Sections."
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8493 assets/js/editor-design.js
+#: includes/classes/class-ai-site-importer-admin.php:8494 assets/js/editor-design.js
 msgid "Items"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8495
+#: includes/classes/class-ai-site-importer-admin.php:8496
 msgid "+ Add item"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8496
+#: includes/classes/class-ai-site-importer-admin.php:8497
 msgid "+ Add several pictures at once"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8499
+#: includes/classes/class-ai-site-importer-admin.php:8500
 msgid "Pictures in this section"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8501
+#: includes/classes/class-ai-site-importer-admin.php:8502
 msgid "+ Add a picture to this section"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8504
+#: includes/classes/class-ai-site-importer-admin.php:8505
 msgid "Section look"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8508
+#: includes/classes/class-ai-site-importer-admin.php:8509
 msgid "Slides &amp; Images"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8509
+#: includes/classes/class-ai-site-importer-admin.php:8510
 msgid "Images inside this slider or gallery. Reorder, replace, remove, or add one - new slides copy an existing slide, so the slider keeps working whatever library it uses."
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8511
+#: includes/classes/class-ai-site-importer-admin.php:8512
 msgid "+ Add Image / Slide"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8515 includes/classes/class-ai-site-importer-admin.php:8743 includes/classes/class-ai-site-importer-admin.php:8780 assets/js/editor-design.js assets/js/editor-elements-registry.js assets/js/editor-iframe.js
+#: includes/classes/class-ai-site-importer-admin.php:8516 includes/classes/class-ai-site-importer-admin.php:8744 includes/classes/class-ai-site-importer-admin.php:8781 assets/js/editor-design.js assets/js/editor-elements-registry.js assets/js/editor-iframe.js
 msgid "Image"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8528
+#: includes/classes/class-ai-site-importer-admin.php:8529
 msgid "Replace from Media Library"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8532
+#: includes/classes/class-ai-site-importer-admin.php:8533
 msgid "Upload new"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8533 includes/classes/class-ai-site-importer-admin.php:8783
+#: includes/classes/class-ai-site-importer-admin.php:8534 includes/classes/class-ai-site-importer-admin.php:8784
 msgid "Remove image"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8536
+#: includes/classes/class-ai-site-importer-admin.php:8537
 msgid "Image URL"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8540
+#: includes/classes/class-ai-site-importer-admin.php:8541
 msgid "Alt Text"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8541
+#: includes/classes/class-ai-site-importer-admin.php:8542
 msgid "Describe image for SEO..."
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8544
+#: includes/classes/class-ai-site-importer-admin.php:8545
 msgid "Object Fit"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8554
+#: includes/classes/class-ai-site-importer-admin.php:8555
 msgid "Focus point (which part stays visible when cropped)"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8555 includes/classes/class-ai-site-importer-admin.php:8588
+#: includes/classes/class-ai-site-importer-admin.php:8556 includes/classes/class-ai-site-importer-admin.php:8589
 msgid "Focus point"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8563
+#: includes/classes/class-ai-site-importer-admin.php:8564
 msgid "Background picture or video"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8564
+#: includes/classes/class-ai-site-importer-admin.php:8565
 msgid "Put your own picture or video behind this section. Upload one, pick from your library, or remove it again."
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8569 includes/classes/class-ai-site-importer-admin.php:8578 includes/class-ai-site-importer-chrome.php
+#: includes/classes/class-ai-site-importer-admin.php:8570 includes/classes/class-ai-site-importer-admin.php:8579 includes/class-ai-site-importer-chrome.php
 msgid "Upload"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8570 includes/classes/class-ai-site-importer-admin.php:8579
+#: includes/classes/class-ai-site-importer-admin.php:8571 includes/classes/class-ai-site-importer-admin.php:8580
 msgid "Library"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8575
+#: includes/classes/class-ai-site-importer-admin.php:8576
 msgid "Video (plays silently on a loop)"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8584
+#: includes/classes/class-ai-site-importer-admin.php:8585
 msgid "Darken the picture so text is easy to read"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8590
+#: includes/classes/class-ai-site-importer-admin.php:8591
 msgid "Centre"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8591 includes/classes/class-ai-site-importer-admin.php:8879 assets/js/editor-design.js includes/classes/class-ai-site-importer-admin.php
+#: includes/classes/class-ai-site-importer-admin.php:8592 includes/classes/class-ai-site-importer-admin.php:8880 assets/js/editor-design.js includes/classes/class-ai-site-importer-admin.php
 msgid "Top"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8592 includes/classes/class-ai-site-importer-admin.php:8881 assets/js/editor-design.js includes/classes/class-ai-site-importer-admin.php
+#: includes/classes/class-ai-site-importer-admin.php:8593 includes/classes/class-ai-site-importer-admin.php:8882 assets/js/editor-design.js includes/classes/class-ai-site-importer-admin.php
 msgid "Bottom"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8593 assets/js/editor-section-panel.js includes/classes/class-ai-site-importer-admin.php
+#: includes/classes/class-ai-site-importer-admin.php:8594 assets/js/editor-section-panel.js includes/classes/class-ai-site-importer-admin.php
 msgid "Left"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8594 assets/js/editor-section-panel.js includes/classes/class-ai-site-importer-admin.php
+#: includes/classes/class-ai-site-importer-admin.php:8595 assets/js/editor-section-panel.js includes/classes/class-ai-site-importer-admin.php
 msgid "Right"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8602
+#: includes/classes/class-ai-site-importer-admin.php:8603
 msgid "Motion Effects"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8604
+#: includes/classes/class-ai-site-importer-admin.php:8605
 msgid "Entrance Animation"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8607
+#: includes/classes/class-ai-site-importer-admin.php:8608
 msgid "Fade Up"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8608
+#: includes/classes/class-ai-site-importer-admin.php:8609
 msgid "Fade In"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8609
+#: includes/classes/class-ai-site-importer-admin.php:8610
 msgid "Slide In from Right"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8610
+#: includes/classes/class-ai-site-importer-admin.php:8611
 msgid "Slide In from Left"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8611
+#: includes/classes/class-ai-site-importer-admin.php:8612
 msgid "Zoom In"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8614
+#: includes/classes/class-ai-site-importer-admin.php:8615
 msgid "Plays once when the element scrolls into view on the live page. Respects reduced-motion settings."
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8616
+#: includes/classes/class-ai-site-importer-admin.php:8617
 msgid "Sticky"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8619 includes/class-ai-site-importer-chrome.php
+#: includes/classes/class-ai-site-importer-admin.php:8620 includes/class-ai-site-importer-chrome.php
 msgid "On"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8622
+#: includes/classes/class-ai-site-importer-admin.php:8623
 msgid "Pins this element to the top of the viewport while scrolling (great for headers)."
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8625
+#: includes/classes/class-ai-site-importer-admin.php:8626
 msgid "Edit via Code"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8626
+#: includes/classes/class-ai-site-importer-admin.php:8627
 msgid "The full HTML of the selected section or widget. Edit it, or copy it to reuse the block elsewhere."
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8628
+#: includes/classes/class-ai-site-importer-admin.php:8629
 msgid "Load Code"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8632
+#: includes/classes/class-ai-site-importer-admin.php:8633
 msgid "Click \"Load Code\" to view this element's HTML..."
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8636 assets/js/editor-elements-registry.js assets/js/editor-main.js
+#: includes/classes/class-ai-site-importer-admin.php:8637 assets/js/editor-elements-registry.js assets/js/editor-main.js
 msgid "Layout"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8638
+#: includes/classes/class-ai-site-importer-admin.php:8639
 msgid "Display"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8649
+#: includes/classes/class-ai-site-importer-admin.php:8650
 msgid "Width"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8653
+#: includes/classes/class-ai-site-importer-admin.php:8654
 msgid "Height"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8657
+#: includes/classes/class-ai-site-importer-admin.php:8658
 msgid "Max Width"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8661 includes/classes/class-ai-site-importer-admin.php:8889
+#: includes/classes/class-ai-site-importer-admin.php:8662 includes/classes/class-ai-site-importer-admin.php:8890
 msgid "Min Height"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8665
+#: includes/classes/class-ai-site-importer-admin.php:8666
 msgid "Gap (px)"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8669 assets/js/editor-design.js
+#: includes/classes/class-ai-site-importer-admin.php:8670 assets/js/editor-design.js
 msgid "Direction"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8677
+#: includes/classes/class-ai-site-importer-admin.php:8678
 msgid "Justify Content"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8688
+#: includes/classes/class-ai-site-importer-admin.php:8689
 msgid "Align Items"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8702
+#: includes/classes/class-ai-site-importer-admin.php:8703
 msgid "Editing"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8704 includes/classes/class-ai-site-importer-admin.php:9035 assets/js/editor-main.js assets/js/editor-section-panel.js
+#: includes/classes/class-ai-site-importer-admin.php:8705 includes/classes/class-ai-site-importer-admin.php:9036 assets/js/editor-main.js assets/js/editor-section-panel.js
 msgid "Normal"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8705 assets/js/editor-main.js
+#: includes/classes/class-ai-site-importer-admin.php:8706 assets/js/editor-main.js
 msgid "Hover"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8709
+#: includes/classes/class-ai-site-importer-admin.php:8710
 msgid "Device"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8723
+#: includes/classes/class-ai-site-importer-admin.php:8724
 msgid "Reset all style changes on this part"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8727
+#: includes/classes/class-ai-site-importer-admin.php:8728
 msgid "Colors"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8729
+#: includes/classes/class-ai-site-importer-admin.php:8730
 msgid "Text Color"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8739 assets/js/editor-design.js
+#: includes/classes/class-ai-site-importer-admin.php:8740 assets/js/editor-design.js
 msgid "Type"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8741 includes/classes/class-ai-site-importer-admin.php:8748
+#: includes/classes/class-ai-site-importer-admin.php:8742 includes/classes/class-ai-site-importer-admin.php:8749
 msgid "Color"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8742
+#: includes/classes/class-ai-site-importer-admin.php:8743
 msgid "Gradient"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8744 includes/classes/class-ai-site-importer-admin.php:8826 assets/js/editor-elements-registry.js assets/js/editor-iframe-screens.js assets/js/editor-iframe.js assets/js/editor-main.js
+#: includes/classes/class-ai-site-importer-admin.php:8745 includes/classes/class-ai-site-importer-admin.php:8827 assets/js/editor-elements-registry.js assets/js/editor-iframe-screens.js assets/js/editor-iframe.js assets/js/editor-main.js
 msgid "Video"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8756
+#: includes/classes/class-ai-site-importer-admin.php:8757
 msgid "Color 1"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8763
+#: includes/classes/class-ai-site-importer-admin.php:8764
 msgid "Color 2"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8770
+#: includes/classes/class-ai-site-importer-admin.php:8771
 msgid "Angle"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8782
+#: includes/classes/class-ai-site-importer-admin.php:8783
 msgid "Choose Image"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8791 includes/classes/class-ai-site-importer-admin.php:8837
+#: includes/classes/class-ai-site-importer-admin.php:8792 includes/classes/class-ai-site-importer-admin.php:8838
 msgid "Overlay"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8798 includes/classes/class-ai-site-importer-admin.php:8844
+#: includes/classes/class-ai-site-importer-admin.php:8799 includes/classes/class-ai-site-importer-admin.php:8845
 msgid "Overlay Opacity"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8828
+#: includes/classes/class-ai-site-importer-admin.php:8829
 msgid "Choose Video"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8829
+#: includes/classes/class-ai-site-importer-admin.php:8830
 msgid "Remove video"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8854
+#: includes/classes/class-ai-site-importer-admin.php:8855
 msgid "Row Layout"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8856 assets/js/editor-design.js assets/js/editor-live.js
+#: includes/classes/class-ai-site-importer-admin.php:8857 assets/js/editor-design.js assets/js/editor-live.js
 msgid "Columns"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8867
+#: includes/classes/class-ai-site-importer-admin.php:8868
 msgid "Column Gap"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8875
+#: includes/classes/class-ai-site-importer-admin.php:8876
 msgid "Vertical Align"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8877 includes/classes/class-ai-site-importer-admin.php:8928 includes/classes/class-ai-site-importer-admin.php:9001 includes/classes/class-ai-site-importer-admin.php:9024 includes/classes/class-ai-site-importer-admin.php:9034 assets/js/editor-design.js
+#: includes/classes/class-ai-site-importer-admin.php:8878 includes/classes/class-ai-site-importer-admin.php:8929 includes/classes/class-ai-site-importer-admin.php:9002 includes/classes/class-ai-site-importer-admin.php:9025 includes/classes/class-ai-site-importer-admin.php:9035 assets/js/editor-design.js
 msgid "Default"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8878 assets/js/editor-design.js includes/classes/class-ai-site-importer-admin.php
+#: includes/classes/class-ai-site-importer-admin.php:8879 assets/js/editor-design.js includes/classes/class-ai-site-importer-admin.php
 msgid "Stretch"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8880 assets/js/editor-design.js
+#: includes/classes/class-ai-site-importer-admin.php:8881 assets/js/editor-design.js
 msgid "Middle"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8885
+#: includes/classes/class-ai-site-importer-admin.php:8886
 msgid "Content Width"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8894
+#: includes/classes/class-ai-site-importer-admin.php:8895
 msgid "Shape Dividers"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8896
+#: includes/classes/class-ai-site-importer-admin.php:8897
 msgid "Top Shape"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8899 includes/classes/class-ai-site-importer-admin.php:8909
+#: includes/classes/class-ai-site-importer-admin.php:8900 includes/classes/class-ai-site-importer-admin.php:8910
 msgid "Wave"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8900 includes/classes/class-ai-site-importer-admin.php:8910
+#: includes/classes/class-ai-site-importer-admin.php:8901 includes/classes/class-ai-site-importer-admin.php:8911
 msgid "Curve"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8901 includes/classes/class-ai-site-importer-admin.php:8911
+#: includes/classes/class-ai-site-importer-admin.php:8902 includes/classes/class-ai-site-importer-admin.php:8912
 msgid "Triangle"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8902 includes/classes/class-ai-site-importer-admin.php:8912
+#: includes/classes/class-ai-site-importer-admin.php:8903 includes/classes/class-ai-site-importer-admin.php:8913
 msgid "Tilt"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8906
+#: includes/classes/class-ai-site-importer-admin.php:8907
 msgid "Bottom Shape"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8916
+#: includes/classes/class-ai-site-importer-admin.php:8917
 msgid "Shape Color"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8924
+#: includes/classes/class-ai-site-importer-admin.php:8925
 msgid "Typography"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8926 assets/js/editor-main.js
+#: includes/classes/class-ai-site-importer-admin.php:8927 assets/js/editor-main.js
 msgid "Font Family"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8929
+#: includes/classes/class-ai-site-importer-admin.php:8930
 msgid "System Fonts"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8938
+#: includes/classes/class-ai-site-importer-admin.php:8939
 msgid "Google Fonts - Sans Serif"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8962
+#: includes/classes/class-ai-site-importer-admin.php:8963
 msgid "Google Fonts - Serif"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8971
+#: includes/classes/class-ai-site-importer-admin.php:8972
 msgid "Google Fonts - Display"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8979
+#: includes/classes/class-ai-site-importer-admin.php:8980
 msgid "Google Fonts - Monospace"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8987 assets/js/editor-main.js
+#: includes/classes/class-ai-site-importer-admin.php:8988 assets/js/editor-main.js
 msgid "Font Size"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:8999 assets/js/editor-main.js
+#: includes/classes/class-ai-site-importer-admin.php:9000 assets/js/editor-main.js
 msgid "Font Weight"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:9014 assets/js/editor-main.js
+#: includes/classes/class-ai-site-importer-admin.php:9015 assets/js/editor-main.js
 msgid "Line Height"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:9018
+#: includes/classes/class-ai-site-importer-admin.php:9019
 msgid "Letter Spacing (px)"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:9022
+#: includes/classes/class-ai-site-importer-admin.php:9023
 msgid "Text Transform"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:9026
+#: includes/classes/class-ai-site-importer-admin.php:9027
 msgid "UPPERCASE"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:9027
+#: includes/classes/class-ai-site-importer-admin.php:9028
 msgid "lowercase"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:9028
+#: includes/classes/class-ai-site-importer-admin.php:9029
 msgid "Capitalize"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:9032
+#: includes/classes/class-ai-site-importer-admin.php:9033
 msgid "Font Style"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:9036 assets/js/editor-iframe.js assets/js/words-frame.js
+#: includes/classes/class-ai-site-importer-admin.php:9037 assets/js/editor-iframe.js assets/js/words-frame.js
 msgid "Italic"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:9040
+#: includes/classes/class-ai-site-importer-admin.php:9041
 msgid "Text Align"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:9042
+#: includes/classes/class-ai-site-importer-admin.php:9043
 msgid "Align Left"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:9045
+#: includes/classes/class-ai-site-importer-admin.php:9046
 msgid "Align Center"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:9048
+#: includes/classes/class-ai-site-importer-admin.php:9049
 msgid "Align Right"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:9056
+#: includes/classes/class-ai-site-importer-admin.php:9057
 msgid "Margin (px)"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:9058 includes/classes/class-ai-site-importer-admin.php:9087 includes/classes/class-ai-site-importer-admin.php:9156
+#: includes/classes/class-ai-site-importer-admin.php:9059 includes/classes/class-ai-site-importer-admin.php:9088 includes/classes/class-ai-site-importer-admin.php:9157
 msgid "Link / Unlink all sides"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:9085
+#: includes/classes/class-ai-site-importer-admin.php:9086
 msgid "Padding (px)"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:9113
+#: includes/classes/class-ai-site-importer-admin.php:9114
 msgid "Border & Radius"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:9115
+#: includes/classes/class-ai-site-importer-admin.php:9116
 msgid "Border Radius"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:9127
+#: includes/classes/class-ai-site-importer-admin.php:9128
 msgid "Individual Corners"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:9128
+#: includes/classes/class-ai-site-importer-admin.php:9129
 msgid "Link / Unlink all corners"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:9151
+#: includes/classes/class-ai-site-importer-admin.php:9152
 msgid "Border Width (px)"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:9155
+#: includes/classes/class-ai-site-importer-admin.php:9156
 msgid "Width Per Side"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:9179
+#: includes/classes/class-ai-site-importer-admin.php:9180
 msgid "Border Style"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:9189
+#: includes/classes/class-ai-site-importer-admin.php:9190
 msgid "Border Color"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:9197
+#: includes/classes/class-ai-site-importer-admin.php:9198
 msgid "Box Shadow"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:9199 assets/js/editor-main.js
+#: includes/classes/class-ai-site-importer-admin.php:9200 assets/js/editor-main.js
 msgid "Shadow"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:9202
+#: includes/classes/class-ai-site-importer-admin.php:9203
 msgid "Subtle"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:9203 assets/js/editor-section-panel.js
+#: includes/classes/class-ai-site-importer-admin.php:9204 assets/js/editor-section-panel.js
 msgid "Soft"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:9204
+#: includes/classes/class-ai-site-importer-admin.php:9205
 msgid "Medium"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:9205
+#: includes/classes/class-ai-site-importer-admin.php:9206
 msgid "Large"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:9206
+#: includes/classes/class-ai-site-importer-admin.php:9207
 msgid "Custom..."
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:9229
+#: includes/classes/class-ai-site-importer-admin.php:9230
 msgid "Shadow Color"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:9238
+#: includes/classes/class-ai-site-importer-admin.php:9239
 msgid "Icon Badge Settings"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:9240
+#: includes/classes/class-ai-site-importer-admin.php:9241
 msgid "Icon Graphic"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:9243
+#: includes/classes/class-ai-site-importer-admin.php:9244
 msgid "Choose Icon"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:9247
+#: includes/classes/class-ai-site-importer-admin.php:9248
 msgid "Icon Size (px)"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:9251
+#: includes/classes/class-ai-site-importer-admin.php:9252
 msgid "Icon Color"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:9258
+#: includes/classes/class-ai-site-importer-admin.php:9259
 msgid "Badge Background"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:9265
+#: includes/classes/class-ai-site-importer-admin.php:9266
 msgid "Badge Padding (px)"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:9269
+#: includes/classes/class-ai-site-importer-admin.php:9270
 msgid "Badge Radius"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:9277
+#: includes/classes/class-ai-site-importer-admin.php:9278
 msgid "Single building blocks - click one to drop it into the page."
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:9280
+#: includes/classes/class-ai-site-importer-admin.php:9281
 msgid "Search elements..."
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:9286
+#: includes/classes/class-ai-site-importer-admin.php:9287
 msgid "My templates"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:9289
+#: includes/classes/class-ai-site-importer-admin.php:9290
 msgid "Save any section you have finished, such as a pricing block or a hero, and add a copy of it to any page later. Click a section on the page, then press the button."
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:9290
+#: includes/classes/class-ai-site-importer-admin.php:9291
 msgid "Save selected section as template"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:9293
+#: includes/classes/class-ai-site-importer-admin.php:9294
 msgid "Search templates by name..."
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:9297 assets/js/editor-main.js
+#: includes/classes/class-ai-site-importer-admin.php:9298 assets/js/editor-main.js
 msgid "No templates yet. Click any section on the page, then press \"Save selected section as template\"."
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:9303 assets/js/editor-iframe.js assets/js/editor-main.js
+#: includes/classes/class-ai-site-importer-admin.php:9304 assets/js/editor-iframe.js assets/js/editor-main.js
 msgid "Save as template"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:9304
+#: includes/classes/class-ai-site-importer-admin.php:9305
 msgid "Give this template a name. It appears under Library, My templates, and you can insert it into any page with one click."
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:9305
+#: includes/classes/class-ai-site-importer-admin.php:9306
 msgid "e.g. Hero - Dark with CTA"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:9307 assets/js/editor-main.js
+#: includes/classes/class-ai-site-importer-admin.php:9308 assets/js/editor-main.js
 msgid "Save template"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:9314
+#: includes/classes/class-ai-site-importer-admin.php:9315
 msgid "Add HTML Section"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:9315
+#: includes/classes/class-ai-site-importer-admin.php:9316
 msgid "Paste any HTML section. It is inserted into the page and becomes fully editable - visually and through Edit via Code."
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:9319 assets/js/editor-sections.js
+#: includes/classes/class-ai-site-importer-admin.php:9320 assets/js/editor-sections.js
 msgid "After selected"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:9320 assets/js/editor-sections.js
+#: includes/classes/class-ai-site-importer-admin.php:9321 assets/js/editor-sections.js
 msgid "Before selected"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:9321 assets/js/editor-sections.js
+#: includes/classes/class-ai-site-importer-admin.php:9322 assets/js/editor-sections.js
 msgid "Inside selected"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:9322 assets/js/editor-sections.js
+#: includes/classes/class-ai-site-importer-admin.php:9323 assets/js/editor-sections.js
 msgid "End of page"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:9327
+#: includes/classes/class-ai-site-importer-admin.php:9328
 msgid "Insert Section"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:9333
+#: includes/classes/class-ai-site-importer-admin.php:9334
 msgid "Edit Page HTML"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:9334
+#: includes/classes/class-ai-site-importer-admin.php:9335
 msgid "The complete HTML of this page. Replace it wholesale to rebuild the page from AI-generated code."
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:9336
+#: includes/classes/class-ai-site-importer-admin.php:9337
 msgid "Load Page"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:9338
+#: includes/classes/class-ai-site-importer-admin.php:9339
 msgid "Replace Page"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:9350
+#: includes/classes/class-ai-site-importer-admin.php:9351
 msgid "Global Colors"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:9352
+#: includes/classes/class-ai-site-importer-admin.php:9353
 msgid "Add Color"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:9354
+#: includes/classes/class-ai-site-importer-admin.php:9355
 msgid "Global Typography"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:9357
+#: includes/classes/class-ai-site-importer-admin.php:9358
 msgid "Save Site Styles"
 msgstr ""
 
 #. translators: %s: SEO plugin name, e.g. Rank Math SEO
-#: includes/classes/class-ai-site-importer-admin.php:9368
+#: includes/classes/class-ai-site-importer-admin.php:9369
 #, php-format
 msgid "Your SEO settings are managed by %s."
 msgstr ""
 
 #. translators: %s: SEO plugin name
-#: includes/classes/class-ai-site-importer-admin.php:9377
+#: includes/classes/class-ai-site-importer-admin.php:9378
 #, php-format
 msgid "Open %s in the WordPress editor to edit the SEO settings for this page."
 msgstr ""
 
 #. translators: %s: SEO plugin name
-#: includes/classes/class-ai-site-importer-admin.php:9388
+#: includes/classes/class-ai-site-importer-admin.php:9389
 #, php-format
 msgid "Open %s"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:9394
+#: includes/classes/class-ai-site-importer-admin.php:9395
 msgid "It opens this same page, so there is only ever one copy of your SEO data. Your design stays here in the visual editor."
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:9406
+#: includes/classes/class-ai-site-importer-admin.php:9407
 msgid "Select Icon"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:9412
+#: includes/classes/class-ai-site-importer-admin.php:9413
 msgid "Search icons (e.g., star, check, heart, user)..."
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:9424
+#: includes/classes/class-ai-site-importer-admin.php:9425
 msgid "Editor shortcuts"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:9428
+#: includes/classes/class-ai-site-importer-admin.php:9429
 msgid "Redo"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:9429
+#: includes/classes/class-ai-site-importer-admin.php:9430
 msgid "Duplicate selected"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:9431
+#: includes/classes/class-ai-site-importer-admin.php:9432
 msgid "Close panels / deselect"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:9440
+#: includes/classes/class-ai-site-importer-admin.php:9441
 msgid "Version History"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:9444
+#: includes/classes/class-ai-site-importer-admin.php:9445
 msgid "Each time you press Save, that version is kept here. Going back to one keeps the page as it was last saved in this list, so you can return to it."
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:9453 assets/js/editor-sections.js
+#: includes/classes/class-ai-site-importer-admin.php:9454 assets/js/editor-sections.js
 msgid "Section Preview"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:9457
+#: includes/classes/class-ai-site-importer-admin.php:9458
 msgid "Preview size"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:9462
+#: includes/classes/class-ai-site-importer-admin.php:9463
 msgid "Add this section to my page"
 msgstr ""
 
-#: includes/classes/class-ai-site-importer-admin.php:9465
+#: includes/classes/class-ai-site-importer-admin.php:9466
 msgid "Section preview"
 msgstr ""
 
