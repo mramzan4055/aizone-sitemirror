@@ -438,7 +438,7 @@ class AI_Site_Importer_Sites {
             $out[] = array(
                 'name' => $l[1],
                 'why'  => $l[2] . ( $names ? ' ' . /* translators: %s: names of pages */ sprintf( __( 'On: %s.', 'ai-site-importer' ), implode( ', ', $names ) . ( count( $on ) > 3 ? '…' : '' ) ) : ' ' . __( 'In the footer.', 'ai-site-importer' ) ),
-                'to'   => $on ? admin_url( 'admin.php?page=ai-site-editor&post_id=' . $on[0]->ID ) : admin_url( 'admin.php?page=ai-site-chrome' ),
+                'to'   => admin_url( 0 === strpos( $l[0], '/Add your' ) ? 'admin.php?page=ai-site-importer&show=site#smwp-det' : ( $on ? 'admin.php?page=ai-site-editor&post_id=' . $on[0]->ID : 'admin.php?page=ai-site-chrome' ) ),
             );
         }
         return $out;

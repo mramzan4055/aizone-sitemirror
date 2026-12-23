@@ -30,7 +30,7 @@
 
 ### Store and website designs on every screen
 
-- Headers, category bars, footers and sections were checked at seven widths from 320 to 1440 pixels. Between phone and computer, cards, prices, reviews and pictures now stand side by side instead of one huge column.
+- Headers, category bars, footers and sections were checked at five to seven widths from 320 to 1440 pixels. Between phone and computer, cards, prices, reviews and pictures now stand side by side instead of one huge column.
 - Long shop names fit the header and footer.
 - Footers show your largest categories and how one can pay.
 
