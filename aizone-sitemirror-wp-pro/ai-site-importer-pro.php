@@ -2,7 +2,7 @@
 /**
  * Plugin Name: SiteMirror – Website & Store Builder
  * Description: Build and edit your website, run your WooCommerce store from one simple place, and import, export or move complete sites. By AI Zone.
- * Version: 15.18.0
+ * Version: 15.19.0
  * Requires at least: 6.0
  * Requires PHP: 8.0
  * Author: AI Zone
@@ -12,7 +12,7 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
 
-define( 'AI_SITE_IMPORTER_VERSION', '15.18.0' );
+define( 'AI_SITE_IMPORTER_VERSION', '15.19.0' );
 define( 'AI_SITE_IMPORTER_PATH', plugin_dir_path( __FILE__ ) );
 define( 'AI_SITE_IMPORTER_URL', plugin_dir_url( __FILE__ ) );
 
@@ -54,6 +54,7 @@ spl_autoload_register( static function ( $class ) {
         'AI_Site_Importer_Bulk'                  => 'includes/class-ai-site-importer-bulk.php',
         'AI_Site_Importer_Trouble'               => 'includes/class-ai-site-importer-trouble.php',
         'AI_Site_Importer_Messages'              => 'includes/class-ai-site-importer-messages.php',
+        'AI_Site_Importer_Copier'                => 'includes/class-ai-site-importer-copier.php',
         'AI_Site_Importer_Deals'                 => 'includes/class-ai-site-importer-deals.php',
         'AI_Site_Importer_Desk'                  => 'includes/class-ai-site-importer-desk.php',
         'AI_Site_Importer_Preview'               => 'includes/class-ai-site-importer-preview.php',
@@ -1462,6 +1463,7 @@ function ai_site_importer_output_page_document( $page_id, $args = array() ) {
             }, 7 );
         }
     }
+    $copied = ! $is_edit_mode && AI_Site_Importer_Copier::alone( $page_id ); // An exact copy brings every rule it needs.
     ob_start();
     wp_head();
     $wp_head_out = (string) ob_get_clean();
@@ -1476,7 +1478,7 @@ function ai_site_importer_output_page_document( $page_id, $args = array() ) {
     // Global design tokens. Stylesheet order does not affect var()
     // resolution, so these sit with the rest of the plugin's overrides.
     $global_styles_css = ai_site_importer_render_global_styles_css( ai_site_importer_get_global_styles() );
-    if ( ! empty( $global_styles_css ) ) {
+    if ( ! empty( $global_styles_css ) && ! $copied ) {
         echo "<style id=\"ais-global-vars\">" . $global_styles_css . "</style>\n";
     }
 
@@ -1577,7 +1579,7 @@ function ai_site_importer_output_page_document( $page_id, $args = array() ) {
         echo '@media(hover:hover) and (prefers-reduced-motion:no-preference){[data-sm-hover]{transition:translate .18s,scale .18s,box-shadow .18s}[data-sm-hover="lift"]:hover{translate:0 -5px}[data-sm-hover="grow"]:hover{scale:1.04}[data-sm-hover="shadow"]:hover{box-shadow:0 10px 30px #10204024}}</style>';
     }
     if (isset($smx_features)) smx_assets($smx_features,$is_edit_mode);
-    echo AI_Site_Importer_Shop::css( $body_html, $is_edit_mode );
+    echo $copied ? '' : AI_Site_Importer_Shop::css( $body_html, $is_edit_mode );
     if ( $scaled ) {
         // v15.9.0: the site-wide sizes, once every stylesheet of the page is known.
         $printed = (string) ob_get_clean();
@@ -1877,6 +1879,7 @@ function ai_site_importer_init_front_end_features() {
     AI_Site_Importer_Trouble::start( 'AI_Site_Importer_Bulk' );
     AI_Site_Importer_Trouble::start( 'AI_Site_Importer_Deals' );
     AI_Site_Importer_Trouble::start( 'AI_Site_Importer_Messages' );
+    AI_Site_Importer_Trouble::start( 'AI_Site_Importer_Copier' );
     AI_Site_Importer_Trouble::start( 'AI_Site_Importer_Cache' );
 }
 

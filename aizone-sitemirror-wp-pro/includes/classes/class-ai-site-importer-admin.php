@@ -344,7 +344,7 @@ class AI_Site_Importer_Admin {
             'ai-site-guide'     => array( __( 'Getting Started', 'ai-site-importer' ), 'render_guide_screen' ),
             'ai-site-build'     => array( __( 'Designs & Pages', 'ai-site-importer' ), 'render_build_screen' ),
             'ai-site-import'    => array( __( 'Import Website', 'ai-site-importer' ), 'render_import_screen' ),
-            'ai-site-clone'     => array( __( 'Clone from URL', 'ai-site-importer' ), 'render_clone_screen' ),
+            'ai-site-clone'     => array( __( 'Copy a Website', 'ai-site-importer' ), 'render_clone_screen' ),
             'ai-site-pages'     => array( __( 'Add Page', 'ai-site-importer' ), 'render_pages_screen' ),
             'ai-site-menus'     => array( __( 'Menus', 'ai-site-importer' ), 'render_menus_screen' ),
             'ai-site-templates' => array( __( 'Templates', 'ai-site-importer' ), 'render_templates_screen' ),
@@ -1194,6 +1194,19 @@ class AI_Site_Importer_Admin {
         ) ); ?>;
 
         jQuery(document).ready(function($) {
+            // v15.19.0: after the page itself its files follow, a few at a time.
+            function bringFiles(ids, say) {
+                const d = $.Deferred(); let most = 0, tries = 0;
+                (function next() {
+                    $.ajax({ url: aiSiteImporter.ajax_url, method: 'POST', timeout: 170000, data: { action: 'smwp_copy_step', nonce: aiSiteImporter.site_import_nonce, ids: ids.join(',') } }).done(function (r) {
+                        if (!r || !r.success) { d.resolve({ left: 0, have: 0, no: 0 }); return; }
+                        tries = 0; most = Math.max(most, r.data.have); say(r.data.left);
+                        if (r.data.left) next(); else d.resolve(r.data);
+                    }).fail(function () { if (++tries < 4) setTimeout(next, 2500); else d.resolve({ left: 1, have: most, no: 0 }); });
+                })();
+                return d.promise();
+            }
+
             // v6.10.0: Import from URL - fetch a live page and import it
             // exact-copy through a single AJAX round trip.
             const $urlBtn = $('#ai-import-url-btn');
@@ -1213,7 +1226,7 @@ class AI_Site_Importer_Admin {
                     $spinner.show();
                     // v6.12.0: media download flag for the Media Library checkbox.
                     const dlMedia = $('#ai-import-url-media').is(':checked');
-                    $btnText.text(dlMedia ? 'Fetching page & saving media...' : 'Fetching page...');
+                    $btnText.text('Fetching page...');
                     $.ajax({
                         url: aiSiteImporter.ajax_url,
                         method: 'POST',
@@ -1226,6 +1239,12 @@ class AI_Site_Importer_Admin {
                             post_status: $('#ai-import-url-status').val() || 'draft',
                             download_media: dlMedia ? 1 : 0
                         }
+                    }).then(function (res) {
+                        if (!res || !res.success || !dlMedia) return res;
+                        return bringFiles([res.data.post_id], function (left) { $btnText.text(left ? 'Bringing pictures, fonts and styles... ' + left + ' left' : 'Almost done...'); }).then(function (f) {
+                            if (f.left) res.data.message += ' Some files could not be brought here and still come from the other website.';
+                            return res;
+                        });
                     }).done(function(res) {
                         if (res && res.success) {
                             let html = '<strong>' + $('<div>').text(res.data.message).html() + '</strong>';
@@ -1253,6 +1272,11 @@ class AI_Site_Importer_Admin {
                     });
                 });
             }
+
+            $(document).on('click', '#ai-site-front', function () {
+                const $b = $(this).prop('disabled', true);
+                $.post(aiSiteImporter.ajax_url, { action: 'smwp_copy_step', nonce: aiSiteImporter.site_import_nonce, ids: $b.data('id'), front: $b.data('id') }).done(function (r) { $b.replaceWith($('<strong>').text(r && r.success ? 'Done. It is your home page now.' : 'That did not work. Choose it under Settings, Reading.')); }).fail(function () { $b.prop('disabled', false).text('That did not work. Try again'); });
+            });
 
             // v6.11.0: Import Entire Website - discover pages, tick the ones you
             // want, import them in small batches with a live progress log.
@@ -1376,7 +1400,7 @@ class AI_Site_Importer_Admin {
                     let total = queue.length;
                     let done = 0, okCount = 0, failCount = 0;
                     // v7.0.6: track failed pages so the user can retry just them.
-                    const failedPages = [];
+                    const failedPages = [], copied = [];
                     const postStatus = $('#ai-site-status').val() || 'draft';
                     // v6.12.0: media download flag for the Media Library checkbox.
                     const downloadMedia = $('#ai-site-media').is(':checked') ? 1 : 0;
@@ -1393,7 +1417,9 @@ class AI_Site_Importer_Admin {
 
                     function importBatch() {
                         if (!queue.length) {
-                            finishImport();
+                            if (!downloadMedia || !copied.length) { finishImport(); return; }
+                            $('#ai-site-progress-text').text('Bringing pictures, fonts and styles...');
+                            bringFiles(copied, function (left) { $('#ai-site-progress-text').text(left ? 'Bringing pictures, fonts and styles... ' + left + ' left' : 'Almost done...'); }).then(finishImport);
                             return;
                         }
                         const batch = queue.splice(0, 2);
@@ -1416,7 +1442,7 @@ class AI_Site_Importer_Admin {
                                 done++;
                                 const src = byUrl[r.url] || { title: r.url, url: r.url };
                                 if (r.ok) {
-                                    okCount++;
+                                    okCount++; copied.push(r.page_id);
                                     $log.append(
                                         $('<div class="ok"></div>').html(
                                             '\u2713 ' + escHtml(r.title || src.title) +
@@ -1467,7 +1493,8 @@ class AI_Site_Importer_Admin {
                         $('#ai-site-progress-text').text('Done: ' + okCount + ' imported, ' + failCount + ' failed.');
                         const plural = okCount === 1 ? 'page' : 'pages';
                         let html = '<strong>Import finished: ' + okCount + ' ' + plural + ' imported' + (failCount ? ', ' + failCount + ' failed' : '') + '.</strong>';
-                        html += '<br>All imported pages were saved as ' + escHtml(postStatus) + ' - open Pages to review and edit them.';
+                        html += postStatus === 'publish' ? '<br>They are live now.' : '<br>They are drafts. Look at them, then publish them under Pages.';
+                        if (postStatus === 'publish' && copied.length) html += '<br><button type="button" class="button" id="ai-site-front" data-id="' + copied[0] + '">Make the first page my home page</button>';
                         // v7.0.6: one-click retry for just the failed pages.
                         if (failedPages.length) {
                             html += '<br><br><button type="button" id="ai-site-retry-btn" class="button button-primary">Retry Failed (' + failedPages.length + ')</button>';
@@ -2460,54 +2487,19 @@ class AI_Site_Importer_Admin {
         // v6.12.0: "Download images & media into my Media Library" checkbox.
         $download_media = ! empty( $_POST['download_media'] );
 
-        $html = $this->fetch_url_html( $url, 45 );
-        if ( is_wp_error( $html ) ) {
-            wp_send_json_error( array( 'message' => $html->get_error_message() ) );
+        $got = AI_Site_Importer_Copier::fetch( $url, 45 );
+        if ( is_wp_error( $got ) ) {
+            wp_send_json_error( array( 'message' => $got->get_error_message() ) );
         }
-
-        // Base URL for asset resolution: scheme + host. The page path becomes
-        // the subpath so document-relative asset URLs resolve like a browser.
-        $parts    = wp_parse_url( $url );
-        $base_url = ( isset( $parts['scheme'] ) ? $parts['scheme'] : 'https' ) . '://' . ( isset( $parts['host'] ) ? $parts['host'] : '' );
-        if ( ! empty( $parts['port'] ) ) {
-            $base_url .= ':' . (int) $parts['port'];
-        }
-        if ( empty( $parts['host'] ) ) {
-            wp_send_json_error( array( 'message' => __( 'Please enter a valid http(s) URL.', 'ai-site-importer' ) ) );
-        }
-
-        $path = isset( $parts['path'] ) ? ltrim( $parts['path'], '/' ) : '';
-        if ( '' === $path || substr( $path, -1 ) === '/' ) {
-            $path .= 'index.html';
-        }
-
-        $parser   = new AI_Site_Importer_Parser();
-        $page_id  = $parser->import_exact_copy_html( $html, $base_url, $path, array(
-            'page_title'     => $page_title,
-            'post_status'    => $post_status,
-            'source_url'     => $url,
-            'download_media' => $download_media,
-        ) );
-
+        $page_id = AI_Site_Importer_Copier::page( $got['html'], $got['url'], array( 'page_title' => $page_title, 'post_status' => $post_status ) );
         if ( is_wp_error( $page_id ) ) {
             wp_send_json_error( array( 'message' => $page_id->get_error_message() ) );
         }
-
-        $media_stats = $parser->last_media_stats;
-        if ( $download_media && $media_stats['downloaded'] > 0 ) {
-            $message = sprintf(
-                /* translators: 1: page title, 2: number of media files */
-                __( 'Imported "%1$s" - %2$d media file(s) saved to your Media Library.', 'ai-site-importer' ),
-                get_the_title( $page_id ),
-                (int) $media_stats['downloaded']
-            );
-        } else {
-            $message = sprintf(
-                /* translators: %s: page title */
-                __( 'Imported "%s" - images, styles and scripts load from the source site.', 'ai-site-importer' ),
-                get_the_title( $page_id )
-            );
+        if ( ! $download_media ) {
+            delete_post_meta( $page_id, AI_Site_Importer_Copier::TODO );
         }
+        /* translators: %s: page title */
+        $message = sprintf( __( '"%s" is copied.', 'ai-site-importer' ), html_entity_decode( get_the_title( $page_id ), ENT_QUOTES, 'UTF-8' ) );
 
         wp_send_json_success( array(
             'post_id'    => $page_id,
@@ -2637,7 +2629,6 @@ class AI_Site_Importer_Admin {
         // v6.12.0: "Download images & media into my Media Library" checkbox.
         $download_media = ! empty( $_POST['download_media'] );
 
-        $parser  = new AI_Site_Importer_Parser();
         $results = array();
 
         foreach ( array_slice( $raw_pages, 0, 3 ) as $entry ) {
@@ -2653,35 +2644,15 @@ class AI_Site_Importer_Admin {
                 continue;
             }
 
-            $html = $this->fetch_url_html( $page_url, 30 );
-            if ( is_wp_error( $html ) ) {
-                $results[] = array(
-                    'url'     => $page_url,
-                    'ok'      => false,
-                    'message' => $html->get_error_message(),
-                );
+            $got = AI_Site_Importer_Copier::fetch( $page_url, 30 );
+            if ( is_wp_error( $got ) ) {
+                $results[] = array( 'url' => $page_url, 'ok' => false, 'message' => $got->get_error_message() );
                 continue;
             }
-
-            $parts    = wp_parse_url( $page_url );
-            $base_url = ( isset( $parts['scheme'] ) ? $parts['scheme'] : 'https' ) . '://' . ( isset( $parts['host'] ) ? $parts['host'] : '' );
-            if ( ! empty( $parts['port'] ) ) {
-                $base_url .= ':' . (int) $parts['port'];
+            $page_id = AI_Site_Importer_Copier::page( $got['html'], $got['url'], array( 'page_title' => $page_title, 'post_status' => $post_status ) );
+            if ( ! is_wp_error( $page_id ) && ! $download_media ) {
+                delete_post_meta( $page_id, AI_Site_Importer_Copier::TODO );
             }
-            $path = isset( $parts['path'] ) ? ltrim( $parts['path'], '/' ) : '';
-            if ( '' === $path || '/' === substr( $path, -1 ) ) {
-                $path .= 'index.html';
-            }
-
-            $page_id = $parser->import_exact_copy_html( $html, $base_url, $path, array(
-                'page_title'        => $page_title,
-                'post_status'       => $post_status,
-                'source_url'        => $page_url,
-                'download_media'    => $download_media,
-                // v7.0.6: 2 pages share one request here - keep each page's media
-                // budget small so the batch stays inside server limits.
-                'media_time_budget' => 15,
-            ) );
 
             if ( is_wp_error( $page_id ) ) {
                 $results[] = array(
@@ -2696,7 +2667,7 @@ class AI_Site_Importer_Admin {
                 'url'      => $page_url,
                 'ok'       => true,
                 'page_id'  => $page_id,
-                'title'    => get_the_title( $page_id ),
+                'title'    => html_entity_decode( get_the_title( $page_id ), ENT_QUOTES, 'UTF-8' ),
                 'view_url' => get_permalink( $page_id ),
                 'edit_url' => admin_url( 'admin.php?page=ai-site-editor&post_id=' . $page_id ),
             );
@@ -7334,7 +7305,7 @@ class AI_Site_Importer_Admin {
                         </div>
                         <label class="ais-import-check">
                             <input type="checkbox" id="ai-import-url-media" checked />
-                            <?php _e( 'Save images and media locally', 'ai-site-importer' ); ?>
+                            <?php _e( 'Keep everything here: pictures, videos, fonts and styles (recommended)', 'ai-site-importer' ); ?>
                         </label>
                         <div class="ais-import-result" id="ai-import-url-result" style="display: none;"></div>
                     </div>
@@ -7366,7 +7337,7 @@ class AI_Site_Importer_Admin {
                             <h2><?php _e( 'Import Entire Website', 'ai-site-importer' ); ?></h2>
                             <span class="badge"><?php _e( 'Exact Copy', 'ai-site-importer' ); ?></span>
                         </div>
-                        <p class="ais-import-note"><?php _e( 'Enter a public website you have permission to copy. Choose pages after the scan.', 'ai-site-importer' ); ?></p>
+                        <p class="ais-import-note"><?php _e( 'Write the address of a website that is yours, or that you may copy. Then choose its pages.', 'ai-site-importer' ); ?></p>
                         <div class="ais-import-fields" id="ai-site-step1">
                             <input type="url" id="ai-site-url" aria-label="Website URL" placeholder="https://example.com/" autocomplete="off" spellcheck="false" />
                             <details class="sm-scan-options"><summary>Scan options</summary><div class="ais-import-row">
@@ -7409,7 +7380,7 @@ class AI_Site_Importer_Admin {
                             </div>
                             <label class="ais-import-check">
                                 <input type="checkbox" id="ai-site-media" checked />
-                                <?php _e( 'Download images & media into my Media Library (recommended - pages keep working even if the source site goes offline or deletes its files)', 'ai-site-importer' ); ?>
+                                <?php _e( 'Keep everything here: pictures, videos, fonts and styles (recommended)', 'ai-site-importer' ); ?>
                             </label>
                             <div id="ai-site-progress" style="display: none;">
                                 <div class="ai-site-progress-bar"><div class="ai-site-progress-fill" id="ai-site-progress-fill"></div></div>
@@ -8010,7 +7981,7 @@ class AI_Site_Importer_Admin {
     }
 
     public function render_clone_screen() {
-        $this->screen_open( __( 'Clone from URL', 'ai-site-importer' ) );
+        $this->screen_open( __( 'Copy a Website', 'ai-site-importer' ) );
         $this->card_import( true );
         $this->screen_close();
     }

@@ -86,7 +86,7 @@ JS;
             echo '<style id="smwp-safe">[data-aos]{opacity:1!important;transform:none!important}body [class*="preloader" i]{display:none!important}</style>' . "\n";
         }
         // A configured site is an exact copy of a finished design: nothing to correct.
-        if ( '0' === get_option( 'smwp_layout_guard', '1' ) || AI_Site_Importer_Auto_SEO::managed( $page_id ) ) {
+        if ( '0' === get_option( 'smwp_layout_guard', '1' ) || get_post_meta( $page_id, AI_Site_Importer_Copier::COPY, true ) || AI_Site_Importer_Auto_SEO::managed( $page_id ) ) {
             return;
         }
         echo '<style id="smwp-guard">body{overflow-x:clip}:where(img,video,iframe,embed,object){max-width:100%}:where(img[width][height]){height:auto}body{overflow-wrap:break-word}:where(pre){max-width:100%;overflow-x:auto}'
