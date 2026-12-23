@@ -34,7 +34,7 @@ $close = static function() use ($icon) { ?>
     <button type="button" class="sm-icon-btn" data-close aria-label="Close"><?php $icon('close'); ?></button>
 <?php };
 $tools = [
-    'ai-site-import'=>['import','Import a ZIP'], 'ai-site-clone'=>['globe','Clone from URL'],
+    'ai-site-import'=>['import','Import a ZIP'], 'ai-site-clone'=>['globe','Copy a website'],
     'ai-site-editor'=>['edit','Edit pages'], 'ai-site-pages'=>['plus','Add a page'],
     'ai-site-menus'=>['menus','Menus'], 'ai-site-templates'=>['layout','Templates'],
     'ai-site-popups'=>['popup','Popups'], 'ai-site-tools'=>['tune','Site status and tools'],
@@ -108,7 +108,7 @@ $tools = [
     <section id="smwp-last" class="sm-log" aria-labelledby="smwp-log-title">
         <div class="sm-log-top">
             <h2 id="smwp-log-title">Export history</h2>
-            <button type="button" class="sm-link" id="smwp-all" aria-haspopup="dialog">View all</button>
+            <button type="button" class="sm-link" id="smwp-all" aria-haspopup="dialog" hidden>View all</button>
         </div>
         <div id="smwp-recent"><p class="sm-log-empty">Loading exports…</p></div>
     </section>
@@ -201,7 +201,7 @@ $tools = [
     </dialog>
     <dialog id="smwp-library" aria-labelledby="smwp-library-title">
         <div class="sm-dialog-head"><h2 id="smwp-library-title">Export history</h2><?php $close(); ?></div>
-        <div class="sm-dialog-body"><div id="smwp-history-error" class="sm-message" role="alert" hidden></div><div id="smwp-history"></div><p class="sm-hint">Save a copy of each ZIP you need. Exports expire after seven days of inactivity.</p></div>
+        <div class="sm-dialog-body"><div id="smwp-history-error" class="sm-message" role="alert" hidden></div><div id="smwp-history"></div><p class="sm-hint">Download a ZIP as often as you like. Each one is kept for 60 days.</p></div>
     </dialog>
     <dialog id="smwp-tools" aria-labelledby="smwp-tools-title">
         <div class="sm-dialog-head"><h2 id="smwp-tools-title">More tools</h2><?php $close(); ?></div>

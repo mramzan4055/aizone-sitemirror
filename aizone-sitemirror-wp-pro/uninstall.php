@@ -15,6 +15,15 @@ function smwp_uninstall_site() {
     foreach ( get_posts( array( 'post_type' => 'ais_form_entry', 'post_status' => 'any', 'numberposts' => -1, 'fields' => 'ids' ) ) as $id ) {
         wp_delete_post( $id, true );
     }
+    // Saved exports.
+    $key = get_option( 'smwp_export_key' );
+    if ( is_string( $key ) && preg_match( '/^[a-f0-9]{40}$/D', $key ) ) {
+        $dir = WP_CONTENT_DIR . '/sitemirror-exports-' . $key;
+        require_once ABSPATH . 'wp-admin/includes/file.php';
+        if ( is_dir( $dir ) && ! is_link( $dir ) && WP_Filesystem() ) {
+            $GLOBALS['wp_filesystem']->delete( $dir, true );
+        }
+    }
     // phpcs:disable WordPress.DB.DirectDatabaseQuery
     foreach ( array( 'smwp_', 'ai_site_importer_', 'aizone_sitemirror_' ) as $ours ) {
         foreach ( array( '', '_transient_', '_transient_timeout_' ) as $kind ) {

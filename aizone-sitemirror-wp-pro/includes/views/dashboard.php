@@ -33,7 +33,7 @@ if ('shop' === $show) wp_enqueue_script('smwp-board', AI_SITE_IMPORTER_URL . 'as
             <span><?php $icon('import'); ?></span><strong>Import ZIP</strong><small>From a website ZIP</small><?php $icon('arrow'); ?>
         </a>
         <a class="sm-short" href="<?php echo $to('ai-site-clone'); ?>">
-            <span><?php $icon('globe'); ?></span><strong>Clone from URL</strong><small>From a public site</small><?php $icon('arrow'); ?>
+            <span><?php $icon('globe'); ?></span><strong>Copy a website</strong><small>From a public site</small><?php $icon('arrow'); ?>
         </a>
     </section>
     <div class="sm-board-options">

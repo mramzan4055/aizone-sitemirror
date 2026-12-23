@@ -74,7 +74,8 @@ final class Url {
         if (!$origin || strlen($url) > 3000) return false;
         $host = strtolower(wp_parse_url($url, PHP_URL_HOST) ?: '');
         $owned = array_merge([self::origin($job['home'])], $job['site_origins'] ?? [], array_map([self::class, 'origin'], $job['settings']['legacy_sites'] ?? []));
-        if (!in_array($origin, $owned, true) && !in_array($host, $job['settings']['asset_hosts'], true)) return false;
+        // Web fonts and profile pictures travel with the site, so its pages do not wait for another server.
+        if (!in_array($origin, $owned, true) && !in_array($host, $job['settings']['asset_hosts'], true) && !in_array($host, ['fonts.googleapis.com','fonts.gstatic.com','secure.gravatar.com'], true)) return false;
         if (!in_array($origin, $owned, true) && wp_parse_url($url, PHP_URL_PORT) !== null) return false;
         $path = rawurldecode(rawurldecode(wp_parse_url($url, PHP_URL_PATH) ?: '/'));
         if (preg_match('~(?:^|/)\.|[\x00-\x1f\x7f]|\.(?:ini|bak|log|conf|config|db|sqlite3|p12|pfx|sh|asp|cgi|zip|tar|gz|rar|7z)(?:/|$)~i', $path)) return false;
@@ -174,7 +175,7 @@ final class Url {
 
     public static function assetPath(string $url, string $hint = ''): string {
         $ext = strtolower(pathinfo(wp_parse_url($url, PHP_URL_PATH) ?: '', PATHINFO_EXTENSION));
-        $allowed = ['css','js','mjs','png','jpg','jpeg','gif','webp','avif','svg','ico','woff','woff2','ttf','otf','eot','mp4','webm','mp3','ogg','wav','pdf','json','wasm'];
+        $allowed = ['css','js','mjs','png','jpg','jpeg','gif','webp','avif','svg','ico','woff','woff2','ttf','otf','eot','mp4','webm','ogv','mov','m4v','m4a','mp3','ogg','wav','pdf','json','wasm'];
         if (!in_array($ext, $allowed, true)) $ext = in_array($hint, $allowed, true) ? $hint : 'bin';
         $folder = in_array($ext, ['css','js','mjs'], true) ? ($ext === 'css' ? 'css' : 'js') : (in_array($ext, ['woff','woff2','ttf','otf','eot'], true) ? 'fonts' : 'media');
         $name = pathinfo(wp_parse_url($url, PHP_URL_PATH) ?: '', PATHINFO_FILENAME);

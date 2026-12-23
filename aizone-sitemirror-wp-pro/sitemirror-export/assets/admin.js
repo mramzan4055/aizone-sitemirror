@@ -440,7 +440,7 @@
       const counts=[[job.pages_failed,'missing page'],[job.assets_failed,'missing file'],[q.blocked_assets,'external file'],
         [seo?.unresolved,'unresolved link'],[q.source_issues,'source issue']].filter(([n])=>n>0).map(([n,label])=>plural(n,label));
       note.append(node('p',counts.length?counts.join(' · '):'The export reached a limit. Check the report before publishing.'));
-      if(job.can_retry)note.append(node('p','Retry keeps the saved files and the previous ZIP. Newly discovered files will also be included.'));
+      if(job.can_retry)note.append(node('p','You can use this ZIP. To get the missing files, press “Try missing files again”. The ZIP you have stays.'));
       const hosts=Object.keys(q.blocked_hosts||{});
       if(hosts.length){
         note.append(node('p','Some files still load from '+hosts.slice(0,6).join(', ')+(hosts.length>6?' and other hosts':'')+'.'));
@@ -484,10 +484,11 @@
       const incomplete=partial(j);
       const stats=[formatName(j),plural(j.pages_done,'page'),plural(j.assets_done,'asset')];
       if(j.zip_bytes)stats.push(size(j.zip_bytes));
-      display(incomplete?'partial':'ready',incomplete?'Some items need review':'Your ZIP is ready',stats.join(' · '));
-      if(j.can_retry)actions.append(recoveryButton(j,true));
-      actions.append(link(j,incomplete?'Download partial ZIP':'Download ZIP',false,!incomplete),
-        action('New export',newExport,incomplete&&!j.can_retry?'sm-button sm-primary':'sm-button'));
+      display(incomplete?'partial':'ready',incomplete?'Your ZIP is ready, with a few files missing':'Your ZIP is ready',stats.join(' · '));
+      if(j.lighter>262144)$('subtitle').textContent+=' · pictures made '+size(j.lighter)+' lighter';
+      actions.append(link(j,'Download ZIP',false,true));
+      if(j.can_retry)actions.append(recoveryButton(j));
+      actions.append(action('New export',newExport,'sm-button'));
       report(j);
     }else if(['paused','cancelled'].includes(j.status)){
       const paused=j.status==='paused';
@@ -554,7 +555,7 @@
   };
   function fileLabel(j){
     const n=node('div','','sm-file'),meta=node('div');
-    const title=partial(j)?'Partial '+formatName(j)+' ZIP':j.ready?formatName(j)+' ZIP':
+    const title=partial(j)?formatName(j)+' ZIP, some files missing':j.ready?formatName(j)+' ZIP':
       formatName(j)+' · '+(j.status==='failed'?'Export failed':j.status==='cancelled'?'Cancelled':j.status==='paused'?'Paused':'In progress');
     const date=new Date(j.created_at*1000).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
     meta.append(node('strong',title,(partial(j)||j.status==='failed')?'sm-attention':''),
@@ -562,7 +563,7 @@
     n.append(icon('zip'),meta);return n;
   }
   function recoveryButton(job,primary=false){
-    const label=job.can_resume?'Resume':job.status==='failed'?'Retry unfinished':'Retry failed only';
+    const label=job.can_resume?'Resume':job.status==='failed'?'Retry unfinished':'Try missing files again';
     return action(label,async button=>{
       button.textContent=job.can_resume?'Resuming…':'Reusing saved files…';
       try{
@@ -583,11 +584,12 @@
     actions.append(action('Keep',restore),action('Delete export',async()=>{
       await api('jobs/'+j.id+'/delete',{});
       if(active?.id===j.id)newExport();
-      await history();$('library').querySelector('button[data-close]').focus();
+      await history();($('library').open?$('library').querySelector('button[data-close]'):$('title')).focus();
     },'sm-link sm-danger'));
     confirm.append(node('p','Delete this saved export? Your website will stay unchanged.'),actions);
     row.querySelector('.sm-options').hidden=true;row.append(confirm);actions.firstChild.focus();
   }
+  // The list under the export is the whole history: download, look, delete.
   function drawRecent(){
     const recent=$('recent');
     recent.replaceChildren();
@@ -598,19 +600,25 @@
       if(pending>0)visible.unshift(...visible.splice(pending,1));
     }
     if(!visible.length)recent.append(node('p','No exports yet. Your ZIPs will appear here.','sm-log-empty'));
-    for(const j of visible.slice(0,3)){
+    $('all').hidden=visible.length<=8;
+    for(const j of visible.slice(0,8)){
       const row=node('div','','sm-row'),buttons=node('div','','sm-options');
-      if(active?.id===j.id)buttons.append(node('span',running()?'In progress':'Open','sm-current-label'));
+      if(active?.id===j.id&&running())buttons.append(node('span','In progress','sm-current-label'));
       else {
-        if(j.ready&&!partial(j))buttons.append(link(j,'Download'));
+        if(j.ready)buttons.append(link(j,'Download'));
         if(!starting&&!running()&&(j.can_resume||j.can_retry))buttons.append(recoveryButton(j));
-        if(!starting&&!running())buttons.append(action(!terminal(j)?'Resume':partial(j)?'Review':'View',async()=>{
+        if(!starting&&!running()&&active?.id!==j.id)buttons.append(action(!terminal(j)?'Resume':partial(j)?'Review':'View',async()=>{
           await openJob(j);
           $('title').focus();sheet.scrollIntoView({block:'start'});
         }));
+        if(terminal(j))buttons.append(trash(j,row));
       }
       row.append(fileLabel(j),buttons);recent.append(row);
     }
+  }
+  function trash(j,row){
+    const remove=action('',()=>confirmDelete(j,row),'sm-icon-btn sm-danger','trash');
+    remove.setAttribute('aria-label','Delete export from '+new Date(j.created_at*1000).toLocaleString());remove.title='Delete';return remove;
   }
   function drawHistory(){
     const list=$('history');list.replaceChildren();
@@ -618,12 +626,11 @@
     drawRecent();
     for(const j of jobs){
       const row=node('div','','sm-row'),buttons=node('div','','sm-options');
-      if(j.ready&&!partial(j))buttons.append(link(j,'Download'));
+      if(j.ready)buttons.append(link(j,'Download'));
       if(!starting&&!running()&&(j.can_resume||j.can_retry))buttons.append(recoveryButton(j));
       if(!starting&&(!running()||active.id===j.id))buttons.append(action(terminal(j)?'View':'Resume',()=>openJob(j)));
       if(terminal(j)){
-        const remove=action('',()=>confirmDelete(j,row),'sm-icon-btn sm-danger','trash');
-        remove.setAttribute('aria-label','Delete export from '+new Date(j.created_at*1000).toLocaleString());buttons.append(remove);
+        buttons.append(trash(j,row));
       }
       row.append(fileLabel(j),buttons);list.append(row);
     }

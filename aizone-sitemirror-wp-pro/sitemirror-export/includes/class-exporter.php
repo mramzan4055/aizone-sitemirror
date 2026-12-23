@@ -323,7 +323,14 @@ REGEX;
         $item =& $job[$group][$key];
         $wasBrowser = $response !== null;
         try {
-            if (!$wasBrowser) $response = Capture::fetch($job, $kind, $key, $local);
+            if (!$wasBrowser && $kind === 'asset' && ($file = Large::local($job, $key)) && self::collectLarge($job, $key, $file)) return;
+            if (!$wasBrowser) {
+                try { $response = Capture::fetch($job, $kind, $key, $local); }
+                catch (\RuntimeException $e) {
+                    if ($kind !== 'asset' || $e->getCode() !== 413 || !self::collectLarge($job, $key, null)) throw $e;
+                    return;
+                }
+            }
             if ($response === null) return;
             if (isset($response['failure'])) throw new \RuntimeException($response['failure'], $response['code']);
             Capture::validate($response, $kind);
@@ -359,6 +366,37 @@ REGEX;
         }
     }
 
+    /** @param string|null $file On this server; null = bring it from its own address. */
+    private static function collectLarge(array &$job, string $key, ?string $file): bool {
+        $rel = 'raw/assets/' . hash('sha256', $key);
+        $to = Store::file($job['id'], $rel);
+        if (!is_dir(dirname($to)) && !wp_mkdir_p(dirname($to))) return false;
+        $type = Large::type($key);
+        if ($file) {
+            // A huge photo becomes a normal one first.
+            if (in_array($type, ['image/jpeg','image/png'], true) && filesize($file) < 83886080) {
+                $small = Speed::picture(['url'=>$key, 'type'=>$type, 'body'=>'', 'file'=>$file, 'via'=>'local', 'robots'=>'']);
+                if (!empty($small['saved_bytes'])) {
+                    $job['lighter'] = (int)($job['lighter'] ?? 0) + $small['saved_bytes'];
+                    self::collectAsset($job, $key, $small);
+                    $job['bytes'] += strlen($small['body']);
+                    $job['assets'][$key]['capture'] = 'local';
+                    unset($job['assets'][$key]['error']);
+                    return true;
+                }
+            }
+            self::budget($job, (int)filesize($file));
+            if (!@copy($file, $to) || filesize($to) !== filesize($file)) { @unlink($to); return false; }
+        } elseif (!Large::remote($job, $key, $to)) return false;
+        @chmod($to, 0600);
+        clearstatcache(true, $to);
+        $size = (int)filesize($to); $hash = hash_file('sha256', $to);
+        $job['assets'][$key] = array_merge($job['assets'][$key], ['type'=>$type, 'final_url'=>$key, 'kind'=>'binary', 'path'=>Url::mimePath($key, $type), 'status'=>'done', 'bytes'=>$size, 'source_sha256'=>$hash, 'capture'=>$file ? 'local' : 'server']);
+        unset($job['assets'][$key]['error']);
+        $job['bytes'] += $size;
+        return true;
+    }
+
     private static function collectPage(array &$job, string $key, array $response): void {
         self::budget($job, strlen($response['body']));
         Store::write($job['id'], 'raw/pages/' . hash('sha256', $key) . '.html', $response['body']);
@@ -371,6 +409,8 @@ REGEX;
     }
 
     private static function collectAsset(array &$job, string $key, array $response): void {
+        if (empty($response['saved_bytes'])) $response = Speed::picture($response);
+        if (!empty($response['saved_bytes']) && empty($response['file'])) $job['lighter'] = (int)($job['lighter'] ?? 0) + $response['saved_bytes'];
         self::budget($job, strlen($response['body']));
         $record =& $job['assets'][$key];
         $record['type'] = $response['type'];
@@ -379,7 +419,7 @@ REGEX;
         $kind = str_contains($response['type'], 'text/css') || $record['hint'] === 'css' || str_ends_with($record['path'], '.css') ? 'css' : (preg_match('/javascript|ecmascript/', $response['type']) || $record['hint'] === 'js' || preg_match('/\.m?js$/', $record['path']) ? 'js' : 'binary');
         if (str_contains($response['type'], 'application/json') && preg_match('/\.json(?:\?|$)/i', $key)) $kind = 'binary';
         $record['kind'] = $kind;
-        if ($kind === 'binary') $record['path'] = Url::mimePath($key, $response['type']);
+        if ($kind === 'binary') $record['path'] = !empty($response['saved_bytes']) ? Url::assetPath(preg_replace('/[?#].*$/s', '', $key) . '.webp?' . $key, 'webp') : Url::mimePath($key, $response['type']);
         if ($kind !== 'binary' && !str_ends_with($record['path'], '.' . $kind) && !($kind === 'js' && str_ends_with($record['path'], '.mjs'))) $record['path'] = 'assets/' . $kind . '/' . pathinfo($record['path'], PATHINFO_FILENAME) . '.' . $kind;
         Store::write($job['id'], 'raw/assets/' . hash('sha256', $key), $response['body']);
         $record['status'] = 'done';
@@ -472,6 +512,7 @@ REGEX;
             }
             if ($tag === 'input' && (strtolower($el->getAttribute('type')) === 'password' || preg_match('/nonce|password|csrf|authenticity_token/i', $el->getAttribute('name')))) $el->setAttribute('value', '');
         }
+        Speed::page($dom);
         Seo::inspect($job, $key, $dom);
         Manifest::prepare($job, $key, $dom);
         $body = $dom->getElementsByTagName('body')->item(0) ?: $dom->documentElement;
@@ -505,6 +546,7 @@ REGEX;
         if (!isset($pages[Url::key($job['home'])])) self::warning($job, 'The home page was not selected or could not be captured. Open a selected page from its folder.');
         if ($job['settings']['destination'] === '') self::warning($job, 'SEO canonical URLs retain the original website. Set a destination URL when exporting for a new live domain.');
         Store::write($job['id'], 'export/assets/js/sitemirror-static.js', file_get_contents(SMWP_DIR . 'assets/static-runtime.js'));
+        if (($job['settings']['format'] ?? '') === 'static') Speed::rules($job['id']);
         Seo::write($job, $pages);
         $home = $pages[Url::key($job['home'])] ?? reset($pages);
         $homeLink = htmlspecialchars(Url::deployed($job, $home['path']), ENT_QUOTES, 'UTF-8');
@@ -657,6 +699,11 @@ REGEX;
                                     $job['assets'][$key]['export_sha256'] = $asset['source_sha256'];
                                     continue;
                                 }
+                            }
+                            if ($asset['kind'] === 'binary' && filesize($raw) > 8388608) {
+                                if (!@copy($raw, $dest) || filesize($dest) !== filesize($raw)) throw new \RuntimeException('Not enough free disk space to write export content safely.');
+                                $job['assets'][$key]['export_sha256'] = $asset['source_sha256'];
+                                continue;
                             }
                             $body = file_get_contents($raw);
                             $base = $asset['final_url'] ?? $key;

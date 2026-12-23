@@ -46,10 +46,10 @@ final class Plugin {
     }
 
     public static function cleanup(): void {
-        foreach (glob(Store::root() . '/*/state.json') ?: [] as $p) {
+        foreach (Store::states() as $p) {
             try {
                 $job = Store::get(basename(dirname($p)));
-                if ($job['updated_at'] < time() - 7 * DAY_IN_SECONDS) {
+                if ($job['updated_at'] < time() - Store::DAYS * DAY_IN_SECONDS) {
                     Store::discard($job['id'], true);
                 }
             } catch (\Throwable $e) { /* Temporary workspaces can expire. */ }

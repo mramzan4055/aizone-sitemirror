@@ -11,6 +11,8 @@ final class Quality {
     }
 
     public static function blocked(array &$job, string $url, string $hint, string $reason): void {
+        // A counter, chat window or map is a live service. It stays where it is and nothing is missing.
+        if (preg_match('~(?:^|\.)(?:googletagmanager\.com|google-analytics\.com|googlesyndication\.com|doubleclick\.net|facebook\.net|facebook\.com|tiktok\.com|hotjar\.com|clarity\.ms|tawk\.to|maps\.googleapis\.com|maps\.gstatic\.com|youtube\.com|ytimg\.com|vimeo\.com|recaptcha\.net|stats\.wp\.com|js\.stripe\.com|paypal\.com|challenges\.cloudflare\.com)$~i', (string)wp_parse_url($url, PHP_URL_HOST)) || str_starts_with($url, 'https://www.google.com/recaptcha')) return;
         if (count($job['blocked_assets'] ?? []) >= 6000) return;
         $job['blocked_assets'][$url] = ['url' => $url, 'hint' => $hint, 'reason' => $reason, 'host' => wp_parse_url($url, PHP_URL_HOST) ?: ''];
     }

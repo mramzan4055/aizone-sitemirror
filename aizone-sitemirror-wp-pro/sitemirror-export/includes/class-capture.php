@@ -118,7 +118,8 @@ final class Capture {
             $response = wp_safe_remote_get($url, [
                 'timeout' => $remaining, 'redirection' => 0, 'sslverify' => true,
                 'cookies' => [], 'headers' => ['Accept' => $kind === 'page' ? 'text/html,application/xhtml+xml' : '*/*', 'Accept-Encoding' => 'identity'],
-                'user-agent' => 'SiteMirror-WordPress/' . SMWP_VERSION,
+                // Google sends the small modern font files only to a browser it knows.
+                'user-agent' => wp_parse_url($url, PHP_URL_HOST) === 'fonts.googleapis.com' ? 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36' : 'SiteMirror-WordPress/' . SMWP_VERSION,
                 'limit_response_size' => $limit + 1,
             ]);
             if (is_wp_error($response)) throw new \RuntimeException('WordPress could not read the public URL (' . sanitize_key($response->get_error_code()) . ').', 598);

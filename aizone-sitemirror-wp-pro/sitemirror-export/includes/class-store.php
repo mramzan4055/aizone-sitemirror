@@ -3,10 +3,14 @@ namespace SiteMirrorWP;
 defined('ABSPATH') || exit;
 
 final class Store {
+    /** How long an export is kept. */
+    public const DAYS = 60;
+
     public static function siteKey(): string { return substr(hash('sha256', ABSPATH . ':' . get_current_blog_id()), 0, 24); }
 
     public static function root(): string {
-        $root = defined('SMWP_EXPORT_DIR') ? SMWP_EXPORT_DIR : sys_get_temp_dir() . '/sitemirror-wp-' . substr(hash('sha256', ABSPATH . home_url('/') . get_current_blog_id()), 0, 20);
+        if (!defined('SMWP_EXPORT_DIR')) return self::own();
+        $root = SMWP_EXPORT_DIR;
         if (!is_string($root) || $root === '' || $root[0] !== '/' || str_contains($root, "\0")) throw new \RuntimeException('Configure an absolute private SMWP_EXPORT_DIR outside the web root.');
         if (defined('SMWP_EXPORT_DIR') && is_multisite()) $root = rtrim($root, '/') . '/site-' . self::siteKey();
         if (!is_dir($root) && !wp_mkdir_p($root)) throw new \RuntimeException('The export workspace is not writable.');
@@ -20,9 +24,43 @@ final class Store {
         return $real;
     }
 
+    /** Many web hosts empty the folder for temporary files every day, and the finished exports went with it. */
+    private static function own(): string {
+        static $known = [];
+        $blog = get_current_blog_id();
+        if (isset($known[$blog]) && is_dir($known[$blog])) return $known[$blog];
+        $secret = get_option('smwp_export_key');
+        if (!is_string($secret) || !preg_match('/^[a-f0-9]{40}$/D', $secret)) {
+            $secret = bin2hex(random_bytes(20));
+            update_option('smwp_export_key', $secret, false);
+        }
+        // Nobody can guess this name, and the server is told to show nothing of it.
+        $root = WP_CONTENT_DIR . '/sitemirror-exports-' . $secret;
+        if (is_link($root)) throw new \RuntimeException('A private writable export directory is required.');
+        if (!is_dir($root) && !@mkdir($root, 0700, true)) return $known[$blog] = self::temporary(true);
+        if (!is_writable($root)) return $known[$blog] = self::temporary(true);
+        foreach (['.htaccess'=>"<IfModule mod_authz_core.c>\nRequire all denied\n</IfModule>\n<IfModule !mod_authz_core.c>\nDeny from all\n</IfModule>\n", 'index.html'=>'', 'web.config'=>'<?xml version="1.0"?><configuration><system.webServer><security><authorization><remove users="*" roles="" verbs=""/><add accessType="Deny" users="*"/></authorization></security></system.webServer></configuration>'] as $name=>$text) if (!is_file($root . '/' . $name)) @file_put_contents($root . '/' . $name, $text);
+        return $known[$blog] = (string)realpath($root);
+    }
+
+    /** The place used until 15.18: exports that are still there stay in the list. */
+    private static function temporary(bool $make = false): string {
+        $root = sys_get_temp_dir() . '/sitemirror-wp-' . substr(hash('sha256', ABSPATH . home_url('/') . get_current_blog_id()), 0, 20);
+        if (is_link($root) || !is_dir($root) && (!$make || !wp_mkdir_p($root))) { if ($make) throw new \RuntimeException('The export workspace is not writable.'); return ''; }
+        @chmod($root, 0700);
+        return (string)realpath($root);
+    }
+
+    /** @return string[] state files of all exports. */
+    public static function states(): array {
+        $old = defined('SMWP_EXPORT_DIR') ? '' : self::temporary();
+        return array_merge(glob(self::root() . '/*/state.json') ?: [], $old && $old !== self::root() ? (glob($old . '/*/state.json') ?: []) : []);
+    }
+
     public static function dir(string $id): string {
         if (!preg_match('/^[a-f0-9]{32}$/', $id)) throw new \RuntimeException('Invalid export ID.');
         $dir = self::root() . '/' . $id;
+        if (!is_dir($dir) && !defined('SMWP_EXPORT_DIR') && ($old = self::temporary()) && is_dir($old . '/' . $id)) $dir = $old . '/' . $id;
         if (is_link($dir)) throw new \RuntimeException('Invalid workspace.');
         return $dir;
     }
@@ -86,7 +124,7 @@ final class Store {
             'can_resume'=>in_array($job['status'],['paused','cancelled'],true) && Recovery::owner($job),
             'can_retry'=>($job['status']==='failed' || ($job['status']==='ready_incomplete' && (!empty($pages['failed']) || !empty($assets['failed'])))) && Recovery::owner($job),
             'reuse_count'=>(int)($job['reuse_count']??0), 'retry_count'=>(int)($job['retry_count']??0),
-            'zip_bytes' => (int)($job['zip_bytes'] ?? 0), 'zip_hash' => $job['zip_hash'] ?? '',
+            'zip_bytes' => (int)($job['zip_bytes'] ?? 0), 'lighter' => (int)($job['lighter'] ?? 0), 'until' => $job['updated_at'] + self::DAYS * DAY_IN_SECONDS, 'zip_hash' => $job['zip_hash'] ?? '',
             'pages_total' => count($job['pages']), 'pages_done' => $pages['done'] ?? 0,
             'capture' => $job['settings']['capture'] ?? 'server', 'format' => $job['settings']['format'] ?? 'migration',
             'browser_request' => Capture::owns($job) ? ($job['browser_request'] ?? null) : null,
@@ -111,11 +149,11 @@ final class Store {
 
     public static function listing(): array {
         $jobs = [];
-        foreach (glob(self::root() . '/*/state.json') ?: [] as $p) {
+        foreach (self::states() as $p) {
             try { $jobs[] = self::summary(self::get(basename(dirname($p)))); } catch (\Throwable $e) { /* Ignore an expired/incomplete generated job. */ }
         }
         usort($jobs, fn($a, $b) => $b['created_at'] <=> $a['created_at']);
-        return array_slice($jobs, 0, 20);
+        return array_slice($jobs, 0, 40);
     }
 
     /** Retire the checkpoint under lock, then close the handle before removing its file. */
@@ -124,7 +162,7 @@ final class Store {
         if (!$lock) return false;
         try {
             $job = self::get($id);
-            if ($expiredOnly && $job['updated_at'] >= time() - 7 * DAY_IN_SECONDS) return false;
+            if ($expiredOnly && $job['updated_at'] >= time() - self::DAYS * DAY_IN_SECONDS) return false;
             if (!$expiredOnly && in_array($job['status'], ['queued','running'], true)) throw new \RuntimeException('Cancel the running export before deleting it.');
             if (!rename(self::file($id, 'state.json'), self::file($id, 'removing.json'))) throw new \RuntimeException('Could not retire this export.');
             Plugin::clearActive($id);
