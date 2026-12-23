@@ -37,6 +37,7 @@ class AI_Site_Importer_Products {
             wp_enqueue_style( 'smwp-products', AI_SITE_IMPORTER_URL . 'assets/css/products.css', array(), AI_SITE_IMPORTER_VERSION );
             wp_enqueue_script( 'smwp-products', AI_SITE_IMPORTER_URL . 'assets/js/products.js', array( 'jquery', 'wp-util' ), AI_SITE_IMPORTER_VERSION, true );
             AI_Site_Importer_Bulk::script();
+            AI_Site_Importer_Deals::script();
             wp_localize_script( 'smwp-products', 'smwpProducts', array(
                 'ajax'   => admin_url( 'admin-ajax.php' ),
                 'nonce'  => wp_create_nonce( 'smwp_products' ),
@@ -62,7 +63,7 @@ class AI_Site_Importer_Products {
             'most' => __( 'Most in one order', 'ai-site-importer' ), 'mosthint' => __( 'For example 5. Empty: no limit, or the one from Store Settings.', 'ai-site-importer' ),
             'warnme' => __( 'Email me when this many are left', 'ai-site-importer' ), 'warnto' => __( 'Goes to %s', 'ai-site-importer' ),
             'add' => __( 'Add a product', 'ai-site-importer' ), 'edit' => __( 'Edit product', 'ai-site-importer' ), 'search' => __( 'Search by name or code', 'ai-site-importer' ), 'allcats' => __( 'All categories', 'ai-site-importer' ),
-            'all' => __( 'All products', 'ai-site-importer' ), 'shown' => __( 'On the site', 'ai-site-importer' ), 'hidden' => __( 'Hidden', 'ai-site-importer' ), 'out' => __( 'Sold out', 'ai-site-importer' ), 'low' => __( 'Running out', 'ai-site-importer' ), 'bin' => __( 'In the bin', 'ai-site-importer' ),
+            'all' => __( 'All products', 'ai-site-importer' ), 'shown' => __( 'On the site', 'ai-site-importer' ), 'hidden' => __( 'Hidden', 'ai-site-importer' ), 'out' => __( 'Sold out', 'ai-site-importer' ), 'deals' => __( 'Deals', 'ai-site-importer' ), 'low' => __( 'Running out', 'ai-site-importer' ), 'bin' => __( 'In the bin', 'ai-site-importer' ),
             'pic' => __( 'Picture', 'ai-site-importer' ), 'name' => __( 'Name', 'ai-site-importer' ), 'price' => __( 'Price', 'ai-site-importer' ), 'sale' => __( 'Sale price', 'ai-site-importer' ), 'until' => __( 'Sale until (optional)', 'ai-site-importer' ), 'untilhint' => __( 'After this day the normal price returns by itself. A countdown appears on the product.', 'ai-site-importer' ), 'stock' => __( 'Stock', 'ai-site-importer' ), 'cat' => __( 'Category', 'ai-site-importer' ),
             'in' => __( 'In stock', 'ai-site-importer' ), 'outof' => __( 'Sold out', 'ai-site-importer' ), 'count' => __( 'Count them', 'ai-site-importer' ), 'howmany' => __( 'How many you have', 'ai-site-importer' ), 'editb' => __( 'Edit', 'ai-site-importer' ), 'copy' => __( 'Copy', 'ai-site-importer' ), 'view' => __( 'View', 'ai-site-importer' ), 'remove' => __( 'Remove', 'ai-site-importer' ), 'restore' => __( 'Put back', 'ai-site-importer' ),
             'removed' => __( 'Moved to the bin.', 'ai-site-importer' ), 'undo' => __( 'Undo', 'ai-site-importer' ), 'saved' => __( 'Saved.', 'ai-site-importer' ), 'copied' => __( 'Copied. The copy is hidden until you show it.', 'ai-site-importer' ), 'failed' => __( 'It could not be saved. Check that you are still logged in and try again.', 'ai-site-importer' ), 'none' => __( 'No product found.', 'ai-site-importer' ), 'first' => __( 'Your shop is empty. Add your first product.', 'ai-site-importer' ),
@@ -129,7 +130,8 @@ class AI_Site_Importer_Products {
             'n'     => $vary ? count( $p->get_children() ) : 0,
             'price' => $vary ? AI_Site_Importer_Store_Product::money( (float) $p->get_variation_price( 'min' ) ) . ( $p->get_variation_price( 'min' ) !== $p->get_variation_price( 'max' ) ? ' – ' . AI_Site_Importer_Store_Product::money( (float) $p->get_variation_price( 'max' ) ) : '' ) : $p->get_regular_price( 'edit' ),
             'sale'  => $vary ? '' : $p->get_sale_price( 'edit' ),
-            'stock' => $p->get_manage_stock() ? (int) $p->get_stock_quantity() : ( $p->is_in_stock() ? 'in' : 'out' ),
+            'deal'  => AI_Site_Importer_Deals::says( $p ),
+            'stock' => AI_Site_Importer_Deals::get( $p ) ? AI_Site_Importer_Deals::stock( $p ) : ( $p->get_manage_stock() ? (int) $p->get_stock_quantity() : ( $p->is_in_stock() ? 'in' : 'out' ) ),
             'cats'  => self::plain( implode( ', ', wp_get_post_terms( $p->get_id(), 'product_cat', array( 'fields' => 'names' ) ) ) ),
             'state' => $p->get_status(),
             'url'   => get_permalink( $p->get_id() ),
@@ -165,6 +167,11 @@ class AI_Site_Importer_Products {
         if ( ! empty( $_POST['cat'] ) ) {
             $args['tax_query'] = array( array( 'taxonomy' => 'product_cat', 'terms' => absint( $_POST['cat'] ) ) );
         }
+        if ( 'deals' === $state ) {
+            $args['post__in'] = array_merge( array( 0 ), AI_Site_Importer_Deals::ids() );
+        } elseif ( ! empty( $_POST['shelf'] ) ) {
+            $args['post__not_in'] = AI_Site_Importer_Deals::ids(); // Their pieces are counted at the products inside.
+        }
         if ( 'out' === $state ) {
             $args['meta_query'] = array( array( 'key' => '_stock_status', 'value' => 'outofstock' ) );
         }
@@ -179,7 +186,7 @@ class AI_Site_Importer_Products {
             $ids = get_posts( array( 's' => $word, 'search_columns' => array( 'post_title' ), 'posts_per_page' => 300, 'paged' => 1 ) + $args );
             $sku = get_posts( array( 'posts_per_page' => 50, 'paged' => 1, 'meta_query' => array( array( 'key' => '_sku', 'value' => $word, 'compare' => 'LIKE' ) ) ) + $args );
             $both = array_merge( array( 0 ), $ids, $sku );
-            $args['post__in'] = $both; // Both searches already kept to the list above.
+            $args['post__in'] = isset( $args['post__in'] ) ? array_merge( array( 0 ), array_intersect( $args['post__in'], $both ) ) : $both; // Both searches already kept to the list above.
         }
         if ( $only_ids ) {
             return array_map( 'intval', get_posts( array( 'posts_per_page' => AI_Site_Importer_Bulk::ROWS, 'paged' => 1, 'fields' => 'ids', 'suppress_filters' => false ) + $args ) );
@@ -562,6 +569,9 @@ class AI_Site_Importer_Products {
                     wp_send_json_success();
                     // no break
                 case 'get':
+                    if ( $p && AI_Site_Importer_Deals::get( $p ) ) {
+                        wp_send_json_success( array( 'id' => $id, 'deal' => 1 ) );
+                    }
                     $p ? wp_send_json_success( self::read( $p ) ) : wp_send_json_error();
                     // no break
                 case 'save':
@@ -573,7 +583,7 @@ class AI_Site_Importer_Products {
                     if ( ! $p ) {
                         break;
                     }
-                    if ( isset( $_POST['price'] ) && $p->is_type( 'simple' ) ) {
+                    if ( isset( $_POST['price'] ) && $p->is_type( 'simple' ) && ! AI_Site_Importer_Deals::get( $p ) ) {
                         self::put_price( $p, wp_unslash( $_POST['price'] ), wp_unslash( $_POST['sale'] ?? '' ) );
                     }
                     if ( isset( $_POST['stock'] ) && $p->is_type( 'simple' ) ) {
@@ -612,6 +622,7 @@ class AI_Site_Importer_Products {
                     $new->save();
                     delete_post_meta( $new->get_id(), AI_Site_Importer_Store::SAMPLE );
                     delete_post_meta( $new->get_id(), '_smwp_store_key' );
+                    AI_Site_Importer_Deals::copied( $new->get_id() );
                     wp_send_json_success( array( 'id' => $new->get_id() ) );
                     // no break
                 case 'cat':

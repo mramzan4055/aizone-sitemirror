@@ -107,7 +107,7 @@ class AI_Site_Importer_Orders {
             'phone' => $o->get_billing_phone(),
             'city'  => self::plain( $o->get_shipping_city() ?: $o->get_billing_city() ),
             'when'  => $o->get_date_created() ? wc_format_datetime( $o->get_date_created(), 'j M, H:i' ) : '',
-            'n'     => $o->get_item_count(),
+            'n'     => AI_Site_Importer_Deals::pieces( $o ),
             'total' => self::total( $o ),
             'pay'   => self::plain( $o->get_payment_method_title() ),
         );
@@ -126,7 +126,8 @@ class AI_Site_Importer_Orders {
             foreach ( $i->get_formatted_meta_data( '_', true ) as $m ) {
                 $more[] = self::plain( $m->display_key ) . ': ' . self::plain( $m->display_value );
             }
-            $items[] = array( 'name' => self::plain( $i->get_name() ), 'more' => implode( ', ', $more ), 'n' => $i->get_quantity(), 'sku' => $p ? $p->get_sku() : '', 'img' => $p && $p->get_image_id() ? (string) wp_get_attachment_image_url( $p->get_image_id(), 'thumbnail' ) : '', 'total' => self::plain( wc_price( (float) $i->get_total() + (float) $i->get_total_tax(), array( 'currency' => $o->get_currency() ) ) ) );
+            $in      = (bool) $i->get_meta( AI_Site_Importer_Deals::IN );
+            $items[] = array( 'in' => $in, 'name' => ( $in ? '– ' : '' ) . self::plain( $i->get_name() ), 'more' => implode( ', ', $more ), 'n' => $i->get_quantity(), 'sku' => $p ? $p->get_sku() : '', 'img' => $p && $p->get_image_id() ? (string) wp_get_attachment_image_url( $p->get_image_id(), 'thumbnail' ) : '', 'total' => $in ? __( 'Included', 'ai-site-importer' ) : self::plain( wc_price( (float) $i->get_total() + (float) $i->get_total_tax(), array( 'currency' => $o->get_currency() ) ) ) );
         }
         $sums = array();
         foreach ( $o->get_order_item_totals() as $key => $t ) {
@@ -476,7 +477,7 @@ class AI_Site_Importer_Orders {
             $items = '';
             foreach ( $found->get_items() as $i ) {
                 $p      = $i->get_product();
-                $items .= '<li>' . ( $p ? $p->get_image( 'thumbnail', array( 'alt' => '' ) ) : '' ) . '<span>' . esc_html( $i->get_name() ) . '</span><b>× ' . (int) $i->get_quantity() . '</b></li>';
+                $items .= '<li>' . ( $p ? $p->get_image( 'thumbnail', array( 'alt' => '' ) ) : '' ) . '<span>' . ( $i->get_meta( AI_Site_Importer_Deals::IN ) ? '– ' : '' ) . esc_html( $i->get_name() ) . '</span><b>× ' . (int) $i->get_quantity() . '</b></li>';
             }
             /* translators: %s: order number */
             $out = '<div class="smx-track__found"><h2>' . esc_html( sprintf( __( 'Order %s', 'ai-site-importer' ), $found->get_order_number() ) ) . '</h2>' . self::timeline( $found ) . '<ul class="smx-track__items">' . $items . '</ul></div>';

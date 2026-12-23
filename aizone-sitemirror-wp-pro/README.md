@@ -84,6 +84,7 @@ Open **AI Zone SiteMirror**. The dashboard shows the work of today.
 
 ## Many products
 
+- **Products, Make a deal.** Several products for one price, for Ramadan, Eid or any time. Put the products in, write the price, choose an occasion and a last day if you like. To show deals on your home page: Edit home page, Sections, "Store: package deals", Add. To give back only a part of a deal, type in WooCommerce's refund screen which pieces came back.
 - **Products, Add from Excel.** One product on each row, headings in the first row. **Download an example table** shows how. Look at the summary, then press the button.
 - Write picture files by their name (`blue-shirt.jpg`), then choose all these files at once.
 - Tick products in the list to change prices, start a sale, hide or move many together. **Undo** brings the last change back for one day.

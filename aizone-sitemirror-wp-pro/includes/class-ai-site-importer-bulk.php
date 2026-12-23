@@ -368,6 +368,11 @@ class AI_Site_Importer_Bulk {
             }
             $was = $go ? self::now( $p ) : null;
             if ( in_array( $act, array( 'up', 'down', 'sale', 'nosale' ), true ) ) {
+                if ( AI_Site_Importer_Deals::get( $p ) ) {
+                    $line['why'] = __( 'A package deal: change its price in the deal.', 'ai-site-importer' );
+                    $out[]       = $line;
+                    continue;
+                }
                 $new   = array();
                 $cheap = 0;
                 foreach ( self::priced( $p ) as $x ) {

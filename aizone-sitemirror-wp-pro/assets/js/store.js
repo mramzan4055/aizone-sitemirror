@@ -309,7 +309,7 @@
             if (!window.fetch || (e.submitter && e.submitter.classList.contains('smx-buy')) || (add && add.classList.contains('disabled'))) return;
             e.preventDefault(); const d = new FormData(buy); if (add && add.name && !d.has(add.name)) d.append(add.name, add.value); add.classList.add('is-busy'); add.disabled = true;
             fetch(buy.action || location.href, { method: 'POST', body: d, credentials: 'same-origin' }).then(r => r.text()).then(t => {
-                const doc = new DOMParser().parseFromString(t, 'text/html'), err = q('.woocommerce-error', doc); add.disabled = false; add.classList.remove('is-busy');
+                const doc = new DOMParser().parseFromString(t, 'text/html'), err = q('.woocommerce-error,.wc-block-components-notice-banner.is-error', doc); add.disabled = false; add.classList.remove('is-busy');
                 if (err) { const n = el('p', 'smx-off', err.textContent.trim()); n.setAttribute('role', 'alert'); qa('.smx-off[role]', buy.parentElement).forEach(x => x.remove()); buy.after(n); return; }
                 if (quick) quick.close();
                 $(document.body).trigger('added_to_cart', [{}, '', $()]);

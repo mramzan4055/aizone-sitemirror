@@ -131,11 +131,12 @@ class AI_Site_Importer_Store {
             'find'    => array( __( 'Search button', 'ai-site-importer' ), '' ),
             'until'   => array( __( 'Countdown to the end of the sale', 'ai-site-importer' ), '' ),
             'grid'    => array( __( 'Products with "Show more"', 'ai-site-importer' ), '' ),
+            'packages' => array( __( 'Package deals', 'ai-site-importer' ), '' ),
         ) + AI_Site_Importer_Store_Product::parts() + AI_Site_Importer_Orders::parts() + AI_Site_Importer_Store_Setup::parts() + AI_Site_Importer_Store_Brands::parts();
     }
 
     public static function uses( $html ) {
-        return (bool) preg_match( '~data-part="(?:search|strip|cats|row|quad|filters|saved|recent|catlist|menu|links|find|until|grid|track|talk|rules|spot|look|colours|budget|compare|highlights|specs|desc|reviews|together|share)"|ais-s-(?:store|bazaar|studio|wardrobe|pocket|voltage|solo)-~', (string) $html );
+        return (bool) preg_match( '~data-part="(?:search|strip|cats|row|quad|filters|saved|recent|catlist|menu|links|find|until|grid|packages|track|talk|rules|spot|look|colours|budget|compare|highlights|specs|desc|reviews|together|share)"|ais-s-(?:store|bazaar|studio|wardrobe|pocket|voltage|solo)-~', (string) $html );
     }
 
     /** The product somebody is looking at; WordPress no longer knows it at the end of a page made here. */
@@ -277,6 +278,8 @@ class AI_Site_Importer_Store {
             case 'row':
                 $cards = self::found( $o, 24 );
                 return false === strpos( $cards, '<article' ) ? '' : '<div class="smx-row" role="group" aria-label="' . esc_attr__( 'Products', 'ai-site-importer' ) . '" tabindex="0"><div class="smx-loop">' . $cards . '</div></div>';
+            case 'packages':
+                return AI_Site_Importer_Deals::render( $o, $editing );
             case 'quad':
                 $ids = get_posts( array( 'post_type' => 'product', 'posts_per_page' => 4, 'fields' => 'ids', 'post_status' => 'publish', 'tax_query' => preg_match( '/^(product_[a-z]+):([\w-]+)$/', $o['term'] ?? '', $m ) && taxonomy_exists( $m[1] ) ? array( array( 'taxonomy' => $m[1], 'field' => 'slug', 'terms' => $m[2] ) ) : array() ) );
                 $out = '';
@@ -460,6 +463,9 @@ class AI_Site_Importer_Store {
         $s( 'store-cats', __( 'Store: category tiles', 'ai-site-importer' ), __( 'Your product categories as tiles with pictures.', 'ai-site-importer' ),
             '<section class="ais-s-store-cats" data-ais-section="store-cats"><div class="ais-s-store-cats__in"><div class="ais-s-store-cats__card"><h2>' . $e( __( 'Shop by category', 'ai-site-importer' ) ) . '</h2>' . self::box( 'cats' ) . '</div></div></section>',
             '.ais-s-store-cats' . $panel . '.ais-s-store-cats__in' . $card . '.ais-s-store-cats__card{' . $white . '}.ais-s-store-cats h2{' . $h . ';margin-bottom:18px}@media(max-width:760px){.ais-s-store-cats__in{padding-left:14px;padding-right:14px}.ais-s-store-cats__card{padding:18px 14px;border-radius:var(--smx-r2,16px)}}' );
+        $s( 'store-packages', __( 'Store: package deals', 'ai-site-importer' ), __( 'Several products for one price, for Ramadan, Eid or any occasion. Shows what is inside, the old price, the saving and a countdown.', 'ai-site-importer' ),
+            '<section class="ais-s-store-packages" data-ais-section="store-packages"><div class="ais-s-store-packages__in"><h2>' . $e( __( 'Package deals', 'ai-site-importer' ) ) . '</h2>' . self::box( 'packages', ' data-term="" data-count="6"' ) . '</div></section>',
+            '.ais-s-store-packages{' . $base . ';padding:clamp(28px,3.4vw,52px) 0}.ais-s-store-packages__in{' . $in . '}.ais-s-store-packages h2{' . $h . ';margin-bottom:18px}' );
         $s( 'store-row', __( 'Store: sliding row of products', 'ai-site-importer' ), __( 'A heading, a link and products to slide through. Choose the products in Edit.', 'ai-site-importer' ),
             '<section class="ais-s-store-row" data-ais-section="store-row"><div class="ais-s-store-row__in"><div class="ais-s-store-row__card"><div class="ais-s-store-row__top"><h2>' . $e( __( 'On sale now', 'ai-site-importer' ) ) . '</h2><a href="' . esc_url( add_query_arg( 'smx_sale', 1, wc_get_page_permalink( 'shop' ) ) ) . '">' . $e( __( 'See all', 'ai-site-importer' ) ) . '</a></div>' . self::box( 'row', ' data-term="only:sale" data-order="date" data-count="12"' ) . '</div></div></section>',
             '.ais-s-store-row' . $panel . '.ais-s-store-row__in' . $card . '.ais-s-store-row__card{' . $white . '}.ais-s-store-row__top{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:16px}.ais-s-store-row h2{' . $h . '}.ais-s-store-row__top a{display:inline-flex;align-items:center;min-height:44px;padding:0 4px;font-weight:650;font-size:15px;color:var(--ais-accent,#0b5d4b);text-decoration:none;white-space:nowrap}.ais-s-store-row__top a:hover{text-decoration:underline}@media(max-width:760px){.ais-s-store-row__in{padding-left:14px;padding-right:14px}.ais-s-store-row__card{padding:14px 0 16px 14px;border-radius:var(--smx-r2,16px)}.ais-s-store-row__top{padding-right:14px;margin-bottom:8px}}' );

@@ -21,7 +21,7 @@
     // Some samples have a title above; the headings are the first row with three filled cells or more.
     const heads = text => { const r = rows(text).find(x => x.filter(Boolean).length > 2) || []; while (r.length && !r[r.length - 1]) r.pop(); return r.slice(0, 60); };
 
-    const value = (o, c) => { switch (c[1]) { case 'text': return c[2]; case 'none': return ''; case 'no': case 'date': case 'n': case 'note': case 'email': return o[c[1]]; case 'items': return o.items.map(i => i.n + ' x ' + i.name + (i.more ? ' (' + i.more + ')' : '')).join('; '); case 'name': return o.to.name || o.name; default: return c[1] in C.shop ? C.shop[c[1]] : o.to[c[1]]; } };
+    const value = (o, c) => { switch (c[1]) { case 'text': return c[2]; case 'none': return ''; case 'no': case 'date': case 'n': case 'note': case 'email': return o[c[1]]; case 'items': return o.items.filter(i => !i.in).map(i => i.n + ' x ' + i.name + (i.more ? ' (' + i.more + ')' : '')).join('; '); case 'name': return o.to.name || o.name; default: return c[1] in C.shop ? C.shop[c[1]] : o.to[c[1]]; } };
     // A cell that begins like a formula is kept as text: customers write these cells.
     const cell = v => { let x = String(v == null ? '' : v).replace(/\s*[\r\n]+\s*/g, ', '); if (/^[=+\-@\t]/.test(x) && !/^\+?[\d\s().-]+$/.test(x)) x = "'" + x; return '"' + x.replace(/"/g, '""') + '"'; };
     const csv = (orders, cols) => '\ufeff' + [cols.map(c => c[0])].concat(orders.map(o => cols.map(c => value(o, c)))).map(r => r.map(cell).join(',')).join('\r\n');

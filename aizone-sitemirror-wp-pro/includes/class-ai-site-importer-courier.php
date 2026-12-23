@@ -66,10 +66,11 @@ class AI_Site_Importer_Courier {
 
     /** Kilograms, or nothing when a product has no weight: a wrong weight costs money. */
     public static function weight( $o ) {
-        $sum = 0;
-        foreach ( $o->get_items() as $i ) {
+        $sum   = 0;
+        $deals = AI_Site_Importer_Deals::holders( $o ); // Their products are weighed one by one.
+        foreach ( $o->get_items() as $id => $i ) {
             $p = $i->get_product();
-            if ( ! $p || $p->is_virtual() ) {
+            if ( isset( $deals[ $id ] ) || ! $p || $p->is_virtual() ) {
                 continue;
             }
             if ( ! (float) $p->get_weight() ) {

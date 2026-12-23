@@ -38,11 +38,16 @@
     const cats = h('select', { 'aria-label': T.cat, onchange: e => { ask.cat = e.target.value; load(); } });
     const fillCats = () => { const v = cats.value; cats.replaceChildren(h('option', { value: '' }, T.allcats), ...D.cats.map(c => h('option', { value: String(c[0]) }, c[1] + ' (' + c[2] + ')'))); cats.value = v; };
     fillCats(); let wait;
-    const tabs = h('div', { class: 'smp-tabs', role: 'group' }, [['', T.all], ['low', T.low], ['hidden', T.hidden], ['bin', T.bin]].map(s => h('button', { type: 'button', 'aria-pressed': String(s[0] === ''), 'data-state': s[0], onclick: e => { ask.state = s[0]; tabs.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b === e.currentTarget))); load(); } }, s[1])));
+    const tabs = h('div', { class: 'smp-tabs', role: 'group' }, [['', T.all], ['deals', T.deals], ['low', T.low], ['hidden', T.hidden], ['bin', T.bin]].map(s => h('button', { type: 'button', 'aria-pressed': String(s[0] === ''), 'data-state': s[0], onclick: e => { ask.state = s[0]; tabs.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b === e.currentTarget))); load(); } }, s[1])));
     const tip = h('div', { class: 'smp-stocktip', hidden: true }, h('p', {}, T.stockhelp), D.warn && D.warn[2] ? h('label', {}, T.warnme + ' ', h('input', { type: 'number', min: '0', value: String(D.warn[0]), onchange: e => call('warn', { value: e.target.value }).then(() => toast(T.saved)).catch(bad) }), h('small', {}, T.warnto.replace('%s', D.warn[1]))) : null);
     const top = h('div', { class: 'smp-bar' }, h('input', { type: 'search', placeholder: T.search, 'aria-label': T.search, oninput: e => { clearTimeout(wait); wait = setTimeout(() => { ask.word = e.target.value; load(); }, 250); } }), cats, D.pub ? h('button', { type: 'button', class: 'button button-primary smp-add', onclick: () => form(null) }, icon(I.plus), T.add) : null), sub = h('div', { class: 'smp-sub' }, tabs, count); root.append(top, sub, tip, list, more);
     // What bulk.js needs to work on several products of this list.
-    window.smwpShelf = { h, toast, bad, D, T, load: () => load(), ask, list, root, top, sub, call, cats: r => { if (r && r.cats) { D.cats = r.cats; fillCats(); } return D.cats; } };
+    window.smwpShelf = { h, toast, bad, media, leave: ask4, D, T, load: () => load(), ask, list, root, top, sub, call, cats: r => { if (r && r.cats) { D.cats = r.cats; fillCats(); } return D.cats; } };
+    /** Changes that are not saved: stay, or leave them. */
+    function ask4(d, end) {
+        const q = h('dialog', { class: 'smp-ask' }, h('h3', {}, T.leave), h('p', {}, T.leavetext), h('div', { class: 'smp-both' }, h('button', { type: 'button', class: 'button button-primary', onclick: () => q.close() }, T.stay), h('button', { type: 'button', class: 'button', onclick: () => { q.close(); end(); } }, T.leaveyes)));
+        q.addEventListener('close', () => q.remove()); d.append(q); q.showModal();
+    }
     const pickable = p => window.smwpBulk && ask.state !== 'bin' ? window.smwpBulk.wrap(p, line(p)) : line(p);
 
     function load(add) {
@@ -65,22 +70,22 @@
         return row;
     }
     function line(p) {
-        const gone = p.state === 'trash', simple = p.type === 'simple';
+        const gone = p.state === 'trash', simple = p.type === 'simple' && !p.deal; // The price of a deal is written in the deal.
         let row = null; const again = d => { const n = line(d.row); row.replaceWith(n); return n; };
         const send = (more, input) => { row.classList.add('is-busy'); return call('quick', Object.assign({ id: p.id }, more)).then(d => { again(d).classList.add('is-ok'); toast(T.saved); }).catch(e => { row.classList.remove('is-busy'); bad(e); if (input) input.focus(); }); };
         const num = (label, v) => h('label', { class: 'smp-num' }, h('small', {}, label), h('input', { type: 'text', inputmode: 'decimal', value: String(v), 'aria-label': label + ': ' + p.name, onchange: e => send({ price: money[0].querySelector('input').value, sale: money[1].querySelector('input').value }, e.target) }));
-        const money = simple && !gone ? [num(T.price, p.price), num(T.sale, p.sale)] : [h('div', { class: 'smp-num is-text' }, h('small', {}, T.price), h('span', {}, simple ? D.money + p.price : p.price)), h('div', { class: 'smp-num is-text' })];
+        const money = simple && !gone ? [num(T.price, p.price), num(T.sale, p.sale)] : [h('div', { class: 'smp-num is-text' }, h('small', {}, T.price), h('span', {}, simple || p.deal ? D.money + p.price : p.price)), h('div', { class: 'smp-num is-text' }, p.deal && p.sale !== '' ? [h('small', {}, T.sale), h('span', {}, D.money + p.sale)] : null)];
         const stock = simple && !gone ? h('label', { class: 'smp-num' }, h('small', {}, T.stock), box(p.stock, T.stock + ': ' + p.name, (v, n) => send({ stock: v, seen: p.stock }, n))) : h('div', { class: 'smp-num is-text' }, h('small', {}, T.stock), h('span', {}, typeof p.stock === 'number' ? String(p.stock) : p.stock === 'in' ? T.in : T.outof));
         const btn = (ic, label, fn, cls) => h('button', { type: 'button', class: 'smp-ib ' + (cls || ''), title: label, 'aria-label': label + ': ' + p.name, onclick: fn }, icon(ic));
         row = h('article', { class: 'smp-row' + (p.state === 'publish' ? '' : ' is-hidden') },
             h('button', { type: 'button', class: 'smp-pic', disabled: gone, title: T.change, 'aria-label': T.change + ': ' + p.name, onclick: () => media(false, a => a[0] && send({ pic: a[0].id })) }, p.img ? h('img', { src: p.img, alt: '' }) : icon(I.pic), h('span', {}, icon(I.pic))),
-            h('div', { class: 'smp-name' }, gone ? h('b', {}, p.name) : h('button', { type: 'button', onclick: () => open(p.id) }, p.name || '#' + p.id), h('small', {}, [p.cats, p.n ? p.n + ' ' + T.choices : ''].filter(Boolean).join(' · '))),
+            h('div', { class: 'smp-name' }, gone ? h('b', {}, p.name) : h('button', { type: 'button', onclick: () => open(p.id) }, p.name || '#' + p.id), h('small', {}, [p.deal, p.cats, p.n ? p.n + ' ' + T.choices : ''].filter(Boolean).join(' · '))),
             money, stock,
             gone ? h('span') : h('label', { class: 'smp-switch', title: T.show }, h('input', { type: 'checkbox', role: 'switch', checked: p.state === 'publish', 'aria-label': T.show + ': ' + p.name, onchange: e => send({ show: e.target.checked ? 1 : '' }) }), h('i')),
             h('div', { class: 'smp-acts' }, gone ? h('button', { type: 'button', class: 'button', onclick: () => call('restore', { id: p.id }).then(() => { row.remove(); toast(T.saved); }).catch(bad) }, T.restore) : [btn(I.edit, T.editb, () => open(p.id)), D.pub ? btn(I.copy, T.copy, () => call('copy', { id: p.id }).then(d => { toast(T.copied); return load().then(() => open(d.id)); }).catch(bad)) : null, h('a', { class: 'smp-ib', href: p.url, target: '_blank', rel: 'noopener', title: T.view, 'aria-label': T.view + ': ' + p.name }, icon(I.eye)), btn(I.bin, T.remove, () => { row.classList.add('is-busy'); call('trash', { id: p.id }).then(() => { const box = row.closest('.smo-pick') || row, next = box.nextSibling, tick = box.querySelector(':scope>label:first-child input:checked'); if (tick && box !== row) tick.click(); box.remove(); toast(T.removed, { act: T.undo, do: () => call('restore', { id: p.id }).then(() => { row.classList.remove('is-busy'); if (next && next.isConnected) next.before(box); else list.append(box); }).catch(bad) }); }).catch(e => { row.classList.remove('is-busy'); bad(e); }); }, 'is-bin')]));
         return row;
     }
-    const open = id => call('get', { id: id }).then(form).catch(bad);
+    const open = id => call('get', { id: id }).then(p => p.deal ? window.smwpDeals.open(p.id) : form(p)).catch(bad);
 
     /* ---- The form ---- */
     function form(p) {
@@ -167,7 +172,7 @@
         /* together */
         const withBox = h('div', { class: 'smp-with' }), found = h('div', { class: 'smp-found' }); let t2;
         const drawWith = () => withBox.replaceChildren(...F.with.map((x, i) => h('span', { class: 'smp-val' }, x.img ? h('img', { src: x.img, alt: '' }) : null, h('b', {}, x.name), h('button', { type: 'button', title: T.takeout, 'aria-label': T.takeout + ': ' + x.name, onclick: () => { F.with.splice(i, 1); touch(); drawWith(); } }, icon(I.x)))));
-        const look = h('input', { type: 'search', placeholder: T.find, 'aria-label': T.find, oninput: e => { clearTimeout(t2); const w = e.target.value.trim(); if (!w) { found.textContent = ''; return; } t2 = setTimeout(() => call('list', { word: w, state: 'shown', page: 1 }).then(d => found.replaceChildren(...d.list.filter(x => x.id !== p.id && x.type === 'simple').slice(0, 6).map(x => h('button', { type: 'button', onclick: () => { if (F.with.length < 3 && !F.with.some(y => y.id === x.id)) F.with.push(x); touch(); drawWith(); found.textContent = ''; look.value = ''; } }, x.img ? h('img', { src: x.img, alt: '' }) : null, x.name)))).catch(bad), 250); } });
+        const look = h('input', { type: 'search', placeholder: T.find, 'aria-label': T.find, oninput: e => { clearTimeout(t2); const w = e.target.value.trim(); if (!w) { found.textContent = ''; return; } t2 = setTimeout(() => call('list', { word: w, state: 'shown', page: 1 }).then(d => found.replaceChildren(...d.list.filter(x => x.id !== p.id && x.type === 'simple' && !x.deal).slice(0, 6).map(x => h('button', { type: 'button', onclick: () => { if (F.with.length < 3 && !F.with.some(y => y.id === x.id)) F.with.push(x); touch(); drawWith(); found.textContent = ''; look.value = ''; } }, x.img ? h('img', { src: x.img, alt: '' }) : null, x.name)))).catch(bad), 250); } });
         drawWith();
 
         const show = h('input', { type: 'checkbox', role: 'switch', checked: isNew || p.state === 'publish', onchange: touch });
@@ -189,8 +194,7 @@
         const end = () => { wp.editor.remove('smp-desc'); d.close(); d.remove(); };
         function leave() {
             if (!dirty) { end(); return; }
-            const q = h('dialog', { class: 'smp-ask' }, h('h3', {}, T.leave), h('p', {}, T.leavetext), h('div', { class: 'smp-both' }, h('button', { type: 'button', class: 'button button-primary', onclick: () => { q.close(); q.remove(); } }, T.stay), h('button', { type: 'button', class: 'button', onclick: () => { q.close(); q.remove(); end(); } }, T.leaveyes)));
-            q.addEventListener('close', () => q.remove()); d.append(q); q.showModal();
+            ask4(d, end);
         }
         d.addEventListener('cancel', e => { if (e.target !== d) return; e.preventDefault(); leave(); });
         window.addEventListener('beforeunload', e => { if (d.isConnected && dirty) { e.preventDefault(); e.returnValue = ''; } });

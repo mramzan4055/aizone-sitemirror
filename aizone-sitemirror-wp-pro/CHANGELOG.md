@@ -1,5 +1,22 @@
 # Changelog
 
+## 15.17.0
+
+### Package deals: several products for one price
+
+- **Products, Make a deal**: search the products, say how many of each, write one price. The form adds up what they cost one by one and has buttons for 10, 15, 20 and 30 % off. That sum is the crossed-out price, and it follows when one of the products changes its price.
+- **Occasion**: Ramadan deals, Eid deals or your own words. Every occasion gets its own page by itself.
+- **First and last day**: the deal appears and disappears by itself. With a last day customers see a countdown.
+- **Colour and size**: let the customer choose, or fix one in the deal.
+- **Stock** is taken from the products inside, and comes back when an order is cancelled. A deal and the same product alone in one cart are counted together, so nothing is sold twice. A deal is sold out when one of its products is.
+- **Orders**: the deal is one line with its price, and below it every product to pack, marked "Included": on the order, the slip, the emails and the tracking page. The courier file and the WhatsApp message name the deal once.
+- **Section "Store: package deals"** for any page: what is inside, old price, saving, countdown. Choose one occasion or all. Without a deal nothing is shown.
+- New tab **Deals** in Products. A copy of last year's deal is a good start for this year's.
+
+### Fixed
+
+- With a block theme, a product that could not be put in the cart (for example too many pieces) was refused without a word. The reason is shown now.
+
 ## 15.16.0
 
 ### Fill the shop quickly

@@ -2,7 +2,7 @@
 /**
  * Plugin Name: AI Zone SiteMirror WordPress Pro
  * Description: Discover and export complete WordPress sites to portable HTML/CSS/JS packages, then import and refine them with route, media, SEO/AEO and visual fidelity preservation. Powered by AI Zone.
- * Version: 15.16.0
+ * Version: 15.17.0
  * Requires at least: 6.0
  * Requires PHP: 8.0
  * Author: AI Zone
@@ -12,7 +12,7 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
 
-define( 'AI_SITE_IMPORTER_VERSION', '15.16.0' );
+define( 'AI_SITE_IMPORTER_VERSION', '15.17.0' );
 define( 'AI_SITE_IMPORTER_PATH', plugin_dir_path( __FILE__ ) );
 define( 'AI_SITE_IMPORTER_URL', plugin_dir_url( __FILE__ ) );
 
@@ -52,6 +52,7 @@ spl_autoload_register( static function ( $class ) {
         'AI_Site_Importer_Emails'                => 'includes/class-ai-site-importer-emails.php',
         'AI_Site_Importer_Erase'                 => 'includes/class-ai-site-importer-erase.php',
         'AI_Site_Importer_Bulk'                  => 'includes/class-ai-site-importer-bulk.php',
+        'AI_Site_Importer_Deals'                 => 'includes/class-ai-site-importer-deals.php',
         'AI_Site_Importer_Desk'                  => 'includes/class-ai-site-importer-desk.php',
         'AI_Site_Importer_Preview'               => 'includes/class-ai-site-importer-preview.php',
         'AI_Site_Importer_Quiet'                 => 'includes/class-ai-site-importer-quiet.php',
@@ -1871,6 +1872,7 @@ function ai_site_importer_init_front_end_features() {
     AI_Site_Importer_Emails::register();
     AI_Site_Importer_Erase::register();
     AI_Site_Importer_Bulk::register();
+    AI_Site_Importer_Deals::register();
     AI_Site_Importer_Cache::register();
 }
 

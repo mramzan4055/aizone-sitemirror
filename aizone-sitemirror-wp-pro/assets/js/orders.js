@@ -68,7 +68,7 @@
 
     // WhatsApp opens with the words ready. Nothing is sent before the owner presses Send there.
     const fill = (t, a) => t.replace(/%(\d)\$s/g, (m, i) => a[i - 1]);
-    const wa = o => { const t = o.step === 'new' ? fill(T.waask, [o.to.name || o.name, D.shop, '#' + o.no, o.items.map(i => i.n + ' x ' + i.name).join(', '), o.total, [o.to.street, o.to.city].filter(Boolean).join(', ')]) : o.step === 'sent' ? fill(T.wasent, [o.to.name || o.name, '#' + o.no, D.shop, o.sent ? [o.sent.courier, o.sent.number, o.sent.link].filter(Boolean).join(' ') : '']).trim() : ''; return t ? '?text=' + encodeURIComponent(t) : ''; };
+    const wa = o => { const t = o.step === 'new' ? fill(T.waask, [o.to.name || o.name, D.shop, '#' + o.no, o.items.filter(i => !i.in).map(i => i.n + ' x ' + i.name).join(', '), o.total, [o.to.street, o.to.city].filter(Boolean).join(', ')]) : o.step === 'sent' ? fill(T.wasent, [o.to.name || o.name, '#' + o.no, D.shop, o.sent ? [o.sent.courier, o.sent.number, o.sent.link].filter(Boolean).join(' ') : '']).trim() : ''; return t ? '?text=' + encodeURIComponent(t) : ''; };
 
     let d = null;
     function show(o) {

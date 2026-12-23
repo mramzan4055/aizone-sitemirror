@@ -12,7 +12,7 @@ defined( 'ABSPATH' ) || exit;
 class AI_Site_Importer_Shop {
 
     /** Parts that need no product. */
-    const FREE = array( 'search', 'strip', 'cats', 'row', 'quad', 'filters', 'account', 'saved', 'recent', 'catlist', 'menu', 'links', 'find', 'until', 'grid', 'track', 'talk', 'rules', 'spot', 'look', 'colours', 'budget', 'compare', 'cart', 'archive-title', 'archive-text', 'products', 'notices' );
+    const FREE = array( 'search', 'strip', 'cats', 'row', 'quad', 'filters', 'account', 'saved', 'recent', 'catlist', 'menu', 'links', 'find', 'until', 'grid', 'packages', 'track', 'talk', 'rules', 'spot', 'look', 'colours', 'budget', 'compare', 'cart', 'archive-title', 'archive-text', 'products', 'notices' );
 
     /** Set while a page with store parts is being filled: its product cards get a heart. */
     public static $hearts = false;
@@ -67,7 +67,7 @@ class AI_Site_Importer_Shop {
                 $terms[] = array( 'product_cat:' . $t->slug, $t->name );
             }
         }
-        return array( 'terms' => $terms, 'parts' => $out, 'products' => $products, 'free' => self::FREE, 'manage' => current_user_can( 'edit_products' ) ? AI_Site_Importer_Products::url() : '' );
+        return array( 'occasions' => AI_Site_Importer_Deals::terms(), 'terms' => $terms, 'parts' => $out, 'products' => $products, 'free' => self::FREE, 'manage' => current_user_can( 'edit_products' ) ? AI_Site_Importer_Products::url() : '' );
     }
 
     private static function box( $part, $more = '' ) {
@@ -201,6 +201,7 @@ class AI_Site_Importer_Shop {
             case 'find':
             case 'until':
             case 'grid':
+            case 'packages':
                 echo AI_Site_Importer_Store::render( $part, $o, $editing ); // phpcs:ignore WordPress.Security.EscapeOutput
                 break;
             case 'spot':
@@ -443,7 +444,7 @@ class AI_Site_Importer_Shop {
     private static function bare( $html, array $all, array $cuts ) {
         $out = array();
         foreach ( $all as $el ) {
-            if ( ! preg_match( '~data-ais-section="(?:store|bazaar|studio|wardrobe|pocket|voltage|solo)-(?:row|cats|quads|flash|circles|edit|look|colours|spot|budget|compare|deals|screen|range)"|class="[^"]*(?:ais-s-store-quads__card|ais-s-store-product__card|smx-bare)~', $el['attrs'] ) ) {
+            if ( ! preg_match( '~data-ais-section="(?:store|bazaar|studio|wardrobe|pocket|voltage|solo)-(?:row|cats|quads|flash|circles|edit|look|colours|spot|budget|compare|deals|screen|range|packages)"|class="[^"]*(?:ais-s-store-quads__card|ais-s-store-product__card|smx-bare)~', $el['attrs'] ) ) {
                 continue;
             }
             $empty = 0;

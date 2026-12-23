@@ -169,7 +169,7 @@ class AI_Site_Importer_Loop {
     }
 
     /** WooCommerce's own button: "Add to cart", "Choose options" or "Read more", whichever is right. */
-    private static function cart_button( $item ) {
+    public static function cart_button( $item ) {
         $keep               = $GLOBALS['product'] ?? null;
         $GLOBALS['product'] = $item;
         ob_start();
