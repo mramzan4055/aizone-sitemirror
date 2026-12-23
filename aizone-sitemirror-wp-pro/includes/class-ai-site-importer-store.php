@@ -544,6 +544,8 @@ class AI_Site_Importer_Store {
 
     /** Small steps, so that no web host stops it half way. */
     public static function ajax_step() {
+        // WooCommerce fills its colour and size filters later in the background; here at once, so the first visitor finds products.
+        add_filter( 'pre_option_woocommerce_attribute_lookup_direct_updates', static fn() => 'yes' );
         check_ajax_referer( 'smwp_store', 'nonce' );
         if ( ! current_user_can( 'manage_options' ) || ! current_user_can( 'manage_woocommerce' ) ) {
             wp_send_json_error( array( 'message' => __( 'Not allowed.', 'ai-site-importer' ) ), 403 );

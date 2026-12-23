@@ -17,6 +17,7 @@
 
 - An order that was cancelled in the meantime could still be marked as sent, and the customer got an "on its way" email.
 - With WooCommerce's older order storage the dashboard counted parcels that were already sent as still to send.
+- Right after a store was applied, pressing a colour or size could show an empty page for up to a few minutes.
 - The number beside Orders in the menu also counted unpaid orders. It is now the number of orders to send.
 
 ## 15.11.0
