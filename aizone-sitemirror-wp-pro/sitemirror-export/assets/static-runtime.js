@@ -26,7 +26,16 @@
         note.setAttribute('role', 'status');
         event.target.append(note);
       }
-      note.textContent = 'This form is unavailable on the static copy. Please use the listed contact details.';
+      if (event.target.matches('form.cart, .variations_form, [action*="add-to-cart"]')) {
+        // A folder of pages has no cart. Where the shop itself still runs, this product can be ordered there.
+        note.textContent = 'This is a copy of the shop, so it cannot take orders. ';
+        const home = document.querySelector('link[rel="canonical"]')?.href;
+        if (home && /^https?:/.test(home) && new URL(home).origin !== location.origin) {
+          const go = document.createElement('a');
+          go.href = home; go.textContent = 'Order it in the online shop';
+          note.append(go);
+        }
+      } else note.textContent = 'This form is unavailable on the static copy. Please use the listed contact details.';
     }
   }, true);
 

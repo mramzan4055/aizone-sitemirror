@@ -2,6 +2,11 @@
 
 ## 15.20.1
 
+- **Product pages of a closed store are exported.** While WooCommerce is in “Coming soon” mode, visitors get a waiting page instead of the products, and the export saved that page for every product. The export now carries a key of its own and reads the real pages. The key works only while that export runs. The result screen says that the store is still closed and links to the switch.
+- The result screen warns when many pages look exactly the same, for example because a maintenance page stood in front of them.
+- **All pictures of a product come along**: the second picture on the card, the pictures of each colour and of each choice. Before, they loaded from the old website.
+- Links with a filter, a category or “add to cart” open the matching page inside the ZIP.
+- “Add to cart” in the HTML copy says that a copy cannot take orders and links to the online shop.
 - **Download at full speed.** The web server now hands out the finished ZIP itself, and the browser downloads it like any other file. Before, it came in small parts, one after the other, through WordPress.
 - **Opening another screen or closing the page no longer stops a download**, and a broken download can go on. The ZIP gets an address nobody can guess. It works for six hours, or until you delete the export. A host that does not allow this gets five parts at the same time instead of one.
 - **Your own pictures come from your own server.** WordPress.com's picture server (`i0.wp.com`) and similar services only repeat files of your website. The export now takes the original from your Media Library, in the right size.

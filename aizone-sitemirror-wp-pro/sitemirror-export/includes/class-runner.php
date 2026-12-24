@@ -17,7 +17,7 @@ final class Runner {
         add_action('smwp_export_tick', [self::class, 'cron']);
     }
 
-    private static function key(string $id): string {
+    public static function key(string $id): string {
         $file = Store::file($id, 'run.key');
         $key = is_file($file) ? (string)file_get_contents($file) : '';
         if (!preg_match('/^[a-f0-9]{48}$/D', $key)) { $key = bin2hex(random_bytes(24)); Store::write($id, 'run.key', $key); }

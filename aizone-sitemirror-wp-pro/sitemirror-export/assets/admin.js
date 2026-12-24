@@ -20,7 +20,7 @@
   }
   // Never attach the WordPress nonce, cookies, or an admin referrer to a public request.
   async function readPublic(task,controller) {
-    const url = new URL(task.url);
+    const url = new URL(task.ask||task.url);
     if (url.origin !== location.origin || !['http:', 'https:'].includes(url.protocol) || url.username || url.password) throw new Error('Public capture is limited to this website.');
     const timeout = setTimeout(() => controller.abort(), 20000);
     let bytes, type, robots, failed = null;
@@ -28,7 +28,7 @@
       const res = await fetch(url.href, {
         credentials:'omit', mode:'same-origin', redirect:'error', cache:'no-store',
         referrerPolicy:'no-referrer', signal:controller.signal,
-        headers: {Accept:task.kind === 'page' ? 'text/html,application/xhtml+xml' : '*/*'}
+        headers: {Accept:task.kind === 'page' ? 'text/html,application/xhtml+xml' : '*/*',...(task.pass?{'X-Smwp-Export':task.pass}:{})}
       });
       if (res.status !== 200) failed = res.status || 0;
       else if (Number(res.headers.get('Content-Length')) > task.limit) failed = 413;
@@ -506,6 +506,14 @@
       out.append(note);
     }
     const hosts=Object.keys(q.blocked_hosts||{}),live=job.live_hosts||[],lost=job.scope==='selected'?[]:job.lost_links||[];
+    if(job.ready&&(job.closed||job.waiting)){
+      const note=node('div','','sm-outcome');
+      if(job.waiting)note.append(node('p',plural(job.waiting,'page')+' in this ZIP '+(job.waiting===1?'shows':'show')+' only the “Coming soon” page of WooCommerce. Open the store, then export again.'));
+      else note.append(node('p',job.closed==='sazavo'?'Your website is closed to visitors at the moment. This ZIP holds the real pages.':'Your store is still in “Coming soon” mode: visitors of your website cannot see the products. This ZIP holds the real pages.'));
+      if(job.open_store){const a=node('a','Open the store for everyone','sm-link');a.href=job.open_store;note.append(a);}
+      out.append(note);
+    }
+    if(job.ready&&job.alike>4)out.append(node('p',plural(job.alike,'page')+' look exactly the same. If that is not intended, a maintenance or login page may have been in front of them. Open a few pages before you publish.','sm-outcome'));
     if(job.ready&&(job.copied_outside||hosts.length||live.length||job.lost_links_total)){
       const box=disclosure('Files and links outside this website'),inner=node('div','','sm-report');
       if(job.copied_outside)inner.append(node('p',plural(job.copied_outside,'file')+' from other websites copied into the ZIP.'));

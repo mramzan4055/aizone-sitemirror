@@ -72,6 +72,8 @@ final class Net {
         if (!$hosts[$host]) return ['failure'=>'This address could not be found, or it is not public.', 'code'=>410];
         $limit = Capture::limit($task['kind']);
         $args = ['timeout'=>self::PATIENCE, 'redirection'=>0, 'sslverify'=>self::verify($url), 'cookies'=>[], 'user-agent'=>self::agent($url), 'headers'=>['Accept'=>$task['kind'] === 'page' ? 'text/html,application/xhtml+xml' : '*/*', 'Accept-Encoding'=>'identity']];
+        $pass = Pass::key($job, $task['kind'], $url);
+        if ($pass !== '') $args['headers']['X-Smwp-Export'] = $pass;
         $ready = has_filter('pre_http_request') ? apply_filters('pre_http_request', false, $args, $url) : false;
         if ($ready !== false) {
             // Another plugin answers for this address. Its answer goes through the ordinary way.
@@ -83,11 +85,11 @@ final class Net {
         $task['head'] = new \ArrayObject(); $task['body'] = new \ArrayObject(['', 0]);
         $head = $task['head']; $body = $task['body'];
         curl_setopt_array($handle, [
-            CURLOPT_URL => $url, CURLOPT_HTTPGET => true, CURLOPT_FOLLOWLOCATION => false, CURLOPT_NOSIGNAL => true,
+            CURLOPT_URL => Pass::address($job, $task['kind'], $url), CURLOPT_HTTPGET => true, CURLOPT_FOLLOWLOCATION => false, CURLOPT_NOSIGNAL => true,
             CURLOPT_CONNECTTIMEOUT => 8, CURLOPT_TIMEOUT => self::PATIENCE, CURLOPT_USERAGENT => $args['user-agent'],
             CURLOPT_PROTOCOLS => CURLPROTO_HTTP | CURLPROTO_HTTPS, CURLOPT_SSL_VERIFYPEER => $args['sslverify'], CURLOPT_SSL_VERIFYHOST => $args['sslverify'] ? 2 : 0,
             CURLOPT_CAINFO => ABSPATH . WPINC . '/certificates/ca-bundle.crt',
-            CURLOPT_HTTPHEADER => ['Accept: ' . $args['headers']['Accept'], 'Accept-Encoding: identity', 'Expect:'],
+            CURLOPT_HTTPHEADER => ['Accept: ' . $args['headers']['Accept'], 'Accept-Encoding: identity', 'Expect:', ...($pass !== '' ? ['X-Smwp-Export: ' . $pass] : [])],
             CURLOPT_HEADERFUNCTION => static function($h, $line) use ($head) {
                 if (preg_match('~^HTTP/~i', $line)) $head->exchangeArray([]);
                 elseif (str_contains($line, ':')) { [$k, $v] = explode(':', $line, 2); $k = strtolower(trim($k)); $head[$k] = array_merge($head[$k] ?? [], [trim($v)]); }

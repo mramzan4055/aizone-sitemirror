@@ -128,7 +128,7 @@ final class Exporter {
                 }
             }
             foreach (self::SETS as $attr) if ($el->hasAttribute($attr)) foreach (self::srcset($el->getAttribute($attr)) as [$src]) self::addAsset($job, $src, $base);
-            foreach (['data-settings','data-options','data-bgset-json'] as $attr) if ($el->hasAttribute($attr)) self::jsonMedia($job, $el->getAttribute($attr), $base, '', false);
+            self::loose($job, $el, $base, '', false);
             if ($el->hasAttribute('style')) self::css($job, $el->getAttribute('style'), $base, '', false);
             if ($tag === 'style') self::css($job, $el->textContent, $base, '', false);
             if ($tag === 'script' && !$el->hasAttribute('src')) {
@@ -163,6 +163,11 @@ final class Exporter {
                 }
                 return $value;
             }
+            if (is_string($value) && preg_match('~^(?:https?://|/)\S+\s+\d+(?:\.\d+)?[wx]\s*(?:,|$)~i', $value)) {
+                $mapped = self::pictureSet($job, $value, $base, $from, $rewrite);
+                if ($mapped !== $value) $changed = true;
+                return $mapped;
+            }
             if (!is_string($value) || !preg_match('~^(?:https?://|/|\.\.?/)~i', $value)) return $value;
             $url = Url::resolve($value, $base);
             if (!$url) return $value;
@@ -180,6 +185,50 @@ final class Exporter {
         };
         $data = $walk($data);
         return $changed ? (wp_json_encode($data, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_PRESERVE_ZERO_FRACTION) ?: $json) : $json;
+    }
+
+    /**
+     * v15.20.1: every other data- attribute that holds a picture. Themes and shops keep the second picture of a product,
+     * the picture of a colour and the pictures of all choices there, each under a name of its own.
+     */
+    private static function loose(array &$job, \DOMElement $el, string $base, string $from, bool $rewrite): void {
+        if (!$el->hasAttributes()) return;
+        $picture = '~\.(?:avif|webp|png|gif|jpe?g|svg|mp4|webm)(?=$|[?#"\'\s\\\\&])~i';
+        $names = [];
+        foreach ($el->attributes as $a) if (str_starts_with($a->nodeName, 'data-') && !in_array($a->nodeName, self::MEDIA, true) && !in_array($a->nodeName, self::SETS, true)) $names[$a->nodeName] = $a->nodeValue;
+        foreach ($names as $name => $value) {
+            if (strlen($value) < 5 || !(preg_match($picture, $value) || in_array($name, ['data-settings','data-options','data-bgset-json'], true))) continue;
+            $first = ltrim($value)[0] ?? ''; $new = $value;
+            if ($first === '{' || $first === '[') $new = self::jsonMedia($job, $value, $base, $from, $rewrite);
+            elseif (str_contains($name, 'srcset') || preg_match('~^\S+\s+\d+(?:\.\d+)?[wx]\s*(?:,|$)~', trim($value))) $new = self::pictureSet($job, $value, $base, $from, $rewrite);
+            elseif (preg_match('~^(?:https?:)?//\S+$|^\.{0,2}/\S+$~i', trim($value))) {
+                if (!$rewrite) self::addAsset($job, trim($value), $base);
+                else $new = self::localized($job, trim($value), $base, $from, true);
+            }
+            if ($rewrite && $new !== $value) $el->setAttribute($name, $new);
+        }
+    }
+
+    private static function pictureSet(array &$job, string $value, string $base, string $from, bool $rewrite): string {
+        $items = [];
+        foreach (self::srcset($value) as [$src, $descriptor]) {
+            if (!$rewrite) self::addAsset($job, $src, $base);
+            else $items[] = self::localized($job, $src, $base, $from, true) . ($descriptor ? ' ' . $descriptor : '');
+        }
+        return $rewrite && $items ? implode(', ', $items) : $value;
+    }
+
+    /** “Only blue ones”, “add this to the cart”: a copy has the page itself, not the server that sorts and sells. */
+    private static function nearest(array $job, string $url): string {
+        $query = (string)wp_parse_url($url, PHP_URL_QUERY);
+        if ($query === '' || !Url::sameSite($url, $job['home']) || str_contains((string)wp_parse_url($url, PHP_URL_PATH), '/wp-')) return '';
+        parse_str($query, $q); $base = explode('?', $url, 2)[0]; $try = [];
+        if (is_scalar($q['add-to-cart'] ?? null) && ctype_digit((string)$q['add-to-cart'])) $try[] = (string)get_permalink((int)$q['add-to-cart']);
+        foreach (get_taxonomies(['public'=>true], 'objects') as $tax) if ($tax->query_var && is_string($q[$tax->query_var] ?? null) && ($term = get_term_by('slug', $q[$tax->query_var], $tax->name))) $try[] = is_string($link = get_term_link($term)) ? $link : '';
+        foreach (['page_id','p'] as $k) if (is_scalar($q[$k] ?? null) && ctype_digit((string)$q[$k])) { $try[] = $base . '?' . $k . '=' . $q[$k]; $try[] = (string)get_permalink((int)$q[$k]); }
+        if (!$try || !isset($q['add-to-cart'])) $try[] = $base;
+        foreach ($try as $t) if ($t !== '' && ($page = Url::lookup($t, $job)[0]) !== '' && ($job['pages'][$page]['status'] ?? '') === 'done') return $page;
+        return '';
     }
 
     private static function localized(array &$job, string $raw, string $base, string $from, bool $asset, bool $absolute = false): string {
@@ -209,6 +258,7 @@ final class Exporter {
 
     private static function navigation(array &$job, string $raw, string $base, string $from): string {
         $result = self::localized($job, $raw, $base, $from, false);
+        if (Url::origin($result) && !Quality::live(explode('?', $result, 2)[0]) && ($page = self::nearest($job, $result)) !== '') return Url::link($from, $job['pages'][$page]['path']);
         if (Url::origin($result) && !Quality::live($result) && Url::publicPage(Url::key($result), $job['home']) && count($job['unresolved'] ?? []) < 1500) {
             $job['unresolved'][hash('sha256', $from . "\n" . $result)] = ['from'=>$from, 'target'=>$result];
         }
@@ -342,6 +392,7 @@ REGEX;
             if (isset($response['failure'])) throw new \RuntimeException($response['failure'], $response['code']);
             Capture::validate($response, $kind);
             if ($kind === 'asset' && isset($job['outside'][$key])) { Outside::check($response, $item['hint']); Outside::note($job, $key, true); }
+            if ($kind === 'page' && Pass::waiting($response['body']) && empty($item['fresh'])) { $item['fresh'] = 1; return; }
             if ($kind === 'page') self::collectPage($job, $key, $response);
             else self::collectAsset($job, $key, $response);
             $job['bytes'] += strlen($response['body']);
@@ -428,6 +479,10 @@ REGEX;
         Store::write($job['id'], 'raw/pages/' . hash('sha256', $key) . '.html', $response['body']);
         $job['pages'][$key]['status'] = 'done';
         $job['pages'][$key]['source_sha256'] = hash('sha256', $response['body']);
+        if (Pass::waiting($response['body'])) $job['pages'][$key]['waiting'] = 1;
+        // The words a visitor reads. The same ones on many pages mean that something stood in front of them.
+        $text = preg_replace(['~<(script|style|noscript|template|svg)\b.*?</\1>~is', '~<[^>]+>~', '~\s+~'], ['', ' ', ' '], (string)preg_replace('~^.*?<body\b~is', '<body', $response['body']));
+        $job['pages'][$key]['words'] = substr(hash('sha256', (string)$text), 0, 12);
         $job['pages'][$key]['header_robots'] = substr($response['robots'], 0, 1024);
         $job['pages'][$key]['final_url'] = $response['url'];
         if ($response['url'] !== $key && !isset($job['pages'][$response['url']])) $job['aliases'][$response['url']] = $key;
@@ -483,9 +538,7 @@ REGEX;
                     $el->setAttribute($attr, self::navigation($job, $raw, $base, $record['path']));
                 }
             }
-            foreach (['data-settings','data-options','data-bgset-json'] as $attr) if ($el->hasAttribute($attr)) {
-                $el->setAttribute($attr, self::jsonMedia($job, $el->getAttribute($attr), $base, $record['path'], true));
-            }
+            self::loose($job, $el, $base, $record['path'], true);
             if ($tag === 'script') self::integrity($job, $el, $el->getAttribute('src'), $base);
             if ($tag === 'link' && $el->hasAttribute('href')) {
                 $rel = strtolower($el->getAttribute('rel'));

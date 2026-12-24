@@ -148,7 +148,9 @@ final class Store {
             'light' => $job['light'] ?? null, 'pack' => isset($job['pack']) ? array_intersect_key($job['pack'], ['n'=>1,'i'=>1,'checked'=>1]) : null,
             'needs_tab' => !empty($job['needs_tab']) || !empty($job['browser_request']), 'rest' => (int)($job['rest_until'] ?? 0),
             'skipped' => count($job['skipped'] ?? []), 'copied_outside' => count(array_filter(array_intersect_key($job['assets'], $job['outside'] ?? []), static fn($a) => $a['status'] === 'done')), 'own_twins' => count($job['twins'] ?? []),
-            'live_hosts' => array_slice(array_keys($job['stays_live'] ?? []), 0, 20), 'lost_links' => array_slice(self::lost($job), 0, 20), 'scope' => $job['settings']['scope'] ?? 'all', 'lost_links_total' => count(self::lost($job)), 'seo' => $job['seo'] ?? null,
+            'live_hosts' => array_slice(array_keys($job['stays_live'] ?? []), 0, 20), 'lost_links' => array_slice(self::lost($job), 0, 20), 'scope' => $job['settings']['scope'] ?? 'all',
+            'closed' => $job['closed'] ?? '', 'waiting' => count(array_filter(array_column($job['pages'], 'waiting'))), 'alike' => (int)max([0, ...array_values(array_count_values(array_column($job['pages'], 'words')))]),
+            'lost_links_total' => count(self::lost($job)), 'seo' => $job['seo'] ?? null,
             'discovered_initial' => (int)($job['discovery']['initial_total'] ?? count($job['pages'])),
             'pages_failed' => $job['quality']['failed_pages'] ?? $pages['failed'] ?? 0, 'assets_total' => count($job['assets']),
             'assets_done' => $assets['done'] ?? 0, 'bytes' => $job['bytes'],
@@ -181,6 +183,7 @@ final class Store {
             'browser_request' => Capture::owns($job) ? ($job['browser_request'] ?? null) : null,
             'waiting_other' => !empty($job['browser_request']) && !Capture::owns($job),
             'beat' => in_array($job['status'], ['queued','running'], true) ? Runner::beat($job['id']) : null,
+            'open_store' => !empty($facts['closed']) ? admin_url($facts['closed'] === 'sazavo' ? 'admin.php?page=ai-site-templates' : 'admin.php?page=wc-settings&tab=site-visibility') : '',
             // JSON clients need raw URLs. wp_nonce_url() HTML-escapes ampersands.
             'download' => add_query_arg('_wpnonce', wp_create_nonce('smwp_download_' . $job['id']), admin_url('admin-post.php?action=smwp_download&job=' . $job['id'])),
             'report' => add_query_arg('_wpnonce', wp_create_nonce('smwp_download_' . $job['id']), admin_url('admin-post.php?action=smwp_download&kind=report&job=' . $job['id'])),

@@ -486,6 +486,10 @@ class AI_Site_Importer_Templates {
      * site can lock its own owner out.
      */
     private static function viewer_bypasses_lock() {
+        // The owner's own export reads the real pages.
+        if ( apply_filters( 'ai_site_importer_open_for_export', false ) ) {
+            return true;
+        }
         if ( is_user_logged_in() && current_user_can( 'edit_posts' ) ) {
             return true;
         }

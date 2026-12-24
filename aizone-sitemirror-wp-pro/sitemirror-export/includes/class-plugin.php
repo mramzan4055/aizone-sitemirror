@@ -10,6 +10,7 @@ final class Plugin {
         add_action('admin_post_smwp_download', [self::class, 'download']);
         Runner::boot();
         Handoff::boot();
+        Pass::boot();
         add_action('smwp_export_cleanup', [self::class, 'cleanup']);
     }
 
@@ -138,6 +139,7 @@ final class Plugin {
                 'local_enabled' => $settings['capture']==='auto' && current_user_can('manage_options') && current_user_can('unfiltered_html'),
                 'interactive_images' => !empty($raw['interactive_images']) && current_user_can('unfiltered_html'),
                 'home' => Url::key(Url::resolve(home_url('/'), home_url('/'))),
+                'closed' => Pass::closed(),
                 'status' => 'queued', 'stage' => 'pages', 'created_at' => time(), 'updated_at' => time(),
                 'settings' => $settings, 'pages' => [], 'assets' => [], 'aliases' => [], 'blocked_assets' => [], 'source_issues' => [], 'site_origins' => $siteOrigins,
                 'source_theme' => ['name' => wp_get_theme()->get('Name'), 'stylesheet' => get_stylesheet(), 'template' => get_template()],

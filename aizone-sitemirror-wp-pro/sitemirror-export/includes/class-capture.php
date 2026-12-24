@@ -40,9 +40,11 @@ final class Capture {
         return $path;
     }
 
-    private static function ticket(string $kind, string $url): array {
+    private static function ticket(string $kind, string $url, array $job): array {
         $task = ['token'=>bin2hex(random_bytes(16)), 'kind'=>$kind, 'url'=>$url,
             'limit'=>self::limit($kind), 'block'=>self::BLOCK, 'offset'=>0];
+        if (($pass = Pass::key($job, $kind, $url)) !== '') $task['pass'] = $pass;
+        if (($ask = Pass::address($job, $kind, $url)) !== $url) $task['ask'] = $ask;
         if ($kind === 'asset' && self::imageRelative($url, wp_get_upload_dir()) !== '') $task['compare'] = true;
         return $task;
     }
@@ -89,7 +91,7 @@ final class Capture {
         }
         // Only an open tab can go on from here, and an export never waits for one that is closed.
         if (!Runner::watched($job['id']) && $job['settings']['capture'] !== 'browser') throw new \RuntimeException($job['recovery_reason'][$kind] ?? 'The server could not read this public address.', 598);
-        $job['browser_request'] = self::ticket($kind, $url);
+        $job['browser_request'] = self::ticket($kind, $url, $job);
         // Issue a few additional tasks, only after one successful public capture.
         $group = $kind === 'page' ? 'pages' : 'assets';
         $pos = (int)($job['next'][$group] ?? 0);
@@ -100,7 +102,7 @@ final class Capture {
                 if (!$next || ($job[$group][$next]['status'] ?? '') !== 'pending'
                     || !self::browserAllowed($job,$next) || !self::eligible($job,$kind,$next)
                     || ($local && $local->candidate($job,$next))) break;
-                $job['browser_request']['more'][] = self::ticket($kind, $next);
+                $job['browser_request']['more'][] = self::ticket($kind, $next, $job);
             }
         }
         return null;
@@ -113,9 +115,10 @@ final class Capture {
             $remaining = $deadline - microtime(true);
             if ($remaining <= 0) throw new \RuntimeException('The server request timed out.', 408);
             if ($redirect && !self::eligible($job, $kind, $url)) throw new \RuntimeException('Redirect left public export scope.', 410);
-            $response = wp_safe_remote_get($url, [
+            $pass = Pass::key($job, $kind, $url);
+            $response = wp_safe_remote_get(Pass::address($job, $kind, $url), [
                 'timeout' => $remaining, 'redirection' => 0, 'sslverify' => Net::verify($url),
-                'cookies' => [], 'headers' => ['Accept' => $kind === 'page' ? 'text/html,application/xhtml+xml' : '*/*', 'Accept-Encoding' => 'identity'],
+                'cookies' => [], 'headers' => ['Accept' => $kind === 'page' ? 'text/html,application/xhtml+xml' : '*/*', 'Accept-Encoding' => 'identity'] + ($pass !== '' ? ['X-Smwp-Export' => $pass] : []),
                 'user-agent' => Net::agent($url),
                 'limit_response_size' => $limit + 1,
             ]);
