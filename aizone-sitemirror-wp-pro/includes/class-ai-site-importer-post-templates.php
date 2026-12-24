@@ -651,20 +651,20 @@ class AI_Site_Importer_Post_Templates {
         if ( 'magazine' === $id ) {
             $hero = '<header class="ais-post-hero"><div class="ais-post-hero-media"><span class="pvimg"></span></div>'
                 . '<div class="ais-post-hero-inner"><div class="ais-post-eyebrow">Guides</div>'
-                . '<h1 class="ais-post-title">How to choose the right SEO consultant</h1>'
-                . '<div class="ais-post-meta"><span class="ais-post-meta-item"><strong>Imran Khadim</strong></span>'
+                . '<h1 class="ais-post-title">Five ideas for a small garden</h1>'
+                . '<div class="ais-post-meta"><span class="ais-post-meta-item"><strong>Sara</strong></span>'
                 . '<span class="ais-post-meta-item">Sep 29, 2026</span></div>'
                 . '</div></header>';
         } elseif ( 'minimal' === $id ) {
             $hero = '<header class="ais-post-head"><div class="ais-post-eyebrow">Guides</div>'
-                . '<h1 class="ais-post-title">How to choose the right SEO consultant</h1>'
-                . '<div class="ais-post-meta"><span class="ais-post-meta-item"><strong>Imran Khadim</strong></span>'
+                . '<h1 class="ais-post-title">Five ideas for a small garden</h1>'
+                . '<div class="ais-post-meta"><span class="ais-post-meta-item"><strong>Sara</strong></span>'
                 . '<span class="ais-post-meta-item">Sep 29, 2026</span></div></header>'
                 . '<div class="ais-post-featured"><span class="pvimg"></span></div>';
         } else {
             $hero = '<header class="ais-post-head"><div class="ais-post-head-inner"><div class="ais-post-eyebrow">Guides</div>'
-                . '<h1 class="ais-post-title">How to choose the right SEO consultant</h1>'
-                . '<div class="ais-post-meta"><span class="ais-post-meta-item"><strong>Imran Khadim</strong></span>'
+                . '<h1 class="ais-post-title">Five ideas for a small garden</h1>'
+                . '<div class="ais-post-meta"><span class="ais-post-meta-item"><strong>Sara</strong></span>'
                 . '<span class="ais-post-meta-item">Sep 29, 2026</span></div>'
                 . '</div></header>';
         }
@@ -672,11 +672,11 @@ class AI_Site_Importer_Post_Templates {
         $side = '';
         if ( 'split' === $id ) {
             $side = '<aside class="ais-post-side"><nav class="ais-post-toc"><div class="ais-post-toc-title">In this article</div>'
-                . '<ol><li><a>Ask the right questions</a></li><li><a>Warning signs</a></li></ol></nav></aside>';
+                . '<ol><li><a>Begin with the light</a></li><li><a>Three pots</a></li></ol></nav></aside>';
         }
 
-        $body_inner = '<div class="ais-post-body"><p>What to ask on the first call, the warning signs that tell you to walk away, and why the cheapest quote usually costs the most in the end.</p>'
-            . '<h2>Ask the right questions</h2><p>A good consultant answers with specifics: which pages they will touch, what changes they will make, and how you will know it worked.</p></div>';
+        $body_inner = '<div class="ais-post-body"><p>What grows in the shade, what needs little water, and how three pots can change a balcony from one weekend to the next.</p>'
+            . '<h2>Begin with the light</h2><p>Look where the sun stands at noon. Everything else follows from that, and it costs nothing.</p></div>';
 
         if ( 'split' === $id ) {
             $main = '<div class="ais-post-layout">' . $side . '<div class="ais-post-main">' . $body_inner . '</div></div>';

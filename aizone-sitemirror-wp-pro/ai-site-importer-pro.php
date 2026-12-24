@@ -76,6 +76,7 @@ spl_autoload_register( static function ( $class ) {
         'AI_Site_Importer_Store_Product'                => 'includes/class-ai-site-importer-store-product.php',
         'AI_Site_Importer_Choices'                => 'includes/class-ai-site-importer-choices.php',
         'AI_Site_Importer_Store_Kits'                => 'includes/class-ai-site-importer-store-kits.php',
+        'AI_Site_Importer_Blog'                    => 'includes/class-ai-site-importer-blog.php',
         'AI_Site_Importer_Products'                => 'includes/class-ai-site-importer-products.php',
         'AI_Site_Importer_Orders'                => 'includes/class-ai-site-importer-orders.php',
         'AI_Site_Importer_Store_Brands'          => 'includes/class-ai-site-importer-store-brands.php',
@@ -1239,6 +1240,7 @@ function ai_site_importer_output_page_document( $page_id, $args = array() ) {
         'about'      => null,
         'noindex'    => false,
         'exit'       => true,
+        'cache'      => false,
     ), $args );
 
     // v6.5.1: an unpublished page must never reach the public document.
@@ -1275,7 +1277,7 @@ function ai_site_importer_output_page_document( $page_id, $args = array() ) {
     // A cached 404 or maintenance page is indistinguishable from a broken
     // one: the fix ships, the visitor keeps getting yesterday's HTML. Every
     // major page cache honours these two constants.
-    if ( $args['status'] || null !== $args['content'] ) {
+    if ( ! $args['cache'] && ( $args['status'] || null !== $args['content'] ) ) {
         if ( ! defined( 'DONOTCACHEPAGE' ) ) {
             define( 'DONOTCACHEPAGE', true );
         }
@@ -1318,6 +1320,7 @@ function ai_site_importer_output_page_document( $page_id, $args = array() ) {
 
     $body_html = ai_site_importer_render_document_body( $page_id, $post, $args );
     $body_html = AI_Site_Importer_Chrome::apply( $body_html, $page_id );
+    $body_html = AI_Site_Importer_Blog::fill( $body_html, $is_edit_mode || is_user_logged_in() && current_user_can( 'edit_post', $page_id ) );
 
     if ( ! $is_edit_mode ) {
         // v15.9.0: what this visitor may see, and the values of this page.
@@ -1927,6 +1930,7 @@ function ai_site_importer_init_front_end_features() {
     AI_Site_Importer_Trouble::start( 'AI_Site_Importer_Design' );
     AI_Site_Importer_Trouble::start( 'AI_Site_Importer_Screens' );
     AI_Site_Importer_Trouble::start( 'AI_Site_Importer_Loop' );
+    AI_Site_Importer_Trouble::start( 'AI_Site_Importer_Blog' );
     AI_Site_Importer_Trouble::start( 'AI_Site_Importer_Chrome' );
     AI_Site_Importer_Trouble::start( 'AI_Site_Importer_Canvas' );
     AI_Site_Importer_Trouble::start( 'AI_Site_Importer_Toolbar' );

@@ -2202,7 +2202,7 @@ class AI_Site_Importer_Sections {
                 . '<time>' . $p[2] . '</time></div>'
                 . '</article>';
         }
-        $html = '<section class="ais-s-blog" data-ais-section="blog-grid">'
+        $html = '<section class="ais-s-blog" data-ais-section="blog-grid" data-posts="live">'
             . '<div class="ais-s-blog__inner">'
             . '<div class="ais-s-blog__head"><h2>Latest from the blog</h2><a class="ais-s-blog__all" href="#">View all posts</a></div>'
             . '<div class="ais-s-blog__grid">' . $cards . '</div>'
@@ -2236,7 +2236,7 @@ class AI_Site_Importer_Sections {
         $img1 = self::ph( 900, 600, 'Featured', 'dbe4f0', '93c5fd' );
         $img2 = self::ph( 400, 280, 'Post', 'fce7f3', 'f9a8d4' );
         $img3 = self::ph( 400, 280, 'Post', 'd1fae5', '6ee7b7' );
-        $html = '<section class="ais-s-bfeat" data-ais-section="blog-featured">'
+        $html = '<section class="ais-s-bfeat" data-ais-section="blog-featured" data-posts="live">'
             . '<div class="ais-s-bfeat__inner">'
             . '<article class="ais-s-bfeat__main">'
             . '<a class="ais-s-bfeat__mainimg" href="#"><img src="' . esc_attr( $img1 ) . '" alt="Featured post"></a>'

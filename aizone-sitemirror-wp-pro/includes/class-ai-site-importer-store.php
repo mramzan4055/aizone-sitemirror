@@ -250,6 +250,8 @@ class AI_Site_Importer_Store {
                 if ( '' === $out ) {
                     return '';
                 }
+                // The owner's blog, once it is switched on there.
+                $out .= 'catlist' === $part ? '' : AI_Site_Importer_Blog::menu_link();
                 if ( 'catlist' === $part ) {
                     return '<nav class="smx-catlist" aria-label="' . esc_attr__( 'Categories', 'ai-site-importer' ) . '">' . $out . '</nav>';
                 }

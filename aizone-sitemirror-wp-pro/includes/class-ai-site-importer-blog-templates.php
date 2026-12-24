@@ -95,9 +95,8 @@ class AI_Site_Importer_Blog_Templates {
 
         $html  = '<main class="ais-blog ais-blog--' . esc_attr( $id ) . '">';
         $html .= '<div class="ais-blog__hero"><div class="ais-blog__hero-inner">';
-        $html .= '<p class="ais-blog__eyebrow">' . esc_html__( 'Blog', 'ai-site-importer' ) . '</p>';
         $html .= '<h1 class="ais-blog__title">{{ais_archive_title}}</h1>';
-        $html .= '<p class="ais-blog__sub">' . esc_html__( 'Insights, guides and notes from our team.', 'ai-site-importer' ) . '</p>';
+        $html .= '<p class="ais-blog__sub">{{ais_archive_text}}</p>{{ais_blog_chips}}';
         $html .= '</div></div>';
         $html .= '<div class="ais-blog__body">{{ais_post_list}}{{ais_pagination}}</div>';
         $html .= '</main>';
@@ -149,7 +148,17 @@ class AI_Site_Importer_Blog_Templates {
         . '.ais-blog__sub{margin:0;font-size:16px;line-height:1.6;color:var(--ab-muted);}'
         . '.ais-blog__body{max-width:1140px;margin:0 auto;padding:44px 20px 76px;}'
         . '.ais-blog .ais-template-empty{margin:0;padding:48px 0;text-align:center;font-size:16px;color:var(--ab-muted);}'
-        . '.ais-blog .ais-template-result-thumb img{display:block;width:100%;height:100%;object-fit:cover;}'
+        . '.ais-blog .ais-blog__sub:empty{display:none;}'
+        . '.ais-blog .ais-template-results{margin:0;}.ais-blog .ais-template-result{align-items:stretch;}'
+        . '.ais-blog .ais-template-result-thumb{flex:none;}.ais-blog .ais-template-result-thumb img{display:block;width:100%;max-width:none;height:100%;border-radius:0;object-fit:cover;transition:scale .35s;}'
+        . '.ais-blog .ais-template-result:hover .ais-template-result-thumb img{scale:1.03;}'
+        . '.ais-blog .ais-template-result-meta{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;}'
+        . '.ais-blog .ais-template-result-cat{display:inline-block;padding:4px 0;font-weight:700;color:var(--ab-accent);text-decoration:none;}'
+        . '.ais-blog__cats{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:26px;}'
+        . '.ais-blog__cats a{display:inline-flex;align-items:center;min-height:42px;box-sizing:border-box;padding:0 18px;border:1px solid var(--ab-line);border-radius:99px;font-size:14.5px;font-weight:600;color:var(--ab-heading);text-decoration:none;background:var(--ab-bg);}'
+        . '.ais-blog__cats a:hover{border-color:var(--ab-heading);}.ais-blog__cats a[aria-current]{background:var(--ab-heading);border-color:var(--ab-heading);color:var(--ab-bg);}'
+        . '.ais-blog a:focus-visible{outline:2px solid var(--ab-accent);outline-offset:3px;}'
+        . '@media(prefers-reduced-motion:reduce){.ais-blog .ais-template-result,.ais-blog .ais-template-result-thumb img{transition:none!important;scale:none!important;transform:none!important;}}'
         . '.ais-blog .ais-template-pagination{margin-top:52px;}'
         . '.ais-blog .ais-template-pagination ul.page-numbers{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;list-style:none;margin:0;padding:0;}'
         . '.ais-blog .ais-template-pagination a,.ais-blog .ais-template-pagination span.page-numbers{display:inline-block;min-width:42px;padding:10px 14px;text-align:center;font-size:14px;font-weight:600;line-height:1.2;color:var(--ab-text);text-decoration:none;background:#fff;border:1px solid var(--ab-line);border-radius:10px;}'
@@ -195,7 +204,8 @@ class AI_Site_Importer_Blog_Templates {
         . $s . ' .ais-template-result:first-child .ais-template-result-title{font-size:clamp(24px,3vw,36px);line-height:1.15;}'
         . $s . ' .ais-template-result:first-child .ais-template-result-title a{color:#fff;}'
         . $s . ' .ais-template-result:first-child .ais-template-result-title a:hover{color:var(--ab-accent);}'
-        . $s . ' .ais-template-result:first-child .ais-template-result-meta{color:#5b6474;}'
+        . $s . ' .ais-template-result:first-child :is(.ais-template-result-meta,.ais-template-result-cat){color:#cbd5e1;}'
+        . $s . ' .ais-template-result:first-child .ais-template-result-link{color:#fff;}'
         . $s . ' .ais-template-result:first-child .ais-template-result-excerpt{color:#d1d5db;-webkit-line-clamp:4;}'
         . $s . ' .ais-template-result:first-child:hover{transform:none;}'
         . '@media(max-width:860px){'
@@ -210,7 +220,7 @@ class AI_Site_Importer_Blog_Templates {
         $s = '.ais-blog--minimal';
         return ''
         . $s . ' .ais-blog__hero{text-align:left;}'
-        . $s . ' .ais-blog__hero-inner{max-width:720px;margin:0 auto;}'
+        . $s . ' .ais-blog__hero-inner{max-width:720px;margin:0 auto;}' . $s . ' .ais-blog__cats{justify-content:flex-start;}' . $s . ' .ais-template-result-cat{letter-spacing:0;text-transform:none;}'
         . $s . ' .ais-blog__body{max-width:720px;}'
         . $s . ' .ais-template-results{display:block;}'
         . $s . ' .ais-template-result{display:block;padding:32px 0;border-bottom:1px solid var(--ab-line);}'
@@ -267,8 +277,8 @@ class AI_Site_Importer_Blog_Templates {
             . '<a class="ais-template-result-thumb" tabindex="-1"><span class="ais-blogpv__img"></span></a>'
             . '<div class="ais-template-result-body">'
             . '<p class="ais-template-result-meta"><time>Sep 29, 2026</time></p>'
-            . '<h2 class="ais-template-result-title"><a tabindex="-1">How to choose an SEO consultant</a></h2>'
-            . '<p class="ais-template-result-excerpt">What to ask, what to avoid, and the warning signs that tell you to walk away before you sign anything.</p>'
+            . '<h2 class="ais-template-result-title"><a tabindex="-1">Five ideas for a small garden</a></h2>'
+            . '<p class="ais-template-result-excerpt">What grows in the shade, what needs little water, and how three pots change a balcony.</p>'
             . '<a class="ais-template-result-link" tabindex="-1">' . esc_html__( 'Read more', 'ai-site-importer' ) . '</a>'
             . '</div></article>';
 

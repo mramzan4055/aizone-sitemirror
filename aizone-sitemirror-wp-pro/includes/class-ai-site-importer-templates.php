@@ -546,6 +546,9 @@ class AI_Site_Importer_Templates {
                 return;
             }
             $slot = 'single_post';
+            if ( ! self::get_slot_page( $slot ) && AI_Site_Importer_Blog::show() ) {
+                return;
+            }
         } elseif ( is_search() ) {
             $slot = 'search';
         } elseif ( is_home() || is_archive() ) {
@@ -660,8 +663,14 @@ class AI_Site_Importer_Templates {
         }
 
         if ( 'archive' === $slot ) {
-            $tokens['{{ais_archive_title}}'] = esc_html( wp_strip_all_tags( get_the_archive_title() ) );
-            $tokens['{{ais_post_list}}']     = self::result_list( __( 'No posts here yet.', 'ai-site-importer' ) );
+            // “Guides”, not “Category: Guides”; the blog itself has the name of its page.
+            add_filter( 'get_the_archive_title_prefix', '__return_empty_string' );
+            $tokens['{{ais_archive_title}}'] = esc_html( is_home() && get_option( 'page_for_posts' ) ? get_the_title( (int) get_option( 'page_for_posts' ) ) : wp_strip_all_tags( get_the_archive_title() ) );
+            remove_filter( 'get_the_archive_title_prefix', '__return_empty_string' );
+            $about = is_category() || is_tag() ? trim( wp_strip_all_tags( (string) term_description() ) ) : '';
+            $tokens['{{ais_archive_text}}']  = esc_html( '' === $about && is_home() ? AI_Site_Importer_Blog::get()['intro'] : $about );
+            $tokens['{{ais_blog_chips}}']    = AI_Site_Importer_Blog::chips();
+            $tokens['{{ais_post_list}}']     = self::result_list( __( 'No posts here yet.', 'ai-site-importer' ), true );
             $tokens['{{ais_pagination}}']    = self::pagination();
         }
 
@@ -669,7 +678,7 @@ class AI_Site_Importer_Templates {
     }
 
     /** The product, article or category a design is showing, for search engines and shared links. */
-    private static function about() {
+    public static function about() {
         $id = is_singular() ? get_queried_object_id() : 0;
         if ( $id ) {
             $text = get_post_field( 'post_excerpt', $id ) ?: excerpt_remove_blocks( strip_shortcodes( get_post_field( 'post_content', $id ) ) );
@@ -708,7 +717,7 @@ class AI_Site_Importer_Templates {
      * The main query rendered as a neutral, class-hooked list so the
      * imported design can style it however it likes.
      */
-    private static function result_list( $empty_text ) {
+    private static function result_list( $empty_text, $blog = false ) {
         global $wp_query;
 
         if ( empty( $wp_query ) || ! $wp_query->have_posts() ) {
@@ -719,8 +728,12 @@ class AI_Site_Importer_Templates {
 
         while ( $wp_query->have_posts() ) {
             $wp_query->the_post();
+            if ( $blog && 'post' === get_post_type() ) {
+                $out .= AI_Site_Importer_Blog::card( get_post(), 'h2', 0 === $wp_query->current_post );
+                continue;
+            }
 
-            $thumb = get_the_post_thumbnail( get_the_ID(), 'medium', array( 'class' => 'ais-template-result-image', 'loading' => 'lazy' ) );
+            $thumb = get_the_post_thumbnail( get_the_ID(), 'medium_large', array( 'class' => 'ais-template-result-image', 'loading' => 'lazy' ) );
 
             $out .= '<article class="ais-template-result">';
             if ( $thumb ) {

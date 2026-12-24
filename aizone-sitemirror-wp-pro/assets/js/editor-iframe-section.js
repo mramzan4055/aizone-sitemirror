@@ -511,6 +511,12 @@
             toggle('dots' + i, 'Show dots', '[data-ais-dots]', el);
         });
 
+        // v15.25.0: the newest posts by themselves; each card takes one post. More cards show more posts.
+        each('[data-ais-section="blog-grid"],[data-ais-section="blog-featured"]').forEach((el, i) => {
+            const live = attr(el, 'data-posts');
+            add('posts' + i, 'Show my newest posts by itself', 'toggle', () => (live.get() === 'live' ? '1' : ''), v => { if (v) live.set('live'); else el.removeAttribute('data-posts'); }, { hint: live.get() === 'live' ? 'Write posts under Sazavo, Blog. Each card shows one of them, the newest first.' : 'Off: the cards show what you write here.' });
+        });
+
         each('[data-ais-countdown]').forEach((el, i) => {
             const a = attr(el, 'data-ais-countdown');
             add('date' + i, 'Ends on', 'date', () => {

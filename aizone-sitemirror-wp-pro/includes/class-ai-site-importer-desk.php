@@ -50,6 +50,7 @@ class AI_Site_Importer_Desk {
             'orders'   => array( 'edit_shop_orders', 'ai-site-orders', __( 'Orders', 'ai-site-importer' ), 'M4 8 12 4l8 4v9l-8 4-8-4zM4 8l8 4 8-4M12 12v9' ),
             'products' => array( 'edit_products', 'ai-site-products', __( 'Products', 'ai-site-importer' ), 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z' ),
             'stock'    => array( 'edit_products', '', __( 'Stock', 'ai-site-importer' ), 'M5 20V10M12 20V4M19 20v-7' ),
+            'blog'     => array( 'edit_posts', 'ai-site-blog', __( 'Blog', 'ai-site-importer' ), 'M5 4h14v16H5zM8 8h8M8 12h8M8 16h5' ),
             'settings' => array( 'manage_woocommerce', 'ai-site-store', __( 'Settings', 'ai-site-importer' ), 'M4 7h9M17 7h3M4 17h3M11 17h9M15 4.500v5M9 14.500v5' ),
             'design'   => array( 'manage_options', 'ai-site-build', __( 'Design', 'ai-site-importer' ), 'M4 5h16v14H4zM4 10h16M10 10v9' ),
         );
@@ -97,7 +98,7 @@ class AI_Site_Importer_Desk {
             return;
         }
         $submenu[ $p ][] = array( __( 'Stock', 'ai-site-importer' ), 'edit_products', 'admin.php?page=ai-site-products&view=stock' );
-        $rank            = array_flip( array( 'ai-site-importer', 'ai-site-orders', 'ai-site-products', 'admin.php?page=ai-site-products&view=stock', 'ai-site-store', 'ai-site-build', 'ai-site-editor', 'ai-site-form-entries' ) );
+        $rank            = array_flip( array( 'ai-site-importer', 'ai-site-orders', 'ai-site-products', 'admin.php?page=ai-site-products&view=stock', 'ai-site-store', 'ai-site-build', 'ai-site-editor', 'ai-site-blog', 'ai-site-form-entries' ) );
         usort( $submenu[ $p ], static fn( $a, $b ) => ( $rank[ $a[2] ] ?? 100 ) <=> ( $rank[ $b[2] ] ?? 100 ) );
     }
 

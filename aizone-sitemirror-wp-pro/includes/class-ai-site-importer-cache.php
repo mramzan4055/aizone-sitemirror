@@ -91,6 +91,9 @@ class AI_Site_Importer_Cache {
         add_action( 'transition_post_status', static function ( $new, $old, $post ) use ( $staff ) {
             if ( ( 'publish' === $new || 'publish' === $old ) && ( in_array( $post->post_type, array( 'page', 'product' ), true ) || 0 === strpos( $post->post_type, 'ai_site' ) || 0 === strpos( $post->post_type, 'smwp' ) ) ) {
                 $staff();
+            } elseif ( ( 'publish' === $new || 'publish' === $old ) && 'post' === $post->post_type ) {
+                // Blog sections stand on any page, and a planned post appears without anybody pressing a button.
+                self::later();
             }
         }, 10, 3 );
     }

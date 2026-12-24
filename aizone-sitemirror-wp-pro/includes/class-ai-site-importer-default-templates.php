@@ -70,12 +70,15 @@ class AI_Site_Importer_Default_Templates {
                 $extra_head .= '<style id="ais-blog-template">' . AI_Site_Importer_Blog_Templates::css() . '</style>';
             }
             return ai_site_importer_output_page_document( $chrome_id, array(
-                'status'     => $status,
+                'status'     => 'archive' === $slot && 200 === $status ? 0 : $status,
                 'tokens'     => $tokens,
                 'content'    => self::chrome_content( $slot ),
                 'extra_head' => $extra_head,
-                'title'      => self::title( $slot ) . ' - ' . get_bloginfo( 'name' ),
-                'noindex'    => true,
+                'title'      => 'archive' === $slot ? wp_get_document_title() : self::title( $slot ) . ' - ' . get_bloginfo( 'name' ),
+                // The blog and its categories are pages to be found; a wrong address or a search is not.
+                'noindex'    => 'archive' !== $slot,
+                'about'      => 'archive' === $slot ? AI_Site_Importer_Templates::about() : null,
+                'cache'      => 'archive' === $slot,
                 'exit'       => $exit,
             ) );
         }
@@ -90,6 +93,17 @@ class AI_Site_Importer_Default_Templates {
      * path every imported page takes - so the header here is byte-identical
      * to the header everywhere else.
      */
+    /** The styles of the built-in designs, in the colours and letters of the website. */
+    public static function own_css() {
+        return self::css();
+    }
+
+    /** Any content between the shared header and footer. */
+    public static function framed( $html ) {
+        $top = AI_Site_Importer_Parts::is_active( 'header' ) ? AI_Site_Importer_Parts::placeholder( 'header' ) . "\n" : '';
+        return $top . $html . ( AI_Site_Importer_Parts::is_active( 'footer' ) ? "\n" . AI_Site_Importer_Parts::placeholder( 'footer' ) : '' );
+    }
+
     private static function chrome_content( $slot ) {
         $content = '';
 
@@ -191,6 +205,11 @@ class AI_Site_Importer_Default_Templates {
 
         $front_id = (int) get_option( 'page_on_front' );
         if ( $front_id && get_post_meta( $front_id, '_ai_site_importer_page', true ) ) {
+            // v15.25.0: with one header and footer for the whole website the home page is the right shell. They bring
+            // their own styles, so nothing in the stored head is needed.
+            if ( 'publish' === get_post_status( $front_id ) && class_exists( 'AI_Site_Importer_Chrome' ) && 'on' === AI_Site_Importer_Chrome::mode() && AI_Site_Importer_Parts::is_active( 'header', AI_Site_Importer_Chrome::SESSION ) ) {
+                return $front_id;
+            }
             $candidates[] = $front_id;
         }
 
@@ -205,7 +224,8 @@ class AI_Site_Importer_Default_Templates {
         // the browser's default styling. Prefer any page that has some.
         $fallback = 0;
         foreach ( array_unique( $candidates ) as $id ) {
-            if ( ! $id || ! get_post( $id ) ) {
+            // A page copied from another website never lends its look to this one, unless it is the home page.
+            if ( ! $id || ! get_post( $id ) || ( $id !== $front_id && get_post_meta( $id, '_smwp_copy', true ) ) ) {
                 continue;
             }
             if ( self::page_has_styles( $id ) ) {
@@ -808,7 +828,7 @@ class AI_Site_Importer_Default_Templates {
             $font = '-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif';
         }
 
-        return '.ais-tpl,.ais-builtin-body{'
+        return '.ais-tpl,.ais-blog,.smb-post,.smb-talk,.smb-read,[class^=ais-post--],.ais-builtin-body{'
             . '--ais-tpl-accent:' . $safe( $p['accent'], '#1f2937' ) . ';'
             . '--ais-tpl-heading:' . $safe( $p['heading'], '#111827' ) . ';'
             . '--ais-tpl-text:' . $safe( $p['text'], '#374151' ) . ';'
