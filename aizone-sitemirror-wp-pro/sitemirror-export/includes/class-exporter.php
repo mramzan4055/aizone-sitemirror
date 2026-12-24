@@ -475,7 +475,11 @@ REGEX;
             }
             if ($code === 429) throw new \RuntimeException('HTTP 429. The host is limiting requests. Wait for the host limit to reset, then press Retry unfinished.');
             // A server that is busy answers a page with an error now and then. A page is worth two more tries.
-            if (!$wasBrowser && $item['attempts'] < ($kind === 'page' && in_array($code, [500,502,504], true) ? 5 : 3) && in_array($code, [408,500,502,504,598], true)) return;
+            if (!$wasBrowser && $item['attempts'] < ($kind === 'page' && in_array($code, [500,502,504], true) ? 5 : 3) && in_array($code, [408,500,502,504,598], true)) {
+                // Asked again at once, a busy server gives the same answer. The others go first.
+                if ($kind === 'page' && $code !== 408) $item['due'] = time() + $item['attempts'];
+                return;
+            }
             if ($net && in_array($code, self::BLOCKED, true) && Capture::browserAllowed($job, $key)) {
                 $item['status'] = 'held'; $job['held'][$kind] = 1 + ($job['held'][$kind] ?? 0); $job['recovery_reason'][$kind] = $e->getMessage();
                 return;
@@ -719,9 +723,12 @@ REGEX;
     /** Pages, or files, from several places at once: from disk when they are ours, otherwise over a few open connections. */
     private static function drain(array &$job, string $kind, ?LocalAssets $local, float $deadline, callable $stop): void {
         $group = $kind === 'page' ? 'pages' : 'assets';
-        $queue = new \SplQueue(); $again = []; $flying = [];
-        foreach ($job[$group] as $url => $item) if ($item['status'] === 'pending') { if (empty($item['attempts'])) $queue->enqueue($url); else $again[] = $url; }
+        $queue = new \SplQueue(); $again = []; $flying = []; $due = 0;
+        foreach ($job[$group] as $url => $item) if ($item['status'] === 'pending') {
+            if (($item['due'] ?? 0) > time()) { $due = $due ? min($due, $item['due']) : $item['due']; continue; }
+            if (empty($item['attempts'])) $queue->enqueue($url); else $again[] = $url; }
         foreach ($again as $url) $queue->enqueue($url);
+        if ($due && !count($queue)) { $job['rest_until'] = $due; return; }
         $next = static function() use (&$job, &$flying, $queue, $kind, $local, $deadline, $stop): ?array {
             // While requests are open, work on the disk stays short so their answers do not wait.
             $until = $flying ? min($deadline, microtime(true) + .15) : $deadline;
