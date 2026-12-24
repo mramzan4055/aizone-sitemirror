@@ -26,8 +26,8 @@ final class Plugin {
     }
 
     public static function activate(): void {
-        if (PHP_VERSION_ID < 80000 || !class_exists('DOMDocument') || !class_exists('ZipArchive')) {
-            wp_die('This plugin needs PHP 8.0+, DOM/XML and ZIP extensions.');
+        if (PHP_VERSION_ID < 70400 || !class_exists('DOMDocument') || !class_exists('ZipArchive')) {
+            wp_die('This plugin needs PHP 7.4 or newer and the DOM/XML and ZIP extensions.');
         }
         try { Store::root(); } catch (\Throwable $e) { wp_die(esc_html($e->getMessage())); }
         if (!wp_next_scheduled('smwp_export_cleanup')) wp_schedule_event(time() + DAY_IN_SECONDS, 'daily', 'smwp_export_cleanup');

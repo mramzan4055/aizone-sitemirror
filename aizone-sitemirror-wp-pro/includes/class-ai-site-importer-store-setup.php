@@ -71,6 +71,7 @@ class AI_Site_Importer_Store_Setup {
             'notset' => __( 'Not set yet', 'ai-site-importer' ), 'isfree' => __( 'Free', 'ai-site-importer' ), /* translators: %s: an amount of money */ 'freefrom' => __( 'free from %s', 'ai-site-importer' ), 'nolimits' => __( 'No limits', 'ai-site-importer' ), /* translators: %d: number of pieces */ 'atmost' => __( 'at most %d of a product', 'ai-site-importer' ), /* translators: %s: an amount of money */ 'from' => __( 'orders from %s', 'ai-site-importer' ), /* translators: %d: number */ 'ncodes' => __( '%d codes', 'ai-site-importer' ), /* translators: 1: number of pages on the site, 2: all */ 'npages' => __( '%1$d of %2$d on the site', 'ai-site-importer' ),
             'days' => __( 'How long it takes', 'ai-site-importer' ), 'daysph' => __( '2 to 4 days', 'ai-site-importer' ), 'areas' => __( 'Another price for some cities', 'ai-site-importer' ), 'places' => __( 'Cities, with commas between them', 'ai-site-importer' ), 'placesph' => __( 'Lahore, Kasur', 'ai-site-importer' ), 'addarea' => __( 'Add cities', 'ai-site-importer' ),
             'codfee' => __( 'Extra fee for cash on delivery', 'ai-site-importer' ), 'nofee' => __( 'Leave empty for no fee.', 'ai-site-importer' ),
+            'choices' => __( 'Colours and sizes', 'ai-site-importer' ), 'choicesline' => __( 'Show them as buttons on the product page', 'ai-site-importer' ), 'choiceshint' => __( 'Round colour buttons and small size boxes, on the product page of any theme. The colour comes from its name, or from the one you choose for it under Products.', 'ai-site-importer' ), 'choiceson' => __( 'As buttons', 'ai-site-importer' ), 'choicesoff' => __( 'As lists', 'ai-site-importer' ),
             'limits' => __( 'Order limits', 'ai-site-importer' ), 'most' => __( 'Most pieces of one product in an order', 'ai-site-importer' ), 'mosthint' => __( 'For example 5. Empty: no limit. A single product can have its own number, in the product form.', 'ai-site-importer' ), 'minorder' => __( 'Smallest order', 'ai-site-importer' ), 'minhint' => __( 'Empty: any order is fine.', 'ai-site-importer' ), 'stock' => __( 'How many pieces you have is set under Products, Stock.', 'ai-site-importer' ),
         );
     }
@@ -246,6 +247,7 @@ class AI_Site_Importer_Store_Setup {
         }
         return array(
             'checks' => self::checks(), 'country' => WC()->countries->get_base_country(), 'countries' => array_map( array( __CLASS__, 'plain' ), WC()->countries->get_countries() ), 'currency' => get_woocommerce_currency(), 'currencies' => $list, 'onlyhere' => 'specific' === get_option( 'woocommerce_allowed_countries' ) && array( WC()->countries->get_base_country() ) === array_values( (array) get_option( 'woocommerce_specific_allowed_countries' ) ),
+            'choices' => 'no' !== get_option( AI_Site_Importer_Choices::OPTION, 'yes' ),
             'courier' => AI_Site_Importer_Courier::get(), 'brand' => self::brand(), 'sign' => self::plain( get_woocommerce_currency_symbol() ), 'contact' => self::contact(), 'delivery' => self::delivery(), 'pay' => self::pay(), 'limits' => AI_Site_Importer_Store_Rules::get(), 'offers' => self::offers(), 'rules' => self::rule_list(), 'mailto' => $mail ? (string) $mail->get_recipient() : '',
             'zoneurl' => admin_url( 'admin.php?page=wc-settings&tab=shipping' ), 'stockurl' => admin_url( 'admin.php?page=ai-site-products&view=stock' ), 'payurl' => admin_url( 'admin.php?page=wc-settings&tab=checkout' ),
             'links' => array_merge(
@@ -337,6 +339,9 @@ class AI_Site_Importer_Store_Setup {
                     self::stop( __( 'Type a delivery price first. The prices for single cities replace it there.', 'ai-site-importer' ) );
                 }
                 AI_Site_Importer_Store_Rules::save( array( 'days' => self::word( 'days' ), 'areas' => $areas ) );
+                break;
+            case 'choices':
+                update_option( AI_Site_Importer_Choices::OPTION, empty( $_POST['buttons'] ) ? 'no' : 'yes' );
                 break;
             case 'limits':
                 AI_Site_Importer_Store_Rules::save( array( 'most' => absint( self::word( 'most' ) ), 'min' => self::amount( 'min' ) ) );

@@ -153,7 +153,7 @@ In the editor open Add Elements and search for Hero, FAQ, Feature, Pricing, Cont
 3. In WordPress choose **Plugins → Add New Plugin → Upload Plugin**. Select **Sazavo-15.9.0-WordPress.zip** directly. Choose **Replace current with uploaded** if prompted and activate the plugin.
 4. Reload **Sazavo**. Version 10.0 supports saved jobs from 8.4 through 9.0 while their storage is available.
 
-Requires WordPress 6.0 or later, PHP 8.0 or later, PHP DOM/XML and ZIP, and a Linux-style private writable directory outside the web root. For custom storage define SMWP_EXPORT_DIR in wp-config.php as a private absolute directory. Exports and reports are stored outside the public site. The scheduled cleanup removes exports after 60 days when WordPress cron runs. Temporary directories can be cleared earlier by the host.
+Requires WordPress 6.0 or later, PHP 7.4 or later (8.2 or later recommended), PHP DOM/XML and ZIP, and a Linux-style private writable directory outside the web root. For custom storage define SMWP_EXPORT_DIR in wp-config.php as a private absolute directory. Exports and reports are stored outside the public site. The scheduled cleanup removes exports after 60 days when WordPress cron runs. Temporary directories can be cleared earlier by the host.
 
 ## Export a website
 

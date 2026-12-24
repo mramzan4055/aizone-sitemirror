@@ -1,0 +1,33 @@
+/* Colours and sizes as buttons on a product page of the theme. */
+.smwp-choice__all{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0;padding:3px 0}
+.smwp-choice__all[hidden]{display:none}
+.smwp-choice.is-on>select{position:absolute!important;width:1px!important;height:1px!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;opacity:0;pointer-events:none;visibility:hidden}
+.smwp-choice{position:relative}
+.smwp-choices table.variations,.smwp-choices table.variations tbody,.smwp-choices table.variations tr,.smwp-choices table.variations th,.smwp-choices table.variations td{display:block;width:auto;border:0;background:none;text-align:start}
+.smwp-choices table.variations{margin:0 0 20px}
+.smwp-choices table.variations tr{margin:0 0 18px;padding:0}
+.smwp-choices table.variations th.label,.smwp-choices table.variations td.label{padding:0 0 8px!important;margin:0;font-size:15px;line-height:1.4;height:auto}
+.smwp-choices table.variations td.value{padding:0!important;margin:0;line-height:1.4}
+.smwp-choices table.variations label{display:inline;margin:0;font-size:15px;font-weight:600}
+.smwp-choices table.variations label[data-now]:not([data-now=""])::after{content:": " attr(data-now);font-weight:400}
+.smwp-choice__all button{all:unset;box-sizing:border-box;position:relative;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
+.smwp-choice__all button:focus-visible{outline:2px solid currentColor;outline-offset:3px;border-radius:8px}
+/* A colour: a round swatch with a ring around the chosen one. */
+.smwp-choice__all .is-dot{width:44px;height:44px;border-radius:50%;margin:-2px}
+.smwp-choice__all .is-dot i{display:block;width:32px;height:32px;border-radius:50%;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(0,0,0,.18);transition:transform .15s}
+.smwp-choice__all .is-dot i img{display:block;width:100%;height:100%;max-width:none;object-fit:cover;margin:0;border-radius:0}
+.smwp-choice__all .is-dot::before{content:"";position:absolute;inset:1.5px;border-radius:50%;border:1.5px solid transparent;transition:border-color .15s}
+.smwp-choice__all .is-dot:hover::before{border-color:rgba(127,127,127,.55)}
+.smwp-choice__all .is-dot[aria-pressed=true]::before{border-color:currentColor;border-width:2px}
+/* A size: a small box, dark when chosen. */
+.smwp-choice__all .is-box{min-width:46px;height:42px;padding:0 13px;border:1px solid rgba(127,127,127,.5);border-radius:6px;background:#fff;color:#16181b;font-size:14px;line-height:1;transition:border-color .15s,background-color .15s,color .15s}
+.smwp-choice__all .is-box:hover{border-color:#16181b}
+.smwp-choice__all .is-box[aria-pressed=true]{background:#16181b;border-color:#16181b;color:#fff}
+/* Sold out, or not made with the other choice. */
+.smwp-choice__all .is-off{cursor:pointer}
+.smwp-choice__all .is-box.is-off{color:#6b7076;background:linear-gradient(to top right,transparent calc(50% - .7px),rgba(110,115,122,.75) calc(50% - .7px),rgba(110,115,122,.75) calc(50% + .7px),transparent calc(50% + .7px)) #fafafa}
+.smwp-choice__all .is-dot.is-off i{opacity:.4}
+.smwp-choice__all .is-dot.is-off::after{content:"";position:absolute;width:34px;height:1.5px;background:#6b7076;transform:rotate(-45deg)}
+.smwp-choices table.variations .reset_variations{display:inline-block;margin:10px 0 0;font-size:13px}
+.smwp-choices .reset_variations[style*="visibility: hidden"]{display:none!important}
+@media (prefers-reduced-motion:reduce){.smwp-choice__all *{transition:none!important}}

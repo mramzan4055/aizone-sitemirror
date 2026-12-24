@@ -2,9 +2,9 @@
 /**
  * Plugin Name: Sazavo – Website & Store Builder
  * Description: Build and edit your website, run your WooCommerce store from one simple place, and import, export or move complete sites. By AI Zone.
- * Version: 15.20.1
+ * Version: 15.21.0
  * Requires at least: 6.0
- * Requires PHP: 8.0
+ * Requires PHP: 7.4
  * Author: AI Zone
  */
 
@@ -12,7 +12,28 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
 
-define( 'AI_SITE_IMPORTER_VERSION', '15.20.1' );
+if ( ! function_exists( 'smwp_server_too_old' ) ) {
+    /** This text and everything above it must stay readable for very old PHP versions. */
+    function smwp_server_too_old() {
+        if ( ! current_user_can( 'activate_plugins' ) ) {
+            return;
+        }
+        $why = PHP_VERSION_ID < 70400
+            /* translators: %s: PHP version of the server */
+            ? sprintf( 'Your server uses PHP %s. Sazavo needs PHP 7.4 or newer (8.2 or newer is best). You can change the PHP version in your hosting panel, usually under “PHP version” or “Select PHP version”. Your website is not affected.', PHP_VERSION )
+            : 'Sazavo needs the PHP extensions “dom” and “mbstring”. Your host can switch them on in the hosting panel under “PHP extensions”. Your website is not affected.';
+        echo '<div class="notice notice-error"><p><strong>Sazavo is waiting.</strong> ' . esc_html( $why ) . '</p></div>';
+    }
+}
+
+// One file for every server: what is missing on an older one is replaced where it is used.
+// Only a server that is too old for the plugin's code gets this far and no further, and the website stays up.
+if ( PHP_VERSION_ID < 70400 || ! class_exists( 'DOMDocument' ) || ! function_exists( 'mb_substr' ) ) {
+    add_action( is_network_admin() ? 'network_admin_notices' : 'admin_notices', 'smwp_server_too_old' );
+    return;
+}
+
+define( 'AI_SITE_IMPORTER_VERSION', '15.21.0' );
 define( 'AI_SITE_IMPORTER_PATH', plugin_dir_path( __FILE__ ) );
 define( 'AI_SITE_IMPORTER_URL', plugin_dir_url( __FILE__ ) );
 
@@ -44,6 +65,7 @@ spl_autoload_register( static function ( $class ) {
         'AI_Site_Importer_Shop'                 => 'includes/class-ai-site-importer-shop.php',
         'AI_Site_Importer_Store'                => 'includes/class-ai-site-importer-store.php',
         'AI_Site_Importer_Store_Product'                => 'includes/class-ai-site-importer-store-product.php',
+        'AI_Site_Importer_Choices'                => 'includes/class-ai-site-importer-choices.php',
         'AI_Site_Importer_Store_Kits'                => 'includes/class-ai-site-importer-store-kits.php',
         'AI_Site_Importer_Products'                => 'includes/class-ai-site-importer-products.php',
         'AI_Site_Importer_Orders'                => 'includes/class-ai-site-importer-orders.php',
@@ -1108,7 +1130,7 @@ function ai_site_importer_drop_saved_footer( $html ) {
         if ( '-js' !== substr( $id, -3 ) || '' === $src || empty( wp_scripts()->registered[ $h ]->src ) || ! ( wp_script_is( $h, 'enqueued' ) || wp_script_is( $h, 'done' ) ) ) {
             return $m[0];
         }
-        $path = static fn( $u ) => (string) wp_parse_url( $u, PHP_URL_PATH );
+        $path = static function ( $u ) { return (string) wp_parse_url( $u, PHP_URL_PATH ); };
         if ( $path( $src ) !== $path( wp_scripts()->registered[ $h ]->src ) ) {
             return $m[0];
         }
@@ -1581,7 +1603,7 @@ function ai_site_importer_output_page_document( $page_id, $args = array() ) {
     }
     if ($is_edit_mode) {
         // Hidden on this screen: still there to edit, but clearly faded.
-        echo AI_Site_Importer_Screens::canvas_script().'<style id="sm-hidden-here">'.AI_Site_Importer_Screens::css(implode('',array_map(static fn($q,$k)=>'@media'.$q.'{[data-sm-hide~="'.$k.'"]{opacity:.35!important;outline:2px dashed #b45309!important;outline-offset:-2px!important}}',array('(max-width:767px)','(min-width:768px) and (max-width:1024px)','(min-width:1025px)'),array('mobile','tablet','desktop')))).'</style>';
+        echo AI_Site_Importer_Screens::canvas_script().'<style id="sm-hidden-here">'.AI_Site_Importer_Screens::css(implode('',array_map(static function($q,$k){return '@media'.$q.'{[data-sm-hide~="'.$k.'"]{opacity:.35!important;outline:2px dashed #b45309!important;outline-offset:-2px!important}}';},array('(max-width:767px)','(min-width:768px) and (max-width:1024px)','(min-width:1025px)'),array('mobile','tablet','desktop')))).'</style>';
     }
     if (strpos($body_html,'data-sm-')!==false) {
         echo '<style id="smwp-behaviour">';
@@ -1876,6 +1898,7 @@ function ai_site_importer_init_front_end_features() {
         AI_Site_Importer_Trouble::start( 'AI_Site_Importer_Shop' );
         AI_Site_Importer_Trouble::start( 'AI_Site_Importer_Store' );
         AI_Site_Importer_Trouble::start( 'AI_Site_Importer_Store_Product' );
+        AI_Site_Importer_Trouble::start( 'AI_Site_Importer_Choices' );
         AI_Site_Importer_Trouble::start( 'AI_Site_Importer_Products' );
         AI_Site_Importer_Trouble::start( 'AI_Site_Importer_Orders' );
         AI_Site_Importer_Trouble::start( 'AI_Site_Importer_Store_Setup' );

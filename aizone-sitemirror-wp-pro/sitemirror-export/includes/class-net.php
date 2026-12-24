@@ -14,6 +14,9 @@ final class Net {
         return function_exists('curl_multi_exec') && function_exists('curl_init') && (bool)apply_filters('smwp_export_parallel', true);
     }
 
+    /** A connection is an object since PHP 8 and a numbered resource before. */
+    private static function slot($handle): int { return is_object($handle) ? spl_object_id($handle) : (int)$handle; }
+
     /** The site's own address is read the way WordPress calls itself, so a test certificate is no obstacle. */
     public static function verify(string $url): bool {
         $own = array_filter([wp_parse_url(home_url(), PHP_URL_HOST), wp_parse_url(site_url(), PHP_URL_HOST)]);
@@ -43,7 +46,7 @@ final class Net {
                 do { $state = curl_multi_exec($multi, $running); } while ($state === CURLM_CALL_MULTI_PERFORM);
                 $some = false;
                 while ($info = curl_multi_info_read($multi)) {
-                    $some = true; $handle = $info['handle']; $slot = spl_object_id($handle);
+                    $some = true; $handle = $info['handle']; $slot = self::slot($handle);
                     $task = $open[$slot]; unset($open[$slot]);
                     $answer = self::answer($handle, (int)$info['result'], $task);
                     curl_multi_remove_handle($multi, $handle); $spare[] = $handle;
@@ -107,7 +110,7 @@ final class Net {
             if ($proxy->use_authentication()) curl_setopt($handle, CURLOPT_PROXYUSERPWD, $proxy->authentication());
         }
         $task['handle'] = $handle;
-        $open[spl_object_id($handle)] = $task;
+        $open[self::slot($handle)] = $task;
         curl_multi_add_handle($multi, $handle);
         return null;
     }
