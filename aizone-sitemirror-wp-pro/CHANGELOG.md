@@ -7,6 +7,7 @@ Tested on an ordinary host: Apache with PHP-FPM, https, 128 MB of memory, files 
 ### Fixed
 
 - **A new website whose pages could not be found.** If WordPress still used addresses such as `?page_id=12`, applying a website design left About, Services and Contact with "Not found" on Apache and LiteSpeed hosts. The addresses are now set the way the host can really answer, and tested first.
+- **Checkout with a missing field**: on a computer the message landed in the middle and the two columns came apart. It now stands on top, below the header, and each missing field is marked in red.
 - **Cloudflare and other proxies**: visitors were seen as one and the same, so a few wrong tries of a robot could keep customers from making an account or sending a message. Each visitor now counts for himself. Forged headers are ignored.
 - 20 new accounts an hour from one address instead of 6, because many phones share one address of the mobile network.
 - **Export of a shop** no longer says that files are missing because checkout and "Lost password" cannot be part of a copy.

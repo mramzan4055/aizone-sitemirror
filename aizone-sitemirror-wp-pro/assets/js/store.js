@@ -415,4 +415,11 @@
             qa('tbody tr', box).forEach(tr => { q('td[data-col="' + i + '"]', tr).textContent = p.s[tr.dataset.row] || '–'; }); same();
         })); same();
     });
+    // The message about a mistake at checkout must not end up behind the fixed header.
+    jQuery(document.body).on('checkout_error', () => {
+        const n = document.querySelector('.woocommerce-NoticeGroup-checkout'), h = document.querySelector('.smx-hd'); if (!n) return;
+        jQuery('html, body').stop(true);
+        const stuck = h && /sticky|fixed/.test([h, h.parentElement, ...h.querySelectorAll('*')].slice(0, 12).map(e => e ? getComputedStyle(e).position : '').join()) ? Math.max(0, h.getBoundingClientRect().height) : 0;
+        window.scrollTo({ top: Math.max(0, n.getBoundingClientRect().top + window.scrollY - stuck - 24), behavior: 'smooth' });
+    });
 })(jQuery);

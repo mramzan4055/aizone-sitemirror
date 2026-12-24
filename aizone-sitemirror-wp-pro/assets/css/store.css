@@ -407,3 +407,6 @@ form.register .form-row:has(#reg_password:focus,.woocommerce-password-strength){
 @media(max-width:820px){:is(.ais-s-pocket-head__bar,.ais-s-voltage-head__in)>[class$="__logo"]{flex:1 1 90px!important}}
 @media(max-width:359px){.smx-hd.smx-hd .smx-hd__links :is(.smx-head-link,.smwp-cart){padding:0 7px!important;min-width:36px}.smx-hd.smx-hd [class$="__logo"]{font-size:18px}.ais-s-voltage-head.ais-s-voltage-head .smx-allcats summary{padding:0 8px;min-width:36px}.ais-s-pocket-head.ais-s-pocket-head .smx-allcats summary{min-width:34px}}
 [data-part=base]{grid-column:1/-1}
+/* v15.19.1: after "Place order" with a mistake the message stands above both columns. */
+@media(min-width:1001px){.smx-cp form.checkout:has(>.woocommerce-NoticeGroup)>.woocommerce-NoticeGroup{grid-row:1}.smx-cp form.checkout:has(>.woocommerce-NoticeGroup) #customer_details{grid-row:2/span 3;grid-column:1}.smx-cp form.checkout:has(>.woocommerce-NoticeGroup) #order_review_heading{grid-row:2;grid-column:2}.smx-cp form.checkout:has(>.woocommerce-NoticeGroup) #order_review{grid-row:3;grid-column:2}}
+.smx-cp .checkout-inline-error-message{margin:6px 0 0;color:#b42318;font-size:14px;line-height:1.4}.smx-cp .woocommerce-invalid :is(input,select){border-color:#b42318!important}
