@@ -149,7 +149,7 @@
             busy = true; desk.classList.add('is-busy'); [quiet, main].forEach(b => { b.disabled = true; }); const was = p.state, first = p.id;
             try {
                 const r = await call('save', { post: JSON.stringify(Object.assign(now(), { live: on ? 1 : 0, over: over ? 1 : 0 })) });
-                clearTimeout(timer); shelf.set(first, null); dirty = false; p = r.post; D.cats = r.cats; when.value = p.when || ''; slug.value = p.slug || ''; go({ write: p.id }, true); names(); fillCats();
+                clearTimeout(timer); shelf.set(first, null); dirty = false; p = r.post; const m = editor(); if (m) m.setDirty(false); D.cats = r.cats; when.value = p.when || ''; slug.value = p.slug || ''; go({ write: p.id }, true); names(); fillCats();
                 toast(p.state === 'future' ? T.planned : p.state === 'publish' && was !== 'publish' ? T.live : T.saved, p.link && p.state === 'publish' ? { act: T.open, do: () => window.open(p.link, '_blank', 'noopener') } : {});
             } catch (e) { if (e.message === T.newer) toast(T.newer, { bad: true, act: T.over, do: () => save(on, true) }); else bad(e); }
             busy = false; desk.classList.remove('is-busy'); [quiet, main].forEach(b => { b.disabled = false; });
@@ -159,7 +159,7 @@
         desk.replaceChildren(
             h('div', { class: 'smb-head' }, h('button', { type: 'button', class: 'button', onclick: leave }, icon(I.left), T.close), state, see, quiet, main),
             h('div', { class: 'smb-write' },
-                h('div', { class: 'smb-paper' }, title, p.place[0] ? h('p', { class: 'smp-warn' }, T[p.place[0]] + ' ', h('a', { href: p.place[1] }, T.openit)) : text, words),
+                h('div', { class: 'smb-paper' }, title, p.place[0] ? h('p', { class: 'smp-warn' }, T[p.place[0]] + ' ', h('a', { href: p.place[1] }, T.openit)) : D.media ? h('div', { class: 'smb-add' }, h('button', { type: 'button', class: 'button', onclick: () => { window.wpActiveEditor = box; wp.media.editor.open(box, { frame: 'post', state: 'insert', title: T.addmedia, multiple: true }); } }, icon(I.pic), T.addmedia), h('small', {}, T.tube)) : null, p.place[0] ? null : text, words),
                 h('div', { class: 'smb-side' },
                     h('section', { class: 'smp-card' }, h('h3', {}, T.pic), cover),
                     h('section', { class: 'smp-card' }, h('h3', {}, T.cat), chips, D.terms ? h('div', { class: 'smp-both' }, fresh, h('button', { type: 'button', class: 'button', onclick: addCat }, T.addcat)) : null),
@@ -167,12 +167,11 @@
                         h('details', {}, h('summary', {}, T.more_set), h('label', { class: 'smb-tick' }, may, T.may), field(T.tags, tags), field(T.slug, slug))))));
         drawPic(); drawCats(); names(); tall();
         if (!p.place[0]) {
-            wp.editor.initialize(box, { mediaButtons: !!D.media, quicktags: false, tinymce: { wpautop: true, toolbar1: 'formatselect,bold,italic,link,bullist,numlist,blockquote,alignleft,aligncenter,hr,removeformat,undo,redo', toolbar2: '', block_formats: T.para + '=p;' + T.big + '=h2;' + T.small + '=h3', height: 460, body_class: 'smb-page', content_style: 'body.smb-page{max-width:720px;margin:18px auto;padding:0 18px;font:18px/1.7 -apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif;color:#1e293b}h2{font-size:27px;line-height:1.3}h3{font-size:22px}img{max-width:100%;height:auto;border-radius:10px}blockquote{margin:1.4em 0;padding-left:20px;border-left:4px solid #0566d8;font-size:20px}', setup: m => { m.on('input change undo redo ExecCommand', () => { if (m.isDirty()) touch(); }); m.on('init', tell); } } });
-            const add = desk.querySelector('.insert-media'); if (add) add.lastChild.textContent = ' ' + T.addmedia;
+            wp.editor.initialize(box, { mediaButtons: false, quicktags: false, tinymce: { wpautop: true, toolbar1: 'formatselect,bold,italic,link,bullist,numlist,blockquote,alignleft,aligncenter,hr,removeformat,undo,redo', toolbar2: '', block_formats: T.para + '=p;' + T.big + '=h2;' + T.small + '=h3', height: 460, body_class: 'smb-page', content_style: 'body.smb-page{max-width:720px;margin:18px auto;padding:0 18px;font:18px/1.7 -apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif;color:#1e293b}h2{font-size:27px;line-height:1.3}h3{font-size:22px}img{max-width:100%;height:auto;border-radius:10px}blockquote{margin:1.4em 0;padding-left:20px;border-left:4px solid #0566d8;font-size:20px}', setup: m => { m.on('input change undo redo ExecCommand', () => { if (m.isDirty()) touch(); }); m.on('init', tell); m.on('SetContent', e => { if (!e.initial && e.selection) touch(); }); } } });
         }
         // A safety copy from a closed window or a lost connection.
-        const kept = shelf.get(p.id);
-        if (kept && (kept.name || kept.text)) desk.querySelector('.smb-write').before(((bar) => { bar = h('div', { class: 'smb-tip' }, h('p', {}, T.kept), h('span', { class: 'smp-both' }, h('button', { type: 'button', class: 'button button-primary', onclick: () => { title.value = kept.name || ''; if (kept.text !== undefined) { const m = editor(); text.value = kept.text; if (m) m.setContent(kept.text); } lead.value = kept.lead || ''; tags.value = kept.tags || ''; when.value = kept.when || ''; may.checked = !!kept.may; pic = kept.pic; chosen = new Set(kept.in || []); drawPic(); drawCats(); tall(); names(); touch(); bar.remove(); } }, T.bring), h('button', { type: 'button', class: 'button', onclick: () => { shelf.set(p.id, null); bar.remove(); } }, T.drop))); return bar; })());
+        const kept = shelf.get(p.id), bare = s => String(s || '').replace(/<[^>]*>|&nbsp;|\s+/g, '');
+        if (kept && (kept.name || kept.text) && (kept.name !== title.value.trim() || kept.lead !== lead.value || kept.text !== undefined && bare(kept.text) !== bare(p.text))) desk.querySelector('.smb-write').before(((bar) => { bar = h('div', { class: 'smb-tip' }, h('p', {}, T.kept), h('span', { class: 'smp-both' }, h('button', { type: 'button', class: 'button button-primary', onclick: () => { title.value = kept.name || ''; if (kept.text !== undefined) { const m = editor(); text.value = kept.text; if (m) m.setContent(kept.text); } lead.value = kept.lead || ''; tags.value = kept.tags || ''; when.value = kept.when || ''; may.checked = !!kept.may; pic = kept.pic; chosen = new Set(kept.in || []); drawPic(); drawCats(); tall(); names(); touch(); bar.remove(); } }, T.bring), h('button', { type: 'button', class: 'button', onclick: () => { shelf.set(p.id, null); bar.remove(); } }, T.drop))); return bar; })());
         leaving = { dirty: () => dirty, ask: leave, end: () => { clearTimeout(timer); if (window.wp && wp.editor && editor()) wp.editor.remove(box); } };
         if (!p.id) title.focus();
     }

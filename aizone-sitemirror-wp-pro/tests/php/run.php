@@ -266,6 +266,33 @@ if ( class_exists( 'WooCommerce' ) ) {
     t( 'unknown part says nothing', '' === AI_Site_Importer_Shop::render( 'nothing-like-this' ) );
 }
 
+/* v15.25.0: blog sections, page groups, own fonts, living copies */
+$cat  = wp_insert_term( 'smwp $1 test', 'category' );
+$cat  = is_wp_error( $cat ) ? (int) get_term_by( 'name', 'smwp $1 test', 'category' )->term_id : (int) $cat['term_id'];
+$post = wp_insert_post( array( 'post_title' => 'Costs $5 \\\\ & more <b>', 'post_content' => '<p>One.</p><p>Two words.</p>', 'post_status' => 'publish', 'post_category' => array( $cat ), 'post_date' => gmdate( 'Y-m-d H:i:s', time() - 5 ) ) );
+$trash[] = $post;
+$sec  = AI_Site_Importer_Sections::get( 'blog-grid' )['html'];
+$out  = AI_Site_Importer_Blog::fill( $sec );
+t( 'blog section shows the newest post', false !== strpos( $out, 'Costs $5' ) && false !== strpos( $out, esc_url( get_permalink( $post ) ) ) && false !== strpos( $out, 'smwp $1 test' ), $out );
+t( 'blog section stays whole', substr_count( $sec, '</article>' ) >= substr_count( $out, '</article>' ) && substr_count( $out, '<article' ) === substr_count( $out, '</article>' ) && false === strpos( $out, 'Your first headline' ) );
+t( 'an old blog section stays as it was', str_replace( ' data-posts="live"', '', $sec ) === AI_Site_Importer_Blog::fill( str_replace( ' data-posts="live"', '', $sec ) ) );
+t( 'title cannot bring code', false === strpos( $out, '<b>' ) );
+$g = new ReflectionMethod( $admin_class = 'AI_Site_Importer_Admin', 'page_groups' );
+$g->setAccessible( true );
+$u = array( 'https://a.b/', 'https://a.b/fr', 'https://a.b/fr/x', 'https://a.b/fr/y', 'https://a.b/id' );
+for ( $i = 0; $i < 20; $i++ ) {
+    $u[] = 'https://a.b/blog/p' . $i;
+}
+$r = $g->invoke( null, $u, '/', array( 'https://a.b/blog/p3' ) );
+t( 'pages in groups', '' === $r['https://a.b/'] && 'lang:fr' === $r['https://a.b/fr/x'] && 'blog' === $r['https://a.b/blog/p1'] && '' === $r['https://a.b/blog/p3'] && '' === $r['https://a.b/id'], $r );
+t( 'font name', array( 'Gilroy', '800', 'italic' ) === AI_Site_Importer_Own_Fonts::read_name( 'Gilroy-ExtraBoldItalic.woff2' ) && array( 'Blackout', '400', 'normal' ) === AI_Site_Importer_Own_Fonts::read_name( 'Blackout.ttf' ) );
+foreach ( array( 'map-live', 'picture-points', 'video-list', 'blog-rows' ) as $id ) {
+    $x = AI_Site_Importer_Sections::get( $id );
+    t( "section $id", $x && false !== strpos( $x['html'], 'data-ais-section="' . $id . '"' ) && is_file( AI_SITE_IMPORTER_PATH . "assets/thumbs/$id.webp" ) && isset( AI_Site_Importer_Sections::all()[ $id ] ) );
+}
+t( 'fingerprints are the same', \SiteMirrorWP\Store::sum( str_repeat( 'abc', 9000 ) ) === hash( 'sha256', str_repeat( 'abc', 9000 ) ) );
+wp_delete_term( $cat, 'category' );
+
 /* Our sections elsewhere */
 t( 'section shortcode without a section says nothing', '' === trim( do_shortcode( '[smwp_section id="999999"]' ) ) );
 

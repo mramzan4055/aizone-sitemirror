@@ -846,7 +846,7 @@ REGEX;
             Store::save($job);
             // On a slow disk the notes must not take more time than the work.
             if (!empty($job['ahead'])) Helper::call($job, 'pack');
-            elseif (in_array($job['stage'], ['pages','assets','pictures'], true) && count($job['assets']) > 20 && Helper::spent($job['id']) < Speed::limit() - 1 && apply_filters('smwp_export_lighter_pictures', true)) Helper::call($job, 'pictures');
+            elseif (in_array($job['stage'], ['pages','assets','pictures'], true) && count($job['assets']) > 20 && Helper::spent($job['id']) < Speed::limit() - 1 && apply_filters('smwp_export_lighter_pictures', true) && Helper::due($job['id'], 'pictures') && Speed::waiting($job, $job['stage'] === 'pages' ? 12 : 3)) Helper::call($job, 'pictures');
             self::$kept = microtime(true); self::$pause = max(1.5, min(8, 15 * (self::$kept - $time)));
         } else Store::live($job);
         self::$shown = microtime(true);

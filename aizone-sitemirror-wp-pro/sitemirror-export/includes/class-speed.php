@@ -59,6 +59,13 @@ final class Speed {
         return $list;
     }
 
+    /** Is there enough to do for a request of its own? */
+    public static function waiting(array $job, int $least): bool {
+        $n = 0;
+        foreach (self::heavy($job) as $url => $bytes) if (!is_file(self::shelf($job['assets'][$url]['source_sha256'])) && ++$n >= $least) return true;
+        return false;
+    }
+
     /** Makes the light version once for all exports. @return bool false = it is there, or somebody else is making it. */
     public static function shelve(string $hash, string $type, string $raw): bool {
         $kept = self::shelf($hash); $mine = $kept . '.busy';

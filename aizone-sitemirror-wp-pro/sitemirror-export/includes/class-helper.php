@@ -13,12 +13,16 @@ final class Helper {
         add_action('wp_ajax_nopriv_smwp_export_help', [self::class, 'handle']);
     }
 
+    public static function due(string $id, string $what): bool {
+        clearstatcache();
+        return !(($last = @filemtime(Store::file($id, 'help.' . $what))) && time() - $last < 12);
+    }
+
     /** Called by the export with every turn; asks at most every few seconds and never for a second one. */
     public static function call(array $job, string $what): void {
         if (PHP_SAPI === 'cli-server' || Exporter::deaf($job) || !apply_filters('smwp_export_background', true) || !apply_filters('smwp_export_helper', true, $what)) return;
         $id = $job['id']; $mark = Store::file($id, 'help.' . $what);
-        clearstatcache();
-        if ((($last = @filemtime($mark)) && time() - $last < 12) || self::busy($id, $what)) return;
+        if (!self::due($id, $what) || self::busy($id, $what)) return;
         @touch($mark);
         $url = admin_url('admin-ajax.php');
         wp_remote_post($url, ['timeout'=>1, 'blocking'=>false, 'redirection'=>0, 'cookies'=>[], 'sslverify'=>Net::verify($url), 'user-agent'=>Net::agent($url),
@@ -58,8 +62,8 @@ final class Helper {
     }
 
     private static function pictures(string $id, float $end, callable $gone): void {
-        $spent = self::spent($id); $none = 0;
-        while (microtime(true) < $end && !$gone() && $none < 3) {
+        $spent = self::spent($id);
+        while (microtime(true) < $end && !$gone()) {
             $job = Store::get($id);
             if ($job['status'] !== 'running' || !in_array($job['stage'], ['pages','scan_frozen','assets','pictures'], true)) return;
             $list = Speed::heavy($job); $did = 0; $since = microtime(true);
@@ -72,10 +76,9 @@ final class Helper {
                 $did++; $spent += microtime(true) - $began;
                 if (is_dir(Store::dir($id))) @file_put_contents(Store::file($id, 'help.time'), (string)round($spent, 2), LOCK_EX);
             }
+            // On a small host every request that only waits stands in the way of a page. It is called again when there is work.
+            if (!$did) return;
             unset($job, $list);
-            if ($did) { $none = 0; continue; }
-            $none++;
-            for ($n = 0; $n < 20 && !$gone(); $n++) usleep(100000);
         }
     }
 }

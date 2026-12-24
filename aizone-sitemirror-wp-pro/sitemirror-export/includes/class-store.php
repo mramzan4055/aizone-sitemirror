@@ -131,7 +131,7 @@ final class Store {
 
     /** New checks are optional so older capture queues remain resumable. */
     public static function compatible(array $job): bool {
-        return in_array($job['version'] ?? '', [SMWP_VERSION, '15.23.0', '15.22.0', '15.21.0', '8.4.0', '8.4.1', '8.5.0', '8.6.0', '8.7.0', '8.8.0','8.9.0','9.0.0'], true);
+        return in_array($job['version'] ?? '', [SMWP_VERSION, '15.24.0', '15.23.0', '15.22.0', '15.21.0', '8.4.0', '8.4.1', '8.5.0', '8.6.0', '8.7.0', '8.8.0','8.9.0','9.0.0'], true);
     }
 
     public static function summary(array $job): array { return self::view(self::facts($job), $job); }

@@ -38,7 +38,7 @@ class AI_Site_Importer_Builder {
             'onest'     => array( 'Onest, friendly', '"Onest Variable",system-ui,"Segoe UI",Roboto,sans-serif' ),
             'archivo'   => array( 'Archivo, solid', '"Archivo Variable",system-ui,"Segoe UI",Roboto,sans-serif' ),
             'sora'      => array( 'Sora, modern', '"Sora Variable",system-ui,"Segoe UI",Roboto,sans-serif' ),
-        );
+        ) + AI_Site_Importer_Own_Fonts::choices();
     }
 
     /** The font files of the chosen fonts; nothing for fonts that every device has. */
@@ -46,6 +46,7 @@ class AI_Site_Importer_Builder {
         $have = array( 'bodoni' => array( 'Bodoni Moda Variable', 'bodoni-moda', '400 900' ), 'onest' => array( 'Onest Variable', 'onest', '100 900' ), 'archivo' => array( 'Archivo Variable', 'archivo', '100 900' ), 'sora' => array( 'Sora Variable', 'sora', '100 800' ) );
         $out  = '';
         foreach ( array_unique( $chosen ) as $f ) {
+            $out .= 0 === strpos( $f, 'own-' ) ? AI_Site_Importer_Own_Fonts::faces( $f ) : '';
             foreach ( isset( $have[ $f ] ) ? array( 'latin-ext' => 'U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+1E00-1E9F,U+1EF2-1EFF,U+20A0-20A7,U+20A9-20C0,U+2C60-2C7F,U+A720-A7FF', 'latin' => 'U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212' ) : array() as $set => $range ) {
                 $out .= '@font-face{font-family:"' . $have[ $f ][0] . '";font-display:swap;font-weight:' . $have[ $f ][2] . ';src:url(' . esc_url_raw( AI_SITE_IMPORTER_URL . 'assets/fonts/' . $have[ $f ][1] . '-' . $set . '.woff2' ) . ') format("woff2");unicode-range:' . $range . '}';
             }

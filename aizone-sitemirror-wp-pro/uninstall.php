@@ -34,6 +34,13 @@ function smwp_uninstall_site() {
             @rmdir( $dir ); // phpcs:ignore
         }
     }
+    // Fonts the owner added for these designs.
+    foreach ( glob( $up['basedir'] . '/smwp-fonts/*' ) ?: array() as $file ) {
+        if ( preg_match( '~/[a-z0-9-]+\.(?:woff2|woff|ttf|otf)$~D', $file ) && ! is_link( $file ) ) {
+            @unlink( $file ); // phpcs:ignore
+        }
+    }
+    @rmdir( $up['basedir'] . '/smwp-fonts' ); // phpcs:ignore
     // phpcs:disable WordPress.DB.DirectDatabaseQuery
     foreach ( array( 'smwp_', 'ai_site_importer_', 'aizone_sitemirror_' ) as $ours ) {
         foreach ( array( '', '_transient_', '_transient_timeout_' ) as $kind ) {

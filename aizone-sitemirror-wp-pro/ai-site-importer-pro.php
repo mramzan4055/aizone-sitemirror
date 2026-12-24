@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Sazavo – Website & Store Builder
  * Description: Build and edit your website, run your WooCommerce store from one simple place, and import, export or move complete sites. By AI Zone.
- * Version: 15.24.0
+ * Version: 15.25.0
  * Requires at least: 6.0
  * Requires PHP: 7.4
  * Author: AI Zone
@@ -33,7 +33,7 @@ if ( PHP_VERSION_ID < 70400 || ! class_exists( 'DOMDocument' ) || ! function_exi
     return;
 }
 
-define( 'AI_SITE_IMPORTER_VERSION', '15.24.0' );
+define( 'AI_SITE_IMPORTER_VERSION', '15.25.0' );
 define( 'AI_SITE_IMPORTER_PATH', plugin_dir_path( __FILE__ ) );
 define( 'AI_SITE_IMPORTER_URL', plugin_dir_url( __FILE__ ) );
 
@@ -77,6 +77,7 @@ spl_autoload_register( static function ( $class ) {
         'AI_Site_Importer_Store_Product'                => 'includes/class-ai-site-importer-store-product.php',
         'AI_Site_Importer_Choices'                => 'includes/class-ai-site-importer-choices.php',
         'AI_Site_Importer_Store_Kits'                => 'includes/class-ai-site-importer-store-kits.php',
+        'AI_Site_Importer_Own_Fonts'               => 'includes/class-ai-site-importer-own-fonts.php',
         'AI_Site_Importer_Blog'                    => 'includes/class-ai-site-importer-blog.php',
         'AI_Site_Importer_Products'                => 'includes/class-ai-site-importer-products.php',
         'AI_Site_Importer_Orders'                => 'includes/class-ai-site-importer-orders.php',
@@ -1932,6 +1933,7 @@ function ai_site_importer_init_front_end_features() {
     AI_Site_Importer_Trouble::start( 'AI_Site_Importer_Screens' );
     AI_Site_Importer_Trouble::start( 'AI_Site_Importer_Loop' );
     AI_Site_Importer_Trouble::start( 'AI_Site_Importer_Blog' );
+    AI_Site_Importer_Trouble::start( 'AI_Site_Importer_Own_Fonts' );
     AI_Site_Importer_Trouble::start( 'AI_Site_Importer_Chrome' );
     AI_Site_Importer_Trouble::start( 'AI_Site_Importer_Canvas' );
     AI_Site_Importer_Trouble::start( 'AI_Site_Importer_Toolbar' );
