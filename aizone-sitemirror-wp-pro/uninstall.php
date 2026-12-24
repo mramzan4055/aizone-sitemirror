@@ -12,7 +12,7 @@ function smwp_uninstall_site() {
     if ( ! get_option( 'smwp_erase' ) ) {
         return;
     }
-    foreach ( get_posts( array( 'post_type' => 'ais_form_entry', 'post_status' => 'any', 'numberposts' => -1, 'fields' => 'ids' ) ) as $id ) {
+    foreach ( $GLOBALS['wpdb']->get_col( "SELECT ID FROM {$GLOBALS['wpdb']->posts} WHERE post_type = 'ais_form_entry'" ) as $id ) {
         wp_delete_post( $id, true );
     }
     // Saved exports.
