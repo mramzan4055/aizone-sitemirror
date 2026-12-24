@@ -67,6 +67,55 @@ class AI_Site_Importer_Copier {
         return strtolower( pathinfo( rawurldecode( (string) wp_parse_url( $url, PHP_URL_PATH ) ), PATHINFO_EXTENSION ) );
     }
 
+    public static function folder( $url = false ) {
+        return self::dir( $url );
+    }
+
+    /** The address of a kept file. */
+    public static function address( $file ) {
+        return self::dir( true ) . implode( '/', array_map( 'rawurlencode', explode( '/', $file ) ) );
+    }
+
+    /** Fetches a single file now, without cookies. @return string its place, '' = no. */
+    public static function one( $url, $site ) {
+        for ( $i = 0; $i < 4; $i++ ) {
+            if ( ! self::allowed( $url ) ) {
+                return '';
+            }
+            $r = wp_remote_get( self::encode( $url ), array( 'timeout' => 20, 'redirection' => 0, 'headers' => self::headers( $site . '/' ), 'limit_response_size' => 40 * MB_IN_BYTES ) );
+            if ( is_wp_error( $r ) ) {
+                return '';
+            }
+            $code = (int) wp_remote_retrieve_response_code( $r );
+            $to   = wp_remote_retrieve_header( $r, 'location' );
+            if ( $code >= 300 && $code < 400 && $to ) {
+                $url = self::abs( is_array( $to ) ? end( $to ) : $to, $url );
+                continue;
+            }
+            $body = (string) wp_remote_retrieve_body( $r );
+            $type = strtolower( trim( explode( ';', (string) wp_remote_retrieve_header( $r, 'content-type' ) )[0] ) );
+            $ext  = self::ext( $url );
+            $real = self::MIME[ $type ] ?? '';
+            $ext  = isset( self::TYPES[ $ext ] ) && ( ! $real || self::TYPES[ $real ] === self::TYPES[ $ext ] || 'text/plain' === $type ) ? $ext : $real;
+            if ( 200 !== $code || '' === $body || strlen( $body ) >= 40 * MB_IN_BYTES || ! $ext || 'text/html' === $type ) {
+                return '';
+            }
+            // Data often differs only behind the question mark.
+            $file = self::place( $url, $ext );
+            $q    = (string) wp_parse_url( $url, PHP_URL_QUERY );
+            if ( 'json' === $ext && '' !== $q && false === strpos( $file, substr( md5( $q ), 0, 8 ) ) ) {
+                $file = substr( $file, 0, -5 ) . '-' . substr( md5( $q ), 0, 8 ) . '.json';
+            }
+            if ( 'css' === $ext ) {
+                $body = '/*smwp*/' . self::css( $body, static fn( $u ) => preg_match( '#^/(?!/)#', $u ) ? self::abs( $u, $url ) : $u );
+            }
+            $full = self::dir() . $file;
+            wp_mkdir_p( dirname( $full ) );
+            return false !== file_put_contents( $full, $body, LOCK_EX ) ? $file : '';
+        }
+        return '';
+    }
+
     private static function dir( $url = false ) {
         $u = wp_upload_dir( null, false );
         return trailingslashit( $url ? set_url_scheme( $u['baseurl'], wp_parse_url( home_url(), PHP_URL_SCHEME ) ) : $u['basedir'] ) . 'sitemirror-copies/';
@@ -243,19 +292,17 @@ class AI_Site_Importer_Copier {
         $attrs  = preg_match( '~<body\b((?:[^>"\']++|"[^"]*"|\'[^\']*\')*)>~i', $html, $m ) ? trim( $m[1] ) : '';
         $body   = preg_match( '~<body\b(?:[^>"\']++|"[^"]*"|\'[^\']*\')*>(.*)</body\s*>~is', $html, $m ) ? $m[1] : ( preg_match( '~<body\b(?:[^>"\']++|"[^"]*"|\'[^\']*\')*>(.*)$~is', $html, $m ) ? $m[1] : preg_replace( '#^.*?</head\s*>#is', '', $html ) );
         $head   = preg_replace( '#<meta\b[^>]*(?:http-equiv=["\']?(?:content-security-policy|refresh|x-frame-options)|charset=)[^>]*>#i', '', $head ) ?? $head;
-        if ( $next ) {
-            // Its own program cannot run elsewhere. What it would have faded in is simply shown.
-            $head = $parser->strip_nextjs_payloads( $head );
-            $body = $parser->strip_nextjs_payloads( $body );
-            $body = preg_replace_callback( '/(\sstyle=")([^"]*\bopacity:\s*0(?:\.0+)?(?:;|")?[^"]*)"/i', static fn( $m ) => $m[1] . preg_replace( array( '/(?:^|;)\s*opacity:\s*0(?:\.0+)?\s*(?=;|$)/i', '/(?:^|;)\s*(?:transform|filter|-webkit-filter|will-change):[^;]*/i' ), '', $m[2] ) . '"', $body ) ?? $body;
-            $body = preg_replace( '#<div hidden=(?:""|"hidden")?\s*id="S:\d+">.*?</div>#is', '$0', $body ) ?? $body;
-        }
         $body = trim( $body );
+        $two  = null;
         // A page that is drawn by its own program: that program must see its old address.
         $shell = ! $next && mb_strlen( trim( wp_strip_all_tags( preg_replace( '#<(script|style|noscript)\b.*?</\1\s*>#is', '', $body ) ) ) ) < 80 && preg_match( '#<script\b[^>]*\btype=["\']module["\']|<div\b[^>]*\bid=["\'](?:root|app|__nuxt|svelte)["\']#i', $head . $body );
-        if ( $shell ) {
-            $path = wp_parse_url( $url, PHP_URL_PATH ) ?: '/';
-            $head = '<script>(function(){var h=location.href;try{history.replaceState(history.state,"",' . wp_json_encode( $path, JSON_HEX_TAG ) . ');addEventListener("load",function(){setTimeout(function(){history.replaceState(history.state,"",h)},1500)})}catch(e){}})()</script>' . $head;
+        if ( $shell || $next || AI_Site_Importer_Living::needed( $head . $body ) ) {
+            // The list of its parts names them from the top of the website.
+            $list = static fn( $h ) => preg_replace_callback( '#(<script\b[^>]*\btype=["\']importmap["\'][^>]*>)(.*?)(</script\s*>)#is', static fn( $m ) => $m[1] . preg_replace_callback( '~:\s*"(\.{0,2}/[^"]+)"~', static fn( $x ) => ':"' . self::abs( $x[1], $base ) . '"', $m[2] ) . $m[3], $h ) ?? $h;
+            $two  = AI_Site_Importer_Living::split( $list( $head ), $list( $body ) );
+            $all  = $two['live'][0] . $two['live'][1];
+            $head = $next ? $parser->strip_nextjs_payloads( $two['head'] ) : $two['head'];
+            $body = $next ? $parser->strip_nextjs_payloads( $two['body'] ) : $two['body'];
         }
         $title = trim( (string) ( $args['page_title'] ?? '' ) );
         if ( '' === $title ) {
@@ -277,7 +324,8 @@ class AI_Site_Importer_Copier {
         update_post_meta( $id, '_smwp_html_attributes', wp_slash( $root ) );
         update_post_meta( $id, self::COPY, 1 );
         update_post_meta( $id, AI_Site_Importer_Chrome::HIDDEN, 1 ); // It has a header and footer of its own.
-        update_post_meta( $id, self::TODO, wp_slash( array( 'todo' => self::needs( $head . $body . ' style="' . ( $root['style'] ?? '' ) . '"' ), 'have' => array(), 'no' => array(), 'bytes' => 0 ) ) );
+        update_post_meta( $id, self::TODO, wp_slash( array( 'todo' => self::needs( ( $two ? $all : $head . $body ) . ' style="' . ( $root['style'] ?? '' ) . '"' ), 'have' => array(), 'no' => array(), 'bytes' => 0 ) ) );
+        $two && AI_Site_Importer_Living::keep( $id, $two['live'] );
         return (int) $id;
     }
 
@@ -546,6 +594,10 @@ class AI_Site_Importer_Copier {
         update_post_meta( $id, '_ai_site_importer_body_attrs', wp_slash( $swap( (string) get_post_meta( $id, '_ai_site_importer_body_attrs', true ) ) ) );
         $root = get_post_meta( $id, '_smwp_html_attributes', true );
         update_post_meta( $id, '_smwp_html_attributes', wp_slash( array_map( $swap, is_array( $root ) ? $root : array() ) ) );
+        if ( '' !== (string) get_post_meta( $id, AI_Site_Importer_Living::OF, true ) ) {
+            AI_Site_Importer_Living::keep( $id, array( $clean( $swap( (string) get_post_meta( $id, AI_Site_Importer_Living::HEAD, true ) ) ), $clean( $swap( (string) get_post_meta( $id, AI_Site_Importer_Living::BODY, true ) ) ) ) );
+            AI_Site_Importer_Living::files( $id, $s['have'] );
+        }
         delete_post_meta( $id, self::TODO );
         AI_Site_Importer_Cache::later();
     }
@@ -568,9 +620,11 @@ class AI_Site_Importer_Copier {
                 return isset( $map[ $k ] ) ? $m[1] . esc_url( get_permalink( $map[ $k ] ) . strstr( $u, '#' ) ) . '"' : $m[0];
             }, $html );
             if ( null !== $new && $new !== $html ) {
+                $alive = AI_Site_Importer_Living::alive( $id );
                 kses_remove_filters();
                 wp_update_post( array( 'ID' => $id, 'post_content' => wp_slash( $new ) ) );
                 kses_init();
+                $alive && AI_Site_Importer_Living::same( $id );
             }
         }
     }
@@ -594,7 +648,11 @@ class AI_Site_Importer_Copier {
                 $all[ $k ] = $v + $s[ $k ];
             }
         }
-        $all['left'] || self::relink( $ids );
+        if ( ! $all['left'] ) {
+            self::relink( $ids );
+            AI_Site_Importer_Living::pages();
+            $all['live'] = AI_Site_Importer_Living::trials( $ids );
+        }
         // On request the first page becomes the front page.
         $front = absint( $_POST['front'] ?? 0 );
         if ( ! $all['left'] && $front && 'publish' === get_post_status( $front ) && get_post_meta( $front, self::COPY, true ) ) {
@@ -635,6 +693,10 @@ class AI_Site_Importer_Copier {
         }
         $path = rawurldecode( (string) wp_parse_url( $_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH ) ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
         $ext  = strtolower( pathinfo( $path, PATHINFO_EXTENSION ) );
+        if ( ( '' === $ext || 'html' === $ext ) && is_dir( self::dir() ) && ( $to = AI_Site_Importer_Living::route( $path ) ) ) {
+            wp_safe_redirect( $to, 302 );
+            exit;
+        }
         $from = (string) ( $_SERVER['HTTP_REFERER'] ?? '' ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
         if ( ! isset( self::TYPES[ $ext ] ) || false !== strpos( $path, '..' ) || ! $from || ! self::here( $from ) || ! is_dir( self::dir() ) ) {
             return;

@@ -90,6 +90,7 @@ spl_autoload_register( static function ( $class ) {
         'AI_Site_Importer_Guard'                 => 'includes/class-ai-site-importer-guard.php',
         'AI_Site_Importer_Messages'              => 'includes/class-ai-site-importer-messages.php',
         'AI_Site_Importer_Copier'                => 'includes/class-ai-site-importer-copier.php',
+        'AI_Site_Importer_Living'                => 'includes/class-ai-site-importer-living.php',
         'AI_Site_Importer_Deals'                 => 'includes/class-ai-site-importer-deals.php',
         'AI_Site_Importer_Desk'                  => 'includes/class-ai-site-importer-desk.php',
         'AI_Site_Importer_Preview'               => 'includes/class-ai-site-importer-preview.php',
@@ -1283,6 +1284,14 @@ function ai_site_importer_output_page_document( $page_id, $args = array() ) {
         }
     }
 
+    // A copied page whose own program still runs is printed as it came.
+    if ( null === $args['content'] && ! $args['tokens'] && ! $args['noindex'] && ! $args['about'] && AI_Site_Importer_Living::show( $page_id ) ) {
+        if ( $args['exit'] ) {
+            exit;
+        }
+        return true;
+    }
+
     AI_Site_Importer_Quiet::begin( $page_id );
     $mirror_layout = '1' === get_post_meta( $page_id, '_smwp_keep_layout', true );
     $head_content = get_post_meta( $page_id, '_ai_site_importer_head', true );
@@ -1936,6 +1945,7 @@ function ai_site_importer_init_front_end_features() {
     AI_Site_Importer_Trouble::start( 'AI_Site_Importer_Guard' );
     AI_Site_Importer_Trouble::start( 'AI_Site_Importer_Sites' );
     AI_Site_Importer_Trouble::start( 'AI_Site_Importer_Copier' );
+    AI_Site_Importer_Trouble::start( 'AI_Site_Importer_Living' );
     AI_Site_Importer_Trouble::start( 'AI_Site_Importer_Cache' );
 }
 

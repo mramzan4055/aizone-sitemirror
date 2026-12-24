@@ -1208,6 +1208,55 @@ class AI_Site_Importer_Admin {
                 return d.promise();
             }
 
+            // v15.25.0: pages that run their own program are opened once, as a visitor would: scrolled to the end, the
+            // menu pressed. What the program asks for on the way comes here, and the finished page is kept to be edited.
+            function tryPages(list, say) {
+                const all = $.Deferred(), wait = ms => new Promise(r => setTimeout(r, ms));
+                if (!list || !list.length) return all.resolve().promise();
+                const $box = $('<div style="position:fixed;right:18px;bottom:18px;width:336px;background:#fff;border:1px solid #d5dae3;border-radius:14px;box-shadow:0 14px 40px #0f172a33;overflow:hidden;z-index:99999"><div style="padding:10px 14px;font-weight:600;font-size:13px"></div><div style="width:336px;height:210px;overflow:hidden;position:relative"></div></div>').appendTo('body');
+                async function one(p) {
+                    const f = document.createElement('iframe');
+                    f.setAttribute('aria-hidden', 'true'); f.tabIndex = -1;
+                    f.style.cssText = 'width:1344px;height:840px;border:0;transform:scale(.25);transform-origin:0 0;pointer-events:none;position:absolute;left:0;top:0';
+                    $box.children().last().append(f);
+                    try {
+                        await new Promise(r => { f.onload = r; setTimeout(r, 25000); f.src = p.url; });
+                        const w = f.contentWindow, d = w.document;   // Throws when the website shows itself under another address.
+                        const calm = async most => { let n = -1, t = 0; for (const end = Date.now() + most; Date.now() < end && t < 3;) { await wait(300); const m = w.performance.getEntriesByType('resource').length; t = m === n ? t + 1 : 0; n = m; } };
+                        await wait(1300);
+                        for (let round = 0, y = 0; round < 60; round++) {
+                            y += 620; w.scrollTo(0, y); await wait(170);
+                            if (y > d.documentElement.scrollHeight) { await calm(4000); if (y > d.documentElement.scrollHeight) break; }
+                        }
+                        w.scrollTo(0, 0); await calm(3500);
+                        const own = /^(?:smwp|ais|ai-site|wp-|admin-bar|dashicons|global-styles|classic-theme)/;
+                        const css = [...d.styleSheets].filter(s => s.ownerNode && !s.disabled && !own.test(s.ownerNode.id || '') && !s.ownerNode.closest('body')).map(s => {
+                            if (s.href) return { href: s.href };
+                            let t = s.ownerNode.textContent; if (!t.trim()) try { t = [...s.cssRules].map(r => r.cssText).join('\n'); } catch (e) { t = ''; }
+                            return { text: t };
+                        });
+                        const c = d.body.cloneNode(true);
+                        c.querySelectorAll('script,noscript,iframe[aria-hidden=true],#wpadminbar').forEach(x => x.remove());
+                        c.querySelectorAll('[id]').forEach(x => { if (own.test(x.id)) x.remove(); });
+                        await $.post(aiSiteImporter.ajax_url, { action: 'smwp_copy_still', id: p.id, n: p.n, html: c.innerHTML, css: JSON.stringify(css) }).catch(() => 0);
+                        // The parts behind the menu and the tabs.
+                        const tabs = [...d.querySelectorAll('header button,nav button,[role=tab],[aria-expanded]')].filter(b => !b.closest('form') && b.getClientRects().length).slice(0, 14);
+                        for (const b of tabs) { try { b.dispatchEvent(new w.MouseEvent('pointerover', { bubbles: true })); b.click(); } catch (e) { /* Not this one. */ } await wait(220); }
+                        await calm(2500);
+                    } catch (e) { /* It stays as the server gave it. */ }
+                    f.remove();
+                }
+                (async () => {
+                    for (let i = 0; i < list.length; i++) {
+                        const t = 'Trying page ' + (i + 1) + ' of ' + list.length + '\u2026';
+                        say(t); $box.children().first().text(t + ' ' + list[i].title.slice(0, 26));
+                        await one(list[i]);
+                    }
+                    $box.remove(); all.resolve();
+                })();
+                return all.promise();
+            }
+
             // v6.10.0: Import from URL - fetch a live page and import it
             // exact-copy through a single AJAX round trip.
             const $urlBtn = $('#ai-import-url-btn');
@@ -1244,7 +1293,7 @@ class AI_Site_Importer_Admin {
                         if (!res || !res.success || !dlMedia) return res;
                         return bringFiles([res.data.post_id], function (left) { $btnText.text(left ? 'Bringing pictures, fonts and styles... ' + left + ' left' : 'Almost done...'); }).then(function (f) {
                             if (f.left) res.data.message += ' Some files could not be brought here and still come from the other website.';
-                            return res;
+                            return tryPages(f.live, function (t) { $btnText.text(t); }).then(function () { return res; });
                         });
                     }).done(function(res) {
                         if (res && res.success) {
@@ -1420,7 +1469,7 @@ class AI_Site_Importer_Admin {
                         if (!queue.length) {
                             if (!downloadMedia || !copied.length) { finishImport(); return; }
                             $('#ai-site-progress-text').text('Bringing pictures, fonts and styles...');
-                            bringFiles(copied, function (left) { $('#ai-site-progress-text').text(left ? 'Bringing pictures, fonts and styles... ' + left + ' left' : 'Almost done...'); }).then(finishImport);
+                            bringFiles(copied, function (left) { $('#ai-site-progress-text').text(left ? 'Bringing pictures, fonts and styles... ' + left + ' left' : 'Almost done...'); }).then(function (f) { return tryPages(f.live, function (t) { $('#ai-site-progress-text').text(t); }); }).then(finishImport);
                             return;
                         }
                         const batch = queue.splice(0, 2);
@@ -2695,38 +2744,58 @@ class AI_Site_Importer_Admin {
         $truncated = false;
         $started   = microtime( true );
 
+        // v15.25.0: several pages at once, and the website's own list. Many menus are only built in the browser, so
+        // the pages behind them stand nowhere else.
+        $listed = false;
         while ( ! empty( $queue ) && count( $pages ) < $max_pages ) {
             // Time-box the whole discovery so the AJAX request never hangs.
             if ( microtime( true ) - $started > 50 ) {
                 $truncated = true;
                 break;
             }
-
-            $item = array_shift( $queue );
-            $html = $this->fetch_url_html( $item['url'], 12 );
-            if ( is_wp_error( $html ) ) {
-                continue;
-            }
-
-            $pages[] = array(
-                'url'   => $item['url'],
-                'title' => $this->discover_page_title( $html, $item['url'] ),
-                'depth' => (int) $item['depth'],
-            );
-
-            if ( $item['depth'] >= $max_depth ) {
-                continue;
-            }
-
-            foreach ( $this->extract_page_links( $html, $item['url'] ) as $link ) {
-                if ( strtolower( (string) wp_parse_url( $link, PHP_URL_HOST ) ) !== $host ) {
-                    continue; // same website only
-                }
-                if ( isset( $seen[ $link ] ) ) {
+            $batch = array_splice( $queue, 0, min( 6, $max_pages - count( $pages ) ) );
+            $got   = $this->fetch_many( array_column( $batch, 'url' ) );
+            foreach ( $batch as $item ) {
+                $r = $got[ $item['url'] ] ?? array();
+                if ( ! empty( $r['to'] ) ) {
+                    // Moved: look there, unless we know it.
+                    if ( ( $item['hops'] ?? 0 ) < 4 && ( strtolower( (string) wp_parse_url( $r['to'], PHP_URL_HOST ) ) === $host || 0 === $item['depth'] && $this->is_crawl_url_safe( $r['to'] ) ) && ! isset( $seen[ $r['to'] ] ) ) {
+                        if ( 0 === $item['depth'] ) {
+                            $host = strtolower( (string) wp_parse_url( $r['to'], PHP_URL_HOST ) );
+                        }
+                        $seen[ $r['to'] ] = true;
+                        array_unshift( $queue, array( 'url' => $r['to'], 'depth' => $item['depth'], 'hops' => ( $item['hops'] ?? 0 ) + 1 ) );
+                    }
                     continue;
                 }
-                $seen[ $link ] = true;
-                $queue[]       = array( 'url' => $link, 'depth' => $item['depth'] + 1 );
+                $html = $r['html'] ?? '';
+                if ( '' === $html ) {
+                    continue;
+                }
+                $pages[] = array(
+                    'url'   => $item['url'],
+                    'title' => $this->discover_page_title( $html, $item['url'] ),
+                    'depth' => (int) $item['depth'],
+                );
+                if ( $item['depth'] >= $max_depth ) {
+                    continue;
+                }
+                foreach ( $this->extract_page_links( $html, $item['url'] ) as $link ) {
+                    if ( strtolower( (string) wp_parse_url( $link, PHP_URL_HOST ) ) !== $host || isset( $seen[ $link ] ) ) {
+                        continue; // same website only
+                    }
+                    $seen[ $link ] = true;
+                    $queue[]       = array( 'url' => $link, 'depth' => $item['depth'] + 1 );
+                }
+            }
+            if ( ! $listed && $pages ) {
+                $listed = true;
+                foreach ( $this->listed_pages( $pages[0]['url'], $host ) as $link ) {
+                    if ( ! isset( $seen[ $link ] ) ) {
+                        $seen[ $link ] = true;
+                        $queue[]       = array( 'url' => $link, 'depth' => 1 );
+                    }
+                }
             }
         }
 
@@ -2743,6 +2812,83 @@ class AI_Site_Importer_Admin {
             'truncated' => $truncated,
             'total'     => count( $pages ),
         );
+    }
+
+    /** @return array address => array( html ) or array( to ) */
+    private function fetch_many( array $urls ) {
+        $ask = array();
+        foreach ( $urls as $url ) {
+            $ask[ $url ] = array( 'url' => $url, 'type' => 'GET', 'headers' => array( 'User-Agent' => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36', 'Accept' => 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8', 'Accept-Language' => 'en-US,en;q=0.8' ), 'options' => array( 'timeout' => 14, 'connect_timeout' => 8, 'follow_redirects' => false, 'max_bytes' => 12 * MB_IN_BYTES, 'verify' => ABSPATH . WPINC . '/certificates/ca-bundle.crt' ) );
+        }
+        $out  = array();
+        $many = class_exists( '\\WpOrg\\Requests\\Requests' ) ? '\\WpOrg\\Requests\\Requests' : '\\Requests';
+        foreach ( $ask ? $many::request_multiple( $ask ) : array() as $url => $r ) {
+            if ( ! is_object( $r ) || ! isset( $r->status_code ) ) {
+                continue;
+            }
+            $to = $r->headers['location'] ?? '';
+            if ( $r->status_code >= 300 && $r->status_code < 400 && $to ) {
+                $to = $this->resolve_url( $to, $url );
+                if ( $to && $to !== $url ) {
+                    $out[ $url ] = array( 'to' => $to );
+                    continue;
+                }
+                // Only the slash at the end differs.
+                $html = $this->fetch_url_html( $url, 12 );
+                is_wp_error( $html ) || $out[ $url ] = array( 'html' => $html );
+            } elseif ( 200 === (int) $r->status_code && strlen( trim( (string) $r->body ) ) >= 100 && false !== strpos( $r->body, '<' ) ) {
+                $out[ $url ] = array( 'html' => (string) $r->body );
+            }
+        }
+        return $out;
+    }
+
+    /** The pages a website names in its sitemap. */
+    private function listed_pages( $start, $host ) {
+        $p    = wp_parse_url( $start );
+        $root = $p['scheme'] . '://' . $p['host'] . ( isset( $p['port'] ) ? ':' . $p['port'] : '' );
+        $todo = array( $root . '/sitemap.xml', $root . '/sitemap_index.xml' );
+        $r    = wp_remote_get( $root . '/robots.txt', array( 'timeout' => 6, 'redirection' => 0 ) );
+        if ( ! is_wp_error( $r ) && 200 === (int) wp_remote_retrieve_response_code( $r ) && preg_match_all( '/^\s*Sitemap:\s*(\S+)/mi', (string) wp_remote_retrieve_body( $r ), $m ) ) {
+            $todo = array_merge( $m[1], $todo );
+        }
+        $out  = array();
+        $done = array();
+        $end  = microtime( true ) + 12;
+        $same = static fn( $u ) => preg_replace( '/^www\./', '', strtolower( (string) wp_parse_url( $u, PHP_URL_HOST ) ) ) === preg_replace( '/^www\./', '', $host );
+        while ( $todo && count( $done ) < 14 && count( $out ) < 500 && microtime( true ) < $end ) {
+            $batch = array();
+            while ( $todo && count( $batch ) < 5 ) {
+                $u = array_shift( $todo );
+                if ( ! isset( $done[ $u ] ) && $same( $u ) ) {
+                    $done[ $u ] = true;
+                    $batch[]    = $u;
+                }
+            }
+            foreach ( $this->fetch_many( $batch ) as $u => $got ) {
+                if ( ! empty( $got['to'] ) ) {
+                    $todo[] = $got['to'];
+                    continue;
+                }
+                if ( ! preg_match_all( '#<loc>\s*(?:<!\[CDATA\[)?\s*([^<\]\s]+)#i', $got['html'], $m ) ) {
+                    continue;
+                }
+                foreach ( $m[1] as $loc ) {
+                    $loc = html_entity_decode( $loc, ENT_QUOTES | ENT_XML1, 'UTF-8' );
+                    if ( ! $same( $loc ) ) {
+                        continue;
+                    }
+                    if ( preg_match( '/\.xml(?:\?|$)/i', $loc ) ) {
+                        $todo[] = $loc;
+                        continue;
+                    }
+                    // Written with or without www: the page the owner typed decides.
+                    $loc = $this->normalize_discovered_url( preg_replace( '#^https?://[^/]+#i', $root, $loc ) );
+                    $loc && $out[ $loc ] = true;
+                }
+            }
+        }
+        return array_keys( $out );
     }
 
     /**
@@ -8227,6 +8373,9 @@ class AI_Site_Importer_Admin {
         }
         ?>
         <div class="ai-editor-container is-simple-mode" data-editor-mode="simple">
+            <?php if ( $live_note = AI_Site_Importer_Living::notice( (int) $post_id ) ) : ?>
+                <div role="status" style="position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:100000;display:flex;gap:16px;align-items:center;max-width:640px;padding:14px 18px;border-radius:14px;background:#14213d;color:#fff;font-size:14px;line-height:1.45;box-shadow:0 12px 34px #0f172a55"><span><?php echo esc_html( $live_note ); ?></span><button type="button" class="button" onclick="this.parentNode.remove()"><?php esc_html_e( 'OK', 'ai-site-importer' ); ?></button></div>
+            <?php endif; ?>
             <header class="ai-editor-header">
                 <div class="header-left">
                     <a href="<?php echo esc_url( admin_url( 'admin.php?page=ai-site-importer' ) ); ?>" class="back-btn">
