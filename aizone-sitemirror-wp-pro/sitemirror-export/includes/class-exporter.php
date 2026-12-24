@@ -755,7 +755,7 @@ REGEX;
             $local ??= new LocalAssets($job);
             while ($queue && microtime(true) < $until) {
                 $url = array_pop($queue);
-                if (($job['assets'][$url]['status'] ?? '') !== 'pending' || Large::local($job, $url) || !($got = $local->read($job, $url))) continue;
+                if (($job['assets'][$url]['status'] ?? '') !== 'pending' || !($got = $local->read($job, $url))) continue;
                 self::collect($job, 'asset', $url, $got, null, true); $did = true;
             }
             if ($did) self::keep($job);

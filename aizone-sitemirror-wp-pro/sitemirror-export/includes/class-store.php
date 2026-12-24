@@ -149,7 +149,7 @@ final class Store {
             'local_files' => (int)($job['local_files'] ?? 0), 'local_bytes' => (int)($job['local_bytes'] ?? 0),
             'verified_images' => (int)($job['verified_images'] ?? 0), 'assets_failed' => $job['quality']['failed_assets'] ?? $assets['failed'] ?? 0, 'assets_open' => ($assets['pending'] ?? 0) + ($assets['held'] ?? 0), 'deaf' => Exporter::deaf($job), 'cursor' => $job['cursor'] ?? 0,
             'missing' => ($pages['failed'] ?? 0) + ($assets['failed'] ?? 0),
-            'light' => $job['light'] ?? null, 'pack' => isset($job['pack']) ? array_intersect_key($job['pack'], ['n'=>1,'i'=>1,'checked'=>1]) : null,
+            'light' => isset($job['light']) ? $job['light'] + ['part'=>min(1, round(($job['light_time'] ?? 0) / Speed::TIME, 2))] : null, 'pack' => isset($job['pack']) ? array_intersect_key($job['pack'], ['n'=>1,'i'=>1,'checked'=>1]) : null,
             'needs_tab' => !empty($job['needs_tab']) || !empty($job['browser_request']), 'rest' => (int)($job['rest_until'] ?? 0),
             'skipped' => count($job['skipped'] ?? []), 'copied_outside' => count(array_filter(array_intersect_key($job['assets'], $job['outside'] ?? []), static fn($a) => $a['status'] === 'done')), 'own_twins' => count($job['twins'] ?? []),
             'live_hosts' => array_slice(array_keys($job['stays_live'] ?? []), 0, 20), 'lost_links' => array_slice(self::lost($job), 0, 20), 'scope' => $job['settings']['scope'] ?? 'all',

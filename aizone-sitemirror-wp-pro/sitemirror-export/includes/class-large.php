@@ -27,7 +27,7 @@ final class Large {
         $size = (int)@filesize($file);
         if ($size <= Capture::limit('asset') || $size > self::LIMIT) return null;
         // The public address must answer with this very file, so nothing private can slip in.
-        $head = wp_safe_remote_head($url, ['timeout'=>6, 'redirection'=>0, 'cookies'=>[], 'headers'=>['Accept-Encoding'=>'identity']]);
+        $head = wp_safe_remote_head($url, ['timeout'=>6, 'sslverify'=>Net::verify($url), 'redirection'=>0, 'cookies'=>[], 'headers'=>['Accept-Encoding'=>'identity']]);
         if (is_wp_error($head) || (int)wp_remote_retrieve_response_code($head) !== 200) return null;
         $told = (int)wp_remote_retrieve_header($head, 'content-length');
         return !$told || $told === $size ? $file : null;
@@ -38,7 +38,7 @@ final class Large {
         if (self::type($url) === '' || !Url::assetAllowed($url, $job)) return false;
         $limit = min(self::LIMIT, max(0, (int)$job['settings']['max_bytes'] - (int)$job['bytes']));
         $time = (int)ini_get('max_execution_time');
-        $got = wp_safe_remote_get($url, ['timeout'=>$time > 0 ? max(8, min(60, $time - 8)) : 60, 'redirection'=>0, 'cookies'=>[], 'stream'=>true, 'filename'=>$to, 'limit_response_size'=>$limit + 1, 'headers'=>['Accept-Encoding'=>'identity']]);
+        $got = wp_safe_remote_get($url, ['timeout'=>$time > 0 ? max(8, min(60, $time - 8)) : 60, 'sslverify'=>Net::verify($url), 'redirection'=>0, 'cookies'=>[], 'stream'=>true, 'filename'=>$to, 'limit_response_size'=>$limit + 1, 'headers'=>['Accept-Encoding'=>'identity']]);
         clearstatcache(true, $to);
         $size = (int)@filesize($to);
         $told = is_wp_error($got) ? 0 : (int)wp_remote_retrieve_header($got, 'content-length');
