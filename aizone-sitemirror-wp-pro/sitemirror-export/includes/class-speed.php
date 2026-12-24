@@ -53,7 +53,7 @@ final class Speed {
      * v15.20.0: pictures get lighter after everything is collected, the heaviest first, and never twice.
      * @return bool true = finished with them.
      */
-    public static function lighter(array &$job, float $deadline, callable $stop): bool {
+    public static function lighter(array &$job, float $deadline, callable $stop, bool $spare = false): bool {
         if (!apply_filters('smwp_export_lighter_pictures', true)) return true;
         $id = $job['id']; $list = [];
         foreach ($job['assets'] as $url => $a) if ($a['status'] === 'done' && empty($a['light']) && ($a['bytes'] ?? 0) >= 81920 && in_array(explode(';', (string)($a['type'] ?? ''))[0], ['image/jpeg','image/png'], true)) $list[$url] = $a['bytes'];
@@ -65,7 +65,7 @@ final class Speed {
             $a =& $job['assets'][$url]; $a['light'] = 1; $job['light']['i']++;
             $kept = self::shelf($a['source_sha256']); $raw = Store::file($id, 'raw/assets/' . hash('sha256', $url));
             if (!is_file($kept)) {
-                if (($job['light_time'] ?? 0) >= $limit) { unset($a); continue; }
+                if (!$spare && ($job['light_time'] ?? 0) >= $limit) { unset($a); continue; }
                 $began = microtime(true);
                 $new = self::picture(['type'=>$a['type'], 'body'=>'', 'file'=>$raw]);
                 // An empty file remembers: this one gains nothing.
@@ -81,7 +81,7 @@ final class Speed {
             unset($a);
             Exporter::keep($job);
         }
-        unset($job['light']);
+        if (!$spare) unset($job['light']);
         return true;
     }
 

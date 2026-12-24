@@ -1,5 +1,15 @@
 # Changelog
 
+## 15.22.0
+
+- **The export no longer stands still when a host closes the way.** Some hosts have a firewall that blocks the server when it opens its own website too often. The export then waited for every single file. Now it notices this after a few seconds, looks for another way on the same machine, or lets the open tab bring the files. If the tab is closed, it waits up to 15 minutes and looks again every minute.
+- **One bad file no longer stops everything.** If the server breaks off twice at the same file or page, that one is noted as missing in the report and the export goes on.
+- **An export that is running with 15.21.0 goes on after the update**, with everything it has already saved.
+- **Slow websites are read faster.** The export measures how many pages at once bring the most pages per minute, instead of a fixed rule. While the server builds pages, files are already taken from the disk. A foreign address that a plugin asks on every page is asked once for the whole export.
+- A page may now take 40 seconds instead of 20 before it counts as missing.
+- The screen says how many minutes are left and how long your server needs for one page. After an export of a slow website, “How to make this website faster” names what costs the time.
+- Messages of other plugins stand above our screens, no longer inside the card. The running export in the history shows its real number of pages.
+
 ## 15.21.0
 
 - **One file for old and new servers.** The plugin now runs on PHP 7.4 and everything after it. It looks at what the server has and uses the older way where something new is missing. Nothing has to be set. On a server older than that it does not start, the website stays up, and a message says how to change the PHP version.

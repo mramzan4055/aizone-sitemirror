@@ -76,7 +76,7 @@ final class Capture {
     public static function fetch(array &$job, string $kind, string $url, ?LocalAssets $local = null): ?array {
         if (!self::eligible($job, $kind, $url)) throw new \RuntimeException('Outside public export scope or no longer published.', 410);
         if ($kind==='asset' && $local) {
-            $file=$local->read($job,$url);
+            $file=$local->read($job,$url) ?? $local->known($job,$url);
             if ($file!==null) return $file;
         }
         $allowed = self::browserAllowed($job, $url);
@@ -101,7 +101,7 @@ final class Capture {
                 $next = $queue[$pos+$i] ?? '';
                 if (!$next || ($job[$group][$next]['status'] ?? '') !== 'pending'
                     || !self::browserAllowed($job,$next) || !self::eligible($job,$kind,$next)
-                    || ($local && $local->candidate($job,$next))) break;
+                    || ($local && ($local->candidate($job,$next) || $local->known($job,$next)))) break;
                 $job['browser_request']['more'][] = self::ticket($kind, $next, $job);
             }
         }

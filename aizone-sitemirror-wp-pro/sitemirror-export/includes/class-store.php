@@ -95,7 +95,7 @@ final class Store {
         $job['updated_at'] = time();
         self::write($job['id'], 'state.json', wp_json_encode($job, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR));
         // The screen asks every second or two. It reads this small file, not the whole state.
-        self::write($job['id'], 'live.json', wp_json_encode(['facts'=>self::facts($job), 'job'=>array_intersect_key($job, array_flip(['id','version','site_key','owner','status','created_at','started_at','updated_at','browser_request']))], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE));
+        self::write($job['id'], 'live.json', wp_json_encode(['facts'=>self::facts($job), 'job'=>array_intersect_key($job, array_flip(['id','version','site_key','owner','status','created_at','started_at','updated_at','browser_request','home','route']))], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE));
     }
 
     public static function get(string $id): array {
@@ -115,7 +115,7 @@ final class Store {
 
     /** New checks are optional so older capture queues remain resumable. */
     public static function compatible(array $job): bool {
-        return in_array($job['version'] ?? '', [SMWP_VERSION, '8.4.0', '8.4.1', '8.5.0', '8.6.0', '8.7.0', '8.8.0','8.9.0','9.0.0'], true);
+        return in_array($job['version'] ?? '', [SMWP_VERSION, '15.21.0', '8.4.0', '8.4.1', '8.5.0', '8.6.0', '8.7.0', '8.8.0','8.9.0','9.0.0'], true);
     }
 
     public static function summary(array $job): array { return self::view(self::facts($job), $job); }
@@ -143,12 +143,13 @@ final class Store {
             'capture' => $job['settings']['capture'] ?? 'server', 'format' => $job['settings']['format'] ?? 'migration',
             'browser_saved' => $job['browser_saved'] ?? 0, 'recovery_reason' => $job['recovery_reason'] ?? [],
             'local_files' => (int)($job['local_files'] ?? 0), 'local_bytes' => (int)($job['local_bytes'] ?? 0),
-            'verified_images' => (int)($job['verified_images'] ?? 0), 'assets_failed' => $job['quality']['failed_assets'] ?? $assets['failed'] ?? 0, 'cursor' => $job['cursor'] ?? 0,
+            'verified_images' => (int)($job['verified_images'] ?? 0), 'assets_failed' => $job['quality']['failed_assets'] ?? $assets['failed'] ?? 0, 'assets_open' => ($assets['pending'] ?? 0) + ($assets['held'] ?? 0), 'deaf' => Exporter::deaf($job), 'cursor' => $job['cursor'] ?? 0,
             'missing' => ($pages['failed'] ?? 0) + ($assets['failed'] ?? 0),
             'light' => $job['light'] ?? null, 'pack' => isset($job['pack']) ? array_intersect_key($job['pack'], ['n'=>1,'i'=>1,'checked'=>1]) : null,
             'needs_tab' => !empty($job['needs_tab']) || !empty($job['browser_request']), 'rest' => (int)($job['rest_until'] ?? 0),
             'skipped' => count($job['skipped'] ?? []), 'copied_outside' => count(array_filter(array_intersect_key($job['assets'], $job['outside'] ?? []), static fn($a) => $a['status'] === 'done')), 'own_twins' => count($job['twins'] ?? []),
             'live_hosts' => array_slice(array_keys($job['stays_live'] ?? []), 0, 20), 'lost_links' => array_slice(self::lost($job), 0, 20), 'scope' => $job['settings']['scope'] ?? 'all',
+            'left' => $job['stage'] === 'pages' && !empty($job['rate']) ? (int)ceil(($pages['pending'] ?? 0) / $job['rate']) : 0, 'server' => (Pass::pace($job['id']) ?? ['page'=>0]) + ['php'=>PHP_MAJOR_VERSION . '.' . PHP_MINOR_VERSION, 'opcache'=>function_exists('opcache_get_status') && filter_var(ini_get('opcache.enable'), FILTER_VALIDATE_BOOLEAN)],
             'closed' => $job['closed'] ?? '', 'waiting' => count(array_filter(array_column($job['pages'], 'waiting'))), 'alike' => (int)max([0, ...array_values(array_count_values(array_column($job['pages'], 'words')))]),
             'lost_links_total' => count(self::lost($job)), 'seo' => $job['seo'] ?? null,
             'discovered_initial' => (int)($job['discovery']['initial_total'] ?? count($job['pages'])),

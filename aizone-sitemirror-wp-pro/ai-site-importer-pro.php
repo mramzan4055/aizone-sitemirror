@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Sazavo – Website & Store Builder
  * Description: Build and edit your website, run your WooCommerce store from one simple place, and import, export or move complete sites. By AI Zone.
- * Version: 15.21.0
+ * Version: 15.22.0
  * Requires at least: 6.0
  * Requires PHP: 7.4
  * Author: AI Zone
@@ -33,9 +33,18 @@ if ( PHP_VERSION_ID < 70400 || ! class_exists( 'DOMDocument' ) || ! function_exi
     return;
 }
 
-define( 'AI_SITE_IMPORTER_VERSION', '15.21.0' );
+define( 'AI_SITE_IMPORTER_VERSION', '15.22.0' );
 define( 'AI_SITE_IMPORTER_PATH', plugin_dir_path( __FILE__ ) );
 define( 'AI_SITE_IMPORTER_URL', plugin_dir_url( __FILE__ ) );
+
+// WordPress moves the messages of all plugins below the first heading. On our screens that heading is inside a card,
+// so another plugin's message looked like a part of it. This marks their place above the screen.
+add_action( 'all_admin_notices', static function () {
+    $page = isset( $_GET['page'] ) && is_string( $_GET['page'] ) ? $_GET['page'] : ''; // phpcs:ignore WordPress.Security.NonceVerification
+    if ( preg_match( '/^(?:ai-site|aizone-sitemirror|smwp)/', $page ) ) {
+        echo '<hr class="wp-header-end">';
+    }
+}, 99999 );
 
 // Classes load on demand: PHP only reads a file when something actually
 // uses its class, so a visitor's page view no longer parses the admin screen,

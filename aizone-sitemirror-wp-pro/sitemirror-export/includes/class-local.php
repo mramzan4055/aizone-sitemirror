@@ -207,6 +207,20 @@ final class LocalAssets {
         return 'proof';
     }
 
+    /** No answer at all says nothing about the folder. */
+    public function excuse(string $url): void { foreach (array_keys($this->asked,$url,true) as $proof) unset($this->asked[$proof]); }
+
+    /** A folder that is already proven. */
+    public function known(array $job,string $url): ?array {
+        $claim=$this->claim($job,$url);
+        return $claim && ($job['proof'][$claim[3]]??'')==='yes' ? $this->bytes($url,$claim[0],$claim[1],$claim[2]) : null;
+    }
+
+    public function confirm(array &$job,string $url,array $response): void {
+        if (!$claim=$this->claim($job,$url)) return;
+        $this->asked[$claim[3]]=$url; $this->prove($job,$url,$response);
+    }
+
     /** What the website answered decides about the whole folder. */
     public function prove(array &$job,string $url,array $response): void {
         $proof=array_search($url,$this->asked,true);

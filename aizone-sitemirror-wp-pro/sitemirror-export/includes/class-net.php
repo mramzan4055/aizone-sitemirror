@@ -9,9 +9,59 @@ defined('ABSPATH') || exit;
 final class Net {
     /** Seconds one address may take. */
     public const PATIENCE = 20;
+    /** A page of a slow server may take longer: a page that is left out is worse than a page that takes time. */
+    public const PAGE = 40;
 
     public static function possible(): bool {
         return function_exists('curl_multi_exec') && function_exists('curl_init') && (bool)apply_filters('smwp_export_parallel', true);
+    }
+
+    private static function own(array $job, string $url): bool { return Url::origin($url) === Url::origin($job['home']); }
+
+    /** curl's way of saying: this address, but over that machine. */
+    private static function through(array $job, string $url): array {
+        return !empty($job['route']) && self::own($job, $url) ? ['::' . $job['route'] . ':'] : [];
+    }
+
+    /** Calls that WordPress makes itself (the next shift, single files) take the same way. */
+    public static function guide(array $job): void {
+        static $route = null, $set = false;
+        $route = $job['route'] ?? '';
+        if ($set) return;
+        $set = true;
+        $origin = Url::origin($job['home']); $admin = Url::origin(admin_url('/'));
+        add_action('http_api_curl', static function(&$handle, $args, $url) use (&$route, $origin, $admin) {
+            if ($route !== '' && in_array(Url::origin($url), [$origin, $admin], true)) curl_setopt($handle, CURLOPT_CONNECT_TO, ['::' . $route . ':']);
+        }, 20, 3);
+    }
+
+    /** Does this way lead to this very website? null = cannot be told, because the file is not there to compare. */
+    private static function reaches(array $job, string $way): ?bool {
+        $url = includes_url('js/wp-util.min.js?ver=' . substr(md5((string)time()), 0, 8)); $want = (string)@file_get_contents(ABSPATH . WPINC . '/js/wp-util.min.js');
+        if ($want === '' || !self::own($job, $url)) return null;
+        $h = curl_init($url);
+        curl_setopt_array($h, [CURLOPT_RETURNTRANSFER => true, CURLOPT_NOSIGNAL => true, CURLOPT_CONNECTTIMEOUT => 4, CURLOPT_TIMEOUT => 8, CURLOPT_USERAGENT => self::agent($url),
+            CURLOPT_SSL_VERIFYPEER => self::verify($url), CURLOPT_SSL_VERIFYHOST => self::verify($url) ? 2 : 0, CURLOPT_CAINFO => ABSPATH . WPINC . '/certificates/ca-bundle.crt',
+            CURLOPT_CONNECT_TO => $way === '' ? [] : ['::' . $way . ':']]);
+        $got = curl_exec($h);
+        // While all lines are silent, any answer at all means: the way is open. Only the detour must prove whose website it is.
+        if ($way === '' && curl_getinfo($h, CURLINFO_RESPONSE_CODE) > 0) return true;
+        return is_string($got) && curl_getinfo($h, CURLINFO_RESPONSE_CODE) === 200 && hash_equals($want, $got);
+    }
+
+    /**
+     * v15.22.0: some hosts close the door when their own server knocks too often (a firewall counts connections), or
+     * never let a server reach its own public address. The website is then still there on the machine itself. The answer
+     * must be the very file that WordPress has on the disk; another website on that machine is not taken.
+     * @return string 'open' = the usual way works again, 'route' = found another one, '' = none.
+     */
+    public static function detour(array &$job): string {
+        $ways = [''];
+        foreach ([(string)($_SERVER['SERVER_ADDR'] ?? ''), '127.0.0.1', '::1', (string)gethostbyname((string)gethostname())] as $ip) if (filter_var($ip, FILTER_VALIDATE_IP)) $ways[] = strpos($ip, ':') === false ? $ip : '[' . $ip . ']';
+        foreach (array_unique($ways) as $way) {
+            if (self::reaches($job, $way)) { $job['route'] = $way; return $way === '' ? 'open' : 'route'; }
+        }
+        return '';
     }
 
     /** A connection is an object since PHP 8 and a numbered resource before. */
@@ -33,20 +83,20 @@ final class Net {
      * @param callable $done  gets (string $key, array $response). A failure is ['failure'=>text,'code'=>int].
      * @param callable $stop  true = give up the open requests at once (pause, cancel).
      */
-    public static function pool(array $job, callable $next, callable $done, callable $stop, int $lanes, float $deadline): void {
+    public static function pool(array $job, callable $next, callable $done, callable $stop, $lanes, float $deadline, ?callable $idle = null): void {
         $multi = curl_multi_init();
-        $open = []; $spare = []; $more = true;
+        $open = []; $spare = []; $more = true; $heard = microtime(true); $looked = false;
         try {
             while (true) {
                 if ($stop()) return;
-                while (count($open) < $lanes && microtime(true) < $deadline && ($task = $next())) {
+                while (count($open) < (is_int($lanes) ? $lanes : $lanes()) && microtime(true) < $deadline && ($task = $next())) {
                     if (is_array($bad = self::begin($multi, $spare, $open, $task + ['key'=>$task['url'], 'hops'=>0], $job))) $done($task['url'], $bad);
                 }
                 if (!$open) return;
                 do { $state = curl_multi_exec($multi, $running); } while ($state === CURLM_CALL_MULTI_PERFORM);
                 $some = false;
                 while ($info = curl_multi_info_read($multi)) {
-                    $some = true; $handle = $info['handle']; $slot = self::slot($handle);
+                    $some = true; $looked = false; $heard = microtime(true); $handle = $info['handle']; $slot = self::slot($handle);
                     $task = $open[$slot]; unset($open[$slot]);
                     $answer = self::answer($handle, (int)$info['result'], $task);
                     curl_multi_remove_handle($multi, $handle); $spare[] = $handle;
@@ -58,7 +108,17 @@ final class Net {
                     }
                     $done($task['key'], $answer);
                 }
-                if (!$some && $running) { if (curl_multi_select($multi, .2) === -1) usleep(5000); }
+                // Silence on all lines: is the server only slow, or has its way to its own website been closed?
+                if (!$some && !$looked && microtime(true) - $heard > 8) {
+                    $looked = true;
+                    if (array_filter($open, static fn($t) => self::own($job, $t['url'])) && self::reaches($job, (string)($job['route'] ?? '')) === false) {
+                        foreach ($open as $task) { curl_multi_remove_handle($multi, $task['handle']); $done($task['key'], ['deaf'=>4, 'failure'=>'The server cannot reach its own website.', 'code'=>598]); }
+                        $open = [];
+                        return;
+                    }
+                }
+                // The server is still busy with the pages: meanwhile files are fetched from the disk.
+                if (!$some && $running && !($idle && $idle()) && curl_multi_select($multi, .2) === -1) usleep(5000);
             }
         } finally {
             foreach ($open as $task) curl_multi_remove_handle($multi, $task['handle']);
@@ -74,7 +134,7 @@ final class Net {
         $hosts[$host] ??= (bool)wp_http_validate_url($host . '/');
         if (!$hosts[$host]) return ['failure'=>'This address could not be found, or it is not public.', 'code'=>410];
         $limit = Capture::limit($task['kind']);
-        $args = ['timeout'=>self::PATIENCE, 'redirection'=>0, 'sslverify'=>self::verify($url), 'cookies'=>[], 'user-agent'=>self::agent($url), 'headers'=>['Accept'=>$task['kind'] === 'page' ? 'text/html,application/xhtml+xml' : '*/*', 'Accept-Encoding'=>'identity']];
+        $args = ['timeout'=>$task['kind'] === 'page' ? self::PAGE : self::PATIENCE, 'redirection'=>0, 'sslverify'=>self::verify($url), 'cookies'=>[], 'user-agent'=>self::agent($url), 'headers'=>['Accept'=>$task['kind'] === 'page' ? 'text/html,application/xhtml+xml' : '*/*', 'Accept-Encoding'=>'identity']];
         $pass = Pass::key($job, $task['kind'], $url);
         if ($pass !== '') $args['headers']['X-Smwp-Export'] = $pass;
         $ready = has_filter('pre_http_request') ? apply_filters('pre_http_request', false, $args, $url) : false;
@@ -89,7 +149,7 @@ final class Net {
         $head = $task['head']; $body = $task['body'];
         curl_setopt_array($handle, [
             CURLOPT_URL => Pass::address($job, $task['kind'], $url), CURLOPT_HTTPGET => true, CURLOPT_FOLLOWLOCATION => false, CURLOPT_NOSIGNAL => true,
-            CURLOPT_CONNECTTIMEOUT => 8, CURLOPT_TIMEOUT => self::PATIENCE, CURLOPT_USERAGENT => $args['user-agent'],
+            CURLOPT_CONNECTTIMEOUT => 8, CURLOPT_CONNECT_TO => self::through($job, $url), CURLOPT_TIMEOUT => $args['timeout'], CURLOPT_USERAGENT => $args['user-agent'],
             CURLOPT_PROTOCOLS => CURLPROTO_HTTP | CURLPROTO_HTTPS, CURLOPT_SSL_VERIFYPEER => $args['sslverify'], CURLOPT_SSL_VERIFYHOST => $args['sslverify'] ? 2 : 0,
             CURLOPT_CAINFO => ABSPATH . WPINC . '/certificates/ca-bundle.crt',
             CURLOPT_HTTPHEADER => ['Accept: ' . $args['headers']['Accept'], 'Accept-Encoding: identity', 'Expect:', ...($pass !== '' ? ['X-Smwp-Export: ' . $pass] : [])],
@@ -118,7 +178,10 @@ final class Net {
     private static function answer($handle, int $error, array $task): array {
         $head = $task['head']; $body = $task['body'][0];
         if ($task['body'][1]) return ['failure'=>'The individual response size limit was exceeded.', 'code'=>413];
-        if ($error !== CURLE_OK) return ['failure'=>'WordPress could not read the public URL (' . sanitize_text_field(curl_strerror($error) ?: (string)$error) . ').', 'code'=>$error === CURLE_OPERATION_TIMEDOUT ? 408 : 598];
+        // Not even a connection: that is no fault of this one file. Its way to its own website is closed for the server.
+        // A file that lies ready gives its first byte at once; when nothing at all comes on an open line, that line is dead too.
+        $deaf = $error !== CURLE_OK && (float)curl_getinfo($handle, $task['kind'] === 'page' ? CURLINFO_PRETRANSFER_TIME : CURLINFO_STARTTRANSFER_TIME) <= 0;
+        if ($error !== CURLE_OK) return ['deaf'=>$deaf, 'failure'=>'WordPress could not read the public URL (' . sanitize_text_field(curl_strerror($error) ?: (string)$error) . ').', 'code'=>$error === CURLE_OPERATION_TIMEDOUT ? 408 : 598];
         $status = (int)curl_getinfo($handle, CURLINFO_RESPONSE_CODE);
         $first = static fn(string $name): string => (string)(($head[$name] ?? [''])[0]);
         if (in_array($status, [301,302,303,307,308], true)) {

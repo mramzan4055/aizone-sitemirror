@@ -461,7 +461,7 @@
     const stages={
       pages:['Reading pages',55*fraction(j.pages_done+j.pages_failed,j.pages_total)],
       scan_frozen:['Checking saved pages',55],
-      assets:['Saving images and files',55+13*fraction(j.assets_done+j.assets_failed,j.assets_total)],
+      assets:['Saving images and files',55+13*fraction(j.assets_total-(j.assets_open??j.assets_total-j.assets_done-j.assets_failed),j.assets_total)],
       pictures:['Making pictures lighter',68+13*fraction(j.light?.i||0,j.light?.n||1)],
       rewrite_assets:['Updating file links',81+2*fraction(j.cursor,j.assets_total)],
       rewrite_pages:['Updating pages',83+9*fraction(j.cursor,j.pages_total)],
@@ -472,16 +472,18 @@
     const [stage,percent]=stages[j.stage]||['Preparing files',0];
     const pct=Math.floor(percent);
     document.title='('+pct+'%) '+pageTitle;
-    const detail=j.stage==='pages'?j.pages_done+' of '+plural(j.pages_total,'page'):
-      j.stage==='assets'?j.assets_done+' of '+plural(j.assets_total,'file'):
+    const detail=j.stage==='pages'?j.pages_done+' of '+plural(j.pages_total,'page')+(j.left>20?' · about '+(j.left<90?'1 minute':Math.round(j.left/60)+' minutes')+' left':''):
+      j.stage==='assets'?(j.assets_total-(j.assets_open??j.assets_total-j.assets_done))+' of '+plural(j.assets_total,'file'):
       j.stage==='pictures'&&j.light?.n?(j.light.i||0)+' of '+plural(j.light.n,'picture'):
       j.stage==='pack'&&j.pack?.n?j.pack.i+' of '+plural(j.pack.n,'file'):stage;
     const subtitle=j.waiting_other?'Continue from the administrator account that started this export.':
       (j.pages_failed?plural(j.pages_failed,'page')+' skipped so far. ':'')+(
+        j.deaf?'Your host does not let the server open its own website right now. This tab brings the files instead, so keep it open.':
         j.rest>Date.now()/1000?'Your host asked for a short break. It goes on by itself.':
         background(j)?'You can close this tab. The export goes on by itself until it is finished or you cancel it.':
         j.beat===null&&Date.now()-begun<6000?'Starting…':'Keep this tab open until your ZIP is ready.');
-    display('busy',j.waiting_other?'Waiting for the owner':stage,subtitle);
+    display('busy',j.waiting_other?'Waiting for the owner':stage,subtitle+(j.stage==='pages'&&j.server?.page>=1.5&&background(j)?' Your server needs about '+Math.round(j.server.page)+' seconds to build one page, so the pages take the most time.':''));
+    const live=document.querySelector('[data-live="'+j.id+'"]');if(live)live.textContent=live.dataset.when+' · '+j.pages_done+' of '+plural(j.pages_total,'page');
     const bar=$('meter').querySelector('.sm-bar');
     bar.setAttribute('aria-valuenow',pct);bar.firstElementChild.style.width=pct+'%';
     setText($('percent'),pct+'%');setText($('stage'),detail===stage?size(j.bytes)+' captured':detail);
@@ -528,6 +530,17 @@
         inner.append(list);
       }
       box.append(inner);out.append(box);
+    }
+    if(job.ready&&job.server?.page>=1.5){
+      const box=disclosure('How to make this website faster'),inner=node('div','','sm-report'),v=job.server;
+      inner.append(node('p','Your server needs about '+v.page.toFixed(1)+' seconds to build one page. Visitors wait just as long, unless a page cache is on.'));
+      const list=node('ul');
+      if(!v.opcache)list.append(node('li','OPcache is off. Switch it on in the hosting panel under PHP extensions. It usually helps the most.'));
+      if(parseFloat(v.php)<8)list.append(node('li','PHP '+v.php+' is old. A newer version, such as 8.2, is faster. Make a backup first and check that your plugins support it.'));
+      if(v.away>=.4)list.append(node('li','A plugin asks another website while your page is being built. This costs '+v.away.toFixed(1)+' seconds for each page.'));
+      if(v.ask>150)list.append(node('li','Each page asks the database '+v.ask+' times. Fewer active plugins, or an object cache, make this less.'));
+      list.append(node('li','A page cache plugin keeps finished pages ready for visitors, and the next export gets them from there.'));
+      inner.append(list);box.append(inner);out.append(box);
     }
     const details=disclosure(job.ready?'Export details':'Technical details');
     const body=node('div','','sm-report');
@@ -625,6 +638,7 @@
     const date=new Date(j.created_at*1000).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
     meta.append(node('strong',title,(partial(j)||j.status==='failed')?'sm-attention':''),
       node('small',date+' · '+plural(j.pages_done,'page')+(j.zip_bytes?' · '+size(j.zip_bytes):'')));
+    if(!terminal(j)){const s=meta.lastElementChild;s.dataset.live=j.id;s.dataset.when=date;s.textContent=date+' · '+j.pages_done+' of '+plural(j.pages_total,'page');}
     n.append(icon('zip'),meta);return n;
   }
   function recoveryButton(job,primary=false){

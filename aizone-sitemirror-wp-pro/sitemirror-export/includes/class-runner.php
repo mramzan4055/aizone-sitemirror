@@ -31,6 +31,10 @@ final class Runner {
         return $time ? max(0, time() - $time) : null;
     }
 
+    /** Only the worker keeps this file fresh; a tab that helps out does not count as one. */
+    private static bool $here = false;
+    public static function sign(string $id): void { if (self::$here) @touch(Store::file($id, 'beat')); }
+
     public static function alive(string $id): bool { $beat = self::beat($id); return $beat !== null && $beat < self::SILENT; }
 
     /** Somebody has the export screen open: files a server may not read can go through that browser. */
@@ -49,6 +53,7 @@ final class Runner {
         if (!$force && ($last = @filemtime($mark)) && time() - $last < 20) return;
         @touch($mark);
         $url = admin_url('admin-ajax.php');
+        try { $live = json_decode((string)@file_get_contents(Store::file($id, 'live.json')), true); if (!empty($live['job']['home'])) Net::guide($live['job']); } catch (\Throwable $e) { /* the usual way */ }
         wp_remote_post($url, ['timeout'=>1, 'blocking'=>false, 'redirection'=>0, 'cookies'=>[], 'sslverify'=>Net::verify($url), 'user-agent'=>Net::agent($url),
             'body'=>['action'=>'smwp_export_run', 'job'=>$id, 'key'=>self::key($id)]]);
     }
@@ -87,18 +92,67 @@ final class Runner {
         return (float)apply_filters('smwp_export_shift', $time);
     }
 
+    /**
+     * A change of shift costs a second or two while no page is built. Where a host lets a request run longer, it does;
+     * where one was cut off in the middle, the shifts stay short.
+     */
+    private static function length(string $id): float {
+        $base = self::shift(); $now = Store::file($id, 'shift.now'); $good = (float)@file_get_contents(Store::file($id, 'shift'));
+        $cut = is_file($now); $top = $base >= 20 ? 50.0 : $base;
+        $length = $cut ? max(8, min($base, .6 * (float)@file_get_contents($now))) : ($good > 0 ? min($top, max($base, $good * 1.5)) : $base);
+        if (is_file(Store::file($id, 'shift.cut'))) $length = min($length, $base);
+        if ($cut) @touch(Store::file($id, 'shift.cut'));
+        @file_put_contents($now, (string)$length);
+        return $length;
+    }
+
+    /** True in a worker whose call for the next one did not arrive. */
+    public static bool $alone = false;
+
+    /** Works one shift and calls the next worker. If none comes, because the server cannot reach itself, it stays. */
     public static function run(string $id): void {
+        for ($round = 0; $round < 200; $round++) {
+            if (!self::work($id)) return;
+            self::spawn($id, true);
+            if (self::relieved($id)) return;
+            self::$alone = true;
+            if (function_exists('set_time_limit')) @set_time_limit(120);
+        }
+    }
+
+    private static function relieved(string $id): bool {
+        // A host with one lane only starts the next one after this one has ended.
+        if (PHP_SAPI === 'cli-server') return true;
+        for ($end = microtime(true) + 4; microtime(true) < $end; usleep(100000)) {
+            if (!is_file(Store::file($id, 'state.json'))) return true;
+            $lock = @fopen(Store::file($id, 'runner.lock'), 'c');
+            if (!$lock) return true;
+            $free = flock($lock, LOCK_EX | LOCK_NB);
+            if ($free) flock($lock, LOCK_UN);
+            fclose($lock);
+            if (!$free) return true;
+        }
+        return false;
+    }
+
+    private static function work(string $id): bool {
         $lock = @fopen(Store::file($id, 'runner.lock'), 'c');
-        if (!$lock) return;
-        if (!flock($lock, LOCK_EX | LOCK_NB)) { fclose($lock); return; }
+        if (!$lock) return false;
+        if (!flock($lock, LOCK_EX | LOCK_NB)) { fclose($lock); return false; }
         wp_raise_memory_limit('admin');
-        $end = microtime(true) + self::shift(); $again = false;
+        $length = self::length($id); $end = microtime(true) + $length; $again = false;
         try {
             Plugin::schedule($id);
+            self::$here = true;
             while (microtime(true) < $end) {
                 @touch(Store::file($id, 'beat'));
-                $now = Exporter::tick($id, null, min(8, max(1, $end - microtime(true))));
+                $now = Exporter::tick($id, null, max(1, $end - microtime(true)));
                 $again = in_array($now['status'], ['queued','running'], true);
+                // Closed doors often open again after some minutes. The worker waits for that, but not for hours.
+                if ($again && !empty($now['needs_tab']) && !empty($now['deaf']) && !self::watched($id)) {
+                    if (!is_file(Store::file($id, 'waits'))) @touch(Store::file($id, 'waits'));
+                    if (time() - (int)@filemtime(Store::file($id, 'waits')) < 900) { $now['needs_tab'] = false; sleep(2); continue; }
+                } else @unlink(Store::file($id, 'waits'));
                 if (!$again || !empty($now['needs_tab'])) break;
                 // The host asked for a break, or the open tab is working on it right now.
                 if (!empty($now['resting']) || !empty($now['busy'])) usleep(700000);
@@ -109,9 +163,10 @@ final class Runner {
             $again = false;
         } finally {
             if ($again) { @touch(Store::file($id, 'beat')); }
+            @file_put_contents(Store::file($id, 'shift'), (string)$length); @unlink(Store::file($id, 'shift.now'));
             flock($lock, LOCK_UN); fclose($lock);
         }
-        if ($again) self::spawn($id, true);
+        return $again;
     }
 
     /** Every minute or so: when nobody works although the export is not finished, it goes on from the last saved step. */

@@ -390,6 +390,7 @@ REGEX;
             }
             if ($response === null) return;
             if (isset($response['failure'])) throw new \RuntimeException($response['failure'], $response['code']);
+            self::at($job['id'], $group . ' ' . $key);
             Capture::validate($response, $kind);
             if ($kind === 'asset' && isset($job['outside'][$key])) { Outside::check($response, $item['hint']); Outside::note($job, $key, true); }
             if ($kind === 'page' && Pass::waiting($response['body']) && empty($item['fresh'])) { $item['fresh'] = 1; return; }
@@ -405,6 +406,8 @@ REGEX;
             if ($response['via'] === 'verified_upload') $job['verified_images'] = 1 + ($job['verified_images'] ?? 0);
             unset($item['error']);
             if ($wasBrowser) {
+                // The tab brought one file of a folder: if it is the one on the disk, the others need no trip.
+                if ($kind === 'asset' && ($response['via'] ?? '') === 'browser') (new LocalAssets($job))->confirm($job, $key, $response);
                 $job['browser_preferred'][$kind] = true;
                 $job['browser_saved'] = ($job['browser_saved'] ?? 0) + 1;
             }
@@ -423,6 +426,8 @@ REGEX;
                 return;
             }
             // The host asks to go slower. The export waits and goes on by itself instead of giving up.
+            // A page that was not ready in time comes again, with fewer others beside it.
+            if ($net && $kind === 'page' && $code === 408) { $job['lanes'] = max(1, (int)floor(($job['lanes'] ?? 4) / 2)); $job['tune'] = ['t'=>microtime(true), 'n'=>0, 'with'=>$job['lanes'], 'best'=>0.0001, 'rest'=>6]; }
             if (in_array($code, [429, 503, 508], true) && $item['attempts'] < 8) {
                 $job['lanes'] = max(1, (int)floor(($job['lanes'] ?? 4) / 2));
                 $job['rest_until'] = max((int)($job['rest_until'] ?? 0), time() + max((int)($response['wait'] ?? 0), ($code === 429 ? 6 : 2) * $item['attempts']));
@@ -661,15 +666,17 @@ REGEX;
             $until = $flying ? min($deadline, microtime(true) + .15) : $deadline;
             for ($n = count($queue); $n > 0 && microtime(true) < $until && !$stop(); $n--) {
                 if (!empty($job['rest_until']) && $job['rest_until'] > time()) return null;
+                if (self::deaf($job)) return null;
                 $url = $queue->dequeue();
                 if ($kind === 'asset') {
+                    self::at($job['id'], 'assets ' . $url);
                     if (($file = Large::local($job, $url)) && self::collectLarge($job, $url, $file)) { self::keep($job); continue; }
                     $got = $local ? $local->take($job, $url) : null;
                     if (is_array($got)) { self::collect($job, $kind, $url, $got, null, true); self::keep($job); continue; }
                     if ($got === 'wait') { $queue->enqueue($url); continue; }
                 }
                 if ($kind === 'asset' && isset($job['outside'][$url]) && Outside::given($job, $url)) { self::collect($job, $kind, $url, ['failure'=>'This website did not answer.', 'code'=>410], null, true); continue; }
-                if (!Capture::eligible($job, $kind, $url)) { self::collect($job, $kind, $url, ['failure'=>'Outside public export scope or no longer published.', 'code'=>410], null, true); continue; }
+                if (!Capture::eligible($job, $kind, $url)) { if ($local) $local->excuse($url); self::collect($job, $kind, $url, ['failure'=>'Outside public export scope or no longer published.', 'code'=>410], null, true); continue; }
                 $flying[$url] = true;
                 return ['kind'=>$kind, 'url'=>$url];
             }
@@ -677,32 +684,113 @@ REGEX;
         };
         $done = static function(string $url, array $answer) use (&$job, &$flying, $kind, $local): void {
             unset($flying[$url]);
+            if (!empty($answer['deaf']) && !isset($job['outside'][$url]) && !Outside::foreign($url, $job)) {
+                // The door is closed, the file is innocent. It keeps its place in the queue.
+                if ($local) $local->excuse($url);
+                $job['deaf'] = (int)$answer['deaf'] + ($job['deaf'] ?? 0); $job['smooth'] = 0;
+                self::keep($job); return;
+            }
+            if (empty($answer['deaf'])) unset($job['deaf']);
             if ($local) $local->prove($job, $url, $answer);
             self::collect($job, $kind, $url, $answer, null, true);
             if (!isset($answer['body'])) $job['smooth'] = 0;
             else {
-                // A strong server gets more to do; one whose answers get slower gets less.
-                $took = (float)($answer['took'] ?? 0); $n = ++$job['smooth'];
-                $job['pace'] = $n < 2 || empty($job['pace']) ? $took : $job['pace'] * .9 + $took * .1;
-                if ($n === 12) $job['pace_first'] = max(.05, $job['pace']);
-                elseif ($n > 12 && $n % 25 === 0) $job['lanes'] = $job['pace'] < $job['pace_first'] * 1.35 ? min(self::lanes(), $job['lanes'] + 1) : ($job['pace'] > $job['pace_first'] * 2.2 ? max(2, $job['lanes'] - 1) : $job['lanes']);
+                $took = (float)($answer['took'] ?? 0); $job['smooth']++;
+                $job['pace'] = empty($job['pace']) ? $took : $job['pace'] * .9 + $took * .1;
+                if ($kind === 'page') self::tune($job);
             }
             self::keep($job);
         };
         $job['smooth'] ??= 0; $job['lanes'] = min(self::lanes(), max(1, (int)($job['lanes'] ?? 4)));
         // The first page alone shows whether this server can read itself.
         $first = $kind === 'page' && !array_filter($job['pages'], static fn($p) => $p['status'] === 'done');
-        Net::pool($job, $next, $done, $stop, $first ? 1 : ($kind === 'page' ? $job['lanes'] : min(12, $job['lanes'] * 2)), $first ? microtime(true) + .001 : $deadline);
+        // Measuring begins anew with each shift: the first answers of a cold start say nothing.
+        $job['tune']['t'] = microtime(true); $job['tune']['n'] = 0;
+        $lanes = static function() use (&$job, $kind): int { return $kind === 'page' ? (int)$job['lanes'] : min(12, (int)$job['lanes'] * 2); };
+        Net::pool($job, $next, $done, $stop, $first ? 1 : $lanes, $first ? microtime(true) + .001 : $deadline, $kind === 'page' && !$first ? self::meanwhile($job) : null);
+    }
+
+    /**
+     * v15.22.0: how many pages at once? The one that brings the most pages in a minute. A slow answer alone says nothing:
+     * many servers wait for their database and can do ten pages in the time of one.
+     */
+    private static function tune(array &$job): void {
+        $t =& $job['tune']; $t['n']++; $now = microtime(true); $time = $now - $t['t'];
+        if ($t['n'] < 2 * $job['lanes'] || $time < max(4, 2 * $job['pace'])) return;
+        $rate = $t['n'] / $time; $t['n'] = 0; $t['t'] = $now;
+        $job['rate'] = empty($job['rate']) ? $rate : $job['rate'] * .6 + $rate * .4;
+        if (!empty($t['rest'])) { $t['rest']--; return; }
+        if (empty($t['best']) || $rate > $t['best'] * 1.07) { $t['best'] = $rate; $t['with'] = $job['lanes']; $job['lanes'] = min(self::lanes(), $job['lanes'] + 2); if ($job['lanes'] === $t['with']) $t['rest'] = 12; }
+        else { $job['lanes'] = max(1, min(self::lanes(), (int)$t['with'])); $t['best'] = $rate; $t['rest'] = 12; }
+    }
+
+    /** Work for the time in which the server builds pages: own files from the disk, then lighter pictures. */
+    private static function meanwhile(array &$job): ?callable {
+        if (empty($job['local_enabled']) || $job['settings']['capture'] !== 'auto') return null;
+        $local = null; $queue = []; $seen = 0; $pictures = 0.0;
+        return static function() use (&$job, &$local, &$queue, &$seen, &$pictures): bool {
+            $until = microtime(true) + .08; $did = false;
+            if (count($job['assets']) > $seen) { foreach (array_slice($job['assets'], $seen, null, true) as $url => $a) if ($a['status'] === 'pending') $queue[] = $url; $seen = count($job['assets']); }
+            $local ??= new LocalAssets($job);
+            while ($queue && microtime(true) < $until) {
+                $url = array_pop($queue);
+                if (($job['assets'][$url]['status'] ?? '') !== 'pending' || Large::local($job, $url) || !($got = $local->read($job, $url))) continue;
+                self::collect($job, 'asset', $url, $got, null, true); $did = true;
+            }
+            // One picture takes a moment; not more than one between two looks at the pages.
+            if (!$queue && microtime(true) - $pictures > .5) { Speed::lighter($job, microtime(true) + .001, static fn(): bool => false, true); $pictures = microtime(true); }
+            if ($did) self::keep($job);
+            return $did;
+        };
     }
 
     /** Pages asked for at the same time. More would keep visitors of a small host waiting. */
-    private static function lanes(): int { return max(1, min(12, (int)apply_filters('smwp_export_lanes', 8))); }
+    private static function lanes(): int { return max(1, min(12, (int)apply_filters('smwp_export_lanes', 10))); }
 
     /** Progress is written down every second or two, not after every few files: that file has several MB on a large site. */
     private static float $kept = 0.0;
     public static function keep(array &$job, bool $now = false): void {
         if (!$now && microtime(true) - self::$kept < 1.5) return;
         Store::save($job); self::$kept = microtime(true);
+    }
+
+    /** Four times in a row without a connection; at the very beginning one is enough. */
+    public static function deaf(array $job): bool {
+        $n = (int)($job['deaf'] ?? 0);
+        return $n >= 4 || ($n && !in_array('done', array_column($job['pages'], 'status'), true));
+    }
+
+    /** The server cannot reach its own website. Is there another way, or is the usual one open again? One look a minute. */
+    private static function knock(array &$job, string $kind): bool {
+        if (!Net::possible() || ($job['deaf_look'] ?? 0) > time() - 45) return false;
+        $job['deaf_look'] = time(); self::keep($job, true);
+        $way = Net::detour($job); Net::guide($job);
+        if ($way === '') return false;
+        unset($job['deaf'], $job['deaf_look'], $job['browser_preferred'][$kind]);
+        // It may have been the number of connections that closed the door.
+        $job['lanes'] = max(1, min(3, (int)($job['lanes'] ?? 3)));
+        // What failed while the door was closed has all its tries again, and so have the folders.
+        foreach (['pages','assets'] as $group) foreach ($job[$group] as &$item) if ($item['status'] === 'pending') $item['attempts'] = 0;
+        unset($item);
+        foreach ($job['proof_tries'] ?? [] as $proof => $n) if (($job['proof'][$proof] ?? '') === 'no') unset($job['proof'][$proof]);
+        $job['proof_tries'] = []; $job['next'] = [];
+        return true;
+    }
+
+    /**
+     * v15.22.0: one file must not hold up everything. Whatever is being worked on is written down; if the server ended
+     * the work twice at the same place (memory, time), that file or page is noted as missing and the export goes on.
+     */
+    private static function at(string $id, string $what): void { @file_put_contents(Store::file($id, 'at'), $what); }
+    private static function guard(array &$job): void {
+        $file = Store::file($job['id'], 'at'); $what = (string)@file_get_contents($file); @unlink($file);
+        if ($what === '') return;
+        $times = $job['fatal'][$what] = 1 + ($job['fatal'][$what] ?? 0);
+        [$group, $key] = explode(' ', $what, 2) + ['', ''];
+        if ($times < 2 || !isset($job[$group][$key]) || !in_array($job[$group][$key]['status'], ['pending','done'], true)) return;
+        if ($job[$group][$key]['status'] === 'done' && in_array($job['stage'], ['pages','assets'], true)) return;
+        $job[$group][$key]['status'] = 'failed'; $job[$group][$key]['error'] = 'The server stopped twice while working on it.';
+        self::warning($job, ($group === 'pages' ? 'Page' : 'Asset') . ' skipped: ' . substr(explode('?', $key, 2)[0], 0, 170) . ' — The server stopped twice while working on it.');
     }
 
     /** What the server could not read goes to the open tab. Without one, the export does not stop for a few files. */
@@ -784,9 +872,12 @@ REGEX;
                 $receiving = false;
                 if (!empty($job['browser_request']) && !is_file(Store::file($id,'cancel'))) { Store::save($job); return Store::summary($job); }
             } elseif ($packet !== null) return Store::summary($job);
+            self::guard($job); Net::guide($job);
+            // Nobody took over the last shift: look once whether the server still reaches its own website.
+            if (Runner::$alone && empty($job['alone'])) { $job['alone'] = 1; $job['deaf'] = max(4, (int)($job['deaf'] ?? 0)); unset($job['deaf_look']); }
             $job['status'] = 'running';
             $deadline = microtime(true) + $seconds;
-            $stop = static function() use ($id): bool { static $file = null; return is_file($file ??= Store::file($id, 'cancel')); };
+            $stop = static function() use ($id): bool { static $file = null; static $seen = 0.0; if (microtime(true) - $seen > 2) { $seen = microtime(true); Runner::sign($id); } return is_file($file ??= Store::file($id, 'cancel')); };
             unset($job['needs_tab']); self::$kept = microtime(true);
             if (!empty($job['rest_until']) && $job['rest_until'] <= time()) unset($job['rest_until']);
             $keysByStage = []; $local = null;
@@ -801,8 +892,12 @@ REGEX;
                     // Nothing could be read so far: do not knock on a closed door a thousand times.
                     if ($key === null || (($job['held'][$kind] ?? 0) > 2 && $kind === 'page' && !array_filter($job['pages'], static fn($p) => $p['status'] === 'done'))) {
                         if (self::held($job, $kind)) continue;
-                        if ($key === null) $job['stage'] = $kind === 'page' ? 'scan_frozen' : 'pictures';
+                        if ($key === null) { $job['stage'] = $kind === 'page' ? 'scan_frozen' : 'pictures'; if ($kind === 'page') Pass::forget($id); }
                         continue;
+                    }
+                    if (self::deaf($job) && !self::knock($job, $kind)) {
+                        if (!Runner::watched($id)) { $job['needs_tab'] = true; break; }
+                        $job['browser_preferred'][$kind] = true;
                     }
                     if ($job['settings']['capture'] === 'browser' || !empty($job['browser_preferred'][$kind])) {
                         if (!Runner::watched($id)) {
@@ -835,7 +930,7 @@ REGEX;
                 } elseif ($job['stage'] === 'rewrite_assets') {
                     $keys = $keysByStage['assets'] ??= array_keys($job['assets']);
                     if ($job['cursor'] < count($keys)) {
-                        $key = $keys[$job['cursor']++]; $asset = $job['assets'][$key];
+                        $key = $keys[$job['cursor']++]; $asset = $job['assets'][$key]; if (($asset['kind'] ?? 'binary') !== 'binary') self::at($id, 'assets ' . $key);
                         if ($asset['status'] === 'done') {
                             $raw = Store::file($id, 'raw/assets/' . hash('sha256', $key));
                             if ($asset['kind'] === 'binary') {
@@ -861,14 +956,14 @@ REGEX;
                     } else { $job['stage'] = 'rewrite_pages'; $job['cursor'] = 0; }
                 } elseif ($job['stage'] === 'rewrite_pages') {
                     $keys = $keysByStage['pages'] ??= array_keys($job['pages']);
-                    if ($job['cursor'] < count($keys)) { $key = $keys[$job['cursor']++]; if ($job['pages'][$key]['status'] === 'done') self::renderPage($job, $key); }
+                    if ($job['cursor'] < count($keys)) { $key = $keys[$job['cursor']++]; if ($job['pages'][$key]['status'] === 'done') { self::at($id, 'pages ' . $key); self::renderPage($job, $key); } }
                     else $job['stage'] = 'zip';
                 } elseif ($job['stage'] === 'zip') { self::finish($job); $job['stage'] = 'pack'; }
                 elseif ($job['stage'] === 'pack') { if (Pack::add($job, $deadline, $stop)) $job['stage'] = 'check'; }
                 elseif ($job['stage'] === 'check') { if (Pack::check($job, $deadline, $stop)) { self::done($job); break; } }
             }
             if ($job['status']==='running' && is_file(Store::file($id,'cancel'))) Recovery::checkpoint($job);
-            Store::save($job);
+            Store::save($job); @unlink(Store::file($id, 'at'));
             if ($job['status'] !== 'running') Plugin::clearActive($id);
             return ['resting'=>!empty($job['rest_until']), 'needs_tab'=>!empty($job['needs_tab']) || !empty($job['browser_request'])] + Store::summary($job);
         } catch (\Throwable $e) {
