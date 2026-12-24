@@ -100,25 +100,20 @@ class AI_Site_Importer_Default_Templates {
 
     /** Any content between the shared header and footer. */
     public static function framed( $html ) {
-        $top = AI_Site_Importer_Parts::is_active( 'header' ) ? AI_Site_Importer_Parts::placeholder( 'header' ) . "\n" : '';
-        return $top . $html . ( AI_Site_Importer_Parts::is_active( 'footer' ) ? "\n" . AI_Site_Importer_Parts::placeholder( 'footer' ) : '' );
+        $part = static function ( $which ) {
+            if ( AI_Site_Importer_Parts::is_active( $which ) ) {
+                return AI_Site_Importer_Parts::placeholder( $which );
+            }
+            // No shared one: the one that stands on the page whose look is borrowed.
+            $page = (string) get_post_field( 'post_content', self::chrome_source_id() );
+            $at   = AI_Site_Importer_Chrome::own_region( $page, $which );
+            return $at ? substr( $page, $at[0], $at[1] ) : '';
+        };
+        return $part( 'header' ) . "\n" . $html . "\n" . $part( 'footer' );
     }
 
     private static function chrome_content( $slot ) {
-        $content = '';
-
-        if ( class_exists( 'AI_Site_Importer_Parts' ) ) {
-            if ( AI_Site_Importer_Parts::is_active( 'header' ) ) {
-                $content .= AI_Site_Importer_Parts::placeholder( 'header' ) . "\n";
-            }
-            $content .= self::body( $slot );
-            if ( AI_Site_Importer_Parts::is_active( 'footer' ) ) {
-                $content .= "\n" . AI_Site_Importer_Parts::placeholder( 'footer' );
-            }
-            return $content;
-        }
-
-        return self::body( $slot );
+        return self::framed( self::body( $slot ) );
     }
 
     /**

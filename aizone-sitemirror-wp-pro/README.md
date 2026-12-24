@@ -55,6 +55,18 @@ Select anything in the section and open Edit. **Pictures in this section** lists
 2. On the dashboard, **Phone, email and address** changes them on every page at once.
 3. **Needs your attention** on the dashboard lists what is still a sample: reviews, prices, names, pictures, and on which page. Press a line to change it.
 
+## Write a blog
+
+1. Open **Blog** in the menu and press **Start**. This makes a page with all your posts, shows each post in the look of your website and adds a link to your menu.
+2. Press **Write a post**. Give it a title, write, choose a main picture and a category, then press **Publish**. A later time under **When** plans it.
+3. **Look** has four designs for the list and four for one post.
+
+Posts are ordinary WordPress posts. The sections **Blog: three post cards**, **Blog: one big post and two small** and **Blog: newest posts in rows** show the newest ones by themselves. Each card shows one post, so more cards show more posts. On older pages switch this on in the settings of the section: **Show my newest posts by itself**.
+
+## Copy a website
+
+Open **Copy a Website**, write the address and press **Find Pages**. The main pages are ticked; articles and other languages stand below in groups. While pages are copied, a small window opens each of them once: leave the tab open until it is done. Copy only websites that are yours or that you may copy, and only from an owner you trust, because the moving parts of a copied page run on your website too. Forms, search and log in of the other website belong to its own server and do not work in a copy; put one of our forms there.
+
 ## Email, messages and spam
 
 - **Messages** holds everything written in your forms, also from Contact Form 7. Junk goes to the tab **Spam** by itself; **Not spam** brings a message back. Spam is deleted after 30 days.

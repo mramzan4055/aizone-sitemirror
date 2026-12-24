@@ -182,7 +182,8 @@ class AI_Site_Importer_Blog {
     public static function card( $p, $tag = 'h2', $first = false ) {
         $url = esc_url( get_permalink( $p ) );
         $cat = self::first_cat( $p->ID );
-        $pic = get_the_post_thumbnail( $p, 'medium_large', array( 'class' => 'ais-template-result-image', 'alt' => '' ) + ( $first ? array( 'loading' => 'eager', 'fetchpriority' => 'high' ) : array( 'loading' => 'lazy' ) ) + array( 'decoding' => 'async', 'sizes' => $first ? '(max-width:960px) 100vw, 640px' : '(max-width:620px) 100vw, (max-width:960px) 50vw, 380px' ) );
+        $has = self::picture( $p );
+        $pic = is_string( $has ) ? '<img class="ais-template-result-image" src="' . esc_url( $has ) . '" alt="" loading="lazy" decoding="async">' : wp_get_attachment_image( $has, 'medium_large', false, array( 'class' => 'ais-template-result-image', 'alt' => '' ) + ( $first ? array( 'loading' => 'eager', 'fetchpriority' => 'high' ) : array( 'loading' => 'lazy' ) ) + array( 'decoding' => 'async', 'sizes' => $first ? '(max-width:960px) 100vw, 640px' : '(max-width:620px) 100vw, (max-width:960px) 50vw, 380px' ) );
         $pic = $pic ? $pic : '<img class="ais-template-result-image" src="' . esc_attr( self::blank( $p ) ) . '" alt="" width="640" height="400">';
         return '<article class="ais-template-result">'
             . '<a class="ais-template-result-thumb" href="' . $url . '" tabindex="-1" aria-hidden="true">' . $pic . '</a>'
@@ -191,6 +192,21 @@ class AI_Site_Importer_Blog {
             . '<' . $tag . ' class="ais-template-result-title"><a href="' . $url . '">' . esc_html( get_the_title( $p ) ) . '</a></' . $tag . '>'
             . '<p class="ais-template-result-excerpt">' . esc_html( self::brief( $p ) ) . '</p>'
             . '<a class="ais-template-result-link" href="' . $url . '" aria-label="' . esc_attr( get_the_title( $p ) ) . '">' . esc_html__( 'Read more', 'ai-site-importer' ) . '</a></div></article>';
+    }
+
+    /** The main picture, or else the first one in the text. @return int|string number in the Media Library, address or 0 */
+    private static function picture( $p ) {
+        $id = get_post_thumbnail_id( $p );
+        if ( $id ) {
+            return (int) $id;
+        }
+        if ( ! preg_match( '~<img\b[^>]*>~i', $p->post_content, $m ) ) {
+            return 0;
+        }
+        if ( preg_match( '~\bwp-image-(\d+)~', $m[0], $n ) && wp_attachment_is_image( (int) $n[1] ) ) {
+            return (int) $n[1];
+        }
+        return preg_match( '~\ssrc=["\'](https?://[^"\']+|/[^"\']+)~i', $m[0], $n ) ? html_entity_decode( $n[1], ENT_QUOTES, 'UTF-8' ) : 0;
     }
 
     private static function brief( $p, $words = 28 ) {
@@ -276,13 +292,13 @@ class AI_Site_Importer_Blog {
         $url = esc_url( get_permalink( $p ) );
         $put = static fn( $s ) => strtr( $s, array( '\\' => '\\\\', '$' => '\\$' ) );
         $cat = self::first_cat( $p->ID );
-        $pic = get_post_thumbnail_id( $p );
-        $src = $pic ? wp_get_attachment_image_src( $pic, 'large' ) : null;
-        $set = $pic ? (string) wp_get_attachment_image_srcset( $pic, 'large' ) : '';
+        $pic = self::picture( $p );
+        $src = is_string( $pic ) ? array( $pic, 0, 0 ) : ( $pic ? wp_get_attachment_image_src( $pic, 'large' ) : null );
+        $set = is_int( $pic ) && $pic ? (string) wp_get_attachment_image_srcset( $pic, 'large' ) : '';
         $card = preg_replace_callback( '~<img\b[^>]*>~i', static function ( $m ) use ( $src, $set, $p ) {
             $t = preg_replace( '~\s(?:src|srcset|sizes|alt|width|height)="[^"]*"~i', '', $m[0] );
             $t = rtrim( substr( $t, 0, -1 ), " /" );
-            return $t . ' src="' . ( $src ? esc_url( $src[0] ) : esc_attr( self::blank( $p ) ) ) . '"' . ( $set ? ' srcset="' . esc_attr( $set ) . '" sizes="(max-width:700px) 100vw, 640px"' : '' ) . ( $src ? ' width="' . (int) $src[1] . '" height="' . (int) $src[2] . '"' : '' ) . ' alt="">';
+            return $t . ' src="' . ( $src ? esc_url( $src[0] ) : esc_attr( self::blank( $p ) ) ) . '"' . ( $set ? ' srcset="' . esc_attr( $set ) . '" sizes="(max-width:700px) 100vw, 640px"' : '' ) . ( $src && $src[1] ? ' width="' . (int) $src[1] . '" height="' . (int) $src[2] . '"' : '' ) . ' alt="">';
         }, $card, 1 );
         $card = preg_replace( '~(<a\b[^>]*\shref=")[^"]*(")~i', '${1}' . $put( $url ) . '$2', $card );
         // The heading, with or without a link in it.

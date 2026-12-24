@@ -1,5 +1,21 @@
 # Changelog
 
+## 15.25.0
+
+- **Copy a Website finds the pages of modern websites.** Many websites build their menu in the browser, so the scan saw only the first page and one or two others. It now also reads every list of pages (sitemap) the website has. A test website with the same lists as a large company website: 625 pages found instead of 2. The main pages are ticked; articles and other languages stand below in groups of their own.
+- **Websites made with Nuxt, Next.js, React, Vue, SvelteKit and similar tools keep their own program.** Menus open, tabs and sliders move and lower sections appear, as on the original. Each page is opened once in a small window while it is copied, so that everything it asks for comes along.
+- Such a page can be edited. As soon as you save a change, visitors see your version, and its own moving parts stand still.
+- **A Blog screen.** Write, plan, publish and take back posts without the WordPress screens: title, text, picture, category, time. What was not saved is offered again after a closed window, and two people cannot overwrite each other by accident.
+- **Start your blog with one press.** It makes a page with all posts, shows every post with the header, footer, colours and fonts of the website, and adds a link to the menu. Four looks for the list and four for a post, with “Read next”, sharing, comments and a line that shows how far one has read.
+- **Blog sections show your newest posts by themselves.** On sections that are already on a page this is a switch; they stay as they are until you press it.
+- The blog and its categories may now be found by search engines. They were marked as “do not list” when our built-in list showed them.
+- The built-in blog list, search and “not found” pages use the header and footer of the home page, also when no shared ones are set, and never the look of a page copied from another website.
+- **Your own font.** Add the files of your brand's font under Site Styles and choose it like any other.
+- **Four new sections:** a real map by address, a picture with points to press, several videos side by side, blog posts in rows.
+- **Exports are about a third faster in our tests.** While pages are read, a second request already makes pictures lighter; while pages are written, it already packs the finished files. If the server does not allow it, the export does everything itself, as before. Same files in the ZIP.
+- The fingerprint of a very large ZIP is worked out after the download is ready.
+- Exports that are running with 15.21.0 or later go on after the update.
+
 ## 15.24.0
 
 - **Choose what to export: Published or All.** Both choices stand on the export screen with their number of pages. *Published* takes the live pages, posts and products. A category page joins when one of these pages links to it. *All* also takes every tag, author and category list, as before. Published is the new default, and the last choice is remembered.
