@@ -5,6 +5,8 @@ defined('ABSPATH') || exit;
 final class Store {
     /** How long an export is kept. */
     public const DAYS = 60;
+    /** A running export that is older than this is no longer in the way of a new one. */
+    public const LIFE = 172800;
 
     public static function siteKey(): string { return substr(hash('sha256', ABSPATH . ':' . get_current_blog_id()), 0, 24); }
 
@@ -92,6 +94,8 @@ final class Store {
     public static function save(array &$job): void {
         $job['updated_at'] = time();
         self::write($job['id'], 'state.json', wp_json_encode($job, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR));
+        // The screen asks every second or two. It reads this small file, not the whole state.
+        self::write($job['id'], 'live.json', wp_json_encode(['facts'=>self::facts($job), 'job'=>array_intersect_key($job, array_flip(['id','version','site_key','owner','status','created_at','started_at','updated_at','browser_request']))], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE));
     }
 
     public static function get(string $id): array {
@@ -114,33 +118,56 @@ final class Store {
         return in_array($job['version'] ?? '', [SMWP_VERSION, '8.4.0', '8.4.1', '8.5.0', '8.6.0', '8.7.0', '8.8.0','8.9.0','9.0.0'], true);
     }
 
-    public static function summary(array $job): array {
+    public static function summary(array $job): array { return self::view(self::facts($job), $job); }
+
+    /** The state of an export without reading its large file. */
+    public static function glance(string $id): array {
+        $file = self::file($id, 'live.json');
+        $live = is_file($file) ? json_decode((string)file_get_contents($file), true) : null;
+        if (!is_array($live) || ($live['job']['id'] ?? '') !== $id || !is_file(self::file($id, 'state.json'))) return self::summary(self::get($id));
+        if (isset($live['job']['site_key']) && !hash_equals(self::siteKey(), $live['job']['site_key'])) throw new \RuntimeException('This export belongs to a different WordPress site.');
+        return self::view($live['facts'], $live['job']);
+    }
+
+    /** What is the same for everybody. */
+    private static function facts(array $job): array {
         $pages = array_count_values(array_column($job['pages'], 'status'));
         $assets = array_count_values(array_column($job['assets'], 'status'));
+        $quality = Quality::summary($job);
         return [
             'id' => $job['id'], 'status' => $job['status'], 'stage' => $job['stage'],
-            'created_at' => $job['created_at'], 'updated_at' => $job['updated_at'],
-            'compatible' => self::compatible($job),
-            'can_resume'=>in_array($job['status'],['paused','cancelled'],true) && Recovery::owner($job),
-            'can_retry'=>($job['status']==='failed' || ($job['status']==='ready_incomplete' && (!empty($pages['failed']) || !empty($assets['failed'])))) && Recovery::owner($job),
+            'created_at' => $job['created_at'], 'updated_at' => $job['updated_at'], 'finished_at' => $job['finished_at'] ?? 0,
             'reuse_count'=>(int)($job['reuse_count']??0), 'retry_count'=>(int)($job['retry_count']??0),
             'zip_bytes' => (int)($job['zip_bytes'] ?? 0), 'lighter' => (int)($job['lighter'] ?? 0), 'until' => $job['updated_at'] + self::DAYS * DAY_IN_SECONDS, 'zip_hash' => $job['zip_hash'] ?? '',
             'pages_total' => count($job['pages']), 'pages_done' => $pages['done'] ?? 0,
             'capture' => $job['settings']['capture'] ?? 'server', 'format' => $job['settings']['format'] ?? 'migration',
-            'browser_request' => Capture::owns($job) ? ($job['browser_request'] ?? null) : null,
-            'waiting_other' => !empty($job['browser_request']) && !Capture::owns($job),
             'browser_saved' => $job['browser_saved'] ?? 0, 'recovery_reason' => $job['recovery_reason'] ?? [],
             'local_files' => (int)($job['local_files'] ?? 0), 'local_bytes' => (int)($job['local_bytes'] ?? 0),
             'verified_images' => (int)($job['verified_images'] ?? 0), 'assets_failed' => $job['quality']['failed_assets'] ?? $assets['failed'] ?? 0, 'cursor' => $job['cursor'] ?? 0,
+            'missing' => ($pages['failed'] ?? 0) + ($assets['failed'] ?? 0),
+            'light' => $job['light'] ?? null, 'pack' => isset($job['pack']) ? array_intersect_key($job['pack'], ['n'=>1,'i'=>1,'checked'=>1]) : null,
+            'needs_tab' => !empty($job['needs_tab']) || !empty($job['browser_request']), 'rest' => (int)($job['rest_until'] ?? 0),
             'skipped' => count($job['skipped'] ?? []), 'seo' => $job['seo'] ?? null,
             'discovered_initial' => (int)($job['discovery']['initial_total'] ?? count($job['pages'])),
             'pages_failed' => $job['quality']['failed_pages'] ?? $pages['failed'] ?? 0, 'assets_total' => count($job['assets']),
             'assets_done' => $assets['done'] ?? 0, 'bytes' => $job['bytes'],
             'failure_report'=>!empty($job['failure_report']),
             'warnings' => array_slice($job['warnings'], -12), 'error' => $job['error'] ?? '',
-            'quality' => Quality::summary($job),
+            'quality' => $quality,
             'parent_id' => $job['retry_parent'] ?? $job['revision']['parent_id'] ?? null, 'search' => $job['search'] ?? null,
             'ready' => in_array($job['status'], ['ready', 'ready_with_warnings', 'ready_incomplete'], true),
+        ];
+    }
+
+    /** What depends on who looks, and on this moment. */
+    private static function view(array $facts, array $job): array {
+        return $facts + [
+            'compatible' => self::compatible($job),
+            'can_resume'=>in_array($job['status'],['paused','cancelled'],true) && Recovery::owner($job),
+            'can_retry'=>($job['status']==='failed' || ($job['status']==='ready_incomplete' && $facts['missing'] > 0)) && Recovery::owner($job),
+            'browser_request' => Capture::owns($job) ? ($job['browser_request'] ?? null) : null,
+            'waiting_other' => !empty($job['browser_request']) && !Capture::owns($job),
+            'beat' => in_array($job['status'], ['queued','running'], true) ? Runner::beat($job['id']) : null,
             // JSON clients need raw URLs. wp_nonce_url() HTML-escapes ampersands.
             'download' => add_query_arg('_wpnonce', wp_create_nonce('smwp_download_' . $job['id']), admin_url('admin-post.php?action=smwp_download&job=' . $job['id'])),
             'report' => add_query_arg('_wpnonce', wp_create_nonce('smwp_download_' . $job['id']), admin_url('admin-post.php?action=smwp_download&kind=report&job=' . $job['id'])),
@@ -150,7 +177,7 @@ final class Store {
     public static function listing(): array {
         $jobs = [];
         foreach (self::states() as $p) {
-            try { $jobs[] = self::summary(self::get(basename(dirname($p)))); } catch (\Throwable $e) { /* Ignore an expired/incomplete generated job. */ }
+            try { $jobs[] = self::glance(basename(dirname($p))); } catch (\Throwable $e) { /* Ignore an expired/incomplete generated job. */ }
         }
         usort($jobs, fn($a, $b) => $b['created_at'] <=> $a['created_at']);
         return array_slice($jobs, 0, 40);
@@ -164,6 +191,7 @@ final class Store {
             $job = self::get($id);
             if ($expiredOnly && $job['updated_at'] >= time() - self::DAYS * DAY_IN_SECONDS) return false;
             if (!$expiredOnly && in_array($job['status'], ['queued','running'], true)) throw new \RuntimeException('Cancel the running export before deleting it.');
+            @unlink(self::file($id, 'live.json'));
             if (!rename(self::file($id, 'state.json'), self::file($id, 'removing.json'))) throw new \RuntimeException('Could not retire this export.');
             Plugin::clearActive($id);
         } finally { flock($lock, LOCK_UN); fclose($lock); }

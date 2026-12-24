@@ -107,8 +107,8 @@ class AI_Site_Importer_Extractor {
         $samples = array();
         // v8.3: enforce limits on bytes actually written. Central-directory
         // sizes are attacker-controlled, so the preflight alone cannot stop a ZIP bomb.
-        $max_total = (int) apply_filters( 'ais_zip_max_total_bytes', 1536 * 1024 * 1024 );
-        $max_file  = (int) apply_filters( 'ais_zip_max_file_bytes', 256 * 1024 * 1024 );
+        $max_total = (int) apply_filters( 'ais_zip_max_total_bytes', 4096 * 1024 * 1024 );
+        $max_file  = (int) apply_filters( 'ais_zip_max_file_bytes', 512 * 1024 * 1024 );
         $total_out = 0;
 
         for ( $i = 0; $i < $zip->numFiles; $i++ ) {

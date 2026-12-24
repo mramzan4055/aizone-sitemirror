@@ -29,7 +29,7 @@ class AI_Site_Importer_SiteMirror_Package {
         $manifests          = 0;
         $blocked_samples    = array();
 
-        if ( $zip->numFiles > 12000 ) {
+        if ( $zip->numFiles > 65000 ) {
             $zip->close();
             return new WP_Error( 'ais_zip_files', __( 'The ZIP contains too many files for a safe shared-hosting import.', 'ai-site-importer' ) );
         }
@@ -57,7 +57,7 @@ class AI_Site_Importer_SiteMirror_Package {
             if ( ! $is_dir ) {
                 $base = basename( $name );
                 if ( 0 === strcasecmp( $base, self::MANIFEST ) ) {
-                    if ( ++$manifests > 1 || (int) $stat['size'] > 8 * 1024 * 1024 ) {
+                    if ( ++$manifests > 1 || (int) $stat['size'] > 24 * 1024 * 1024 ) {
                         $zip->close();
                         return new WP_Error( 'ais_manifest_invalid', 'The ZIP must contain a single manifest of at most 8 MB.' );
                     }
@@ -74,7 +74,7 @@ class AI_Site_Importer_SiteMirror_Package {
             $total_uncompressed += $size;
             $total_compressed   += $comp;
 
-            if ( $size > 256 * 1024 * 1024 ) {
+            if ( $size > 512 * 1024 * 1024 ) {
                 $zip->close();
                 return new WP_Error( 'ais_zip_item_size', __( 'A file inside the ZIP is too large for a safe import.', 'ai-site-importer' ) );
             }
@@ -85,7 +85,7 @@ class AI_Site_Importer_SiteMirror_Package {
         }
         $zip->close();
 
-        if ( $total_uncompressed > 1536 * 1024 * 1024 ) return new WP_Error( 'ais_zip_total', __( 'The expanded ZIP is too large for this importer.', 'ai-site-importer' ) );
+        if ( $total_uncompressed > 4096 * 1024 * 1024 ) return new WP_Error( 'ais_zip_total', __( 'The expanded ZIP is too large for this importer.', 'ai-site-importer' ) );
         if ( $total_compressed > 0 && $total_uncompressed > 100 * 1024 * 1024 && ( $total_uncompressed / $total_compressed ) > 200 ) return new WP_Error( 'ais_zip_total_ratio', __( 'The ZIP expansion ratio is unsafe.', 'ai-site-importer' ) );
 
         // A real static package needs at least one HTML entry. PHP-only/source
@@ -157,7 +157,7 @@ class AI_Site_Importer_SiteMirror_Package {
         $path = trailingslashit( $dir_path ) . self::MANIFEST;
         if ( ! is_file( $path ) ) return $allow_static ? self::static_plan( $dir_path ) : array();
         $raw = file_get_contents( $path );
-        if ( false === $raw || strlen( $raw ) > 8 * 1024 * 1024 ) return array();
+        if ( false === $raw || strlen( $raw ) > 24 * 1024 * 1024 ) return array();
         $data = json_decode( $raw, true );
         if ( ! is_array( $data ) || ( $data['format'] ?? '' ) !== 'aizone-sitemirror-wordpress-package' || empty( $data['pages'] ) || ! is_array( $data['pages'] ) ) return array();
         return $data;

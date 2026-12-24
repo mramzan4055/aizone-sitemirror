@@ -1,5 +1,18 @@
 # Changelog
 
+## 15.20.0
+
+### Export: fast, and in the background
+
+- **The export runs on the server by itself.** Start it and close the tab if you like. It stops only when the ZIP is ready or when you press Pause or Cancel. If the server restarts in the middle, it goes on from the last saved step.
+- **Much faster.** Several pages are read at the same time, your own files come straight from disk, and progress is saved every two seconds instead of after every few files. A test website with 1,069 pages and 2,361 files took 1 minute 28 seconds to 1 minute 45 seconds. The version before had read half of it after 6 minutes 40 seconds.
+- **Lighter pictures cost less time**: the heaviest first, at most 20 seconds, and the result is kept for the next export.
+- **The ZIP is written step by step**, so a time limit of the host no longer stops a large export at 97 %.
+- **Hosts that slow robots down** (429, 503): the export waits a moment and goes on. Before, it failed or left pages out.
+- **Hosts where WordPress cannot read its own pages** ("loopback" problem): the open tab still does the reading, now several pages at once and compressed. The screen tells you when the tab has to stay open.
+- Files that server rules close for visitors never get into the ZIP, also when they lie in an open folder.
+- Up to 40,000 files and 3.9 GB in one export (before: 12,000 files and 1 GB). The import accepts the same sizes.
+
 ## 15.19.1
 
 Tested on an ordinary host: Apache with PHP-FPM, https, 128 MB of memory, files that belong to the web server.

@@ -1,7 +1,7 @@
 # SiteMirror. Translations go in the same folder as ai-site-importer-<locale>.po and .mo
 msgid ""
 msgstr ""
-"Project-Id-Version: SiteMirror 15.19.1\n"
+"Project-Id-Version: SiteMirror 15.20.0\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"

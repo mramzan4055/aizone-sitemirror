@@ -40,6 +40,56 @@ final class Speed {
         return $response;
     }
 
+    /** Seconds one export may spend on pictures. The result is kept, so the next export goes on where this one ended. */
+    public const TIME = 20;
+
+    private static function shelf(string $hash): string {
+        $dir = Store::root() . '/pictures/' . substr($hash, 0, 2);
+        if (!is_dir($dir)) wp_mkdir_p($dir);
+        return $dir . '/' . $hash . '-' . self::WIDTH . '.webp';
+    }
+
+    /**
+     * v15.20.0: pictures get lighter after everything is collected, the heaviest first, and never twice.
+     * @return bool true = finished with them.
+     */
+    public static function lighter(array &$job, float $deadline, callable $stop): bool {
+        if (!apply_filters('smwp_export_lighter_pictures', true)) return true;
+        $id = $job['id']; $list = [];
+        foreach ($job['assets'] as $url => $a) if ($a['status'] === 'done' && empty($a['light']) && ($a['bytes'] ?? 0) >= 81920 && in_array(explode(';', (string)($a['type'] ?? ''))[0], ['image/jpeg','image/png'], true)) $list[$url] = $a['bytes'];
+        arsort($list);
+        $job['light'] ??= ['n'=>count($list), 'i'=>0];
+        $limit = (float)apply_filters('smwp_export_picture_seconds', self::TIME);
+        foreach ($list as $url => $had) {
+            if (microtime(true) >= $deadline || $stop()) return false;
+            $a =& $job['assets'][$url]; $a['light'] = 1; $job['light']['i']++;
+            $kept = self::shelf($a['source_sha256']); $raw = Store::file($id, 'raw/assets/' . hash('sha256', $url));
+            if (!is_file($kept)) {
+                if (($job['light_time'] ?? 0) >= $limit) { unset($a); continue; }
+                $began = microtime(true);
+                $new = self::picture(['type'=>$a['type'], 'body'=>'', 'file'=>$raw]);
+                // An empty file remembers: this one gains nothing.
+                @file_put_contents($kept, empty($new['saved_bytes']) ? '' : $new['body'], LOCK_EX);
+                $job['light_time'] = ($job['light_time'] ?? 0) + microtime(true) - $began;
+            } else @touch($kept);
+            $body = (string)@file_get_contents($kept);
+            if (strlen($body) < 100) { unset($a); continue; }
+            Store::write($id, 'raw/assets/' . hash('sha256', $url), $body);
+            $a['type'] = 'image/webp'; $a['bytes'] = strlen($body); $a['source_sha256'] = hash('sha256', $body);
+            $a['path'] = Url::assetPath(preg_replace('/[?#].*$/s', '', $url) . '.webp?' . $url, 'webp');
+            $job['bytes'] += strlen($body) - $had; $job['lighter'] = (int)($job['lighter'] ?? 0) + $had - strlen($body);
+            unset($a);
+            Exporter::keep($job);
+        }
+        unset($job['light']);
+        return true;
+    }
+
+    /** Kept pictures that no export used for three months go. */
+    public static function tidy(): void {
+        foreach (glob(Store::root() . '/pictures/*/*.webp') ?: [] as $f) if (@filemtime($f) < time() - 90 * DAY_IN_SECONDS) @unlink($f);
+    }
+
     /** What is further down waits until the visitor gets there. */
     public static function page(\DOMDocument $dom): void {
         $n = 0; $first = null;

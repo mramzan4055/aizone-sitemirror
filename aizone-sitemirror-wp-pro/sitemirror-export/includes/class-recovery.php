@@ -3,7 +3,7 @@ namespace SiteMirrorWP;
 defined('ABSPATH') || exit;
 
 final class Recovery {
-    private const STAGES=['pages','scan_frozen','assets','rewrite_assets','rewrite_pages','zip'];
+    private const STAGES=['pages','scan_frozen','assets','pictures','rewrite_assets','rewrite_pages','zip','pack','check'];
 
     public static function owner(array $job): bool {
         return Store::compatible($job) && !empty($job['owner']) && (int)$job['owner']===get_current_user_id() && current_user_can('manage_options');
@@ -31,7 +31,7 @@ final class Recovery {
         if ($active) {
             try { $other=Store::get($active); } catch (\Throwable $e) { $other=null; }
             if ($other && Store::compatible($other) && in_array($other['status'],['queued','running'],true)
-                && time()-($other['started_at']??$other['created_at'])<6*HOUR_IN_SECONDS)
+                && time()-($other['started_at']??$other['created_at'])<Store::LIFE)
                 throw new \RuntimeException('Another export is already running. Pause or finish it first.');
             delete_option('smwp_active_job');
         }
@@ -75,7 +75,7 @@ final class Recovery {
         $job['retry_count']=$failed;
         $job['stage']='pages';
         $job['cursor']=0;
-        unset($job['denied'],$job['next'],$job['queue'],$job['unresolved'],$job['seo'],$job['search'],$job['quality'],$job['zip_hash'],$job['zip_bytes']);
+        unset($job['denied'],$job['held'],$job['browser_preferred'],$job['lanes'],$job['smooth'],$job['proof'],$job['proof_tries'],$job['pack'],$job['light_time'],$job['next'],$job['queue'],$job['unresolved'],$job['seo'],$job['search'],$job['quality'],$job['zip_hash'],$job['zip_bytes']);
     }
 
     public static function recover(string $original,bool $retry): array {
@@ -115,12 +115,14 @@ final class Recovery {
             $job['version']=SMWP_VERSION;
             $job['local_enabled']=$job['settings']['capture']==='auto' && current_user_can('unfiltered_html');
             $job['site_public']=(bool)get_option('blog_public',1);
-            unset($job['error'],$job['finished_at'],$job['failed_stage'],$job['resume_stage'],$job['stopped_at'],$job['browser_request'],$job['failure_report']);
+            unset($job['error'],$job['finished_at'],$job['failed_stage'],$job['resume_stage'],$job['stopped_at'],$job['browser_request'],$job['failure_report'],$job['rest_until'],$job['needs_tab']);
             $marker=Store::file($id,'cancel');
             if (is_file($marker) && !@unlink($marker)) throw new \RuntimeException('Unable to clear the saved pause marker.');
             @unlink(Store::file($id,'capture.part'));
             Store::save($job);
             Plugin::schedule($id);
+            Runner::watch($id);
+            $go=true;
             return Store::summary($job);
         } catch (\Throwable $e) {
             if ($reserved) Plugin::clearActive($id);
@@ -129,6 +131,7 @@ final class Recovery {
         } finally {
             if ($lock) { flock($lock,LOCK_UN); fclose($lock); }
             flock($control,LOCK_UN); fclose($control);
+            if (!empty($go)) Runner::spawn($id,true);
         }
     }
 }

@@ -17,7 +17,7 @@ final class Capture {
         return !$id || Discovery::publicPost($id);
     }
 
-    private static function browserAllowed(array $job, string $url): bool {
+    public static function browserAllowed(array $job, string $url): bool {
         return !empty($job['owner']) && ($job['settings']['capture'] ?? 'server') !== 'server'
             && Url::origin($url) === Url::origin($job['home'])
             && Url::origin($url) === Url::origin(admin_url('/'));
@@ -74,30 +74,24 @@ final class Capture {
             if ($file!==null) return $file;
         }
         $allowed = self::browserAllowed($job, $url);
-        $useBrowser = $allowed && ($job['settings']['capture'] === 'browser' || !empty($job['browser_preferred'][$kind])
-            || ($kind === 'asset' && !empty($job['slow_images']) && self::imageRelative($url, wp_get_upload_dir()) !== ''));
+        $useBrowser = $allowed && ($job['settings']['capture'] === 'browser' || !empty($job['browser_preferred'][$kind]));
         if (!$useBrowser) {
             try {
-                $started = microtime(true);
-                $response = self::server($url, $job, $kind);
-                // A slow loopback can stall an entire gallery. Switch only interactive Automatic jobs.
-                if ($allowed && $kind === 'asset' && !empty($job['interactive_images'])
-                    && str_starts_with($response['type'],'image/') && microtime(true)-$started > 0.4) {
-                    $job['slow_images'] = true;
-                }
-                return $response;
+                return self::server($url, $job, $kind);
             } catch (\RuntimeException $e) {
-                if (!$allowed || !in_array($e->getCode(), [403, 408, 502, 503, 504, 598], true)) throw $e;
+                if (!$allowed || !Runner::watched($job['id']) || !in_array($e->getCode(), Exporter::BLOCKED, true)) throw $e;
                 $job['recovery_reason'][$kind] = $e->getMessage();
             }
         }
+        // Only an open tab can go on from here, and an export never waits for one that is closed.
+        if (!Runner::watched($job['id']) && $job['settings']['capture'] !== 'browser') throw new \RuntimeException($job['recovery_reason'][$kind] ?? 'The server could not read this public address.', 598);
         $job['browser_request'] = self::ticket($kind, $url);
-        // Issue at most two additional tasks, only after one successful public capture.
+        // Issue a few additional tasks, only after one successful public capture.
         $group = $kind === 'page' ? 'pages' : 'assets';
         $pos = (int)($job['next'][$group] ?? 0);
         $queue = $job['queue'][$group] ?? [];
         if (!empty($job['browser_preferred'][$kind]) && ($queue[$pos] ?? '') === $url) {
-            for ($i=1; $i<=2; $i++) {
+            for ($i=1; $i<=7; $i++) {
                 $next = $queue[$pos+$i] ?? '';
                 if (!$next || ($job[$group][$next]['status'] ?? '') !== 'pending'
                     || !self::browserAllowed($job,$next) || !self::eligible($job,$kind,$next)
@@ -108,18 +102,17 @@ final class Capture {
         return null;
     }
 
-    private static function server(string $url, array $job, string $kind): array {
+    public static function server(string $url, array $job, string $kind): array {
         $limit = self::limit($kind);
-        $deadline = microtime(true) + 9;
+        $deadline = microtime(true) + Net::PATIENCE;
         for ($redirect = 0; $redirect <= 4; $redirect++) {
             $remaining = $deadline - microtime(true);
             if ($remaining <= 0) throw new \RuntimeException('The server request timed out.', 408);
             if ($redirect && !self::eligible($job, $kind, $url)) throw new \RuntimeException('Redirect left public export scope.', 410);
             $response = wp_safe_remote_get($url, [
-                'timeout' => $remaining, 'redirection' => 0, 'sslverify' => true,
+                'timeout' => $remaining, 'redirection' => 0, 'sslverify' => Net::verify($url),
                 'cookies' => [], 'headers' => ['Accept' => $kind === 'page' ? 'text/html,application/xhtml+xml' : '*/*', 'Accept-Encoding' => 'identity'],
-                // Google sends the small modern font files only to a browser it knows.
-                'user-agent' => wp_parse_url($url, PHP_URL_HOST) === 'fonts.googleapis.com' ? 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36' : 'SiteMirror-WordPress/' . SMWP_VERSION,
+                'user-agent' => Net::agent($url),
                 'limit_response_size' => $limit + 1,
             ]);
             if (is_wp_error($response)) throw new \RuntimeException('WordPress could not read the public URL (' . sanitize_key($response->get_error_code()) . ').', 598);
@@ -165,6 +158,19 @@ final class Capture {
             @unlink($path);
             unset($job['browser_request']);
             return $matched;
+        }
+        if (isset($data['gz'])) {
+            // A whole page, made small by the browser for a slow home line.
+            $small = is_string($data['gz']) && strlen($data['gz']) <= 4 * (int)ceil(self::BLOCK / 3) ? base64_decode($data['gz'], true) : false;
+            $size = is_int($data['size'] ?? null) ? $data['size'] : 0;
+            $body = $small !== false && $size > 0 && $size <= $task['limit'] ? @gzdecode($small, $size + 1) : false;
+            if (!is_string($body) || strlen($body) !== $size) throw new \RuntimeException('Invalid capture block or size.');
+            @unlink($path);
+            unset($job['browser_request']);
+            if ($size + $job['bytes'] > $job['settings']['max_bytes']) return ['failure' => 'Export size budget reached. Increase the budget or select fewer pages.', 'code' => 507];
+            if (!self::eligible($job, $task['kind'], $task['url'])) return ['failure'=>'This content is no longer public.', 'code'=>410];
+            return ['url'=>$task['url'], 'body'=>$body, 'type'=>strtolower(substr(sanitize_text_field((string)($data['type'] ?? '')), 0, 180)),
+                'robots'=>substr(sanitize_text_field((string)($data['robots'] ?? '')), 0, 1024), 'via'=>'browser'];
         }
         $offset = $data['offset'] ?? -1;
         $chunk = $data['data'] ?? '';

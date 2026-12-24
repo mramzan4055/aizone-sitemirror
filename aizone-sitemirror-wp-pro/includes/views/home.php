@@ -172,7 +172,7 @@ $tools = [
                         <input id="smwp-legacy" name="legacy_sites" type="text" placeholder="https://old.example.com/" value="<?php echo esc_attr($pref['legacy_sites'] ?? ''); ?>">
                     </label>
                     <label class="sm-field">Capture limit in MB
-                        <input id="smwp-budget" name="max_mb" type="number" min="20" max="1000" required value="<?php echo esc_attr($pref['max_mb'] ?? 1000); ?>">
+                        <input id="smwp-budget" name="max_mb" type="number" min="20" max="3900" required value="<?php echo esc_attr(in_array((int)($pref['max_mb'] ?? 0), [0, 1000], true) ? 3000 : (int)$pref['max_mb']); ?>">
                     </label>
                     <p class="sm-hint">Allowed range is 20–1,000 MB. The ZIP size may differ.</p>
                     <div id="smwp-checks" class="sm-hint"></div>

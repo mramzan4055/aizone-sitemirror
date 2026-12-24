@@ -58,7 +58,8 @@
 
   // A single REST round trip commits up to three short files or three ordered blocks.
   // Public requests remain anonymous. Only the server chooses the next URLs.
-  let groupSize=3;
+  const base64=bytes=>{let binary='';for(let at=0;at<bytes.length;at+=8192)binary+=String.fromCharCode(...bytes.subarray(at,at+8192));return btoa(binary);};
+  let groupSize=8;
   const prefetched=new Map();
   async function assist(job) {
     const task=job.browser_request, path='jobs/'+job.id+'/browser';
@@ -77,9 +78,10 @@
       }
       // Build only one bounded request at a time. Advance from acknowledged offsets,
       // retaining prefetched bytes if the server asks for an ordinary upload.
-      const packets=[];
+      const packets=[];let weight=0;
       for(let i=0;i<tasks.length&&packets.length<groupSize;i++){
         const t=tasks[i],file=files[i],{bytes,type,robots,failed}=file;
+        if(weight>950000)break;
         if(failed!==null){packets.push({token:t.token,failure:failed});continue;}
         if(t.compare&&window.crypto?.subtle&&!t.offset&&/^image\/(png|jpeg|gif|webp|avif)(;|$)/i.test(type)){
           try{
@@ -88,15 +90,29 @@
             continue;
           }catch(_){/* Web Crypto is optional. Fall back to checked blocks. */}
         }
+        if(!t.offset&&bytes.length>2000&&/^(text|application\/(xhtml|javascript))/i.test(type)&&window.CompressionStream){
+          try{
+            file.gz ||= new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer());
+            if(file.gz.length<=t.block){
+              if(packets.length&&weight+file.gz.length*1.34>1000000)break;
+              weight+=file.gz.length*1.34;
+              packets.push({token:t.token,gz:base64(file.gz),size:bytes.length,type,robots});
+              continue;
+            }
+          }catch(_){/* Send it as it is. */}
+        }
         // A reload cannot safely append a newly fetched image to an old partial file.
         let offset=file.token===t.token ? t.offset : 0;
         file.token=t.token;
         for(;offset<bytes.length&&packets.length<groupSize;offset+=t.block){
           const end=Math.min(bytes.length,offset+t.block);
-          let binary='';
-          for(let at=offset;at<end;at+=8192)binary+=String.fromCharCode(...bytes.subarray(at,Math.min(end,at+8192)));
-          packets.push({token:t.token,offset,data:btoa(binary),type,robots,last:end===bytes.length});
+          // One request stays under a megabyte, whatever the pages weigh.
+          if(packets.length&&weight+(end-offset)*1.34>1000000)break;
+          weight+=(end-offset)*1.34;
+          packets.push({token:t.token,offset,data:base64(bytes.subarray(offset,end)),type,robots,last:end===bytes.length});
         }
+        // The rest of this file goes first with the next request.
+        if(offset<bytes.length)break;
       }
       if(!current())return null;
       try{
@@ -222,7 +238,7 @@
   let config, scan=null, diagnostics=null, scanning=false, starting=false, cancelling=false, jobs=[], listVersion=0;
   let picked=new Set(), repairs=new Set(), repairRows=[], repairParent=null;
   const defaults = {scope:'all',format:'static',local_search:true,include_optional_routes:true,
-    capture:'auto',destination:'',asset_hosts:'',legacy_sites:'',max_mb:1000, post_ids:[]};
+    capture:'auto',destination:'',asset_hosts:'',legacy_sites:'',max_mb:3000, post_ids:[]};
   function readForm(){
     return {
       format:fields.format.value,scope:fields.scope.value,capture:mode.value,
@@ -238,7 +254,7 @@
     $('archive-row').hidden=choose;
     $('format-note').textContent=fields.format.value==='static'?'For static hosting or editing HTML.':'To move it into another WordPress site.';
     const methods={auto:'Copy eligible local files directly. Use public requests for pages and other files.',
-      browser:'Keep this tab open. This browser reads public files on the same domain without login cookies.',
+      browser:'Keep the export tab open. This browser reads public files on the same domain without login cookies.',
       server:'WordPress reads public files from the server. Some hosts may block these requests.'};
     $('method-note').textContent=mode.disabled?'Browser capture needs a trusted administrator on the same domain as the website.':methods[mode.value];
     if(choose)drawPicker();
@@ -275,7 +291,7 @@
     if(parts(values.asset_hosts).length>50||parts(values.asset_hosts).some(h=>!/^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/.test(h)))
       return invalid($('hosts'),'Enter up to 50 hostnames without a path or https://.');
     if(parts(values.legacy_sites).length>20||parts(values.legacy_sites).some(h=>!safeURL(h)))return invalid($('legacy'),'Enter up to 20 full website addresses.');
-    if(!$('budget').validity.valid)return invalid($('budget'),'Choose a whole number between 20 and 1,000.');
+    if(!$('budget').validity.valid)return invalid($('budget'),'Choose a whole number between 20 and 3,900.');
     return true;
   }
   form.onsubmit=async ev=>{
@@ -402,22 +418,34 @@
     display('idle','Export your website','');updateIdle();$('title').focus({preventScroll:true});
     if(!canStart())initialize();
   }
+  // The server says when its own worker was last seen.
+  const background=j=>typeof j.beat==='number'&&j.beat<25&&!j.needs_tab&&!j.browser_request;
+  const pageTitle=document.title;let begun=0;
   function progress(j){
     const fraction=(done,total)=>Math.min(1,done/Math.max(total,1));
     const stages={
-      pages:['Reading pages',35*fraction(j.pages_done+j.pages_failed,j.pages_total)],
-      scan_frozen:['Checking saved pages',35],
-      assets:['Saving images and files',36+34*fraction(j.assets_done+j.assets_failed,j.assets_total)],
-      rewrite_assets:['Updating file links',70+12*fraction(j.cursor,j.assets_total)],
-      rewrite_pages:['Updating pages',82+14*fraction(j.cursor,j.pages_total)],
-      zip:['Creating ZIP',97]
+      pages:['Reading pages',55*fraction(j.pages_done+j.pages_failed,j.pages_total)],
+      scan_frozen:['Checking saved pages',55],
+      assets:['Saving images and files',55+13*fraction(j.assets_done+j.assets_failed,j.assets_total)],
+      pictures:['Making pictures lighter',68+13*fraction(j.light?.i||0,j.light?.n||1)],
+      rewrite_assets:['Updating file links',81+2*fraction(j.cursor,j.assets_total)],
+      rewrite_pages:['Updating pages',83+9*fraction(j.cursor,j.pages_total)],
+      zip:['Creating ZIP',92],
+      pack:['Creating ZIP',92+5*fraction(j.pack?.i||0,j.pack?.n||1)],
+      check:['Checking ZIP',97+2*fraction(j.pack?.checked||0,j.pack?.n||1)]
     };
     const [stage,percent]=stages[j.stage]||['Preparing files',0];
-    const pct=Math.round(percent);
+    const pct=Math.floor(percent);
+    document.title='('+pct+'%) '+pageTitle;
     const detail=j.stage==='pages'?j.pages_done+' of '+plural(j.pages_total,'page'):
-      j.stage==='assets'?j.assets_done+' of '+plural(j.assets_total,'file')+(j.local_files?' · '+j.local_files+' local':''):stage;
+      j.stage==='assets'?j.assets_done+' of '+plural(j.assets_total,'file'):
+      j.stage==='pictures'&&j.light?.n?(j.light.i||0)+' of '+plural(j.light.n,'picture'):
+      j.stage==='pack'&&j.pack?.n?j.pack.i+' of '+plural(j.pack.n,'file'):stage;
     const subtitle=j.waiting_other?'Continue from the administrator account that started this export.':
-      (j.pages_failed?plural(j.pages_failed,'page')+' skipped so far. ':'')+'Keep this tab open until your ZIP is ready.';
+      (j.pages_failed?plural(j.pages_failed,'page')+' skipped so far. ':'')+(
+        j.rest>Date.now()/1000?'Your host asked for a short break. It goes on by itself.':
+        background(j)?'You can close this tab. The export goes on by itself until it is finished or you cancel it.':
+        j.beat===null&&Date.now()-begun<6000?'Starting…':'Keep this tab open until your ZIP is ready.');
     display('busy',j.waiting_other?'Waiting for the owner':stage,subtitle);
     const bar=$('meter').querySelector('.sm-bar');
     bar.setAttribute('aria-valuenow',pct);bar.firstElementChild.style.width=pct+'%';
@@ -478,6 +506,7 @@
     const changed=active?.id!==j.id||active?.status!==j.status;
     active=j;if(terminal(j))prefetched.clear();openWorkspace();if(changed)drawRecent();const actions=$('job-actions');
     if(!terminal(j)){ $('results').hidden=true; progress(j);return; }
+    document.title=(j.ready?'✓ ':'')+pageTitle;
     delete actions.dataset.running;actions.replaceChildren();
     $('results').hidden=true;
     if(j.ready){
@@ -604,6 +633,7 @@
     for(const j of visible.slice(0,8)){
       const row=node('div','','sm-row'),buttons=node('div','','sm-options');
       if(active?.id===j.id&&running())buttons.append(node('span','In progress','sm-current-label'));
+      else if(!terminal(j)&&background(j))buttons.append(node('span','Working in the background','sm-current-label'),action('View',async()=>{await openJob(j);sheet.scrollIntoView({block:'start'});}));
       else {
         if(j.ready)buttons.append(link(j,'Download'));
         if(!starting&&!running()&&(j.can_resume||j.can_retry))buttons.append(recoveryButton(j));
@@ -655,8 +685,10 @@
   function schedule(){
     clearTimeout(timer);
     if(!running()||working||cancelling||active.waiting_other||failures>=3)return;
-    timer=setTimeout(tick,failures?1800*failures:active.browser_request?8:55);
+    timer=setTimeout(tick,failures?1800*failures:active.browser_request?8:background(active)?(document.hidden?6000:1500):waiting(active)?700:55);
   }
+  // Give the server a moment to begin on its own before this tab does the work.
+  const waiting=j=>j.beat===null&&!j.needs_tab&&!j.browser_request&&Date.now()-begun<6000;
   const cancel=()=>stopJob(false);
   async function stopJob(pause){
     if(cancelling||!running())return;
@@ -666,7 +698,7 @@
     try{
       const row=$('job-actions');delete row.dataset.running;
       row.replaceChildren(node('span','Saving progress…','sm-hint'));
-      let stopped=await api('jobs/'+job.id+(pause?'/pause':'/cancel'),{});
+      let stopped=await api('jobs/'+job.id+(pause?'/pause':'/cancel'),{});begun=0;
       // An in-flight worker may hold the lock. Do not start another capture while it checkpoints.
       for(let i=0;i<40&&!terminal(stopped);i++){
         await new Promise(resolve=>setTimeout(resolve,500));
@@ -692,7 +724,7 @@
     if(working||cancelling||!running())return;
     const job=active;working=true;
     try{
-      const next=failures?await api('jobs/'+job.id):job.browser_request?await assist(job):await api('jobs/'+job.id+'/tick',{});
+      const next=job.browser_request&&!failures?await assist(job):failures||background(job)||waiting(job)?await api('jobs/'+job.id+'?watch=1'):await api('jobs/'+job.id+'/tick',{});
       if(active!==job||!next||cancelling)return;
       failures=0;error('');render(next);
       if(terminal(next))history().catch(e=>error(e.message));
@@ -712,7 +744,7 @@
     if(starting||running())return;
     error('');failures=0;starting=true;updateIdle();$('history-open').disabled=true;
     try{
-      const next=await api(path,{...data,interactive_images:!!window.crypto?.subtle});
+      const next=await api(path,data);begun=Date.now();
       $('repair').close();$('library').close();
       render(next);$('title').focus({preventScroll:true});
       history().catch(e=>error(e.message));
@@ -738,7 +770,7 @@
       const checks=api('diagnostics').then(d=>{
         diagnostics=d;
         if(!d.browser){mode.disabled=true;config.capture='server';mode.value='server';}
-        $('checks').textContent=d.cron_disabled?'Scheduled tasks are off. Keep this tab open while exporting.':'';
+        $('checks').textContent='';
         if(!d.dom||!d.zip||!d.private_workspace)throw new Error('Enable PHP DOM, ZIP and a private export folder before starting.');
       });
       await Promise.all([discover(),checks,history(!review)]);

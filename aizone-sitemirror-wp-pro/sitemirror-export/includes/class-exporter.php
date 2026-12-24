@@ -3,7 +3,9 @@ namespace SiteMirrorWP;
 defined('ABSPATH') || exit;
 
 final class Exporter {
-    private const MAX_ASSETS = 12000;
+    private const MAX_ASSETS = 40000;
+    /** Answers after which the open browser tab may try the same address. */
+    public const BLOCKED = [403, 408, 502, 503, 504, 598];
     private const MEDIA = ['src','poster','data-src','data-lazy-src','data-lazyload','data-rocket-src','data-original','data-bg','data-bg-src','data-background-image','data-lazy-bg','data-wood-src','data-large_image','data-thumb'];
     private const SETS = ['srcset','data-srcset','data-lazy-srcset','data-wood-srcset','imagesrcset'];
     private const SOCIAL_IMAGES = ['og:image','og:image:url','og:image:secure_url','twitter:image','twitter:image:src'];
@@ -318,13 +320,14 @@ REGEX;
     }
 
     /** Server and browser bytes pass the same checks, discovery and rewrite pipeline. */
-    private static function collect(array &$job, string $kind, string $key, ?array $response = null, ?LocalAssets $local = null): void {
+    private static function collect(array &$job, string $kind, string $key, ?array $response = null, ?LocalAssets $local = null, bool $net = false): void {
         $group = $kind === 'page' ? 'pages' : 'assets';
         $item =& $job[$group][$key];
-        $wasBrowser = $response !== null;
+        $wasBrowser = $response !== null && !$net;
         try {
-            if (!$wasBrowser && $kind === 'asset' && ($file = Large::local($job, $key)) && self::collectLarge($job, $key, $file)) return;
-            if (!$wasBrowser) {
+            if ($net && ($response['code'] ?? 0) === 413 && $kind === 'asset' && self::collectLarge($job, $key, null)) return;
+            if ($response === null && $kind === 'asset' && ($file = Large::local($job, $key)) && self::collectLarge($job, $key, $file)) return;
+            if ($response === null) {
                 try { $response = Capture::fetch($job, $kind, $key, $local); }
                 catch (\RuntimeException $e) {
                     if ($kind !== 'asset' || $e->getCode() !== 413 || !self::collectLarge($job, $key, null)) throw $e;
@@ -355,8 +358,18 @@ REGEX;
             ++$item['attempts'];
             $code = (int)$e->getCode();
             if ($code === 507 || str_contains($e->getMessage(), 'disk space') || str_contains($e->getMessage(), 'size budget')) throw $e;
-            if ($code === 429) throw new \RuntimeException('HTTP 429. The host is limiting requests. Wait for the host limit to reset before starting a new export.');
-            if (!$wasBrowser && $item['attempts'] < 2 && in_array($code, [408,500,502,503,504,598], true)) return;
+            // The host asks to go slower. The export waits and goes on by itself instead of giving up.
+            if (in_array($code, [429, 503, 508], true) && $item['attempts'] < 8) {
+                $job['lanes'] = max(1, (int)floor(($job['lanes'] ?? 4) / 2));
+                $job['rest_until'] = max((int)($job['rest_until'] ?? 0), time() + max((int)($response['wait'] ?? 0), ($code === 429 ? 6 : 2) * $item['attempts']));
+                return;
+            }
+            if ($code === 429) throw new \RuntimeException('HTTP 429. The host is limiting requests. Wait for the host limit to reset, then press Retry unfinished.');
+            if (!$wasBrowser && $item['attempts'] < 3 && in_array($code, [408,500,502,504,598], true)) return;
+            if ($net && in_array($code, self::BLOCKED, true) && Capture::browserAllowed($job, $key)) {
+                $item['status'] = 'held'; $job['held'][$kind] = 1 + ($job['held'][$kind] ?? 0); $job['recovery_reason'][$kind] = $e->getMessage();
+                return;
+            }
             $item['status'] = 'failed';
             self::warning($job, ucfirst($kind) . ' skipped: ' . substr(explode('?', $key, 2)[0], 0, 170) . ' — ' . $e->getMessage());
             if ($kind === 'page' && $code === 403 && $job['bytes'] === 0) {
@@ -409,7 +422,6 @@ REGEX;
     }
 
     private static function collectAsset(array &$job, string $key, array $response): void {
-        if (empty($response['saved_bytes'])) $response = Speed::picture($response);
         if (!empty($response['saved_bytes']) && empty($response['file'])) $job['lighter'] = (int)($job['lighter'] ?? 0) + $response['saved_bytes'];
         self::budget($job, strlen($response['body']));
         $record =& $job['assets'][$key];
@@ -554,57 +566,92 @@ REGEX;
         Search::write($job);
         Manifest::write($job, $pages);
         if (($job['settings']['format'] ?? 'migration') === 'migration') Store::write($job['id'], 'export/sitemirror-routes.json', wp_json_encode(['version' => SMWP_VERSION, 'pages' => array_values(array_map(fn($p) => ['source' => $p['url'], 'public_url'=>$p['seo']['url'], 'path' => $p['path'], 'source_sha256' => $p['source_sha256'] ?? '', 'export_sha256' => $p['export_sha256'] ?? ''], $pages))], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
+        Pack::open($job);
+    }
+
+    private static function done(array &$job): void {
+        // Everything that takes time comes before the last rename, so a stop in between loses nothing.
+        $file = Pack::file($job);
+        $job['zip_bytes'] = (int)filesize($file);
+        $job['zip_hash'] = hash_file('sha256', $file);
+        $count = Pack::close($job);
         $job['quality'] = Quality::summary($job);
         $job['status'] = !$job['quality']['resources_complete'] ? 'ready_incomplete' : ($job['warnings'] ? 'ready_with_warnings' : 'ready');
-
-        $zip = new \ZipArchive();
-        $free = @disk_free_space(Store::dir($job['id']));
-        if (is_float($free) && $free < $job['bytes'] * 1.2 + 64 * 1024 * 1024) throw new \RuntimeException('Not enough free space to safely create the ZIP. Delete an older generated export or reduce the size budget.');
-        $temp = Store::file($job['id'], 'frontend.zip.part');
-        if ($zip->open($temp, \ZipArchive::CREATE | \ZipArchive::OVERWRITE) !== true) throw new \RuntimeException('Could not create the ZIP.');
-        $root = Store::file($job['id'], 'export');
-        $count = 0;
-        try {
-            $iterator = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($root, \FilesystemIterator::SKIP_DOTS));
-            foreach ($iterator as $file) {
-                if ($file->isLink()) throw new \RuntimeException('A symlink was found in the output.');
-                if (!$file->isFile() || preg_match('/\.tmp-[0-9a-f]{12}$/D', $file->getFilename())) continue;
-                $relative = substr($file->getPathname(), strlen($root) + 1);
-                if (preg_match('/\.(?:php|phtml|sql|env|sqlite|pem|key)$/i', $relative) || str_contains($relative, '..')) throw new \RuntimeException('An unsafe output path was rejected.');
-                if (!$zip->addFile($file->getPathname(), $relative)) throw new \RuntimeException('Could not add a file to the ZIP.');
-                // Shared hosting requests should not spend their final tick compressing hundreds of MB.
-                if (preg_match('/\.(?:html?|css|js|mjs|svg|xml|txt|json)$/i', $relative) && $file->getSize() < 16777216) $zip->setCompressionName($relative, \ZipArchive::CM_DEFLATE, 2);
-                else $zip->setCompressionName($relative, \ZipArchive::CM_STORE);
-                $count++;
-            }
-            if (!$zip->close()) throw new \RuntimeException('Could not finalize the ZIP.');
-        } catch (\Throwable $e) {
-            try { @$zip->close(); } catch (\Throwable $ignored) {}
-            @unlink($temp); throw $e;
-        }
-        $check = new \ZipArchive();
-        if ($check->open($temp, \ZipArchive::CHECKCONS) !== true || $check->numFiles !== $count) throw new \RuntimeException('ZIP verification failed.');
-        foreach ($pages as $page) if ($check->locateName($page['path']) === false) throw new \RuntimeException('A page is missing in the ZIP.');
-        // Verify the actual uncompressed bytes, not only the directory of filenames.
-        try {
-            for ($i=0; $i<$check->numFiles; $i++) {
-                $entry = $check->statIndex($i);
-                $stream = $entry ? $check->getStream($entry['name']) : false;
-                if (!$stream) throw new \RuntimeException('A ZIP entry could not be read. Recreate the export.');
-                $crc = hash_init('crc32b');
-                $read = hash_update_stream($crc, $stream);
-                fclose($stream);
-                if ($read !== (int)$entry['size'] || strtolower(sprintf('%08x', $entry['crc'] & 0xffffffff)) !== hash_final($crc)) {
-                    throw new \RuntimeException('ZIP integrity check failed. Create a new export.');
-                }
-            }
-        } finally { $check->close(); }
-        if (!rename($temp, Store::file($job['id'], 'frontend.zip'))) throw new \RuntimeException('Could not commit the ZIP.');
-        $job['zip_bytes'] = (int)filesize(Store::file($job['id'], 'frontend.zip'));
-        $job['zip_hash'] = hash_file('sha256', Store::file($job['id'], 'frontend.zip'));
         $job['stage'] = 'ready';
         $job['finished_at'] = time();
         Store::write($job['id'], 'report.json', wp_json_encode(array_merge(Quality::report($job), ['status' => $job['status'], 'archive_files' => $count, 'archive_sha256' => $job['zip_hash']]), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
+        Store::save($job);
+        foreach (['pack.list','pack.index'] as $f) @unlink(Store::file($job['id'], $f));
+    }
+
+    /** Pages, or files, from several places at once: from disk when they are ours, otherwise over a few open connections. */
+    private static function drain(array &$job, string $kind, ?LocalAssets $local, float $deadline, callable $stop): void {
+        $group = $kind === 'page' ? 'pages' : 'assets';
+        $queue = new \SplQueue(); $again = []; $flying = [];
+        foreach ($job[$group] as $url => $item) if ($item['status'] === 'pending') { if (empty($item['attempts'])) $queue->enqueue($url); else $again[] = $url; }
+        foreach ($again as $url) $queue->enqueue($url);
+        $next = static function() use (&$job, &$flying, $queue, $kind, $local, $deadline, $stop): ?array {
+            // While requests are open, work on the disk stays short so their answers do not wait.
+            $until = $flying ? min($deadline, microtime(true) + .15) : $deadline;
+            for ($n = count($queue); $n > 0 && microtime(true) < $until && !$stop(); $n--) {
+                if (!empty($job['rest_until']) && $job['rest_until'] > time()) return null;
+                $url = $queue->dequeue();
+                if ($kind === 'asset') {
+                    if (($file = Large::local($job, $url)) && self::collectLarge($job, $url, $file)) { self::keep($job); continue; }
+                    $got = $local ? $local->take($job, $url) : null;
+                    if (is_array($got)) { self::collect($job, $kind, $url, $got, null, true); self::keep($job); continue; }
+                    if ($got === 'wait') { $queue->enqueue($url); continue; }
+                }
+                if (!Capture::eligible($job, $kind, $url)) { self::collect($job, $kind, $url, ['failure'=>'Outside public export scope or no longer published.', 'code'=>410], null, true); continue; }
+                $flying[$url] = true;
+                return ['kind'=>$kind, 'url'=>$url];
+            }
+            return null;
+        };
+        $done = static function(string $url, array $answer) use (&$job, &$flying, $kind, $local): void {
+            unset($flying[$url]);
+            if ($local) $local->prove($job, $url, $answer);
+            self::collect($job, $kind, $url, $answer, null, true);
+            if (!isset($answer['body'])) $job['smooth'] = 0;
+            else {
+                // A strong server gets more to do; one whose answers get slower gets less.
+                $took = (float)($answer['took'] ?? 0); $n = ++$job['smooth'];
+                $job['pace'] = $n < 2 || empty($job['pace']) ? $took : $job['pace'] * .9 + $took * .1;
+                if ($n === 12) $job['pace_first'] = max(.05, $job['pace']);
+                elseif ($n > 12 && $n % 25 === 0) $job['lanes'] = $job['pace'] < $job['pace_first'] * 1.35 ? min(self::lanes(), $job['lanes'] + 1) : ($job['pace'] > $job['pace_first'] * 2.2 ? max(2, $job['lanes'] - 1) : $job['lanes']);
+            }
+            self::keep($job);
+        };
+        $job['smooth'] ??= 0; $job['lanes'] = min(self::lanes(), max(1, (int)($job['lanes'] ?? 4)));
+        // The first page alone shows whether this server can read itself.
+        $first = $kind === 'page' && !array_filter($job['pages'], static fn($p) => $p['status'] === 'done');
+        Net::pool($job, $next, $done, $stop, $first ? 1 : ($kind === 'page' ? $job['lanes'] : min(12, $job['lanes'] * 2)), $first ? microtime(true) + .001 : $deadline);
+    }
+
+    /** Pages asked for at the same time. More would keep visitors of a small host waiting. */
+    private static function lanes(): int { return max(1, min(12, (int)apply_filters('smwp_export_lanes', 8))); }
+
+    /** Progress is written down every second or two, not after every few files: that file has several MB on a large site. */
+    private static float $kept = 0.0;
+    public static function keep(array &$job, bool $now = false): void {
+        if (!$now && microtime(true) - self::$kept < 1.5) return;
+        Store::save($job); self::$kept = microtime(true);
+    }
+
+    /** What the server could not read goes to the open tab. Without one, the export does not stop for a few files. */
+    private static function held(array &$job, string $kind): bool {
+        if (empty($job['held'][$kind])) return false;
+        unset($job['held'][$kind]);
+        $group = $kind === 'page' ? 'pages' : 'assets';
+        $nothing = $kind === 'page' && !array_filter($job['pages'], static fn($p) => $p['status'] === 'done');
+        $tab = Runner::watched($job['id']) || $nothing;
+        foreach ($job[$group] as $url => &$item) if ($item['status'] === 'held') {
+            $item['status'] = $tab ? 'pending' : 'failed';
+            if (!$tab) self::warning($job, ucfirst($kind) . ' skipped: ' . substr(explode('?', $url, 2)[0], 0, 170) . ' — ' . ($item['error'] ?? ''));
+        }
+        unset($item);
+        if ($tab) { $job['browser_preferred'][$kind] = true; $job['next'][$group] = 0; }
+        return $tab;
     }
 
     private static function nextKey(array &$job, string $group): ?string {
@@ -621,9 +668,9 @@ REGEX;
         return null;
     }
 
-    public static function tick(string $id, ?array $packet = null): array {
+    public static function tick(string $id, ?array $packet = null, float $seconds = 6): array {
         $lock = Store::lock($id);
-        if (!$lock) return Store::summary(Store::get($id));
+        if (!$lock) return ['busy'=>true] + Store::glance($id);
         $receiving = false;
         try {
             $job = Store::get($id);
@@ -634,12 +681,16 @@ REGEX;
                 return Store::summary($job);
             }
             if (!Store::compatible($job)) throw new \RuntimeException('The plugin was updated. Start a fresh export with the new version.');
-            if (time() - ($job['started_at'] ?? $job['created_at']) > 6 * 3600) throw new \RuntimeException('The export time budget expired. Start a new job.');
+            if (time() - ($job['started_at'] ?? $job['created_at']) > Store::LIFE) throw new \RuntimeException('This export stood still for too long. Start a new export.');
             if (!empty($job['browser_request'])) {
-                if ($packet === null) return Store::summary($job);
+                if ($packet === null && Runner::watched($id)) return ['needs_tab'=>true] + Store::summary($job);
+                // The tab that was asked is closed.
+                if ($packet === null) unset($job['browser_request']);
+            }
+            if (!empty($job['browser_request'])) {
                 $receiving = true;
                 $extra = $packet['extra'] ?? [];
-                if (!is_array($extra) || count($extra)>2) throw new \RuntimeException('Invalid capture group.');
+                if (!is_array($extra) || count($extra)>7) throw new \RuntimeException('Invalid capture group.');
                 $tasks = $job['browser_request']['more'] ?? [];
                 unset($packet['extra']);
                 $items = array_merge([$packet],array_values($extra));
@@ -667,25 +718,53 @@ REGEX;
                 if (!empty($job['browser_request']) && !is_file(Store::file($id,'cancel'))) { Store::save($job); return Store::summary($job); }
             } elseif ($packet !== null) return Store::summary($job);
             $job['status'] = 'running';
-            $deadline = microtime(true) + 6;
+            $deadline = microtime(true) + $seconds;
+            $stop = static function() use ($id): bool { static $file = null; return is_file($file ??= Store::file($id, 'cancel')); };
+            unset($job['needs_tab']); self::$kept = microtime(true);
+            if (!empty($job['rest_until']) && $job['rest_until'] <= time()) unset($job['rest_until']);
             $keysByStage = []; $local = null;
-            for ($units = 0; $units < (in_array($job['stage'], ['assets','rewrite_assets'], true) ? 128 : 32) && microtime(true) < $deadline; $units++) {
-                if (is_file(Store::file($id, 'cancel'))) { Recovery::checkpoint($job); break; }
-                if ($job['stage'] === 'pages') {
-                    $key = self::nextKey($job, 'pages');
-                    if ($key !== null) self::collect($job, 'page', $key);
-                    else $job['stage'] = 'scan_frozen';
+            while (microtime(true) < $deadline) {
+                self::keep($job);
+                if ($stop()) { Recovery::checkpoint($job); break; }
+                if (!empty($job['rest_until'])) break;
+                if (in_array($job['stage'], ['pages','assets'], true)) {
+                    $kind = $job['stage'] === 'pages' ? 'page' : 'asset';
+                    $key = self::nextKey($job, $job['stage']);
+                    if ($kind === 'asset' && !empty($job['local_enabled']) && $job['settings']['capture'] === 'auto') $local ??= new LocalAssets($job);
+                    // Nothing could be read so far: do not knock on a closed door a thousand times.
+                    if ($key === null || (($job['held'][$kind] ?? 0) > 2 && $kind === 'page' && !array_filter($job['pages'], static fn($p) => $p['status'] === 'done'))) {
+                        if (self::held($job, $kind)) continue;
+                        if ($key === null) $job['stage'] = $kind === 'page' ? 'scan_frozen' : 'pictures';
+                        continue;
+                    }
+                    if ($job['settings']['capture'] === 'browser' || !empty($job['browser_preferred'][$kind])) {
+                        if (!Runner::watched($id)) {
+                            // The tab was closed. What the server had already tried itself is noted as missing;
+                            // only when it can read nothing at all does the export wait for the tab.
+                            if (($job['settings']['capture'] === 'auto') && !empty($job[$job['stage']][$key]['error']) && ($kind === 'asset' || in_array('done', array_column($job['pages'], 'status'), true))) {
+                                $job[$job['stage']][$key]['status'] = 'failed';
+                                self::warning($job, ucfirst($kind) . ' skipped: ' . substr(explode('?', $key, 2)[0], 0, 170) . ' — ' . $job[$job['stage']][$key]['error']);
+                                continue;
+                            }
+                            // Perhaps the host lets the server read again by now: one look a minute.
+                            if ($job['settings']['capture'] === 'auto' && ($job['knock'] ?? 0) < time() - 50) {
+                                $job['knock'] = time();
+                                try { $answer = Capture::server($key, $job, $kind); }
+                                catch (\RuntimeException $e) { $answer = null; }
+                                if ($answer) { unset($job['browser_preferred'][$kind]); self::collect($job, $kind, $key, $answer, null, true); continue; }
+                            }
+                            $job['needs_tab'] = true; break;
+                        }
+                        self::collect($job, $kind, $key, null, $local);
+                        if (!empty($job['browser_request'])) break;
+                    } elseif (Net::possible()) self::drain($job, $kind, $local, $deadline, $stop);
+                    else self::collect($job, $kind, $key, null, $local);
                 } elseif ($job['stage'] === 'scan_frozen') {
                     $pending = array_filter($job['pages'], fn($p) => !empty($p['needs_scan']));
                     if ($pending) self::scanSavedPage($job, array_key_first($pending));
                     else $job['stage'] = 'assets';
-                } elseif ($job['stage'] === 'assets') {
-                    $key = self::nextKey($job, 'assets');
-                    if ($key !== null) {
-                        if (!empty($job['local_enabled']) && $job['settings']['capture']==='auto') $local ??= new LocalAssets($job);
-                        self::collect($job, 'asset', $key, null, $local);
-                    }
-                    else { $job['stage'] = 'rewrite_assets'; $job['cursor'] = 0; }
+                } elseif ($job['stage'] === 'pictures') {
+                    if (Speed::lighter($job, $deadline, $stop)) { $job['stage'] = 'rewrite_assets'; $job['cursor'] = 0; }
                 } elseif ($job['stage'] === 'rewrite_assets') {
                     $keys = $keysByStage['assets'] ??= array_keys($job['assets']);
                     if ($job['cursor'] < count($keys)) {
@@ -717,16 +796,14 @@ REGEX;
                     $keys = $keysByStage['pages'] ??= array_keys($job['pages']);
                     if ($job['cursor'] < count($keys)) { $key = $keys[$job['cursor']++]; if ($job['pages'][$key]['status'] === 'done') self::renderPage($job, $key); }
                     else $job['stage'] = 'zip';
-                } elseif ($job['stage'] === 'zip') { self::finish($job); break; }
-                if (!empty($job['browser_request'])) break;
-                $interval = in_array($job['stage'],['assets','rewrite_assets'],true) ? 32 : 8;
-                if (($units+1) % $interval === 0 || $job['stage'] === 'zip') Store::save($job);
+                } elseif ($job['stage'] === 'zip') { self::finish($job); $job['stage'] = 'pack'; }
+                elseif ($job['stage'] === 'pack') { if (Pack::add($job, $deadline, $stop)) $job['stage'] = 'check'; }
+                elseif ($job['stage'] === 'check') { if (Pack::check($job, $deadline, $stop)) { self::done($job); break; } }
             }
             if ($job['status']==='running' && is_file(Store::file($id,'cancel'))) Recovery::checkpoint($job);
             Store::save($job);
-            if ($job['status'] === 'running') { if (empty($job['browser_request'])) Plugin::schedule($id); }
-            else Plugin::clearActive($id);
-            return Store::summary($job);
+            if ($job['status'] !== 'running') Plugin::clearActive($id);
+            return ['resting'=>!empty($job['rest_until']), 'needs_tab'=>!empty($job['needs_tab']) || !empty($job['browser_request'])] + Store::summary($job);
         } catch (\Throwable $e) {
             if ($receiving || !isset($job)) throw $e;
             unset($job['browser_request']);

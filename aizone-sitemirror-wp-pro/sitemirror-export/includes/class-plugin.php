@@ -8,7 +8,7 @@ final class Plugin {
         add_action('admin_enqueue_scripts', [self::class, 'assets']);
         add_action('rest_api_init', [self::class, 'routes']);
         add_action('admin_post_smwp_download', [self::class, 'download']);
-        add_action('smwp_export_tick', [Exporter::class, 'tick']);
+        Runner::boot();
         add_action('smwp_export_cleanup', [self::class, 'cleanup']);
     }
 
@@ -37,7 +37,7 @@ final class Plugin {
     }
 
     public static function schedule(string $id): void {
-        if (!wp_next_scheduled('smwp_export_tick', [$id])) wp_schedule_single_event(time() + 5, 'smwp_export_tick', [$id]);
+        if (!wp_next_scheduled('smwp_export_tick', [$id])) wp_schedule_single_event(time() + 60, 'smwp_export_tick', [$id]);
     }
 
     public static function clearActive(string $id): void {
@@ -46,6 +46,7 @@ final class Plugin {
     }
 
     public static function cleanup(): void {
+        try { Speed::tidy(); } catch (\Throwable $e) { /* No folder, nothing to tidy. */ }
         foreach (Store::states() as $p) {
             try {
                 $job = Store::get(basename(dirname($p)));
@@ -60,7 +61,7 @@ final class Plugin {
 
     private static function settings(array $raw): array {
         $scope = ($raw['scope'] ?? 'all') === 'selected' ? 'selected' : 'all';
-        $budget = max(20, min(1000, (int)($raw['max_mb'] ?? 300)));
+        $budget = max(20, min(3900, (int)($raw['max_mb'] ?? 3000)));
         $ids = array_slice(array_unique(array_filter(array_map('absint', (array)($raw['post_ids'] ?? [])))), 0, 5000);
         if ($scope === 'selected' && !$ids) throw new \RuntimeException('Choose at least one public page or post.');
         $hosts = preg_split('/[\s,]+/', strtolower((string)($raw['asset_hosts'] ?? '')), -1, PREG_SPLIT_NO_EMPTY);
@@ -124,7 +125,7 @@ final class Plugin {
         try {
             if ($active = get_option('smwp_active_job')) {
                 try { $old = Store::get($active); } catch (\Throwable $e) { $old = null; }
-                if ($old && Store::compatible($old) && time() - ($old['started_at'] ?? $old['created_at']) < 6 * HOUR_IN_SECONDS && in_array($old['status'], ['queued','running'], true)) throw new \RuntimeException('An export is already running. Resume or cancel it before starting another.');
+                if ($old && Store::compatible($old) && time() - ($old['started_at'] ?? $old['created_at']) < Store::LIFE && in_array($old['status'], ['queued','running'], true)) throw new \RuntimeException('An export is already running. Resume or cancel it before starting another.');
                 delete_option('smwp_active_job');
             }
             $id = bin2hex(random_bytes(16));
@@ -159,11 +160,13 @@ final class Plugin {
                 'local_search' => $settings['local_search'], 'include_optional_routes' => $settings['include_optional_routes'],
             ], false);
             self::schedule($id);
+            Runner::watch($id);
+            $go = true;
             return Store::summary($job);
         } catch (\Throwable $e) {
             if (isset($id) && is_dir(Store::dir($id))) { self::clearActive($id); Store::remove($id); }
             throw $e;
-        } finally { flock($control, LOCK_UN); fclose($control); }
+        } finally { flock($control, LOCK_UN); fclose($control); if (!empty($go)) Runner::spawn($id, true); }
     }
 
     private static function safe(callable $fn) {
@@ -182,10 +185,19 @@ final class Plugin {
             array_merge($permissions, ['methods' => 'POST', 'callback' => fn($r) => self::safe(fn() => self::create($r->get_json_params() ?: []))]),
         ]);
         register_rest_route($namespace, '/jobs/(?P<id>[a-f0-9]{32})', array_merge($permissions, [
-            'methods' => 'GET', 'callback' => fn($r) => self::safe(fn() => Store::summary(Store::get($r['id']))),
+            'methods' => 'GET', 'callback' => fn($r) => self::safe(function() use ($r) {
+                if (!empty($r['watch'])) Runner::watch($r['id']);
+                return Store::glance($r['id']);
+            }),
         ]));
         register_rest_route($namespace, '/jobs/(?P<id>[a-f0-9]{32})/tick', array_merge($permissions, [
-            'methods' => 'POST', 'callback' => fn($r) => self::safe(fn() => Exporter::tick($r['id'])),
+            'methods' => 'POST', 'callback' => fn($r) => self::safe(function() use ($r) {
+                Runner::watch($r['id']);
+                $now = Exporter::tick($r['id']);
+                // The open tab helps out; the server is asked again and again to take over.
+                if (in_array($now['status'], ['queued','running'], true) && empty($now['needs_tab']) && !Runner::alive($r['id'])) Runner::spawn($r['id']);
+                return $now;
+            }),
         ]));
         register_rest_route($namespace, '/jobs/(?P<id>[a-f0-9]{32})/browser', [
             'permission_callback' => static fn() => self::permission() && current_user_can('unfiltered_html'),
@@ -193,6 +205,7 @@ final class Plugin {
                 if (strlen($r->get_body()) > 1080000) throw new \RuntimeException('Capture block too large.');
                 $packet = $r->get_json_params();
                 if (!is_array($packet)) throw new \RuntimeException('A capture block is required.');
+                Runner::watch($r['id']);
                 return Exporter::tick($r['id'], $packet);
             }),
         ]);
