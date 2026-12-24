@@ -1,5 +1,12 @@
 # Changelog
 
+## 15.21.0
+
+- **One file for old and new servers.** The plugin now runs on PHP 7.4 and everything after it. It looks at what the server has and uses the older way where something new is missing. Nothing has to be set. On a server older than that it does not start, the website stays up, and a message says how to change the PHP version.
+- Checked on a WordPress network (Multisite): installed for the whole network, used on the main site and on a second site.
+- **Colours and sizes as buttons on the product page of any theme.** Round colour buttons and small size boxes instead of “Choose an option” lists. The picture changes with the colour, sold-out choices are crossed out, and the name of the choice stands beside the label. The colour comes from its name or from the one you choose under Products. They also work in an exported HTML copy.
+- Switch: Store Settings → Colours and sizes. The store designs of this plugin keep their own buttons, and another swatch plugin keeps its job.
+
 ## 15.20.1
 
 - **Product pages of a closed store are exported.** While WooCommerce is in “Coming soon” mode, visitors get a waiting page instead of the products, and the export saved that page for every product. The export now carries a key of its own and reads the real pages. The key works only while that export runs. The result screen says that the store is still closed and links to the switch.
