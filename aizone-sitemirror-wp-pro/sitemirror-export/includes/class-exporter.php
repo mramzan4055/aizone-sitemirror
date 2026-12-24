@@ -434,7 +434,8 @@ REGEX;
                 return;
             }
             if ($code === 429) throw new \RuntimeException('HTTP 429. The host is limiting requests. Wait for the host limit to reset, then press Retry unfinished.');
-            if (!$wasBrowser && $item['attempts'] < 3 && in_array($code, [408,500,502,504,598], true)) return;
+            // A server that is busy answers a page with an error now and then. A page is worth two more tries.
+            if (!$wasBrowser && $item['attempts'] < ($kind === 'page' && in_array($code, [500,502,504], true) ? 5 : 3) && in_array($code, [408,500,502,504,598], true)) return;
             if ($net && in_array($code, self::BLOCKED, true) && Capture::browserAllowed($job, $key)) {
                 $item['status'] = 'held'; $job['held'][$kind] = 1 + ($job['held'][$kind] ?? 0); $job['recovery_reason'][$kind] = $e->getMessage();
                 return;

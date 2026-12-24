@@ -8,6 +8,7 @@
 - **Pictures that no longer exist do not cost time.** WordPress builds a “not found” page for each of them. After five such answers from one place, the others that are missing on the disk are noted in the report without asking.
 - **The time left is shown in every step**, also for pictures, videos and the ZIP.
 - Progress is written down less often on slow disks. Long videos are copied without the export looking as if it had stopped.
+- A page that a busy server answers with an error is tried five times instead of three before it counts as missing.
 - Long videos are also exported when the host uses its own test certificate for calls to itself.
 - Exports that are running with 15.21.0 or 15.22.0 go on after the update.
 
