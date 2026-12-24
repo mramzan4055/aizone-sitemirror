@@ -234,7 +234,7 @@ class AI_Site_Importer_Copier {
      */
     public static function page( $html, $url, array $args = array() ) {
         $parser = new AI_Site_Importer_Parser();
-        $base   = preg_match( '#<base\b[^>]*\bhref\s*=\s*["\']?([^"\'\s>]+)#i', $html, $m ) ? self::abs( html_entity_decode( $m[1] ), $url ) : $url;
+        $base   = preg_match( '#<base\b[^>]*\bhref\s*=\s*["\']?([^"\'\s>]+)#i', $html, $m ) ? self::abs( html_entity_decode( $m[1], ENT_QUOTES, 'UTF-8' ), $url ) : $url;
         $html   = preg_replace( '#<base\b[^>]*>#i', '', $html );
         $next   = (bool) preg_match( '#/_next/static/|id=["\']__NEXT_DATA__#', $html );
         $html   = self::complete( self::untrack( $html ), $base );

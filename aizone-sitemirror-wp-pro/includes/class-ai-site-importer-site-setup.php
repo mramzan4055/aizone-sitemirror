@@ -27,12 +27,8 @@ class AI_Site_Importer_Site_Setup {
 
     /** Runs after the empty pages exist and before their links are written. */
     public static function prepare( $dir_path, $html_files, $file_mapping, $home_id, $set_front ) {
-        global $wp_rewrite;
         // Plain ?page_id= addresses are the one setting search engines and visitors both suffer from.
-        if ( '' === (string) get_option( 'permalink_structure' ) ) {
-            $wp_rewrite->set_permalink_structure( '/%postname%/' );
-            flush_rewrite_rules();
-        }
+        AI_Site_Importer_Sites::addresses();
 
         // A file in a folder becomes a child of that folder's index page.
         $slugs = array();

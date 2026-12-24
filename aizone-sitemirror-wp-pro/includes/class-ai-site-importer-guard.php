@@ -32,8 +32,53 @@ class AI_Site_Importer_Guard {
         add_action( 'wp_login', array( __CLASS__, 'known' ), 10, 2 );
     }
 
+    /** Cloudflare's own addresses, from its published list. */
+    const CLOUD = array( '173.245.48.0/20', '103.21.244.0/22', '103.22.200.0/22', '103.31.4.0/22', '141.101.64.0/18', '108.162.192.0/18', '190.93.240.0/20', '188.114.96.0/20', '197.234.240.0/22', '198.41.128.0/17', '162.158.0.0/15', '104.16.0.0/13', '104.24.0.0/14', '172.64.0.0/13', '131.0.72.0/22', '2400:cb00::/32', '2606:4700::/32', '2803:f800::/32', '2405:b500::/32', '2405:8100::/32', '2a06:98c0::/29', '2c0f:f248::/32' );
+
+    private static function within( $ip, $range ) {
+        list( $net, $bits ) = explode( '/', $range );
+        $a = inet_pton( $ip );
+        $b = inet_pton( $net );
+        if ( ! $a || ! $b || strlen( $a ) !== strlen( $b ) ) {
+            return false;
+        }
+        $full = intdiv( (int) $bits, 8 );
+        $rest = (int) $bits % 8;
+        return substr( $a, 0, $full ) === substr( $b, 0, $full ) && ( ! $rest || ( ord( $a[ $full ] ) >> ( 8 - $rest ) ) === ( ord( $b[ $full ] ) >> ( 8 - $rest ) ) );
+    }
+
+    /**
+     * The visitor's address. Behind Cloudflare or a proxy of the host everybody
+     * seems to come from one address, and one robot would lock out all customers.
+     * What a visitor writes in a header himself is believed only from those two.
+     */
+    public static function ip() {
+        $ip = static fn( $k ) => is_string( $_SERVER[ $k ] ?? null ) ? trim( sanitize_text_field( wp_unslash( $_SERVER[ $k ] ) ) ) : '';
+        $me = $ip( 'REMOTE_ADDR' );
+        if ( ! filter_var( $me, FILTER_VALIDATE_IP ) ) {
+            return '';
+        }
+        $cloud = static function ( $a ) {
+            foreach ( self::CLOUD as $r ) {
+                if ( self::within( $a, $r ) ) {
+                    return true;
+                }
+            }
+            return false;
+        };
+        if ( ! filter_var( $me, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE ) ) {
+            // A proxy on the same machine or network adds the address it saw at the end.
+            $hops = array_map( 'trim', explode( ',', $ip( 'HTTP_X_FORWARDED_FOR' ) ) );
+            $last = (string) end( $hops );
+            $last = filter_var( $last, FILTER_VALIDATE_IP ) ? $last : $ip( 'HTTP_X_REAL_IP' );
+            $me   = filter_var( $last, FILTER_VALIDATE_IP ) ? $last : $me;
+        }
+        $real = $ip( 'HTTP_CF_CONNECTING_IP' );
+        return filter_var( $real, FILTER_VALIDATE_IP ) && $cloud( $me ) ? $real : $me;
+    }
+
     private static function place() {
-        return md5( wp_salt( 'nonce' ) . ( $_SERVER['REMOTE_ADDR'] ?? '' ) );
+        return md5( wp_salt( 'nonce' ) . self::ip() );
     }
 
     private static function stamp( $t ) {
@@ -76,7 +121,7 @@ class AI_Site_Importer_Guard {
             $errors->add( 'smwp_guard', __( 'The account could not be made. Please try again.', 'ai-site-importer' ) );
         } elseif ( 'fast' === $why ) {
             $errors->add( 'smwp_guard', __( 'That was very quick. Please press the button once more.', 'ai-site-importer' ) );
-        } elseif ( ! $errors->has_errors() && self::much( 'account', (int) apply_filters( 'smwp_accounts_per_hour', 6 ), 60 ) ) {
+        } elseif ( ! $errors->has_errors() && self::much( 'account', (int) apply_filters( 'smwp_accounts_per_hour', 20 ), 60 ) ) {
             $errors->add( 'smwp_guard', __( 'Many accounts were made from here. Please try again in an hour.', 'ai-site-importer' ) );
         }
         return $errors;
@@ -88,7 +133,7 @@ class AI_Site_Importer_Guard {
         if ( preg_match_all( '~https?://|www\.~i', $text ) >= $links || preg_match( '~\[url[=\]]|<a\s+href|\[link=~i', $text ) ) {
             return true;
         }
-        return function_exists( 'wp_check_comment_disallowed_list' ) && wp_check_comment_disallowed_list( '', '', '', $text, (string) ( $_SERVER['REMOTE_ADDR'] ?? '' ), '' );
+        return function_exists( 'wp_check_comment_disallowed_list' ) && wp_check_comment_disallowed_list( '', '', '', $text, self::ip(), '' );
     }
 
     /** Reviews and comments. */

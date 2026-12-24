@@ -49,7 +49,7 @@ class AI_Site_Importer_Sites {
                 . 'S h1{font-size:clamp(40px,6vw,88px);line-height:1.02;max-width:12em;text-wrap:balance;overflow-wrap:break-word}S .ais-s-hfull__facts{display:none}S .ais-s-hfull__inner{padding-top:110px}'
                 . '@media(min-width:761px){section[data-ais-section="hero-full"]{align-items:center;min-height:min(820px,calc(100svh - var(--ais-hh,0px)))}S .ais-s-hfull__inner{padding:96px 24px}S .ais-s-hfull__inner>*{max-width:min(620px,56vw)}}'
                 . "@media({$two}){section[data-ais-section=\"hero-full\"]{min-height:620px}S .ais-s-hfull__bg{left:26%}S .ais-s-hfull__shade{background:linear-gradient(90deg,rgb(var(--ais-ink-rgb,15,23,42)) 27%,rgba(var(--ais-ink-rgb,15,23,42),.62) 46%,rgba(var(--ais-ink-rgb,15,23,42),0) 74%)}}"
-                . '@media(max-width:760px){S .ais-s-hfull__bg{inset:0 0 auto;height:56%}S .ais-s-hfull__bg img{height:100%;object-position:78% 50%}S .ais-s-hfull__shade{background:linear-gradient(180deg,rgba(var(--ais-ink-rgb,15,23,42),0) 18%,rgba(var(--ais-ink-rgb,15,23,42),.94) 54%,rgb(var(--ais-ink-rgb,15,23,42)) 57%)}'
+                . '@media(max-width:760px){S .ais-s-hfull__bg{inset:0 0 auto;height:56%}S .ais-s-hfull__bg img{height:100%;object-position:78% 50%;transform:none!important}S .ais-s-hfull__shade{background:linear-gradient(180deg,rgba(var(--ais-ink-rgb,15,23,42),0) 18%,rgba(var(--ais-ink-rgb,15,23,42),.94) 54%,rgb(var(--ais-ink-rgb,15,23,42)) 57%)}'
                 . 'S .ais-s-hfull__inner{padding:min(46vh,330px) 20px 72px;gap:15px}S h1{font-size:clamp(34px,10.4vw,48px)}S .ais-s-hfull__cue{display:none}S .ais-s-hfull__ctas{gap:12px 22px}}',
 
             'hero-scene' => '@media(min-width:761px){S .ais-s-hscene__step{padding-left:max(24px,calc((100% - 1152px)/2));padding-right:max(24px,calc((100% - 1152px)/2))}}S .ais-s-hscene__bg img{object-position:72% 50%}@media(min-width:761px){S .ais-s-hscene__bg{left:8%}S p{max-width:min(480px,40vw)!important}}S h1{font-size:clamp(40px,6vw,88px);text-wrap:balance;overflow-wrap:break-word}S h2{font-size:clamp(40px,6.4vw,96px)}'
@@ -269,10 +269,75 @@ class AI_Site_Importer_Sites {
         return 'data:image/svg+xml;utf8,' . rawurlencode( '<svg xmlns="http://www.w3.org/2000/svg" width="520" height="620" viewBox="0 0 520 620"><rect width="520" height="620" fill="' . $d['accent'] . '" opacity=".13"/><g fill="' . $d['accent'] . '" opacity=".55"><circle cx="260" cy="250" r="92"/><path d="M60 620c8-140 92-216 200-216s192 76 200 216z"/></g></svg>' );
     }
 
+    /**
+     * Readable addresses, only when this server really answers them. A host that
+     * cannot do it keeps the addresses with ?page_id, which work everywhere.
+     */
+    public static function addresses() {
+        global $wp_rewrite;
+        if ( '' !== (string) get_option( 'permalink_structure' ) ) {
+            return true;
+        }
+        require_once ABSPATH . 'wp-admin/includes/file.php';
+        require_once ABSPATH . 'wp-admin/includes/misc.php';
+        foreach ( array( '/%postname%/', '/index.php/%postname%/' ) as $way ) {
+            $wp_rewrite->set_permalink_structure( $way );
+            flush_rewrite_rules( true ); // Writes the .htaccess of an Apache or LiteSpeed host as well.
+            $r = wp_remote_get( home_url( ( 0 === strpos( $way, '/index' ) ? '/index.php' : '' ) . '/wp-json/' ), array( 'timeout' => 8, 'sslverify' => false, 'redirection' => 2 ) );
+            if ( is_wp_error( $r ) ) {
+                // Some hosts do not let a site call itself. Then the written file has to be proof enough.
+                $file = get_home_path() . '.htaccess';
+                $ok   = '/%postname%/' === $way && got_mod_rewrite() && is_readable( $file ) && false !== strpos( (string) file_get_contents( $file ), 'RewriteRule . ' ); // phpcs:ignore WordPress.WP.AlternativeFunctions
+            } else {
+                $ok = 404 !== (int) wp_remote_retrieve_response_code( $r ) && false !== strpos( (string) wp_remote_retrieve_header( $r, 'content-type' ), 'json' );
+            }
+            if ( $ok ) {
+                return true;
+            }
+        }
+        $wp_rewrite->set_permalink_structure( '' );
+        flush_rewrite_rules( true );
+        return false;
+    }
+
+    /** While a website is made its links are written before its pages exist. */
+    public static $making = false;
+
+    /** Whether the page "about" simply lives at /about/. */
+    public static function nice() {
+        $way = (string) get_option( 'permalink_structure' );
+        return '' !== $way && 0 !== strpos( $way, '/index.php' );
+    }
+
+    /** Without readable addresses the links of the new website carry the numbers of its pages. */
+    public static function relink( array $made ) {
+        $from = array();
+        foreach ( array( 'about', 'services', 'contact' ) as $k ) {
+            if ( ! empty( $made[ $k ] ) ) {
+                $from[ '"' . esc_url( self::url( $k ) ) . '"' ] = '"' . esc_url( get_permalink( $made[ $k ] ) ) . '"';
+            }
+        }
+        foreach ( $made as $id ) {
+            $p = get_post( $id );
+            if ( $p ) {
+                wp_update_post( wp_slash( array( 'ID' => $id, 'post_content' => strtr( $p->post_content, $from ) ) ) );
+            }
+        }
+        foreach ( array( 'header', 'footer' ) as $which ) {
+            $part = AI_Site_Importer_Parts::get( $which, AI_Site_Importer_Chrome::SESSION );
+            if ( ! empty( $part['html'] ) ) {
+                AI_Site_Importer_Parts::save( $which, strtr( $part['html'], $from ), ! empty( $part['enabled'] ), AI_Site_Importer_Chrome::SESSION );
+            }
+        }
+    }
+
     /** Address of a page of the website: its own, also when the plain address was taken. */
     public static function url( $slug ) {
         $p = get_option( 'smwp_site_profile', array() );
         $s = is_array( $p ) && isset( $p['slugs'][ $slug ] ) ? $p['slugs'][ $slug ] : $slug;
+        if ( '' !== $s && ! self::$making && ! self::nice() && ( $page = get_page_by_path( $s ) ) ) {
+            return get_permalink( $page );
+        }
         return home_url( '' === $s ? '/' : '/' . $s . '/' );
     }
 
@@ -429,6 +494,7 @@ class AI_Site_Importer_Sites {
             array( '/Sample review/', __( 'Customer reviews', 'ai-site-importer' ), __( 'Paste what real customers said, or delete this part.', 'ai-site-importer' ) ),
             array( '/Sample prices/', __( 'Prices', 'ai-site-importer' ), __( 'Write your own, or delete this part.', 'ai-site-importer' ) ),
             array( '/Name here/', __( 'Names and photos of your team', 'ai-site-importer' ), __( 'Write who works with you, or delete this part.', 'ai-site-importer' ) ),
+            array( '/days a week open for you|of prices agreed before we start|and you have our answer/', __( 'Numbers and promises', 'ai-site-importer' ), __( 'For example "6 days a week". Keep only what is true for you.', 'ai-site-importer' ) ),
             array( '~/assets/sites/~', __( 'Your own pictures', 'ai-site-importer' ), __( 'Ours may stay, but photos of your work say more.', 'ai-site-importer' ) ),
         );
         $out = array();

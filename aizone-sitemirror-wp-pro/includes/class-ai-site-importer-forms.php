@@ -364,7 +364,7 @@ class AI_Site_Importer_Forms {
         }
 
         // v8.3: per-IP rate limit (public endpoint -> entry-CPT spam / mail flood).
-        $ip_key = 'ais_form_rl_' . md5( (string) ( $_SERVER['REMOTE_ADDR'] ?? '' ) );
+        $ip_key = 'ais_form_rl_' . md5( AI_Site_Importer_Guard::ip() );
         $hits   = (int) get_transient( $ip_key );
         if ( $hits >= (int) apply_filters( 'ais_form_rate_limit', 5 ) ) {
             return $fail( __( 'Too many submissions. Please try again in a few minutes.', 'ai-site-importer' ) );

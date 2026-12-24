@@ -203,7 +203,7 @@ final class Exporter {
 
     private static function navigation(array &$job, string $raw, string $base, string $from): string {
         $result = self::localized($job, $raw, $base, $from, false);
-        if (Url::origin($result) && Url::publicPage(Url::key($result), $job['home']) && count($job['unresolved'] ?? []) < 1500) {
+        if (Url::origin($result) && !Quality::live($result) && Url::publicPage(Url::key($result), $job['home']) && count($job['unresolved'] ?? []) < 1500) {
             $job['unresolved'][hash('sha256', $from . "\n" . $result)] = ['from'=>$from, 'target'=>$result];
         }
         return $result;

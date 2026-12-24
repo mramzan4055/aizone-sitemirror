@@ -1,5 +1,22 @@
 # Changelog
 
+## 15.19.1
+
+Tested on an ordinary host: Apache with PHP-FPM, https, 128 MB of memory, files that belong to the web server.
+
+### Fixed
+
+- **A new website whose pages could not be found.** If WordPress still used addresses such as `?page_id=12`, applying a website design left About, Services and Contact with "Not found" on Apache and LiteSpeed hosts. The addresses are now set the way the host can really answer, and tested first.
+- **Cloudflare and other proxies**: visitors were seen as one and the same, so a few wrong tries of a robot could keep customers from making an account or sending a message. Each visitor now counts for himself. Forged headers are ignored.
+- 20 new accounts an hour from one address instead of 6, because many phones share one address of the mobile network.
+- **Export of a shop** no longer says that files are missing because checkout and "Lost password" cannot be part of a copy.
+- When the plugin is deleted with "remove my data", messages under Spam go too.
+- On a phone, a dark line above the picture at the top of two website designs.
+
+### Better
+
+- The dashboard also lists numbers and promises that are only samples, such as "6 days a week".
+
 ## 15.19.0
 
 ### A new name and logo: Sazavo

@@ -900,6 +900,7 @@ class AI_Site_Importer_Store {
     }
 
     private static function pages( $whole, $kit ) {
+        AI_Site_Importer_Sites::addresses();
         $k    = AI_Site_Importer_Store_Kits::all()[ $kit ];
         $was  = AI_Site_Importer_Store_Kits::now();
         $used = (bool) get_option( AI_Site_Importer_Store_Kits::OPTION );

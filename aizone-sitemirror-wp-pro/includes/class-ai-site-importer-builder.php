@@ -588,10 +588,8 @@ class AI_Site_Importer_Builder {
             update_option( self::DESIGN, self::kind_design( $kind ) );
         }
         update_option( 'blogname', $brand );
-        if ( ! get_option( 'permalink_structure' ) ) {
-            update_option( 'permalink_structure', '/%postname%/' );
-            flush_rewrite_rules( false );
-        }
+        AI_Site_Importer_Sites::addresses();
+        AI_Site_Importer_Sites::$making = true;
 
         foreach ( self::site_parts( $brand, $offer, $city, $kind ) as $which => $part ) {
             AI_Site_Importer_Parts::save( $which, $part['html'], true, AI_Site_Importer_Chrome::SESSION, array( 'css' => $part['css'] ) );
@@ -616,6 +614,10 @@ class AI_Site_Importer_Builder {
             update_option( 'show_on_front', 'page' );
             update_option( 'page_on_front', $made['home'] );
         }
+        if ( ! AI_Site_Importer_Sites::nice() ) {
+            AI_Site_Importer_Sites::relink( $made );
+        }
+        AI_Site_Importer_Sites::$making = false;
         update_option( 'smwp_site_setup', array( 'name' => $brand, 'session' => '' ) );
         update_option( 'smwp_site_url', untrailingslashit( home_url() ) );
         return (int) ( $made['home'] ?? 0 );

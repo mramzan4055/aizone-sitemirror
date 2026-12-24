@@ -10,9 +10,21 @@ final class Quality {
         Exporter::warning($job, $message);
     }
 
+    /** Steps of a shop that only a running shop can do. A copy cannot hold them, so nothing is missing. */
+    public static function live(string $url): bool {
+        $path = (string)wp_parse_url($url, PHP_URL_PATH);
+        if (str_contains($path, '/wp-admin/')) return true;
+        if (!function_exists('wc_get_checkout_url')) return false;
+        $at = static fn($page) => rtrim((string)wp_parse_url((string)$page, PHP_URL_PATH), '/');
+        $pay = $at(wc_get_checkout_url()); $me = $at(wc_get_page_permalink('myaccount')); $path = rtrim($path, '/');
+        if (parse_url((string)wc_get_checkout_url(), PHP_URL_QUERY)) return $url === wc_get_checkout_url();
+        return ('' !== $pay && ($path === $pay || str_starts_with($path, $pay . '/'))) || ('' !== $me && str_starts_with($path, $me . '/'));
+    }
+
     public static function blocked(array &$job, string $url, string $hint, string $reason): void {
         // A counter, chat window or map is a live service. It stays where it is and nothing is missing.
         if (preg_match('~(?:^|\.)(?:googletagmanager\.com|google-analytics\.com|googlesyndication\.com|doubleclick\.net|facebook\.net|facebook\.com|tiktok\.com|hotjar\.com|clarity\.ms|tawk\.to|maps\.googleapis\.com|maps\.gstatic\.com|youtube\.com|ytimg\.com|vimeo\.com|recaptcha\.net|stats\.wp\.com|js\.stripe\.com|paypal\.com|challenges\.cloudflare\.com)$~i', (string)wp_parse_url($url, PHP_URL_HOST)) || str_starts_with($url, 'https://www.google.com/recaptcha')) return;
+        if (self::live($url)) return;
         if (count($job['blocked_assets'] ?? []) >= 6000) return;
         $job['blocked_assets'][$url] = ['url' => $url, 'hint' => $hint, 'reason' => $reason, 'host' => wp_parse_url($url, PHP_URL_HOST) ?: ''];
     }
@@ -38,9 +50,9 @@ final class Quality {
     }
 
     public static function summary(array $job): array {
-        $failed = array_values(array_filter($job['assets'] ?? [], fn($a) => $a['status'] === 'failed'));
+        $failed = array_values(array_filter($job['assets'] ?? [], fn($a) => $a['status'] === 'failed' && !self::live((string)($a['url'] ?? ''))));
         $blocked = array_values($job['blocked_assets'] ?? []);
-        $pagesFailed = count(array_filter($job['pages'] ?? [], fn($p) => $p['status'] === 'failed'));
+        $pagesFailed = count(array_filter($job['pages'] ?? [], fn($p) => $p['status'] === 'failed' && !self::live((string)($p['url'] ?? ''))));
         $hosts = [];
         foreach ($blocked as $b) if ($b['host']) $hosts[$b['host']] = ($hosts[$b['host']] ?? 0) + 1;
         arsort($hosts);
