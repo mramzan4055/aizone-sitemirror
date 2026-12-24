@@ -520,6 +520,11 @@
     background: #fff;
     margin-bottom: 6px;
 }
+.ai-site-page-group { border-bottom: 1px solid #eef0f4; }
+.ai-site-page-group > summary { display: flex; align-items: center; gap: 10px; padding: 12px 14px; cursor: pointer; min-height: 44px; box-sizing: border-box; background: #f8fafc; }
+.ai-site-page-group > summary::after { content: '\25BE'; margin-inline-start: auto; color: #64748b; }
+.ai-site-page-group[open] > summary::after { content: '\25B4'; }
+.ai-site-page-group > summary span { color: #64748b; font-size: 13px; }
 .ai-site-page-item {
     display: flex;
     align-items: flex-start;

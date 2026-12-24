@@ -517,7 +517,7 @@ REGEX;
         } elseif (!Large::remote($job, $key, $to)) return false;
         @chmod($to, 0600);
         clearstatcache(true, $to);
-        $size = (int)filesize($to); $hash = hash_file('sha256', $to);
+        $size = (int)filesize($to); $hash = Store::sumFile($to);
         $job['assets'][$key] = array_merge($job['assets'][$key], ['type'=>$type, 'final_url'=>$key, 'kind'=>'binary', 'path'=>Url::mimePath($key, $type), 'status'=>'done', 'bytes'=>$size, 'source_sha256'=>$hash, 'capture'=>$file ? 'local' : 'server']);
         unset($job['assets'][$key]['error']);
         $job['bytes'] += $size;
@@ -543,7 +543,7 @@ REGEX;
         self::budget($job, strlen($response['body']));
         Store::write($job['id'], 'raw/pages/' . hash('sha256', $key) . '.html', $response['body']);
         $job['pages'][$key]['status'] = 'done';
-        $job['pages'][$key]['source_sha256'] = hash('sha256', $response['body']);
+        $job['pages'][$key]['source_sha256'] = Store::sum($response['body']);
         if (Pass::waiting($response['body'])) $job['pages'][$key]['waiting'] = 1;
         // The words a visitor reads. The same ones on many pages mean that something stood in front of them.
         $text = preg_replace(['~<(script|style|noscript|template|svg)\b.*?</\1>~is', '~<[^>]+>~', '~\s+~'], ['', ' ', ' '], (string)preg_replace('~^.*?<body\b~is', '<body', $response['body']));
@@ -569,7 +569,7 @@ REGEX;
         Store::write($job['id'], 'raw/assets/' . hash('sha256', $key), $response['body']);
         $record['status'] = 'done';
         $record['bytes'] = strlen($response['body']);
-        $record['source_sha256'] = hash('sha256', $response['body']);
+        $record['source_sha256'] = Store::sum($response['body']);
         if ($kind === 'css') self::css($job, $response['body'], $response['url'], '', false);
         if ($kind === 'js') {
             self::js($job, $response['body'], $response['url'], '', false);
@@ -674,7 +674,7 @@ REGEX;
         if (!preg_match('/^\s*<!doctype/i', $html)) $html = "<!doctype html>\n" . $html;
         Store::write($job['id'], 'export/' . $record['path'], $html);
         Search::prepare($job, $key, $dom);
-        $job['pages'][$key]['export_sha256'] = hash('sha256', $html);
+        $job['pages'][$key]['export_sha256'] = Store::sum($html);
     }
 
     private static function finish(array &$job): void {
@@ -709,7 +709,8 @@ REGEX;
         // Everything that takes time comes before the last rename, so a stop in between loses nothing.
         $file = Pack::file($job);
         $job['zip_bytes'] = (int)filesize($file);
-        $job['zip_hash'] = hash_file('sha256', $file);
+        // The fingerprint of a very large ZIP takes some seconds. It follows when the download is there already.
+        $job['zip_hash'] = $job['zip_bytes'] <= 67108864 ? Store::sumFile($file) : '';
         $count = Pack::close($job);
         $job['quality'] = Quality::summary($job);
         $job['status'] = !$job['quality']['resources_complete'] ? 'ready_incomplete' : ($job['warnings'] ? 'ready_with_warnings' : 'ready');
@@ -717,7 +718,21 @@ REGEX;
         $job['finished_at'] = time();
         Store::write($job['id'], 'report.json', wp_json_encode(array_merge(Quality::report($job), ['status' => $job['status'], 'archive_files' => $count, 'archive_sha256' => $job['zip_hash']]), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
         Store::save($job);
-        foreach (['pack.list','pack.index'] as $f) @unlink(Store::file($job['id'], $f));
+        foreach (['pack.list','pack.index','pack.stop','help.time','help.pack','help.pictures'] as $f) @unlink(Store::file($job['id'], $f));
+    }
+
+    /** The fingerprint of a large ZIP, written down after it is ready. */
+    private static function seal(string $id): void {
+        $job = Store::get($id);
+        if (!empty($job['zip_hash'])) return;
+        $hash = (string)hash_file('sha256', Store::file($id, 'frontend.zip'));
+        if (strlen($hash) !== 64 || !($lock = Store::lock($id))) return;
+        try {
+            $job = Store::get($id); $job['zip_hash'] = $hash;
+            $report = json_decode((string)@file_get_contents(Store::file($id, 'report.json')), true);
+            if (is_array($report)) Store::write($id, 'report.json', wp_json_encode(['archive_sha256'=>$hash] + $report, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
+            Store::save($job);
+        } finally { flock($lock, LOCK_UN); fclose($lock); }
     }
 
     /** Pages, or files, from several places at once: from disk when they are ours, otherwise over a few open connections. */
@@ -830,6 +845,8 @@ REGEX;
         if ($now || $time - self::$kept >= self::$pause) {
             Store::save($job);
             // On a slow disk the notes must not take more time than the work.
+            if (!empty($job['ahead'])) Helper::call($job, 'pack');
+            elseif (in_array($job['stage'], ['pages','assets','pictures'], true) && count($job['assets']) > 20 && Helper::spent($job['id']) < Speed::limit() - 1 && apply_filters('smwp_export_lighter_pictures', true)) Helper::call($job, 'pictures');
             self::$kept = microtime(true); self::$pause = max(1.5, min(8, 15 * (self::$kept - $time)));
         } else Store::live($job);
         self::$shown = microtime(true);
@@ -852,7 +869,7 @@ REGEX;
     /** Seconds left in this step, from the speed of the last half minute or so. */
     private static function estimate(array &$job): void {
         $now = microtime(true); $e =& $job['eta'];
-        if ($job['stage'] === 'pictures') { $e = ['stage'=>'pictures', 'left'=>max(1, (int)ceil(Speed::TIME - ($job['light_time'] ?? 0)))]; return; }
+        if ($job['stage'] === 'pictures') { $e = ['stage'=>'pictures', 'left'=>max(1, (int)ceil(Speed::TIME - ($job['light_time'] ?? 0) - Helper::spent($job['id'])))]; return; }
         [$done, $all] = self::progress($job);
         if (($e['stage'] ?? '') !== $job['stage']) { $e = ['stage'=>$job['stage'], 't'=>$now, 'n'=>$done, 'rate'=>0, 'left'=>0]; return; }
         $time = $now - $e['t'];
@@ -1064,9 +1081,9 @@ REGEX;
                             if ($asset['kind'] === 'css') $body = self::css($job, $body, $base, $asset['path'], true);
                             if ($asset['kind'] === 'js') $body = self::js($job, $body, $base, $asset['path'], true);
                             Store::write($id, 'export/' . $asset['path'], $body);
-                            $job['assets'][$key]['export_sha256'] = hash('sha256', $body);
+                            $job['assets'][$key]['export_sha256'] = Store::sum($body);
                         }
-                    } else { $job['stage'] = 'rewrite_pages'; $job['cursor'] = 0; }
+                    } else { $job['stage'] = 'rewrite_pages'; $job['cursor'] = 0; Pack::ahead($job); self::keep($job, true); }
                 } elseif ($job['stage'] === 'rewrite_pages') {
                     $keys = $keysByStage['pages'] ??= array_keys($job['pages']);
                     if ($job['cursor'] < count($keys)) { $key = $keys[$job['cursor']++]; if ($job['pages'][$key]['status'] === 'done') { self::at($id, 'pages ' . $key); self::renderPage($job, $key); } }
@@ -1099,7 +1116,7 @@ REGEX;
         } finally {
             flock($lock, LOCK_UN); fclose($lock);
             // Nobody has to wait for the tidying: the export is open for the next request already.
-            if (!empty($done)) { try { Store::tidy($id); } catch (\Throwable $e) { /* The ZIP is ready all the same. */ } }
+            if (!empty($done)) { try { self::seal($id); Store::tidy($id); } catch (\Throwable $e) { /* The ZIP is ready all the same. */ } }
         }
     }
 }

@@ -260,7 +260,7 @@ final class LocalAssets {
         if ($proof===false) return;
         unset($this->asked[$proof]);
         $claim=$this->claim($job,$url);
-        $same=isset($response['body']) && $claim && $claim[3]===$proof && @filesize($claim[0])===strlen($response['body']) && hash_equals((string)hash_file('sha256',$claim[0]),hash('sha256',$response['body']));
+        $same=isset($response['body']) && $claim && $claim[3]===$proof && @filesize($claim[0])===strlen($response['body']) && hash_equals(Store::sumFile($claim[0]),Store::sum($response['body']));
         // One missing or broken file says nothing about the others: ask with the next one, a few times.
         if (!$same && isset($response['failure']) && ($job['proof_tries'][$proof]=1+($job['proof_tries'][$proof]??0))<3) return;
         $job['proof'][$proof]=$same ? 'yes' : 'no';

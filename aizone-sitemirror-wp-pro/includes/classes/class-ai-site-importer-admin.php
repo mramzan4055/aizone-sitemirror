@@ -1342,21 +1342,40 @@ class AI_Site_Importer_Admin {
                     return $('<div>').text(s == null ? '' : String(s)).html();
                 }
 
+                // v15.25.0: main pages first and ticked; articles and other languages stand below, folded and unticked.
                 function renderPageList() {
-                    const $list = $('#ai-site-page-list');
-                    $list.empty();
-                    discoveredPages.forEach(function(p, i) {
-                        const $row = $('<label class="ai-site-page-item"></label>');
-                        const $cb = $('<input type="checkbox" class="ai-site-page-cb" checked />').val(i);
-                        const $txt = $('<div></div>');
-                        $txt.append($('<div class="ai-site-page-title"></div>').text(p.title));
-                        $txt.append($('<div class="ai-site-page-url"></div>').text(p.url));
-                        $row.append($cb).append($txt);
-                        $row.append($('<span class="ai-site-page-depth"></span>').text(p.depth === 0 ? 'start page' : 'level ' + p.depth));
-                        $list.append($row);
+                    const $list = $('#ai-site-page-list').empty(), groups = {};
+                    discoveredPages.forEach(function (p, i) { (groups[p.group || ''] = groups[p.group || ''] || []).push([p, i]); });
+                    const names = Object.keys(groups).sort(function (a, b) { return (a !== '') - (b !== '') || /^lang:/.test(a) - /^lang:/.test(b); });
+                    const word = function (g) { if (!/^lang:/.test(g)) return '/' + g + '/'; try { return new Intl.DisplayNames(['en'], { type: 'language' }).of(g.slice(5).replace('_', '-')); } catch (e) { return g.slice(5); } };
+                    names.forEach(function (g) {
+                        let $to = $list;
+                        const on = !g || !groups[''];
+                        if (g) {
+                            const $all = $('<input type="checkbox" class="ai-site-group-cb">').prop('checked', on).attr('aria-label', 'Tick all: ' + word(g));
+                            const $d = $('<details class="ai-site-page-group"></details>').append($('<summary></summary>').append($all, $('<strong></strong>').text(word(g)), $('<span></span>').text(groups[g].length + (/^lang:/.test(g) ? ' pages in this language' : ' pages'))));
+                            $to = $('<div></div>').appendTo($d); $list.append($d);
+                        }
+                        groups[g].forEach(function (x) {
+                            const p = x[0], $row = $('<label class="ai-site-page-item"></label>'), $txt = $('<div></div>');
+                            $txt.append($('<div class="ai-site-page-title"></div>').text(p.title), $('<div class="ai-site-page-url"></div>').text(p.url));
+                            $row.append($('<input type="checkbox" class="ai-site-page-cb">').prop('checked', on && !(p.guess && !g)).val(x[1]), $txt);
+                            if (p.depth === 0) $row.append($('<span class="ai-site-page-depth"></span>').text('start page'));
+                            $to.append($row);
+                        });
                     });
-                    $('#ai-site-found-count').text(discoveredPages.length + (discoveredPages.length === 1 ? ' page found.' : ' pages found.'));
-                    $('#ai-site-select-all').prop('checked', true);
+                    const all = discoveredPages.length, main = (groups[''] || []).length;
+                    $('#ai-site-found-count').text(all + (all === 1 ? ' page found' : ' pages found') + (main && main < all ? ': ' + main + ' main pages, ' + (all - main) + ' articles and other languages below.' : '.'));
+                    syncTicks();
+                }
+
+                function syncTicks() {
+                    $('#ai-site-page-list .ai-site-page-group').each(function () {
+                        const $c = $(this).find('.ai-site-page-cb'), n = $c.filter(':checked').length;
+                        $(this).find('.ai-site-group-cb').prop('checked', n > 0 && n === $c.length).prop('indeterminate', n > 0 && n < $c.length);
+                    });
+                    const $c = $('#ai-site-page-list .ai-site-page-cb'), n = $c.filter(':checked').length;
+                    $('#ai-site-select-all').prop('checked', n > 0 && n === $c.length).prop('indeterminate', n > 0 && n < $c.length);
                     updateImportBtn();
                 }
 
@@ -1425,13 +1444,15 @@ class AI_Site_Importer_Admin {
 
                 $(document).on('change', '#ai-site-select-all', function() {
                     $('#ai-site-page-list .ai-site-page-cb').prop('checked', $(this).is(':checked'));
-                    updateImportBtn();
+                    syncTicks();
+                });
+                $(document).on('click', '#ai-site-page-list .ai-site-group-cb', function(e) {
+                    e.stopPropagation();   // Ticking is not opening.
+                    $(this).closest('details').find('.ai-site-page-cb').prop('checked', this.checked);
+                    syncTicks();
                 });
                 $(document).on('change', '#ai-site-page-list .ai-site-page-cb', function() {
-                    const total = $('#ai-site-page-list .ai-site-page-cb').length;
-                    const checked = $('#ai-site-page-list .ai-site-page-cb:checked').length;
-                    $('#ai-site-select-all').prop('checked', total > 0 && total === checked);
-                    updateImportBtn();
+                    syncTicks();
                 });
 
                 $('#ai-site-import-btn').on('click', function() {
@@ -2751,6 +2772,9 @@ class AI_Site_Importer_Admin {
         // v15.25.0: several pages at once, and the website's own list. Many menus are only built in the browser, so
         // the pages behind them stand nowhere else.
         $listed = false;
+        $main   = array();
+        $later  = array(); // Articles, products and other languages: address => group. Known, but read after the main pages.
+        $path0  = (string) wp_parse_url( $start, PHP_URL_PATH );
         while ( ! empty( $queue ) && count( $pages ) < $max_pages ) {
             // Time-box the whole discovery so the AJAX request never hangs.
             if ( microtime( true ) - $started > 50 ) {
@@ -2785,7 +2809,7 @@ class AI_Site_Importer_Admin {
                     continue;
                 }
                 foreach ( $this->extract_page_links( $html, $item['url'] ) as $link ) {
-                    if ( strtolower( (string) wp_parse_url( $link, PHP_URL_HOST ) ) !== $host || isset( $seen[ $link ] ) ) {
+                    if ( strtolower( (string) wp_parse_url( $link, PHP_URL_HOST ) ) !== $host || isset( $seen[ $link ] ) || isset( $later[ $link ] ) ) {
                         continue; // same website only
                     }
                     $seen[ $link ] = true;
@@ -2794,11 +2818,21 @@ class AI_Site_Importer_Admin {
             }
             if ( ! $listed && $pages ) {
                 $listed = true;
-                foreach ( $this->listed_pages( $pages[0]['url'], $host ) as $link ) {
-                    if ( ! isset( $seen[ $link ] ) ) {
-                        $seen[ $link ] = true;
-                        $queue[]       = array( 'url' => $link, 'depth' => 1 );
+                list( $all, $main ) = $this->listed_pages( $pages[0]['url'], $host );
+                $groups = self::page_groups( array_merge( array_keys( $seen ), $all ), $path0, $main );
+                $wait   = array();
+                foreach ( $queue as $item ) {
+                    $item['group'] = $groups[ $item['url'] ] ?? '';
+                    '' === $item['group'] ? $wait[] = $item : $later[ $item['url'] ] = $item['group'];
+                }
+                $queue = $wait;
+                foreach ( $all as $link ) {
+                    if ( ! empty( $groups[ $link ] ) ) {
+                        isset( $seen[ $link ] ) || $later[ $link ] = $groups[ $link ];
+                    } elseif ( ! isset( $seen[ $link ] ) ) {
+                        $queue[] = array( 'url' => $link, 'depth' => 1 );
                     }
+                    $seen[ $link ] = true;
                 }
             }
         }
@@ -2806,15 +2840,28 @@ class AI_Site_Importer_Admin {
         if ( ! empty( $queue ) && count( $pages ) >= $max_pages ) {
             $truncated = true;
         }
+        // What was only linked or listed is shown too, by its address. Nothing that was found is kept quiet.
+        foreach ( $queue as $item ) {
+            $later[ $item['url'] ] = '';
+        }
+        $known = array_column( $pages, 'url' );
+        foreach ( self::page_groups( array_merge( $known, array_keys( $later ) ), $path0, $main ) as $u => $g ) {
+            '' !== ( $later[ $u ] ?? '' ) || isset( $later[ $u ] ) && $later[ $u ] = $g;
+        }
+        $more = array();
+        foreach ( array_slice( $later, 0, 1500, true ) as $u => $g ) {
+            $slug   = trim( str_replace( array( '-', '_', '+' ), ' ', rawurldecode( basename( (string) wp_parse_url( $u, PHP_URL_PATH ) ) ) ) );
+            $more[] = array( 'url' => $u, 'title' => mb_substr( ucfirst( '' === $slug ? $u : $slug ), 0, 120 ), 'depth' => 1, 'group' => $g, 'guess' => 1 );
+        }
 
         if ( empty( $pages ) ) {
             return new WP_Error( 'nothing_found', __( 'No pages could be read from that website. Check the URL and try again.', 'ai-site-importer' ) );
         }
 
         return array(
-            'pages'     => $pages,
+            'pages'     => array_merge( $pages, $more ),
             'truncated' => $truncated,
-            'total'     => count( $pages ),
+            'total'     => count( $pages ) + count( $more ),
         );
     }
 
@@ -2847,22 +2894,55 @@ class AI_Site_Importer_Admin {
         return $out;
     }
 
+    /**
+     * Main pages stay without a group. Another language, or a dozen and more pages under one address (/blog/…), is one.
+     *
+     * @return array address => '' | 'lang:fr' | 'blog'
+     */
+    private static function page_groups( array $urls, $start_path = '/', array $main = array() ) {
+        $main  = array_flip( $main );
+        $first = array();
+        $count = array();
+        $own   = strtolower( explode( '/', trim( $start_path, '/' ) )[0] );
+        foreach ( $urls as $u ) {
+            $parts       = explode( '/', trim( (string) wp_parse_url( $u, PHP_URL_PATH ), '/' ) );
+            $first[ $u ] = array( strtolower( $parts[0] ), count( $parts ) );
+            $k           = strtolower( $parts[0] );
+            $count[ $k ] = ( $count[ $k ] ?? 0 ) + 1;
+        }
+        $out = array();
+        foreach ( $first as $u => $f ) {
+            list( $k, $deep ) = $f;
+            $out[ $u ]        = '';
+            if ( '' === $k || $k === $own ) {
+                continue;
+            }
+            if ( $count[ $k ] >= 3 && preg_match( '/^(?:ar|bg|bn|cs|da|de|el|en|es|et|fa|fi|fr|he|hi|hr|hu|id|it|ja|jp|ko|kr|lt|lv|ms|nb|nl|no|pl|pt|ro|ru|sk|sl|sr|sv|th|tr|uk|ur|vi|zh|cn)(?:[-_][a-z]{2,4})?$/', $k ) ) {
+                $out[ $u ] = 'lang:' . $k;
+            } elseif ( $deep > 1 && $count[ $k ] > 14 && ! isset( $main[ $u ] ) ) {
+                $out[ $u ] = $k;
+            }
+        }
+        return $out;
+    }
+
     /** The pages a website names in its sitemap. */
     private function listed_pages( $start, $host ) {
         $p    = wp_parse_url( $start );
         $root = $p['scheme'] . '://' . $p['host'] . ( isset( $p['port'] ) ? ':' . $p['port'] : '' );
-        $todo = array( $root . '/sitemap.xml', $root . '/sitemap_index.xml' );
+        $todo = array( $root . '/sitemap.xml', $root . '/sitemap_index.xml', $root . '/wp-sitemap.xml' );
         $r    = wp_remote_get( $root . '/robots.txt', array( 'timeout' => 6, 'redirection' => 0 ) );
         if ( ! is_wp_error( $r ) && 200 === (int) wp_remote_retrieve_response_code( $r ) && preg_match_all( '/^\s*Sitemap:\s*(\S+)/mi', (string) wp_remote_retrieve_body( $r ), $m ) ) {
             $todo = array_merge( $m[1], $todo );
         }
         $out  = array();
         $done = array();
-        $end  = microtime( true ) + 12;
+        $main = array(); // The list that names the first page, when a website has several: its main pages.
+        $end  = microtime( true ) + 20;
         $same = static fn( $u ) => preg_replace( '/^www\./', '', strtolower( (string) wp_parse_url( $u, PHP_URL_HOST ) ) ) === preg_replace( '/^www\./', '', $host );
-        while ( $todo && count( $done ) < 14 && count( $out ) < 500 && microtime( true ) < $end ) {
+        while ( $todo && count( $done ) < 60 && count( $out ) < 5000 && microtime( true ) < $end ) {
             $batch = array();
-            while ( $todo && count( $batch ) < 5 ) {
+            while ( $todo && count( $batch ) < 6 ) {
                 $u = array_shift( $todo );
                 if ( ! isset( $done[ $u ] ) && $same( $u ) ) {
                     $done[ $u ] = true;
@@ -2874,11 +2954,12 @@ class AI_Site_Importer_Admin {
                     $todo[] = $got['to'];
                     continue;
                 }
-                if ( ! preg_match_all( '#<loc>\s*(?:<!\[CDATA\[)?\s*([^<\]\s]+)#i', $got['html'], $m ) ) {
+                if ( ! preg_match_all( '#<loc>\s*(?:<!\[CDATA\[)?\s*([^<\]]+)#i', $got['html'], $m ) ) {
                     continue;
                 }
+                $here = array();
                 foreach ( $m[1] as $loc ) {
-                    $loc = html_entity_decode( $loc, ENT_QUOTES | ENT_XML1, 'UTF-8' );
+                    $loc = str_replace( ' ', '%20', trim( html_entity_decode( $loc, ENT_QUOTES | ENT_XML1, 'UTF-8' ) ) );
                     if ( ! $same( $loc ) ) {
                         continue;
                     }
@@ -2888,11 +2969,17 @@ class AI_Site_Importer_Admin {
                     }
                     // Written with or without www: the page the owner typed decides.
                     $loc = $this->normalize_discovered_url( preg_replace( '#^https?://[^/]+#i', $root, $loc ) );
-                    $loc && $out[ $loc ] = true;
+                    if ( $loc ) {
+                        $out[ $loc ] = true;
+                        $here[]      = $loc;
+                    }
+                }
+                if ( ! $main && count( $here ) <= 150 && in_array( $this->normalize_discovered_url( $root . '/' ), $here, true ) ) {
+                    $main = $here;
                 }
             }
         }
-        return array_keys( $out );
+        return array( array_keys( $out ), count( $main ) < count( $out ) ? $main : array() );
     }
 
     /**

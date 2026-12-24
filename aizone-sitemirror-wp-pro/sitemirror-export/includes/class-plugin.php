@@ -9,6 +9,7 @@ final class Plugin {
         add_action('rest_api_init', [self::class, 'routes']);
         add_action('admin_post_smwp_download', [self::class, 'download']);
         Runner::boot();
+        Helper::boot();
         Handoff::boot();
         Pass::boot();
         add_action('smwp_export_cleanup', [self::class, 'cleanup']);

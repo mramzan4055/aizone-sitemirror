@@ -49,17 +49,42 @@ final class Speed {
         return $dir . '/' . $hash . '-' . self::WIDTH . '.webp';
     }
 
+    public static function limit(): float { return (float)apply_filters('smwp_export_picture_seconds', self::TIME); }
+
+    /** Pictures that are worth it, the heaviest first. */
+    public static function heavy(array $job): array {
+        $list = [];
+        foreach ($job['assets'] as $url => $a) if ($a['status'] === 'done' && empty($a['light']) && ($a['bytes'] ?? 0) >= 81920 && in_array(explode(';', (string)($a['type'] ?? ''))[0], ['image/jpeg','image/png'], true)) $list[$url] = $a['bytes'];
+        arsort($list);
+        return $list;
+    }
+
+    /** Makes the light version once for all exports. @return bool false = it is there, or somebody else is making it. */
+    public static function shelve(string $hash, string $type, string $raw): bool {
+        $kept = self::shelf($hash); $mine = $kept . '.busy';
+        if (is_file($kept) || !is_file($raw)) return false;
+        // Left behind by a request that was stopped.
+        if (($old = @filemtime($mine)) && time() - $old > 60) @unlink($mine);
+        if (!($h = @fopen($mine, 'x'))) return false;
+        fclose($h);
+        try {
+            $new = self::picture(['type'=>$type, 'body'=>'', 'file'=>$raw]);
+            // An empty file remembers: this one gains nothing.
+            if (@file_put_contents($mine, empty($new['saved_bytes']) ? '' : $new['body']) === strlen(empty($new['saved_bytes']) ? '' : $new['body'])) @rename($mine, $kept);
+        } finally { if (is_file($mine)) @unlink($mine); }
+        return true;
+    }
+
     /**
      * v15.20.0: pictures get lighter after everything is collected, the heaviest first, and never twice.
      * @return bool true = finished with them.
      */
     public static function lighter(array &$job, float $deadline, callable $stop, bool $spare = false): bool {
         if (!apply_filters('smwp_export_lighter_pictures', true)) return true;
-        $id = $job['id']; $list = [];
-        foreach ($job['assets'] as $url => $a) if ($a['status'] === 'done' && empty($a['light']) && ($a['bytes'] ?? 0) >= 81920 && in_array(explode(';', (string)($a['type'] ?? ''))[0], ['image/jpeg','image/png'], true)) $list[$url] = $a['bytes'];
-        arsort($list);
+        $id = $job['id']; $list = self::heavy($job);
         $job['light'] ??= ['n'=>count($list), 'i'=>0];
-        $limit = (float)apply_filters('smwp_export_picture_seconds', self::TIME);
+        // What the helper did while the pages were read counts.
+        $limit = self::limit() - Helper::spent($id);
         foreach ($list as $url => $had) {
             if (microtime(true) >= $deadline || $stop()) return false;
             $a =& $job['assets'][$url]; $a['light'] = 1; $job['light']['i']++;
@@ -67,15 +92,13 @@ final class Speed {
             if (!is_file($kept)) {
                 if (!$spare && ($job['light_time'] ?? 0) >= $limit) { unset($a); continue; }
                 $began = microtime(true);
-                $new = self::picture(['type'=>$a['type'], 'body'=>'', 'file'=>$raw]);
-                // An empty file remembers: this one gains nothing.
-                @file_put_contents($kept, empty($new['saved_bytes']) ? '' : $new['body'], LOCK_EX);
+                if (!self::shelve($a['source_sha256'], $a['type'], $raw)) for ($n = 0; $n < 50 && !is_file($kept); $n++) { usleep(100000); clearstatcache(true, $kept); }
                 $job['light_time'] = ($job['light_time'] ?? 0) + microtime(true) - $began;
             } else @touch($kept);
             $body = (string)@file_get_contents($kept);
             if (strlen($body) < 100) { unset($a); continue; }
             Store::write($id, 'raw/assets/' . hash('sha256', $url), $body);
-            $a['type'] = 'image/webp'; $a['bytes'] = strlen($body); $a['source_sha256'] = hash('sha256', $body);
+            $a['type'] = 'image/webp'; $a['bytes'] = strlen($body); $a['source_sha256'] = Store::sum($body);
             $a['path'] = Url::assetPath(preg_replace('/[?#].*$/s', '', $url) . '.webp?' . $url, 'webp');
             $job['bytes'] += strlen($body) - $had; $job['lighter'] = (int)($job['lighter'] ?? 0) + $had - strlen($body);
             unset($a);

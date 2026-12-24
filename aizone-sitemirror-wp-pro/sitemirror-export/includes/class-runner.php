@@ -58,20 +58,25 @@ final class Runner {
             'body'=>['action'=>'smwp_export_run', 'job'=>$id, 'key'=>self::key($id)]]);
     }
 
-    public static function handle(): void {
-        $id = is_string($_POST['job'] ?? null) ? $_POST['job'] : ''; $key = is_string($_POST['key'] ?? null) ? $_POST['key'] : '';
+    /** Only this server knows the key of an export. */
+    public static function allowed(string $id, string $key): bool {
         try {
             $file = preg_match('/^[a-f0-9]{32}$/D', $id) && is_dir(Store::dir($id)) ? Store::file($id, 'run.key') : '';
             $real = $file && is_file($file) ? (string)file_get_contents($file) : '';
         } catch (\Throwable $e) { $real = ''; }
-        if (strlen($real) !== 48 || !hash_equals($real, $key)) wp_die('0', '', ['response'=>403]);
+        return strlen($real) === 48 && hash_equals($real, $key);
+    }
+
+    public static function handle(): void {
+        $id = is_string($_POST['job'] ?? null) ? $_POST['job'] : '';
+        if (!self::allowed($id, is_string($_POST['key'] ?? null) ? $_POST['key'] : '')) wp_die('0', '', ['response'=>403]);
         self::release();
         self::run($id);
         exit;
     }
 
     /** The caller gets its answer at once; the work goes on after it. */
-    private static function release(): void {
+    public static function release(): void {
         ignore_user_abort(true);
         if (session_status() === PHP_SESSION_ACTIVE) session_write_close();
         while (ob_get_level() && @ob_end_clean()) { /* nothing of ours is in there */ }
@@ -83,7 +88,7 @@ final class Runner {
     }
 
     /** One shift. Shared hosts end a request after 30 seconds or more, so it hands over well before. */
-    private static function shift(): float {
+    public static function shift(): float {
         $limit = (int)ini_get('max_execution_time');
         if (function_exists('set_time_limit') && @set_time_limit(120)) $limit = 0;
         $time = $limit > 0 ? max(5, min(20, $limit * .6)) : 20;
