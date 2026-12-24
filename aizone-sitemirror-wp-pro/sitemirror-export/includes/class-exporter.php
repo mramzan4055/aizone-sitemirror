@@ -1071,7 +1071,7 @@ REGEX;
             if ($job['status']==='running' && is_file(Store::file($id,'cancel'))) Recovery::checkpoint($job);
             Store::save($job); self::at($id, '');
             if ($job['status'] !== 'running') Plugin::clearActive($id);
-            if ($job['stage'] === 'ready') { try { Store::tidy($id); } catch (\Throwable $e) { /* The ZIP is ready all the same. */ } }
+            $done = $job['stage'] === 'ready';
             return ['resting'=>!empty($job['rest_until']), 'needs_tab'=>!empty($job['needs_tab']) || !empty($job['browser_request'])] + Store::summary($job);
         } catch (\Throwable $e) {
             if ($receiving || !isset($job)) throw $e;
@@ -1089,6 +1089,10 @@ REGEX;
             } catch (\Throwable $ignored) { /* Preserve the original failure even if disk space ran out. */ }
             Store::save($job); Plugin::clearActive($id);
             return Store::summary($job);
-        } finally { flock($lock, LOCK_UN); fclose($lock); }
+        } finally {
+            flock($lock, LOCK_UN); fclose($lock);
+            // Nobody has to wait for the tidying: the export is open for the next request already.
+            if (!empty($done)) { try { Store::tidy($id); } catch (\Throwable $e) { /* The ZIP is ready all the same. */ } }
+        }
     }
 }
