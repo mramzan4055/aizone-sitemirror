@@ -161,6 +161,11 @@ final class Store {
 
     /** What depends on who looks, and on this moment. */
     private static function view(array $facts, array $job): array {
+        // Begun with an older version: it cannot go on, so it does not look as if it were running.
+        if (in_array($job['status'], ['queued','running'], true) && !self::compatible($job)) {
+            $facts['status'] = $facts['stage'] = $job['status'] = 'failed';
+            $facts['error'] = 'The plugin was updated while this export was running. Please start it again.';
+        }
         return $facts + [
             'compatible' => self::compatible($job),
             'can_resume'=>in_array($job['status'],['paused','cancelled'],true) && Recovery::owner($job),
@@ -190,7 +195,7 @@ final class Store {
         try {
             $job = self::get($id);
             if ($expiredOnly && $job['updated_at'] >= time() - self::DAYS * DAY_IN_SECONDS) return false;
-            if (!$expiredOnly && in_array($job['status'], ['queued','running'], true)) throw new \RuntimeException('Cancel the running export before deleting it.');
+            if (!$expiredOnly && in_array($job['status'], ['queued','running'], true) && self::compatible($job)) throw new \RuntimeException('Cancel the running export before deleting it.');
             @unlink(self::file($id, 'live.json'));
             if (!rename(self::file($id, 'state.json'), self::file($id, 'removing.json'))) throw new \RuntimeException('Could not retire this export.');
             Plugin::clearActive($id);
