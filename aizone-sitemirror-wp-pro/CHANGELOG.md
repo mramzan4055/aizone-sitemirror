@@ -14,6 +14,7 @@
 - **Four new sections:** a real map by address, a picture with points to press, several videos side by side, blog posts in rows.
 - **Exports are about a third faster in our tests.** While pages are read, a second request already makes pictures lighter; while pages are written, it already packs the finished files. If the server does not allow it, the export does everything itself, as before. Same files in the ZIP.
 - The fingerprint of a very large ZIP is worked out after the download is ready.
+- **Fixed: a WordPress ZIP of a very large website stopped at the end** with “The migration manifest exceeds 8 MB”, or ran out of memory. The list of pages is now written page by page and may be three times as long. Tested with 5,000 pages. A ZIP with a list above 8 MB needs version 15.20.0 or newer on the website that imports it.
 - Exports that are running with 15.21.0 or later go on after the update.
 
 ## 15.24.0

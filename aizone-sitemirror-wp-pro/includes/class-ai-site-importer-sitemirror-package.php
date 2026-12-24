@@ -59,7 +59,7 @@ class AI_Site_Importer_SiteMirror_Package {
                 if ( 0 === strcasecmp( $base, self::MANIFEST ) ) {
                     if ( ++$manifests > 1 || (int) $stat['size'] > 24 * 1024 * 1024 ) {
                         $zip->close();
-                        return new WP_Error( 'ais_manifest_invalid', 'The ZIP must contain a single manifest of at most 8 MB.' );
+                        return new WP_Error( 'ais_manifest_invalid', 'The ZIP must contain a single page list of at most 24 MB.' );
                     }
                 }
                 if ( preg_match( '/\.html?$/i', $base ) ) $html_files++;

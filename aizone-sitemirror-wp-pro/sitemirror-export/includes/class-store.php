@@ -91,6 +91,34 @@ final class Store {
         if (!rename($temp, $path)) { @unlink($temp); throw new \RuntimeException('Could not commit an export file.'); }
     }
 
+    /** A long file, written piece by piece. It takes its place only when it is complete. */
+    public static function open(string $id, string $relative, bool $really = true): array {
+        if (!$really) return [];
+        $path = self::file($id, $relative);
+        if (!is_dir(dirname($path)) && !wp_mkdir_p(dirname($path))) throw new \RuntimeException('Could not create export directory.');
+        foreach (glob($path . '.tmp-*') ?: [] as $left) @unlink($left);
+        $temp = $path . '.tmp-' . bin2hex(random_bytes(6));
+        $handle = fopen($temp, 'xb');
+        if (!$handle) throw new \RuntimeException('Could not write an export file.');
+        return ['handle' => $handle, 'temp' => $temp, 'path' => $path, 'size' => 0];
+    }
+
+    public static function add(array &$file, string $bytes): void {
+        if (fwrite($file['handle'], $bytes) !== strlen($bytes)) { self::drop($file); throw new \RuntimeException('Could not save the full export file. Check the free space of your hosting.'); }
+        $file['size'] += strlen($bytes);
+    }
+
+    public static function shut(array &$file): void {
+        $ok = fflush($file['handle']) && fclose($file['handle']) && filesize($file['temp']) === $file['size'];
+        if ($ok) @chmod($file['temp'], 0600);
+        if (!$ok || !rename($file['temp'], $file['path'])) { @unlink($file['temp']); throw new \RuntimeException('Could not commit an export file.'); }
+    }
+
+    public static function drop(array &$file): void {
+        if (is_resource($file['handle'] ?? null)) fclose($file['handle']);
+        if (!empty($file['temp'])) @unlink($file['temp']);
+    }
+
     /** The same SHA-256 as hash(), four times as fast where OpenSSL is there: its version uses the processor's own commands. */
     public static function sum(string $bytes): string {
         $sum = strlen($bytes) > 4096 && function_exists('openssl_digest') ? openssl_digest($bytes, 'sha256') : false;

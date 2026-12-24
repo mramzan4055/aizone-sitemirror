@@ -956,6 +956,7 @@ REGEX;
     public static function tick(string $id, ?array $packet = null, float $seconds = 6): array {
         $lock = Store::lock($id);
         if (!$lock) return ['busy'=>true] + Store::glance($id);
+        wp_raise_memory_limit('admin');
         $receiving = false;
         try {
             $job = Store::get($id);

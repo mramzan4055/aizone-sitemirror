@@ -189,7 +189,24 @@ final class Manifest {
     public static function write(array &$job, array $pages): void {
         $migration = ($job['settings']['format'] ?? 'migration') === 'migration';
         $schemaBytes = 0;
-        $records = [];
+        $flags = JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE | JSON_THROW_ON_ERROR;
+        $head = self::head($job, $pages, $migration);
+        // Page after page goes straight to the disk, so 5,000 pages need no more memory than 50.
+        $list = Store::open($job['id'], 'export/sitemirror-package.json', $migration);
+        $index = Store::open($job['id'], 'export/sitemirror-ai-index.json');
+        if ($migration) Store::add($list, substr(wp_json_encode($head, $flags), 0, -1) . ',"pages":[');
+        Store::add($index, substr(wp_json_encode([
+            'format' => 'aizone-sitemirror-ai-index',
+            'schema_version' => 1,
+            'generated_at' => gmdate('c'),
+            'site' => array_intersect_key($head['site'], array_flip(['name','description','language'])),
+        ], JSON_PRETTY_PRINT | $flags), 0, -2) . ",\n    \"pages\": [");
+        $llms = '# ' . trim((string)get_bloginfo('name')) . "\n";
+        $tagline = trim((string)get_bloginfo('description'));
+        if ($tagline !== '') $llms .= '> ' . preg_replace('/\s+/u', ' ', $tagline) . "\n";
+        $llms .= "\n## Pages\n";
+        $llmsCount = $aiCount = $written = 0;
+        $forget = !wp_using_ext_object_cache();
         foreach ($pages as $p) {
             $source = (string)$p['url'];
             $postId = (int)($p['discovery_meta']['post_id'] ?? 0);
@@ -209,7 +226,8 @@ final class Manifest {
             $path = (string)wp_parse_url($source, PHP_URL_PATH);
             $meta = (array)($p['discovery_meta'] ?? []);
             $summaryText = trim((string)($seo['ai']['summary'] ?? ''));
-            $records[] = [
+            if ($forget && $postId) wp_cache_delete($postId, 'posts');
+            $record = [
                 'source_url' => $source, 'public_url'=>$p['seo']['url'], 'include_summary'=>$p['seo']['summarize'],
                 'route_path' => $path ?: '/',
                 'file' => (string)$p['path'],
@@ -230,10 +248,52 @@ final class Manifest {
                     'has_h1' => !empty($seo['ai']['h1']),
                 ],
                 'seo' => $seo,
-                'ai' => (array)($seo['ai'] ?? []),
             ];
+            if ($migration) {
+                // The summaries of a very large website stand in the AI index as well.
+                if ($list['size'] > 16777216) unset($record['seo']['ai']);
+                Store::add($list, ($written++ ? ',' : '') . wp_json_encode($record, $flags));
+                if ($list['size'] > 25000000) { Store::drop($list); Store::drop($index); throw new \RuntimeException('This website has too many pages for one WordPress ZIP. Choose Published data or some of the pages, or export it as a plain website.'); }
+            }
+            if (empty($record['include_summary'])) continue;
+            $targetUrl = $record['public_url'];
+            $titleText = preg_replace('/\s+/u', ' ', trim((string)(($record['seo']['title'] ?? '') ?: $record['post_title'])));
+            if ($titleText === '') $titleText = $targetUrl;
+            $desc = trim((string)($record['seo']['description'] ?? ''));
+            $ai = (array)($seo['ai'] ?? []);
+            Store::add($index, ($aiCount++ ? ',' : '') . "\n        " . str_replace("\n", "\n        ", wp_json_encode([
+                'url' => $targetUrl,
+                'title' => $titleText,
+                'description' => $desc,
+                'h1' => (string)($ai['h1'] ?? ''),
+                'summary' => (string)($ai['summary'] ?? ''),
+                'headings' => (array)($ai['headings'] ?? []),
+            ], JSON_PRETTY_PRINT | $flags)));
+            if ($llmsCount < 1000) {
+                $lineSummary = preg_replace('/\s+/u', ' ', $desc !== '' ? $desc : trim((string)($ai['summary'] ?? '')));
+                $lineSummary = function_exists('mb_substr') ? mb_substr($lineSummary, 0, 240, 'UTF-8') : wp_check_invalid_utf8(substr($lineSummary, 0, 240), true);
+                $llms .= '- [' . str_replace([']','['], '', $titleText) . '](' . $targetUrl . ')' . ($lineSummary !== '' ? ': ' . $lineSummary : '') . "\n";
+                $llmsCount++;
+            }
         }
-        $manifest = [
+        if ($migration) {
+            Store::add($list, '],"ai_readiness":' . wp_json_encode([
+                'semantic_headings_preserved' => true,
+                'structured_data_preserved' => true,
+                'page_summaries_indexed' => true,
+                'llms_txt_generated' => true,
+                'note' => 'AI discovery files improve machine readability but do not guarantee ranking or inclusion by any AI/search provider.',
+            ], $flags) . '}');
+            Store::shut($list);
+        }
+        Store::add($index, ($aiCount ? "\n    " : '') . "]\n}");
+        Store::shut($index);
+        if ($aiCount > $llmsCount) $llms .= "\nFull inventory " . Url::deployed($job, 'sitemirror-ai-index.json') . "\n";
+        Store::write($job['id'], 'export/llms.txt', $llms);
+    }
+
+    private static function head(array $job, array $pages, bool $migration): array {
+        return [
             'format' => 'aizone-sitemirror-wordpress-package',
             'schema_version' => 3,
             'plugin_version' => SMWP_VERSION,
@@ -263,59 +323,6 @@ final class Manifest {
             ],
             'coverage' => ['scope'=>$job['settings']['scope'], 'failed_pages'=>count($job['pages']) - count($pages), 'limits'=>$job['limits'] ?? []],
             'navigation' => $migration ? self::navigation() : [],
-            'pages' => $records,
         ];
-        $manifest['ai_readiness'] = [
-            'semantic_headings_preserved' => true,
-            'structured_data_preserved' => true,
-            'page_summaries_indexed' => true,
-            'llms_txt_generated' => true,
-            'note' => 'AI discovery files improve machine readability but do not guarantee ranking or inclusion by any AI/search provider.',
-        ];
-        if ($migration) {
-            $json = wp_json_encode($manifest, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
-            if (strlen($json) > 8388608) throw new \RuntimeException('The migration manifest exceeds 8 MB. Export selected pages in batches or choose a static website.');
-            Store::write($job['id'], 'export/sitemirror-package.json', $json);
-            unset($json);
-        }
-        unset($manifest['pages'], $manifest['navigation']);
-
-        $aiPages = [];
-        $llms = '# ' . trim((string)get_bloginfo('name')) . "\n";
-        $tagline = trim((string)get_bloginfo('description'));
-        if ($tagline !== '') $llms .= '> ' . preg_replace('/\s+/u', ' ', $tagline) . "\n";
-        $llms .= "\n## Pages\n";
-        $llmsCount = 0;
-        foreach ($records as $record) {
-            if (empty($record['include_summary'])) continue;
-            $targetUrl = $record['public_url'];
-            $titleText = preg_replace('/\s+/u', ' ', trim((string)(($record['seo']['title'] ?? '') ?: $record['post_title'])));
-            if ($titleText === '') $titleText = $targetUrl;
-            $desc = trim((string)($record['seo']['description'] ?? ''));
-            $ai = (array)($record['ai'] ?? []);
-            $aiPages[] = [
-                'url' => $targetUrl,
-                'title' => $titleText,
-                'description' => $desc,
-                'h1' => (string)($ai['h1'] ?? ''),
-                'summary' => (string)($ai['summary'] ?? ''),
-                'headings' => (array)($ai['headings'] ?? []),
-            ];
-            if ($llmsCount < 1000) {
-                $lineSummary = preg_replace('/\s+/u', ' ', $desc !== '' ? $desc : trim((string)($ai['summary'] ?? '')));
-                $lineSummary = function_exists('mb_substr') ? mb_substr($lineSummary, 0, 240, 'UTF-8') : wp_check_invalid_utf8(substr($lineSummary, 0, 240), true);
-                $llms .= '- [' . str_replace([']','['], '', $titleText) . '](' . $targetUrl . ')' . ($lineSummary !== '' ? ': ' . $lineSummary : '') . "\n";
-                $llmsCount++;
-            }
-        }
-        if (count($aiPages) > $llmsCount) $llms .= "\nFull inventory " . Url::deployed($job, "sitemirror-ai-index.json") . "\n";
-        Store::write($job['id'], 'export/llms.txt', $llms);
-        Store::write($job['id'], 'export/sitemirror-ai-index.json', wp_json_encode([
-            'format' => 'aizone-sitemirror-ai-index',
-            'schema_version' => 1,
-            'generated_at' => gmdate('c'),
-            'site' => array_intersect_key($manifest['site'], array_flip(['name','description','language'])),
-            'pages' => $aiPages,
-        ], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
     }
 }
