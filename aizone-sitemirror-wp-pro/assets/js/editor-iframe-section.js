@@ -512,9 +512,9 @@
         });
 
         // v15.25.0: the newest posts by themselves; each card takes one post. More cards show more posts.
-        each('[data-ais-section="blog-grid"],[data-ais-section="blog-featured"]').forEach((el, i) => {
+        each('[data-ais-section="blog-grid"],[data-ais-section="blog-featured"],[data-ais-section="blog-rows"]').forEach((el, i) => {
             const live = attr(el, 'data-posts');
-            add('posts' + i, 'Show my newest posts by itself', 'toggle', () => (live.get() === 'live' ? '1' : ''), v => { if (v) live.set('live'); else el.removeAttribute('data-posts'); }, { hint: live.get() === 'live' ? 'Write posts under Sazavo, Blog. Each card shows one of them, the newest first.' : 'Off: the cards show what you write here.' });
+            add('posts' + i, 'Show my newest posts by itself', 'toggle', () => (live.get() === 'live' ? '1' : ''), v => { if (v) live.set('live'); else el.removeAttribute('data-posts'); }, { hint: live.get() === 'live' ? 'Write posts under Blog in the menu. Each card shows one of them, the newest first.' : 'Off: the cards show what you write here.' });
         });
 
         each('[data-ais-countdown]').forEach((el, i) => {
@@ -591,6 +591,17 @@
                 v => { const ok = chips.map(c => c.getAttribute('data-ais-chip')); card.setAttribute('data-ais-cat', tokens(v).filter(x => ok.indexOf(x) !== -1).join(' ')); },
                 { opts: chips.map(c => [c.getAttribute('data-ais-chip'), words(c)]), head: i ? '' : 'Which groups each card is in' }));
         }
+
+        each('iframe[data-ais-map]').forEach((el, i) => add('map' + i, 'Address on the map', 'text', () => el.getAttribute('data-ais-map') || '', v => {
+            v = v.trim().slice(0, 200); if (v.length < 3) return false;
+            el.setAttribute('data-ais-map', v); el.setAttribute('src', 'https://www.google.com/maps?q=' + encodeURIComponent(v) + '&output=embed');
+            const go = root.querySelector('a[data-ais-route]'); if (go) go.setAttribute('href', 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(v));
+        }, { hint: 'Street, number and city, or the name of your shop on Google.' }));
+
+        each('.ais-pp__p').forEach((el, i) => {
+            const name = brief(words(el.querySelector('b')) || 'Point ' + (i + 1));
+            [['left', 'From the left'], ['top', 'From the top']].forEach(([k, label], j) => add(k + i, label, 'range', () => String(parseFloat(el.style[k]) || 0), v => { v = number(v, 0, 100); if (v === null) return false; el.style[k] = v + '%'; }, { min: 2, max: 98, step: 1, unit: '%', half: 1, head: j ? '' : name }));
+        });
 
         each('[data-ais-video],a[data-ais-lite]').forEach((el, i) => {
             if (el.tagName !== 'A') return;

@@ -27,7 +27,7 @@ class AI_Site_Importer_Sections {
         $fx     = class_exists( 'AI_Site_Importer_Sections_Effects' ) ? AI_Site_Importer_Sections_Effects::all() : array();
         $ix     = class_exists( 'AI_Site_Importer_Sections_Interact' ) ? AI_Site_Importer_Sections_Interact::all() : array();
         $tl     = class_exists( 'AI_Site_Importer_Sections_Tools' ) ? AI_Site_Importer_Sections_Tools::all() : array();
-        return array_merge( $extra, $motion, $fx, $ix, $tl, self::core_all(), array_map( static fn( $s ) => array( 'name' => $s['name'], 'category' => $s['group'], 'description' => $s['description'] ), self::added() ) );
+        return array_merge( $extra, $motion, $fx, $ix, $tl, AI_Site_Importer_Sections_More::all(), self::core_all(), array_map( static fn( $s ) => array( 'name' => $s['name'], 'category' => $s['group'], 'description' => $s['description'] ), self::added() ) );
     }
 
     private static $added = null;
@@ -87,6 +87,9 @@ class AI_Site_Importer_Sections {
         }
         if ( ! $section && class_exists( 'AI_Site_Importer_Sections_Tools' ) ) {
             $section = AI_Site_Importer_Sections_Tools::get( $id );
+        }
+        if ( ! $section ) {
+            $section = AI_Site_Importer_Sections_More::get( $id );
         }
         if ( ! $section ) {
             $section = self::core_get( $id );
@@ -406,10 +409,10 @@ class AI_Site_Importer_Sections {
             'About and story'        => 'split-about split-reverse timeline beam-timeline scroll-story big-statement page-title reveal-rows drift-columns clip-reveal container-scroll',
             'Pricing and offers'     => 'pricing pricing-compare pricing-toggle price-estimator countdown guarantee',
             'Reviews and trust'      => 'testimonials testimonial-slider testimonial-carousel testimonial-stack reviews-wall avatar-trust logos client-grid awards-strip stats counters progress-rings moving-cards',
-            'Galleries and media'    => 'gallery gallery-lightbox masonry hscroll-gallery coverflow before-after filter-grid video-modal video-lite accordion-slider marquee',
+            'Galleries and media'    => 'gallery gallery-lightbox masonry hscroll-gallery coverflow before-after filter-grid video-modal video-lite video-list picture-points accordion-slider marquee',
             'Team, FAQ and tabs'     => 'team faq tabs tabs-slide toc-spy tag-cloud',
-            'Contact, forms and CTA' => 'contact newsletter cta booking quote-wizard download location circular-badge floating-contact cookie-bar',
-            'Blog'                   => 'blog-grid blog-featured',
+            'Contact, forms and CTA' => 'contact newsletter cta booking quote-wizard download location map-live circular-badge floating-contact cookie-bar',
+            'Blog'                   => 'blog-grid blog-featured blog-rows',
             'Footers'                => 'footer-simple footer-mega footer-cta',
             'Dividers and extras'    => 'divider-wave divider-curve divider-slant style-kit calm-toggle',
             'Wireframes'             => 'wire-hero wire-features wire-cta',
@@ -604,6 +607,8 @@ class AI_Site_Importer_Sections {
      * @return string
      */
     public static function ph( $w, $h, $label = '', $c1 = 'dbe4f0', $c2 = 'b9c9e2' ) {
+        $c1 = ltrim( $c1, '#' );
+        $c2 = ltrim( $c2, '#' );
         $svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' . (int) $w . '" height="' . (int) $h . '">'
             . '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">'
             . '<stop offset="0" stop-color="#' . $c1 . '"/><stop offset="1" stop-color="#' . $c2 . '"/>'
