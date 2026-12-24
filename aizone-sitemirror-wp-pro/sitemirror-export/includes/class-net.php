@@ -69,7 +69,7 @@ final class Net {
         $host = (string)Url::origin($url);
         // The same check WordPress makes before it calls a foreign address: never an internal network.
         $hosts[$host] ??= (bool)wp_http_validate_url($host . '/');
-        if (!$hosts[$host]) return ['failure'=>'This address is not public.', 'code'=>410];
+        if (!$hosts[$host]) return ['failure'=>'This address could not be found, or it is not public.', 'code'=>410];
         $limit = Capture::limit($task['kind']);
         $args = ['timeout'=>self::PATIENCE, 'redirection'=>0, 'sslverify'=>self::verify($url), 'cookies'=>[], 'user-agent'=>self::agent($url), 'headers'=>['Accept'=>$task['kind'] === 'page' ? 'text/html,application/xhtml+xml' : '*/*', 'Accept-Encoding'=>'identity']];
         $ready = has_filter('pre_http_request') ? apply_filters('pre_http_request', false, $args, $url) : false;
