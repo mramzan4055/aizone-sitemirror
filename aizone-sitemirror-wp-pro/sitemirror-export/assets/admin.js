@@ -595,7 +595,7 @@
     }
     const links=node('div','','sm-options');
     if(job.ready||job.failure_report)links.append(link(job,job.ready?'Download audit report':'Download diagnostic report',true));
-    if(job.ready)links.append(action('Refresh pages',()=>openRepair(job)));
+    if(job.ready&&job.files_kept)links.append(action('Refresh pages',()=>openRepair(job)));
     body.append(links);details.append(body);out.append(details);
   }
   function render(j){

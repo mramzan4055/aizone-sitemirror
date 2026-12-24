@@ -73,6 +73,12 @@ final class Exporter {
         if ($job['bytes'] + $bytes > $job['settings']['max_bytes']) throw new \RuntimeException('The export size budget was reached. Start a smaller export or increase the budget.');
     }
 
+    /**
+     * All elements of a page, in their order. v15.24.0: before PHP 8.3 the usual list is walked from the top again for
+     * each element, so a page of a page builder with 4,000 elements took ninety times as long as this.
+     */
+    public static function elements(\DOMDocument $dom, string $tag = '*'): \DOMNodeList { return (new \DOMXPath($dom))->query('//' . $tag); }
+
     private static function dom(string $html): \DOMDocument {
         $previous = libxml_use_internal_errors(true);
         $dom = new \DOMDocument('1.0', 'UTF-8');
@@ -104,6 +110,12 @@ final class Exporter {
     /** Tag, author and date lists that are not in this export: their links would lead back to the old website. */
     private static function leftOut(array $job, string $url): bool {
         if (!isset($job['left'])) return false;
+        static $known = [], $of = '';
+        if ($of !== $job['id']) { $of = $job['id']; $known = []; }
+        return $known[$url] ??= self::extraList($job, $url);
+    }
+
+    private static function extraList(array $job, string $url): bool {
         $url = Url::key(Url::pageUrl($url, $job));
         foreach ([$url, preg_replace('~page/\d+/?$~', '', $url)] as $try) if (isset($job['left'][$try]) || isset($job['left'][rtrim($try, '/') . '/'])) return true;
         return empty($job['settings']['include_optional_routes']) && Url::sameSite($url, $job['home']) && preg_match('~^/\d{4}/(?:\d{2}/){0,2}$~', trailingslashit(substr((string)wp_parse_url($url, PHP_URL_PATH), strlen(rtrim((string)wp_parse_url($job['home'], PHP_URL_PATH), '/')))));
@@ -130,7 +142,7 @@ final class Exporter {
         $base = $url;
         $bases = $dom->getElementsByTagName('base');
         if ($bases->length && $bases->item(0)->hasAttribute('href')) $base = Url::resolve($bases->item(0)->getAttribute('href'), $url) ?: $url;
-        foreach ($dom->getElementsByTagName('*') as $el) {
+        foreach (self::elements($dom) as $el) {
             $tag = strtolower($el->tagName);
             if (in_array($tag, ['a','area'], true) && $el->hasAttribute('href')) {
                 $href = Url::resolve($el->getAttribute('href'), $base);
@@ -568,7 +580,7 @@ REGEX;
         $bases = $dom->getElementsByTagName('base');
         if ($bases->length) $base = Url::resolve($bases->item(0)->getAttribute('href'), $base) ?: $base;
         foreach (iterator_to_array($dom->getElementsByTagName('base')) as $el) $el->parentNode->removeChild($el);
-        foreach (iterator_to_array($dom->getElementsByTagName('*')) as $el) {
+        foreach (iterator_to_array(self::elements($dom)) as $el) {
             $tag = strtolower($el->tagName);
             if ($el->getAttribute('id') === 'wpadminbar') { $el->parentNode->removeChild($el); continue; }
             if ($tag === 'link' && preg_match('/https:\/\/api\.w\.org|EditURI|wlwmanifest|shortlink/i', $el->getAttribute('rel'))) { $el->parentNode->removeChild($el); continue; }
@@ -1059,6 +1071,7 @@ REGEX;
             if ($job['status']==='running' && is_file(Store::file($id,'cancel'))) Recovery::checkpoint($job);
             Store::save($job); self::at($id, '');
             if ($job['status'] !== 'running') Plugin::clearActive($id);
+            if ($job['stage'] === 'ready') { try { Store::tidy($id); } catch (\Throwable $e) { /* The ZIP is ready all the same. */ } }
             return ['resting'=>!empty($job['rest_until']), 'needs_tab'=>!empty($job['needs_tab']) || !empty($job['browser_request'])] + Store::summary($job);
         } catch (\Throwable $e) {
             if ($receiving || !isset($job)) throw $e;

@@ -181,10 +181,12 @@ final class Store {
             $facts['status'] = $facts['stage'] = $job['status'] = 'failed';
             $facts['error'] = 'The plugin was updated while this export was running. Please start it again.';
         }
+        $kept = is_dir(self::dir($job['id']) . '/raw');
         return $facts + [
             'compatible' => self::compatible($job),
             'can_resume'=>in_array($job['status'],['paused','cancelled'],true) && Recovery::owner($job),
-            'can_retry'=>($job['status']==='failed' || ($job['status']==='ready_incomplete' && $facts['missing'] > 0)) && Recovery::owner($job),
+            'can_retry'=>($job['status']==='failed' || ($job['status']==='ready_incomplete' && $facts['missing'] > 0 && $kept)) && Recovery::owner($job),
+            'files_kept' => $kept,
             'browser_request' => Capture::owns($job) ? ($job['browser_request'] ?? null) : null,
             'waiting_other' => !empty($job['browser_request']) && !Capture::owns($job),
             'beat' => in_array($job['status'], ['queued','running'], true) ? Runner::beat($job['id']) : null,
@@ -221,8 +223,28 @@ final class Store {
         return true;
     }
 
-    public static function remove(string $id): void {
-        $dir = self::dir($id);
+    /**
+     * v15.24.0: a finished export kept every file three times: as it was read, as it was rewritten and in the ZIP. With a
+     * few exports that filled the hosting account. The ZIP stays; the working files stay for the newest export only.
+     */
+    public static function tidy(string $id): void {
+        $done = ['ready','ready_with_warnings','ready_incomplete'];
+        self::remove($id, 'export');
+        $mine = json_decode((string)@file_get_contents(self::file($id, 'live.json')), true)['job']['created_at'] ?? 0;
+        foreach (self::states() as $file) {
+            $other = basename(dirname($file));
+            if ($other === $id || (!is_dir(dirname($file) . '/raw') && !is_dir(dirname($file) . '/export'))) continue;
+            try {
+                $now = self::glance($other);
+                if (!in_array($now['status'], $done, true) || $now['created_at'] > $mine || !($lock = self::lock($other))) continue;
+                try { self::remove($other, 'export'); self::remove($other, 'raw'); }
+                finally { flock($lock, LOCK_UN); fclose($lock); }
+            } catch (\Throwable $e) { /* It is looked at again after the next export. */ }
+        }
+    }
+
+    public static function remove(string $id, string $part = ''): void {
+        $dir = $part === '' ? self::dir($id) : self::file($id, $part);
         if (!is_dir($dir)) return;
         $it = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($dir, \FilesystemIterator::SKIP_DOTS), \RecursiveIteratorIterator::CHILD_FIRST);
         foreach ($it as $p) {

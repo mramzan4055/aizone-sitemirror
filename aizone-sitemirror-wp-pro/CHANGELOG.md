@@ -9,6 +9,8 @@
 - **Fixed: a page that lists a post with a password was left out as private.** Only the protected post itself stays out.
 - A published page that is hidden from search engines, such as a privacy page, comes along when a page links to it.
 - The page list and “Choose pages” can be narrowed to posts, products or pages, and everything shown can be ticked at once.
+- **Pages made with a page builder are handled much faster on PHP 7.4 to 8.2.** A page with 4,000 elements was walked from the top again for each element.
+- **A finished export takes less space on your hosting.** The ZIP stays for 60 days; the working files stay for the newest export only. “Refresh pages” is offered there.
 - Exports that are running with 15.21.0 or later go on after the update.
 
 ## 15.23.0

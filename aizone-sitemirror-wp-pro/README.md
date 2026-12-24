@@ -167,7 +167,9 @@ A migration ZIP restores captured public pages, their files, navigation and supp
 
 Recent exports and imports appear below the dashboard controls. **View all** opens the corresponding history. The export screen shows progress and recent exports. The import screen shows imported pages and management tools.
 
-- The page count opens the searchable list. **Customize** changes the format, scope, public archives and search. New installations start with HTML, all discovered public pages, public archives, search, automatic capture and a 1,000 MB limit. Existing preferences are respected.
+- Choose **Published** or **All** on the export screen. Published takes the live pages, posts and products, and the category pages they link to. All also takes every tag, author and category list. Drafts, private pages and pages with a password are never exported. Every picture, icon, video, font and document that an exported page shows comes along; other files of the Media Library do not.
+- The page count opens the searchable list. **Customize → Choose pages** exports only the pages you tick.
+- The ZIP of every export is kept for 60 days. The working files are kept for the newest export only, so **Refresh pages** and **Try missing files again** work there.
 - Under **Customize → Advanced settings**, leave **Publish URL** blank to keep this domain in the SEO links. Only add external hosts you trust.
 - **History** offers saved downloads and repairs. Check partial ZIPs and the audit report before publishing. Use **Export details → Refresh pages** to create another revision. An existing ZIP stays available until cleanup.
 - Use **WordPress migration** for another WordPress installation. **Tools** opens ZIP import, URL import, page editing and site management.

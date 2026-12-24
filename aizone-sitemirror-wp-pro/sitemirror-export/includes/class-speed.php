@@ -93,7 +93,7 @@ final class Speed {
     /** What is further down waits until the visitor gets there. */
     public static function page(\DOMDocument $dom): void {
         $n = 0; $first = null;
-        foreach ($dom->getElementsByTagName('img') as $img) {
+        foreach (Exporter::elements($dom, 'img') as $img) {
             $small = (int)$img->getAttribute('width') > 0 && (int)$img->getAttribute('width') < 90;
             if ($n < 3) {
                 if ($img->getAttribute('loading') === 'lazy' && !$small) $img->removeAttribute('loading');
