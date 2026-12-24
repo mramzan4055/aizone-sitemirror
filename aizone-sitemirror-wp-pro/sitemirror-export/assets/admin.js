@@ -373,7 +373,7 @@
     const h=scan?.hidden||{},left=[[h.draft,'draft','drafts'],[h.private,'private page','private pages'],[h.password,'page with a password','pages with a password']]
       .filter(([n])=>n>0).map(([n,one,many])=>n.toLocaleString('en-US')+' '+(n===1?one:many));
     $('which-note').textContent=chosen?'You chose '+plural(rows.length,'page')+' yourself. Pick Published or All to change that.':
-      scan?(left.length?'Never exported: '+left.join(', ')+'. ':'')+'Only pictures that these pages show are copied.':'';
+      scan?(left.length?'Never exported: '+left.join(', ')+'. ':'')+'Only pictures, icons and videos that these pages show are copied.':'';
     const pending=review&&jobs.some(j=>!terminal(j)&&j.compatible!==false);
     $('pending').hidden=!pending;
     const ready=!pending&&canStart()&&!scanning&&!starting&&!running()&&rows.length>0;
