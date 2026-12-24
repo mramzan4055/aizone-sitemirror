@@ -119,7 +119,7 @@ final class Store {
 
     /** New checks are optional so older capture queues remain resumable. */
     public static function compatible(array $job): bool {
-        return in_array($job['version'] ?? '', [SMWP_VERSION, '15.22.0', '15.21.0', '8.4.0', '8.4.1', '8.5.0', '8.6.0', '8.7.0', '8.8.0','8.9.0','9.0.0'], true);
+        return in_array($job['version'] ?? '', [SMWP_VERSION, '15.23.0', '15.22.0', '15.21.0', '8.4.0', '8.4.1', '8.5.0', '8.6.0', '8.7.0', '8.8.0','8.9.0','9.0.0'], true);
     }
 
     public static function summary(array $job): array { return self::view(self::facts($job), $job); }
@@ -152,7 +152,7 @@ final class Store {
             'light' => isset($job['light']) ? $job['light'] + ['part'=>min(1, round(($job['light_time'] ?? 0) / Speed::TIME, 2))] : null, 'pack' => isset($job['pack']) ? array_intersect_key($job['pack'], ['n'=>1,'i'=>1,'checked'=>1]) : null,
             'needs_tab' => !empty($job['needs_tab']) || !empty($job['browser_request']), 'rest' => (int)($job['rest_until'] ?? 0),
             'skipped' => count($job['skipped'] ?? []), 'copied_outside' => count(array_filter(array_intersect_key($job['assets'], $job['outside'] ?? []), static fn($a) => $a['status'] === 'done')), 'own_twins' => count($job['twins'] ?? []),
-            'live_hosts' => array_slice(array_keys($job['stays_live'] ?? []), 0, 20), 'lost_links' => array_slice(self::lost($job), 0, 20), 'scope' => $job['settings']['scope'] ?? 'all',
+            'live_hosts' => array_slice(array_keys($job['stays_live'] ?? []), 0, 20), 'lost_links' => array_slice(self::lost($job), 0, 20), 'scope' => $job['settings']['scope'] ?? 'all', 'which' => !empty($job['settings']['include_optional_routes']) ? 'all' : 'published', 'plain_links' => (int)($job['plain_links'] ?? 0),
             'left' => ($job['eta']['stage'] ?? '') === $job['stage'] ? (int)($job['eta']['left'] ?? 0) : 0, 'server' => (Pass::pace($job['id']) ?? ['page'=>0]) + ['php'=>PHP_MAJOR_VERSION . '.' . PHP_MINOR_VERSION, 'opcache'=>function_exists('opcache_get_status') && filter_var(ini_get('opcache.enable'), FILTER_VALIDATE_BOOLEAN)],
             'closed' => $job['closed'] ?? '', 'waiting' => count(array_filter(array_column($job['pages'], 'waiting'))), 'alike' => (int)max([0, ...array_values(array_count_values(array_column($job['pages'], 'words')))]),
             'lost_links_total' => count(self::lost($job)), 'seo' => $job['seo'] ?? null,

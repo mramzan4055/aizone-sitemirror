@@ -18,7 +18,7 @@ final class Exporter {
     public static function addPage(array &$job, string $url, array $discoveryMeta = []): void {
         $url = Url::key(Url::pageUrl($url, $job));
         if (!$url || !Url::publicPage($url, $job['home']) || isset($job['pages'][$url]) || isset($job['aliases'][$url])) return;
-        $post = (int)($discoveryMeta['post_id'] ?? 0) ?: (int)url_to_postid($url);
+        $post = ($discoveryMeta['type'] ?? '') === 'pager' ? 0 : ((int)($discoveryMeta['post_id'] ?? 0) ?: (int)url_to_postid($url));
         if ($post && !Discovery::publicPost($post)) {
             $job['skipped'][] = ['url'=>$url,'reason'=>'not_public'];
             return;
@@ -83,6 +83,32 @@ final class Exporter {
         return $dom;
     }
 
+    /** A category or a page search engines skip comes along as soon as an exported page links to it. */
+    private static function linked(array &$job, string $href): void {
+        $url = $href === '' ? '' : Url::key(Url::pageUrl($href, $job));
+        foreach ([$url, rtrim($url, '/') . '/', rtrim($url, '/')] as $try) if ($try !== '' && isset($job['linked'][$try])) { $url = $try; break; }
+        if ($url === '' || isset($job['pages'][$url])) return;
+        if (isset($job['linked'][$url])) { $route = $job['linked'][$url]; unset($job['linked'][$url]); }
+        // The second and later pages of a list: without them “Older posts” would lead back to the old website.
+        elseif (preg_match('~^(https?://[^?]+/)page/\d{1,4}/?$~', $url, $m) && Url::lookup($m[1], $job)[0] !== '') $route = ['type'=>'pager', 'label'=>$m[1]];
+        else return;
+        if (count($job['pages']) >= 5000) return;
+        $job['paths'] = [];
+        foreach ($job['pages'] as $page) $job['paths'][strtolower($page['path'])] = true;
+        $job['settings']['max_pages'] = max($job['settings']['max_pages'], count($job['pages']) + 1);
+        self::addPage($job, $url, $route + ['joined'=>true]);
+        unset($job['paths']);
+        $job['discovery']['hash'] = hash('sha256', implode("\n", array_keys($job['pages'])));
+    }
+
+    /** Tag, author and date lists that are not in this export: their links would lead back to the old website. */
+    private static function leftOut(array $job, string $url): bool {
+        if (!isset($job['left'])) return false;
+        $url = Url::key(Url::pageUrl($url, $job));
+        foreach ([$url, preg_replace('~page/\d+/?$~', '', $url)] as $try) if (isset($job['left'][$try]) || isset($job['left'][rtrim($try, '/') . '/'])) return true;
+        return empty($job['settings']['include_optional_routes']) && Url::sameSite($url, $job['home']) && preg_match('~^/\d{4}/(?:\d{2}/){0,2}$~', trailingslashit(substr((string)wp_parse_url($url, PHP_URL_PATH), strlen(rtrim((string)wp_parse_url($job['home'], PHP_URL_PATH), '/')))));
+    }
+
     public static function srcset(string $value): array {
         $items = [];
         // A data URI may contain commas, so it is consumed to whitespace first.
@@ -109,6 +135,7 @@ final class Exporter {
             if (in_array($tag, ['a','area'], true) && $el->hasAttribute('href')) {
                 $href = Url::resolve($el->getAttribute('href'), $base);
                 if ($job['settings']['scope'] === 'all' && empty($job['freeze_routes'])) self::addPage($job, $href);
+                elseif (isset($job['linked'])) self::linked($job, (string)$href);
                 if (preg_match('/\.(?:pdf|png|gif|jpe?g|avif|webp|svg|mp4|mp3|webm)(?:[?#]|$)/i', $href)) self::addAsset($job, $href, $base, 'link');
             }
             if ($tag === 'link' && preg_match('/(?:stylesheet|icon|preload|modulepreload)/i', $el->getAttribute('rel'))) self::addAsset($job, $el->getAttribute('href'), $base, str_contains($el->getAttribute('rel'), 'stylesheet') ? 'css' : '');
@@ -391,7 +418,8 @@ REGEX;
             if ($response === null) return;
             if (isset($response['failure'])) throw new \RuntimeException($response['failure'], $response['code']);
             self::at($job['id'], $group . ' ' . $key);
-            Capture::validate($response, $kind);
+            $meta = $kind === 'page' ? ($job['pages'][$key]['discovery_meta'] ?? []) : [];
+            Capture::validate($response, $kind, !empty($meta['post_id']) ? Discovery::publicPost((int)$meta['post_id']) : preg_match('~^(?:(?:system|archive|taxonomy):|pager$)~', (string)($meta['type'] ?? '')) === 1);
             if ($kind === 'asset' && isset($job['outside'][$key])) { Outside::check($response, $item['hint']); Outside::note($job, $key, true); }
             if ($kind === 'page' && Pass::waiting($response['body']) && empty($item['fresh'])) { $item['fresh'] = 1; return; }
             if ($kind === 'page') self::collectPage($job, $key, $response);
@@ -551,7 +579,12 @@ REGEX;
                 $el->parentNode->removeChild($el); continue;
             }
             if (in_array($tag, ['a','area'], true) && $el->hasAttribute('href')) {
-                $el->setAttribute('href', self::navigation($job, $el->getAttribute('href'), $base, $record['path']));
+                $full = Url::resolve($el->getAttribute('href'), $base);
+                if ($full && self::leftOut($job, $full) && Url::lookup($full, $job)[0] === '') {
+                    // The words stay as they are, only the way to a page that does not exist goes.
+                    foreach (['href','target','rel','ping'] as $attr) $el->removeAttribute($attr);
+                    $job['plain_links'] = 1 + ($job['plain_links'] ?? 0);
+                } else $el->setAttribute('href', self::navigation($job, $el->getAttribute('href'), $base, $record['path']));
             }
             foreach (self::NAV as $attr) if ($el->hasAttribute($attr)) {
                 $raw = $el->getAttribute($attr);

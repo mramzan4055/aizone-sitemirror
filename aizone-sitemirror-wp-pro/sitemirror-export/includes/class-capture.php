@@ -219,7 +219,7 @@ final class Capture {
         return !empty($job['owner']) && (int)$job['owner'] === get_current_user_id() && current_user_can('manage_options') && current_user_can('unfiltered_html');
     }
 
-    public static function validate(array $response, string $kind): void {
+    public static function validate(array $response, string $kind, bool $open = false): void {
         $body = $response['body'];
         if ($body === '' || strlen($body) > self::limit($kind)) throw new \RuntimeException('Empty or oversized response.', 413);
         $type = $response['type'];
@@ -227,7 +227,10 @@ final class Capture {
         if ($kind === 'page') {
             if (!preg_match('~^(?:text/html|application/xhtml\+xml)(?:;|$)~i', $type) || !preg_match('/<(?:html|body|!doctype)\b/i', $body)) throw new \RuntimeException('This URL did not return HTML.', 422);
             if (preg_match('~<title[^>]*>\s*(?:Just a moment|Attention Required|Access Denied|403 Forbidden|Verify you are human)|/cdn-cgi/challenge-platform/[^"\' ]*/orchestrate/|id=["\']challenge-form["\']~i', $body)) throw new \RuntimeException('The host returned an access challenge instead of a page.', 403);
-            if (preg_match('~\b(?:id\s*=\s*["\']wpadminbar["\']|name\s*=\s*["\']post_password["\']|class\s*=\s*["\'][^"\']*\bpost-password-required\b)|<body\b[^>]*\bclass=["\'][^"\']*\blogged-in\b|<form\b[^>]*\bid=["\']loginform["\'][^>]*\baction=["\'][^"\']*wp-login\.php~i', $body)) throw new \RuntimeException('A private, logged-in or password screen was excluded.', 401);
+            if (preg_match('~\bid\s*=\s*["\']wpadminbar["\']|<body\b[^>]*\bclass=["\'][^"\']*\blogged-in\b|<form\b[^>]*\bid=["\']loginform["\'][^>]*\baction=["\'][^"\']*wp-login\.php~i', $body)) throw new \RuntimeException('A private, logged-in or password screen was excluded.', 401);
+            // v15.24.0: a blog page that only lists a protected post is not protected itself. Where WordPress knows the
+            // page, its own state has been checked already.
+            if (!$open && preg_match('~\bname\s*=\s*["\']post_password["\']|\bclass\s*=\s*["\'][^"\']*\bpost-password-required\b~i', $body)) throw new \RuntimeException('A private, logged-in or password screen was excluded.', 401);
         } elseif (preg_match('~html|php|x-sh|x-executable~i', $type)) throw new \RuntimeException('The asset returned an unsupported content type.', 422);
     }
 }

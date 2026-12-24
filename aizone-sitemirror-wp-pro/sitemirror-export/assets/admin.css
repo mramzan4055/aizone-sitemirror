@@ -315,3 +315,25 @@ html:has(.sm-studio dialog[open]){overflow:hidden}
 
 .smb-tiles .smb-k,.smb-tiles .smb-v{display:block}
 .sm-row .sm-options{row-gap:0}
+
+/* Which pages: two choices with their numbers, like the filters above a WordPress list. */
+.sm-which{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:520px;margin:14px auto 0;text-align:left}
+.sm-which label{position:relative;display:flex}
+.sm-studio .sm-which input,.sm-studio .sm-kinds input{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;cursor:pointer;z-index:1}
+.sm-which span{display:grid;grid-template-columns:1fr auto;align-content:start;gap:2px 10px;width:100%;padding:13px 15px;border:1px solid var(--line);border-radius:14px;background:white}
+.sm-which strong{font-size:15px;font-weight:600}
+.sm-which b{font-size:15px;font-weight:600;color:var(--sub);font-variant-numeric:tabular-nums}
+.sm-which small{grid-column:1/-1;font-size:13px;line-height:1.4;color:var(--sub)}
+.sm-which input:hover+span{border-color:#c9cdd6}
+.sm-which input:checked+span{border-color:#0669dc;box-shadow:inset 0 0 0 1px #0669dc;background:#f5f9ff}
+.sm-which input:checked+span b{color:#0563d3}
+.sm-studio :is(.sm-which,.sm-kinds) input:focus-visible+span{outline:3px solid #8fc0ff;outline-offset:2px}
+.sm-which input:disabled+span{opacity:.65}
+.sm-segment.sm-three{grid-template-columns:1fr 1fr 1.3fr}
+.sm-kinds{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}
+.sm-kinds label{position:relative}
+.sm-kinds span{display:block;padding:6px 12px;border-radius:999px;background:#eff0f4;font-size:13px;font-weight:500}
+.sm-kinds input:checked+span{background:#0669dc;color:white}
+.sm-both{display:flex;gap:16px}
+@container (max-width:430px){.sm-which{grid-template-columns:1fr}}
+@media (forced-colors:active){:is(.sm-which,.sm-kinds) input:checked+span{outline:2px solid Highlight}}

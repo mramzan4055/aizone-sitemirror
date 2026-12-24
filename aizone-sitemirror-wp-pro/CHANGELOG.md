@@ -1,5 +1,16 @@
 # Changelog
 
+## 15.24.0
+
+- **Choose what to export: Published or All.** Both choices stand on the export screen with their number of pages. *Published* takes the live pages, posts and products. A category page joins when one of these pages links to it. *All* also takes every tag, author and category list, as before. Published is the new default, and the last choice is remembered.
+- The screen says how many drafts, private pages and pages with a password stay out. They were never exported, and neither are pictures that no page shows.
+- **Links to lists that are not in the ZIP become plain text**, so nobody lands on the old website. The report says how many.
+- **The second and later pages of a list come along.** “Older posts” led back to the old website until now.
+- **Fixed: a page that lists a post with a password was left out as private.** Only the protected post itself stays out.
+- A published page that is hidden from search engines, such as a privacy page, comes along when a page links to it.
+- The page list and “Choose pages” can be narrowed to posts, products or pages, and everything shown can be ticked at once.
+- Exports that are running with 15.21.0 or later go on after the update.
+
 ## 15.23.0
 
 - **Pictures are saved many times faster on websites with a large Media Library.** The export searched the whole library again for every single picture. Now it reads the library once. A test website with 525 pages and 8,339 files on PHP 7.4 went from 3 minutes 49 seconds to 45 seconds, with the same ZIP.

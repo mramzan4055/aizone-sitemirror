@@ -100,7 +100,8 @@ final class Plugin {
             'destination' => $destination,
             'outside' => filter_var($raw['outside'] ?? true, FILTER_VALIDATE_BOOLEAN),
             'local_search' => filter_var($raw['local_search'] ?? true, FILTER_VALIDATE_BOOLEAN),
-            'include_optional_routes' => filter_var($raw['include_optional_routes'] ?? false, FILTER_VALIDATE_BOOLEAN),
+            // 'published' = what visitors read; 'all' = also every tag, author and category list. The older switch says the same.
+            'include_optional_routes' => in_array($raw['which'] ?? '', ['published','all'], true) ? $raw['which'] === 'all' : filter_var($raw['include_optional_routes'] ?? false, FILTER_VALIDATE_BOOLEAN),
         ];
     }
 
@@ -117,7 +118,7 @@ final class Plugin {
             ], array_intersect_key($raw, array_flip(['asset_hosts','legacy_sites','destination','outside','local_search','include_optional_routes','max_mb','capture','format'])));
         }
         $settings = self::settings($raw);
-        $inventory = Discovery::inventory($settings);
+        $plan = Discovery::plan($settings); $inventory = $plan['start'];
         if (!$inventory) throw new \RuntimeException('No public WordPress routes were discovered.');
         // v8.2 freezes capture to the authoritative WordPress inventory.
         // Arbitrary links found in rendered HTML cannot silently create extra pages.
@@ -152,6 +153,7 @@ final class Plugin {
             else foreach ($inventory as $route) Exporter::addPage($job, (string)$route['url'], $route);
             if (!$job['pages']) throw new \RuntimeException('No public pages matched your selection.');
             unset($job['paths']);
+            if ($settings['scope'] === 'all') { $job['left'] = $plan['out']; if ($parentId === '') $job['linked'] = $plan['linked']; }
             $job['discovery']['initial_total'] = count($job['pages']);
             $job['discovery']['hash'] = hash('sha256', implode("\n", array_keys($job['pages'])));
             if (count($inventory) >= 5000) { $job['limits']['route_limit'] = true; Exporter::warning($job, 'The inventory reached its safety limit. Check coverage before publishing.'); }
@@ -162,6 +164,7 @@ final class Plugin {
                 'max_mb' => $settings['max_bytes'] / 1048576, 'asset_hosts' => implode(', ', $settings['asset_hosts']),
                 'legacy_sites' => implode(', ', $settings['legacy_sites']), 'destination' => $settings['destination'],
                 'outside' => $settings['outside'], 'local_search' => $settings['local_search'], 'include_optional_routes' => $settings['include_optional_routes'],
+                'which' => $settings['include_optional_routes'] ? 'all' : 'published',
             ], false);
             self::schedule($id);
             Runner::watch($id);

@@ -105,6 +105,7 @@ final class Discovery {
             // Prefer concrete content records and the strongest authority.
             if ($postId && empty($current['post_id'])) {
                 $front = $current['type'] === 'system:home';
+                unset($current['list']);
                 $current = array_merge($current, ['post_id' => $postId, 'type' => $front ? 'system:home' : $type, 'label' => $label], $extra);
                 if ($front) $current['included'] = true;
             } else {
@@ -199,7 +200,7 @@ final class Discovery {
                 $key = Url::key($url);
                 $inMenu = isset($menuRoutes[$key]);
                 $indexable = self::postIndexable($id);
-                if ($includeOptional && $type === 'post' && $indexable && $p->post_author) $authors[(int)$p->post_author] = true;
+                if ($type === 'post' && $indexable && $p->post_author) $authors[(int)$p->post_author] = true;
                 $coreType = in_array($type, ['page','post'], true);
                 $included = $indexable && ($coreType || $inMenu || empty($object->exclude_from_search));
                 self::add($items, $url, 'content:' . $type, $p->post_title ?: '(Untitled)', $id, [
@@ -221,6 +222,7 @@ final class Discovery {
                     $inMenu = isset($menuRoutes[$key]);
                     self::add($items, $archive, 'archive:' . $type, ($object->labels->name ?? $type) . ' archive', 0, [
                         'included' => $includeOptional || $inMenu,
+                        'list' => $inMenu ? '' : 'linked',
                         'in_menu' => $inMenu,
                         'menu_refs' => $menuRoutes[$key] ?? [],
                         'authority_score' => $inMenu ? 96 : 45,
@@ -247,7 +249,7 @@ final class Discovery {
         foreach (array_keys($authors) as $author) {
             $url = get_author_posts_url($author);
             if ($url) self::add($items, $url, 'archive:author', 'Author archive', 0, [
-                'included'=>true, 'authority_score'=>45, 'authority_reasons'=>['optional_author_archive'],
+                'included'=>$includeOptional, 'list'=>'extra', 'authority_score'=>45, 'authority_reasons'=>['optional_author_archive'],
             ]);
         }
 
@@ -270,6 +272,8 @@ final class Discovery {
                 $inMenu = isset($menuRoutes[$key]);
                 self::add($items, (string)$url, 'taxonomy:' . $tax, $term->name ?: $term->slug, 0, [
                     'included' => $includeOptional || $inMenu,
+                    // Categories lead visitors through a website; tags and the like repeat the same posts.
+                    'list' => $inMenu ? '' : (!empty($object->hierarchical) ? 'linked' : 'extra'),
                     'in_menu' => $inMenu,
                     'menu_refs' => $menuRoutes[$key] ?? [],
                     'authority_score' => $inMenu ? 95 : 40,
@@ -326,14 +330,61 @@ final class Discovery {
             $group = explode(':', (string)$item['type'], 2)[0];
             $types[$group] = ($types[$group] ?? 0) + 1;
         }
+        foreach ($items as &$item) $item['group'] = self::group($item);
+        unset($item);
         return [
             'total' => count($items),
+            'published_total' => count(array_filter($items, static fn(array $item): bool => empty($item['list']))),
+            'hidden' => self::hidden(),
             'excluded_total' => count($excluded),
             'cap' => self::INVENTORY_CAP, 'at_limit' => count($all) >= self::INVENTORY_CAP,
             'groups' => $types,
             'routes' => $items,
             'excluded' => array_slice($excluded, 0, 250),
         ];
+    }
+
+    /**
+     * v15.24.0: what an export starts with, what joins when a page links to it, and what stays out.
+     * @return array{start:array,linked:array<string,array>,out:array<string,int>}
+     */
+    public static function plan(array $settings): array {
+        $plan = ['start'=>[], 'linked'=>[], 'out'=>[]];
+        foreach (self::build($settings) as $url => $item) {
+            if (!empty($item['included'])) $plan['start'][] = $item;
+            elseif (($item['list'] ?? '') === 'extra') $plan['out'][$url] = 1;
+            elseif (($item['list'] ?? '') === 'linked' || self::noindexPage($item)) $plan['linked'][$url] = array_filter(array_intersect_key($item, array_flip(['type','label','post_id','post_type','slug','parent_id'])));
+        }
+        return $plan;
+    }
+
+    /** A published page that only search engines are asked to skip, such as a privacy page. Visitors can open it. */
+    private static function noindexPage(array $item): bool {
+        return empty($item['indexable']) && in_array($item['post_type'] ?? '', ['page','post','product'], true);
+    }
+
+    /** Written, but not open to visitors. Never part of an export. */
+    private static function hidden(): array {
+        global $wpdb;
+        $n = ['draft'=>0, 'private'=>0, 'password'=>0]; $types = [];
+        foreach (get_post_types(['public' => true], 'objects') as $type => $object) {
+            if ($type === 'attachment' || !is_post_type_viewable($object) || (!empty($object->exclude_from_search) && !in_array($type, ['page','post'], true))) continue;
+            $types[] = $type; $count = wp_count_posts($type);
+            $n['draft'] += (int)($count->draft ?? 0) + (int)($count->pending ?? 0) + (int)($count->future ?? 0);
+            $n['private'] += (int)($count->private ?? 0);
+        }
+        if ($types) $n['password'] = (int)$wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM {$wpdb->posts} WHERE post_status='publish' AND post_password<>'' AND post_type IN (" . implode(',', array_fill(0, count($types), '%s')) . ')', $types)); // phpcs:ignore WordPress.DB.PreparedSQL
+        return $n;
+    }
+
+    /** The name of the kind of page, as the owner knows it from the WordPress menu. */
+    private static function group(array $item): string {
+        [$kind, $name] = explode(':', $item['type'], 2) + ['', ''];
+        if (!empty($item['post_id'])) { $kind = 'content'; $name = get_post_type((int)$item['post_id']); }
+        if ($kind === 'system' || $kind === 'menu') return 'Pages';
+        if ($kind === 'archive') return $name === 'author' ? 'Authors' : 'Overviews';
+        $object = $kind === 'taxonomy' ? get_taxonomy($name) : get_post_type_object((string)$name);
+        return $object ? (string)$object->labels->name : 'Pages';
     }
 
     public static function choices(): array {

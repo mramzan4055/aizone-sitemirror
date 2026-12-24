@@ -75,7 +75,7 @@ final class Recovery {
         $job['retry_count']=$failed;
         $job['stage']='pages';
         $job['cursor']=0;
-        unset($job['denied'],$job['held'],$job['browser_preferred'],$job['lanes'],$job['smooth'],$job['proof'],$job['proof_tries'],$job['pack'],$job['light_time'],$job['next'],$job['queue'],$job['unresolved'],$job['seo'],$job['search'],$job['quality'],$job['zip_hash'],$job['zip_bytes']);
+        unset($job['denied'],$job['held'],$job['browser_preferred'],$job['lanes'],$job['smooth'],$job['proof'],$job['proof_tries'],$job['pack'],$job['light_time'],$job['next'],$job['queue'],$job['unresolved'],$job['plain_links'],$job['seo'],$job['search'],$job['quality'],$job['zip_hash'],$job['zip_bytes']);
     }
 
     public static function recover(string $original,bool $retry): array {

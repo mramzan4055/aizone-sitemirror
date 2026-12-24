@@ -270,22 +270,22 @@
 
   // Keep the first screen usable without requiring a single field.
   let config, scan=null, diagnostics=null, scanning=false, starting=false, cancelling=false, jobs=[], listVersion=0;
-  let picked=new Set(), repairs=new Set(), repairRows=[], repairParent=null;
-  const defaults = {scope:'all',format:'static',local_search:true,include_optional_routes:true,
+  let postKind='',pageKind='',picked=new Set(), repairs=new Set(), repairRows=[], repairParent=null;
+  const defaults = {scope:'all',which:'published',format:'static',local_search:true,
     capture:'auto',outside:true,destination:'',asset_hosts:'',legacy_sites:'',max_mb:3000, post_ids:[]};
   function readForm(){
     return {
-      format:fields.format.value,scope:fields.scope.value,capture:mode.value,
+      format:fields.format.value,scope:fields.scope.value==='selected'?'selected':'all',capture:mode.value,
+      which:fields.scope.value==='selected'?config?.which||'published':fields.scope.value,
       asset_hosts:$('hosts').value.trim(),destination:$('destination').value.trim(),
       legacy_sites:$('legacy').value.trim(),max_mb:Number($('budget').value),
-      include_optional_routes:fields.include_optional_routes.checked,local_search:fields.local_search.checked,outside:fields.outside.checked,
+      local_search:fields.local_search.checked,outside:fields.outside.checked,
       post_ids:fields.scope.value==='selected'?[...picked]:[]
     };
   }
   function updateForm(){
     const choose=fields.scope.value==='selected';
     $('selection').hidden=!choose;
-    $('archive-row').hidden=choose;
     $('format-note').textContent=fields.format.value==='static'?'For static hosting or editing HTML.':'To move it into another WordPress site.';
     const methods={auto:'Copy eligible local files directly. Use public requests for pages and other files.',
       browser:'Keep the export tab open. This browser reads public files on the same domain without login cookies.',
@@ -294,12 +294,12 @@
     if(choose)drawPicker();
   }
   function setForm(values){
-    for(const key of ['format','scope','destination','capture','asset_hosts','legacy_sites','max_mb'])fields[key].value=values[key];
+    fields.scope.value=values.scope==='selected'?'selected':values.which;
+    for(const key of ['format','destination','capture','asset_hosts','legacy_sites','max_mb'])fields[key].value=values[key];
     if(mode.disabled)mode.value='server';
-    fields.include_optional_routes.checked=values.include_optional_routes;
     fields.local_search.checked=values.local_search;
     fields.outside.checked=values.outside;
-    picked=new Set(values.post_ids);$('filter').value='';
+    picked=new Set(values.post_ids);$('filter').value='';postKind='';
     form.querySelectorAll('[aria-invalid]').forEach(i=>i.removeAttribute('aria-invalid'));
     alertIn($('invalid'),'');updateForm();
   }
@@ -320,7 +320,7 @@
       const url=new URL(str);
       return ['http:','https:'].includes(url.protocol)&&!url.username&&!url.password&&!url.hash&&!url.search&&!/[?#\s]/.test(str);
     }catch(_){return false;}};
-    if(values.scope==='selected'&&!values.post_ids.length)return invalid($('filter'),'Choose at least one page or select All public pages.');
+    if(values.scope==='selected'&&!values.post_ids.length)return invalid($('filter'),'Tick at least one page, or choose Published.');
     if(values.destination&&!safeURL(values.destination))return invalid($('destination'),'Enter a full address starting with https://, without a query or fragment.');
     const parts=s=>s.toLowerCase().split(/[\s,]+/).filter(Boolean);
     if(parts(values.asset_hosts).length>50||parts(values.asset_hosts).some(h=>!/^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/.test(h)))
@@ -329,16 +329,34 @@
     if(!$('budget').validity.valid)return invalid($('budget'),'Choose a whole number between 20 and 3,900.');
     return true;
   }
-  form.onsubmit=async ev=>{
+  form.onsubmit=ev=>{
     ev.preventDefault();
     const draft=readForm();
     if(!validate(draft))return;
-    const rescan=draft.include_optional_routes!==config.include_optional_routes;
     config=draft;$('options').close();
-    if(rescan)await discover();else updateIdle();
+    updateIdle();
     $('start').focus();
   };
-  const visibleRoutes=()=>config.scope==='all'?inventory:inventory.filter(r=>config.post_ids.includes(Number(r.post_id)));
+  // 'list' marks the tag, author and category pages that only "All" takes.
+  const visibleRoutes=()=>config.scope==='selected'?inventory.filter(r=>config.post_ids.includes(Number(r.post_id))):
+    config.which==='all'?inventory:inventory.filter(r=>!r.list);
+  const which=document.querySelectorAll('#smwp-which input');
+  which.forEach(input=>input.onchange=()=>{
+    if(!input.checked||starting||running())return;
+    config.scope='all';config.which=input.value;updateIdle();
+  });
+  // One chip for each kind of page, with its number. Radio buttons, so the arrow keys work.
+  function kinds(box,rows,now,onPick){
+    const n=new Map();rows.forEach(r=>n.set(r.group||'Pages',(n.get(r.group||'Pages')||0)+1));
+    box.replaceChildren();box.hidden=n.size<2;
+    if(!n.has(now))now='';
+    if(n.size>1)[['',rows.length],...[...n].sort((a,b)=>b[1]-a[1])].forEach(([name,count])=>{
+      const label=node('label'),input=node('input');
+      input.type='radio';input.name=box.id;input.checked=name===now;input.onchange=()=>onPick(name);
+      label.append(input,node('span',(name||'Every kind')+' '+count.toLocaleString('en-US')));box.append(label);
+    });
+    return now;
+  }
   const canStart=()=>!!(diagnostics?.dom&&diagnostics.zip&&diagnostics.private_workspace&&scan?.total);
   const outputs=document.querySelectorAll('#smwp-ready [name=smwp-output]');
   outputs.forEach(input=>input.onchange=()=>{
@@ -348,6 +366,14 @@
   function updateIdle(){
     outputs.forEach(input=>{input.checked=input.value===config.format;input.disabled=starting;});
     const chosen=config.scope==='selected', rows=visibleRoutes();
+    which.forEach(input=>{input.checked=!chosen&&input.value===config.which;input.disabled=starting||scanning;});
+    const told=n=>scan?n.toLocaleString('en-US'):scanning?'…':'–';
+    document.querySelector('#smwp-which [data-n=published]').textContent=told(scan?.published_total);
+    document.querySelector('#smwp-which [data-n=all]').textContent=told(scan?.total);
+    const h=scan?.hidden||{},left=[[h.draft,'draft','drafts'],[h.private,'private page','private pages'],[h.password,'page with a password','pages with a password']]
+      .filter(([n])=>n>0).map(([n,one,many])=>n.toLocaleString('en-US')+' '+(n===1?one:many));
+    $('which-note').textContent=chosen?'You chose '+plural(rows.length,'page')+' yourself. Pick Published or All to change that.':
+      scan?(left.length?'Never exported: '+left.join(', ')+'. ':'')+'Only pictures that these pages show are copied.':'';
     const pending=review&&jobs.some(j=>!terminal(j)&&j.compatible!==false);
     $('pending').hidden=!pending;
     const ready=!pending&&canStart()&&!scanning&&!starting&&!running()&&rows.length>0;
@@ -371,7 +397,7 @@
     const seq=++scanId;
     scanning=true;updateIdle();
     try{
-      const data=await api(config.include_optional_routes?'discovery?optional=1':'discovery');
+      const data=await api('discovery?optional=1');
       if(seq!==scanId)return;
       scan=data;inventory=data.routes||[];
       const available=new Set(inventory.map(r=>Number(r.post_id)).filter(Boolean));
@@ -413,10 +439,12 @@
     return matches.length;
   }
   function drawInventory(){
-    const num=drawList($('discovery'),visibleRoutes(),$('page-search').value);
+    const rows=visibleRoutes();pageKind=kinds($('page-kinds'),rows,pageKind,k=>{pageKind=k;drawInventory();$('page-kinds').querySelector('input:checked')?.focus();});
+    const num=drawList($('discovery'),pageKind?rows.filter(r=>(r.group||'Pages')===pageKind):rows,$('page-search').value);
     $('page-total').textContent=plural(num,'page');
-    $('excluded').textContent=scan?.excluded_total&&config.scope==='all'?
-      plural(scan.excluded_total,'optional or non-indexable page')+' left out of this list.':'';
+    $('excluded').textContent=scan&&config.scope==='all'?
+      [config.which==='published'?'Category pages, and the second and later pages of a list, join the export when one of these pages links to them. Tag and author lists stay out.':'',
+       scan.excluded_total?plural(scan.excluded_total,'page')+' hidden from search engines '+(scan.excluded_total===1?'joins':'join')+' only when a page links to '+(scan.excluded_total===1?'it':'them')+'.':''].filter(Boolean).join(' '):'';
   }
   function updateCount(){
     $('selected-count').textContent=picked.size+' selected';$('clear').disabled=!picked.size;
@@ -424,7 +452,12 @@
   }
   function drawPicker(){
     const posts=[...new Map(inventory.filter(r=>r.post_id).map(r=>[Number(r.post_id),r])).values()];
-    drawList($('posts'),posts,$('filter').value,r=>Number(r.post_id),picked,updateCount);updateCount();
+    postKind=kinds($('post-kinds'),posts,postKind,k=>{postKind=k;drawPicker();$('post-kinds').querySelector('input:checked')?.focus();});
+    const shown=postKind?posts.filter(r=>(r.group||'Pages')===postKind):posts,q=$('filter').value.trim().toLowerCase();
+    drawList($('posts'),shown,$('filter').value,r=>Number(r.post_id),picked,updateCount);updateCount();
+    const match=q?shown.filter(r=>[r.label,r.url,r.type,pathOf(r.url)].join(' ').toLowerCase().includes(q)):shown;
+    $('shown').hidden=!match.length;$('shown').textContent='Select '+(match.length===1?'this one':'these '+match.length.toLocaleString('en-US'));
+    $('shown').onclick=()=>{match.forEach(r=>picked.add(Number(r.post_id)));drawPicker();};
   }
   $('pages-open').onclick=()=>{$('page-search').value='';drawInventory();dialog('pages');};
   $('page-search').oninput=drawInventory;
@@ -517,9 +550,10 @@
       out.append(note);
     }
     if(job.ready&&job.alike>4)out.append(node('p',plural(job.alike,'page')+' look exactly the same. If that is not intended, a maintenance or login page may have been in front of them. Open a few pages before you publish.','sm-outcome'));
-    if(job.ready&&(job.copied_outside||hosts.length||live.length||job.lost_links_total)){
+    if(job.ready&&(job.copied_outside||hosts.length||live.length||job.lost_links_total||job.plain_links)){
       const box=disclosure('Files and links outside this website'),inner=node('div','','sm-report');
       if(job.copied_outside)inner.append(node('p',plural(job.copied_outside,'file')+' from other websites copied into the ZIP.'));
+      if(job.plain_links)inner.append(node('p',plural(job.plain_links,'link')+' to tag, author and date lists became plain text, because those lists are not in this ZIP. Choose “All” to keep them.'));
       if(live.length)inner.append(node('p','Live services stay online and need the internet: '+live.join(', ')+'.'));
       if(hosts.length)inner.append(node('p',plural(q.blocked_assets,'file')+' still '+(q.blocked_assets===1?'loads':'load')+' from '+hosts.slice(0,8).join(', ')+(hosts.length>8?' and other websites':'')+'. The pages show them as long as those websites are online.'));
       if(job.scope==='selected'&&job.lost_links_total)inner.append(node('p',plural(job.lost_links_total,'link')+(job.lost_links_total===1?' goes':' go')+' to pages you did not choose. They open on your present website.'));

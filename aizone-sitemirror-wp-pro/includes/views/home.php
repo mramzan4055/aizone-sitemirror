@@ -78,6 +78,11 @@ $tools = [
                     <label><input type="radio" name="smwp-output" value="static" <?php checked(($pref['format']??'static')!=='migration'); ?>><span>Static HTML</span></label>
                     <label><input type="radio" name="smwp-output" value="migration" <?php checked($pref['format']??'static','migration'); ?>><span>WordPress</span></label>
                 </div>
+                <div class="sm-which" id="smwp-which" role="radiogroup" aria-label="Which pages" aria-describedby="smwp-which-note">
+                    <label><input type="radio" name="smwp-which" value="published" <?php checked(($pref['which']??'published')!=='all'); ?>><span><strong>Published</strong><b data-n="published">…</b><small>Live pages, posts and products. Faster.</small></span></label>
+                    <label><input type="radio" name="smwp-which" value="all" <?php checked($pref['which']??'published','all'); ?>><span><strong>All</strong><b data-n="all">…</b><small>Also every category, tag and author list</small></span></label>
+                </div>
+                <p class="sm-hint" id="smwp-which-note"></p>
                 <div class="sm-actions">
                     <button class="sm-button sm-primary" type="button" id="smwp-start" disabled><?php $icon('down'); ?><span>Export HTML</span></button>
                     <button class="sm-button" type="button" id="smwp-customize" aria-haspopup="dialog"><?php $icon('tune'); ?>Customize</button>
@@ -141,18 +146,19 @@ $tools = [
                     <p id="smwp-format-note" class="sm-hint"></p>
                 </fieldset>
                 <fieldset><legend>Pages</legend>
-                    <div class="sm-segment">
-                        <label><input type="radio" name="scope" value="all" checked><span>All public pages</span></label>
+                    <div class="sm-segment sm-three">
+                        <label><input type="radio" name="scope" value="published" <?php checked(($pref['which']??'published')!=='all'); ?>><span>Published</span></label>
+                        <label><input type="radio" name="scope" value="all" <?php checked($pref['which']??'published','all'); ?>><span>All</span></label>
                         <label><input type="radio" name="scope" value="selected"><span>Choose pages</span></label>
                     </div>
                     <div id="smwp-selection" hidden>
                         <input type="search" id="smwp-filter" placeholder="Search pages" aria-label="Search pages to export">
-                        <div class="sm-picker-top"><span id="smwp-selected-count" aria-live="polite"></span><button type="button" class="sm-link" id="smwp-clear">Clear</button></div>
+                        <div class="sm-kinds" id="smwp-post-kinds" role="radiogroup" aria-label="Kind of page"></div>
+                        <div class="sm-picker-top"><span id="smwp-selected-count" aria-live="polite"></span><span class="sm-both"><button type="button" class="sm-link" id="smwp-shown">Select these</button><button type="button" class="sm-link" id="smwp-clear">Clear</button></span></div>
                         <div class="sm-list sm-select" id="smwp-posts"></div>
-                        <p class="sm-hint">Choose individual posts or pages. Select all public pages to include the homepage and archives.</p>
+                        <p class="sm-hint">Only the pages you tick are exported, with the pictures they show.</p>
                     </div>
                 </fieldset>
-                <label class="sm-switch" id="smwp-archive-row">Include public archives<input type="checkbox" name="include_optional_routes" <?php checked($pref['include_optional_routes'] ?? true); ?> role="switch"></label>
                 <label class="sm-switch">Copy pictures from other websites into the ZIP<input type="checkbox" name="outside" <?php checked($pref['outside'] ?? true); ?> role="switch"></label>
                 <label class="sm-switch">Include site search<input type="checkbox" name="local_search" <?php checked($pref['local_search'] ?? true); ?> role="switch"></label>
                 <details id="smwp-advanced">
@@ -188,6 +194,7 @@ $tools = [
         <div class="sm-dialog-head"><h2 id="smwp-page-title">Pages to export</h2><?php $close(); ?></div>
         <div class="sm-dialog-body">
             <input type="search" id="smwp-page-search" aria-label="Find a page" placeholder="Find a page" autofocus>
+            <div class="sm-kinds" id="smwp-page-kinds" role="radiogroup" aria-label="Kind of page"></div>
             <div class="sm-picker-top"><span id="smwp-page-total" aria-live="polite"></span><button type="button" id="smwp-refresh" class="sm-link"><?php $icon('refresh'); ?>Refresh</button></div>
             <div class="sm-list" id="smwp-discovery"></div>
             <div class="sm-hint" id="smwp-excluded"></div>

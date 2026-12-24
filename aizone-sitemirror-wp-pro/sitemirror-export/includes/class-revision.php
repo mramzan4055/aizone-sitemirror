@@ -21,9 +21,10 @@ final class Revision {
             if (!empty(($parent['limits'] ?? [])['page_limit'])) $job['limits']['page_limit'] = true;
             $job['revision'] = ['parent_id' => $parentId, 'selected_pages' => $selected, 'parent_archive_sha256' => hash_file('sha256', Store::file($parentId, 'frontend.zip')), 'parent_records' => ['pages' => [], 'assets' => []]];
             $job['freeze_routes'] = true;
-            $current = array_flip(Discovery::seeds($job['settings']));
+            $plan = Discovery::plan($job['settings']);
+            $current = array_flip(array_column($plan['start'], 'url')) + $plan['linked'];
             foreach ($parent['pages'] as $url => $page) {
-                if (!isset($current[$url])) { $job['skipped'][] = ['url'=>$url,'reason'=>'removed_from_inventory']; continue; }
+                if (!isset($current[$url]) && ($page['discovery_meta']['type'] ?? '') !== 'pager') { $job['skipped'][] = ['url'=>$url,'reason'=>'removed_from_inventory']; continue; }
                 $post = url_to_postid($url);
                 // Re-check visibility now; do not copy a formerly public post made private.
                 if ($post && !Discovery::publicPost($post)) {
