@@ -23,7 +23,7 @@ final class Quality {
 
     public static function blocked(array &$job, string $url, string $hint, string $reason): void {
         // A counter, chat window or map is a live service. It stays where it is and nothing is missing.
-        if (preg_match('~(?:^|\.)(?:googletagmanager\.com|google-analytics\.com|googlesyndication\.com|doubleclick\.net|facebook\.net|facebook\.com|tiktok\.com|hotjar\.com|clarity\.ms|tawk\.to|maps\.googleapis\.com|maps\.gstatic\.com|youtube\.com|ytimg\.com|vimeo\.com|recaptcha\.net|stats\.wp\.com|js\.stripe\.com|paypal\.com|challenges\.cloudflare\.com)$~i', (string)wp_parse_url($url, PHP_URL_HOST)) || str_starts_with($url, 'https://www.google.com/recaptcha')) return;
+        if (Outside::live($url, $hint)) { $job['stays_live'][(string)wp_parse_url($url, PHP_URL_HOST)] = 1; return; }
         if (self::live($url)) return;
         if (count($job['blocked_assets'] ?? []) >= 6000) return;
         $job['blocked_assets'][$url] = ['url' => $url, 'hint' => $hint, 'reason' => $reason, 'host' => wp_parse_url($url, PHP_URL_HOST) ?: ''];
@@ -59,8 +59,9 @@ final class Quality {
         $issues = array_values($job['source_issues'] ?? []);
         $current = Store::compatible($job);
         $pages = $job['pages'] ?? [];
-        $pending = count(array_filter(array_merge(array_values($pages), array_values($job['assets'] ?? [])), fn($r) => !in_array($r['status'], ['done','failed'], true)));
-        $complete = $current && $pages && !$pending && !$failed && !$blocked && !$pagesFailed && !$issues && empty($job['limits']) && empty($job['unresolved']);
+        $pending = count(array_filter(array_merge(array_values($pages), array_values($job['assets'] ?? [])), fn($r) => !in_array($r['status'], ['done','failed','online'], true)));
+        // What stays on another website, or a link to a page that never existed, is not a lost file.
+        $complete = $current && $pages && !$pending && !$failed && !$pagesFailed && empty($job['limits']);
         return ['resources_complete' => (bool)$complete, 'verification' => $current ? 'current_release' : 'legacy_unverified', 'visual_validation' => 'not_performed', 'blocked_assets' => count($blocked), 'failed_assets' => count($failed), 'failed_pages' => $pagesFailed, 'source_issues' => count($issues), 'blocked_hosts' => $hosts, 'source_theme' => $job['source_theme'] ?? null, 'limits' => $job['limits'] ?? []];
     }
 

@@ -147,7 +147,8 @@ final class Store {
             'missing' => ($pages['failed'] ?? 0) + ($assets['failed'] ?? 0),
             'light' => $job['light'] ?? null, 'pack' => isset($job['pack']) ? array_intersect_key($job['pack'], ['n'=>1,'i'=>1,'checked'=>1]) : null,
             'needs_tab' => !empty($job['needs_tab']) || !empty($job['browser_request']), 'rest' => (int)($job['rest_until'] ?? 0),
-            'skipped' => count($job['skipped'] ?? []), 'seo' => $job['seo'] ?? null,
+            'skipped' => count($job['skipped'] ?? []), 'copied_outside' => count(array_filter(array_intersect_key($job['assets'], $job['outside'] ?? []), static fn($a) => $a['status'] === 'done')), 'own_twins' => count($job['twins'] ?? []),
+            'live_hosts' => array_slice(array_keys($job['stays_live'] ?? []), 0, 20), 'lost_links' => array_slice(self::lost($job), 0, 20), 'scope' => $job['settings']['scope'] ?? 'all', 'lost_links_total' => count(self::lost($job)), 'seo' => $job['seo'] ?? null,
             'discovered_initial' => (int)($job['discovery']['initial_total'] ?? count($job['pages'])),
             'pages_failed' => $job['quality']['failed_pages'] ?? $pages['failed'] ?? 0, 'assets_total' => count($job['assets']),
             'assets_done' => $assets['done'] ?? 0, 'bytes' => $job['bytes'],
@@ -157,6 +158,13 @@ final class Store {
             'parent_id' => $job['retry_parent'] ?? $job['revision']['parent_id'] ?? null, 'search' => $job['search'] ?? null,
             'ready' => in_array($job['status'], ['ready', 'ready_with_warnings', 'ready_incomplete'], true),
         ];
+    }
+
+    /** One broken address in a footer is one mistake, not one for each page. */
+    private static function lost(array $job): array {
+        $list = [];
+        foreach ($job['unresolved'] ?? [] as $l) { $list[$l['target']] ??= $l + ['pages'=>0]; $list[$l['target']]['pages']++; }
+        return array_values($list);
     }
 
     /** What depends on who looks, and on this moment. */
@@ -200,6 +208,7 @@ final class Store {
             if (!rename(self::file($id, 'state.json'), self::file($id, 'removing.json'))) throw new \RuntimeException('Could not retire this export.');
             Plugin::clearActive($id);
         } finally { flock($lock, LOCK_UN); fclose($lock); }
+        Handoff::forget($id);
         self::remove($id);
         return true;
     }

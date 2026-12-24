@@ -75,7 +75,7 @@ final class Url {
         $host = strtolower(wp_parse_url($url, PHP_URL_HOST) ?: '');
         $owned = array_merge([self::origin($job['home'])], $job['site_origins'] ?? [], array_map([self::class, 'origin'], $job['settings']['legacy_sites'] ?? []));
         // Web fonts and profile pictures travel with the site, so its pages do not wait for another server.
-        if (!in_array($origin, $owned, true) && !in_array($host, $job['settings']['asset_hosts'], true) && !in_array($host, ['fonts.googleapis.com','fonts.gstatic.com','secure.gravatar.com'], true)) return false;
+        if (!in_array($origin, $owned, true) && !in_array($host, $job['settings']['asset_hosts'], true) && !in_array($host, ['fonts.googleapis.com','fonts.gstatic.com','secure.gravatar.com'], true) && !isset($job['outside'][$url])) return false;
         if (!in_array($origin, $owned, true) && wp_parse_url($url, PHP_URL_PORT) !== null) return false;
         $path = rawurldecode(rawurldecode(wp_parse_url($url, PHP_URL_PATH) ?: '/'));
         if (preg_match('~(?:^|/)\.|[\x00-\x1f\x7f]|\.(?:ini|bak|log|conf|config|db|sqlite3|p12|pfx|sh|asp|cgi|zip|tar|gz|rar|7z)(?:/|$)~i', $path)) return false;

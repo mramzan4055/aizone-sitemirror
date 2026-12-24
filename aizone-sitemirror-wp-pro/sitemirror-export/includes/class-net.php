@@ -50,7 +50,7 @@ final class Net {
                     if (isset($answer['to'])) {
                         $task['url'] = $answer['to']; $task['hops']++;
                         $answer = $task['hops'] > 4 ? ['failure'=>'Too many redirects.', 'code'=>310]
-                            : (!Capture::eligible($job, $task['kind'], $task['url']) ? ['failure'=>'Redirect left public export scope.', 'code'=>410] : self::begin($multi, $spare, $open, $task, $job));
+                            : (!Capture::eligible($job, $task['kind'], $task['url'], $task['key']) ? ['failure'=>'Redirect left public export scope.', 'code'=>410] : self::begin($multi, $spare, $open, $task, $job));
                         if (!is_array($answer)) continue;
                     }
                     $done($task['key'], $answer);

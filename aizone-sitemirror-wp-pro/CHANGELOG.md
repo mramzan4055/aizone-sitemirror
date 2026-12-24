@@ -1,5 +1,13 @@
 # Changelog
 
+## 15.20.1
+
+- **Download at full speed.** The web server now hands out the finished ZIP itself, and the browser downloads it like any other file. Before, it came in small parts, one after the other, through WordPress.
+- **Opening another screen or closing the page no longer stops a download**, and a broken download can go on. The ZIP gets an address nobody can guess. It works for six hours, or until you delete the export. A host that does not allow this gets five parts at the same time instead of one.
+- **Your own pictures come from your own server.** WordPress.com's picture server (`i0.wp.com`) and similar services only repeat files of your website. The export now takes the original from your Media Library, in the right size.
+- **Pictures, fonts and styles of other websites are copied into the ZIP by themselves.** Switch: Customize → “Copy pictures from other websites into the ZIP”. Scripts of reviews, chat and maps stay live, because a copy of them would stand still.
+- **“A few files missing” appears only when one of your own files or pages is missing.** Everything else is listed under “Files and links outside this website”, with each broken link and the page it is on.
+
 ## 15.20.0
 
 ### Export: fast, and in the background

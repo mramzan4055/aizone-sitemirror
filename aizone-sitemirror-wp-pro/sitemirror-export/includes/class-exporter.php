@@ -49,7 +49,10 @@ final class Exporter {
     private static function addAsset(array &$job, string $raw, string $base, string $hint = ''): string {
         if (str_starts_with(trim($raw), '#') || preg_match('~^(?:data|blob):~i', trim($raw))) return '';
         $url = Url::key(Url::resolve($raw, $base));
-        if (!$url || !Url::assetAllowed($url, $job)) {
+        if ($url && ($own = Outside::own($url, $job)) !== '') { $job['twins'][$url] = $own; $url = $own; }
+        if ($url && !isset($job['outside'][$url]) && !Url::assetAllowed($url, $job) && Outside::wanted($url, $hint, $job)) $job['outside'][$url] = 1;
+        if (!$url || !Url::assetAllowed($url, $job) || Outside::live($url, $hint)) {
+            if ($hint === 'link') return '';
             if ($url && Url::origin($url) && !str_starts_with($raw, '#')) {
                 $url = explode('?', $url, 2)[0];
                 Quality::blocked($job, $url, $hint, 'not_allowed_by_asset_scope');
@@ -59,7 +62,7 @@ final class Exporter {
         }
         if (!isset($job['assets'][$url])) {
             if (count($job['assets']) >= self::MAX_ASSETS - count($job['pages']) - 16) { Quality::blocked($job, $url, $hint, 'asset_count_limit'); self::warning($job, 'The asset count limit was reached.'); return ''; }
-            $job['assets'][$url] = ['url' => $url, 'path' => Url::assetPath($url, $hint), 'status' => 'pending', 'attempts' => 0, 'hint' => $hint];
+            $job['assets'][$url] = ['url' => $url, 'path' => Url::assetPath($url, $hint === 'link' ? '' : $hint), 'status' => 'pending', 'attempts' => 0, 'hint' => $hint === 'link' ? '' : $hint];
         }
         return $url;
     }
@@ -106,7 +109,7 @@ final class Exporter {
             if (in_array($tag, ['a','area'], true) && $el->hasAttribute('href')) {
                 $href = Url::resolve($el->getAttribute('href'), $base);
                 if ($job['settings']['scope'] === 'all' && empty($job['freeze_routes'])) self::addPage($job, $href);
-                if (preg_match('/\.(?:pdf|png|gif|jpe?g|avif|webp|svg|mp4|mp3|webm)(?:[?#]|$)/i', $href)) self::addAsset($job, $href, $base);
+                if (preg_match('/\.(?:pdf|png|gif|jpe?g|avif|webp|svg|mp4|mp3|webm)(?:[?#]|$)/i', $href)) self::addAsset($job, $href, $base, 'link');
             }
             if ($tag === 'link' && preg_match('/(?:stylesheet|icon|preload|modulepreload)/i', $el->getAttribute('rel'))) self::addAsset($job, $el->getAttribute('href'), $base, str_contains($el->getAttribute('rel'), 'stylesheet') ? 'css' : '');
             if ($tag === 'link' && preg_match('/(?:canonical|alternate|prev|next)/i', $el->getAttribute('rel')) && $el->hasAttribute('href')) {
@@ -166,11 +169,11 @@ final class Exporter {
             $key = Url::key($url);
             if (!$rewrite) {
                 if (preg_match('~\.(?:avif|webp|png|gif|jpe?g|svg|mp4|mp3|webm|pdf)$~i', (string)wp_parse_url($url, PHP_URL_PATH))
-                    && (in_array(Url::origin($url), $job['site_origins'], true) || Url::assetAllowed($url, $job))) self::addAsset($job, $value, $base);
+                    && (in_array(Url::origin($url), $job['site_origins'], true) || Url::assetAllowed($url, $job) || Outside::own($key, $job) !== '' || Outside::wanted($key, '', $job))) self::addAsset($job, $value, $base);
                 return $value;
             }
             $mapped = $value;
-            if (isset($job['assets'][$key])) $mapped = self::localized($job, $value, $base, $from, true, $schema);
+            if (isset($job['assets'][$job['twins'][$key] ?? $key])) $mapped = self::localized($job, $value, $base, $from, true, $schema);
             elseif ($schema && Url::lookup($url, $job)[0] !== '') $mapped = self::localized($job, $value, $base, $from, false, true);
             if ($mapped !== $value) $changed = true;
             return $mapped;
@@ -186,6 +189,7 @@ final class Exporter {
         $fragment = wp_parse_url($url, PHP_URL_FRAGMENT);
         $fragment = $fragment !== null ? '#' . $fragment : '';
         $key = Url::key($url);
+        $key = $job['twins'][$key] ?? $key;
         $query = '';
         $record = null;
         if (!$asset) {
@@ -337,6 +341,7 @@ REGEX;
             if ($response === null) return;
             if (isset($response['failure'])) throw new \RuntimeException($response['failure'], $response['code']);
             Capture::validate($response, $kind);
+            if ($kind === 'asset' && isset($job['outside'][$key])) { Outside::check($response, $item['hint']); Outside::note($job, $key, true); }
             if ($kind === 'page') self::collectPage($job, $key, $response);
             else self::collectAsset($job, $key, $response);
             $job['bytes'] += strlen($response['body']);
@@ -358,6 +363,14 @@ REGEX;
             ++$item['attempts'];
             $code = (int)$e->getCode();
             if ($code === 507 || str_contains($e->getMessage(), 'disk space') || str_contains($e->getMessage(), 'size budget')) throw $e;
+            // A foreign website that refuses a picture: the page keeps its address, and the export does not slow down for it.
+            if ($kind === 'asset' && (isset($job['outside'][$key]) || Outside::foreign($key, $job))) {
+                Outside::note($job, $key, false);
+                if (in_array($code, [408,500,502,504,598], true) && $item['attempts'] < 2 && !Outside::given($job, $key)) return;
+                $item['status'] = 'online';
+                Quality::blocked($job, $key, $item['hint'], 'not_available');
+                return;
+            }
             // The host asks to go slower. The export waits and goes on by itself instead of giving up.
             if (in_array($code, [429, 503, 508], true) && $item['attempts'] < 8) {
                 $job['lanes'] = max(1, (int)floor(($job['lanes'] ?? 4) / 2));
@@ -602,6 +615,7 @@ REGEX;
                     if (is_array($got)) { self::collect($job, $kind, $url, $got, null, true); self::keep($job); continue; }
                     if ($got === 'wait') { $queue->enqueue($url); continue; }
                 }
+                if ($kind === 'asset' && isset($job['outside'][$url]) && Outside::given($job, $url)) { self::collect($job, $kind, $url, ['failure'=>'This website did not answer.', 'code'=>410], null, true); continue; }
                 if (!Capture::eligible($job, $kind, $url)) { self::collect($job, $kind, $url, ['failure'=>'Outside public export scope or no longer published.', 'code'=>410], null, true); continue; }
                 $flying[$url] = true;
                 return ['kind'=>$kind, 'url'=>$url];

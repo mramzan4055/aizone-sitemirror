@@ -9,6 +9,7 @@ final class Plugin {
         add_action('rest_api_init', [self::class, 'routes']);
         add_action('admin_post_smwp_download', [self::class, 'download']);
         Runner::boot();
+        Handoff::boot();
         add_action('smwp_export_cleanup', [self::class, 'cleanup']);
     }
 
@@ -46,7 +47,7 @@ final class Plugin {
     }
 
     public static function cleanup(): void {
-        try { Speed::tidy(); } catch (\Throwable $e) { /* No folder, nothing to tidy. */ }
+        try { Speed::tidy(); Handoff::tidy(); } catch (\Throwable $e) { /* No folder, nothing to tidy. */ }
         foreach (Store::states() as $p) {
             try {
                 $job = Store::get(basename(dirname($p)));
@@ -96,6 +97,7 @@ final class Plugin {
             'asset_hosts' => array_values(array_unique($hosts)),
             'legacy_sites' => array_values(array_unique($legacy)),
             'destination' => $destination,
+            'outside' => filter_var($raw['outside'] ?? true, FILTER_VALIDATE_BOOLEAN),
             'local_search' => filter_var($raw['local_search'] ?? true, FILTER_VALIDATE_BOOLEAN),
             'include_optional_routes' => filter_var($raw['include_optional_routes'] ?? false, FILTER_VALIDATE_BOOLEAN),
         ];
@@ -110,8 +112,8 @@ final class Plugin {
                 'scope' => $s['scope'], 'post_ids' => $s['post_ids'], 'max_mb' => (int)ceil($s['max_bytes'] / 1048576),
                 'asset_hosts' => implode(', ', $s['asset_hosts']), 'legacy_sites' => implode(', ', $s['legacy_sites'] ?? []),
                 'capture' => $s['capture'] ?? 'auto', 'format' => $s['format'] ?? 'migration',
-                'destination' => $s['destination'], 'local_search' => $s['local_search'] ?? false, 'include_optional_routes' => $s['include_optional_routes'] ?? false,
-            ], array_intersect_key($raw, array_flip(['asset_hosts','legacy_sites','destination','local_search','include_optional_routes','max_mb','capture','format'])));
+                'destination' => $s['destination'], 'outside' => $s['outside'] ?? true, 'local_search' => $s['local_search'] ?? false, 'include_optional_routes' => $s['include_optional_routes'] ?? false,
+            ], array_intersect_key($raw, array_flip(['asset_hosts','legacy_sites','destination','outside','local_search','include_optional_routes','max_mb','capture','format'])));
         }
         $settings = self::settings($raw);
         $inventory = Discovery::inventory($settings);
@@ -157,7 +159,7 @@ final class Plugin {
                 'capture' => $settings['capture'], 'format' => $settings['format'],
                 'max_mb' => $settings['max_bytes'] / 1048576, 'asset_hosts' => implode(', ', $settings['asset_hosts']),
                 'legacy_sites' => implode(', ', $settings['legacy_sites']), 'destination' => $settings['destination'],
-                'local_search' => $settings['local_search'], 'include_optional_routes' => $settings['include_optional_routes'],
+                'outside' => $settings['outside'], 'local_search' => $settings['local_search'], 'include_optional_routes' => $settings['include_optional_routes'],
             ], false);
             self::schedule($id);
             Runner::watch($id);
@@ -221,6 +223,9 @@ final class Plugin {
                 return ['deleted' => true];
             }),
         ]));
+        register_rest_route($namespace, '/jobs/(?P<id>[a-f0-9]{32})/link', array_merge($permissions, [
+            'methods' => 'POST', 'callback' => fn($r) => self::safe(fn() => Handoff::make($r['id'])),
+        ]));
         register_rest_route($namespace, '/jobs/(?P<id>[a-f0-9]{32})/repair', array_merge($permissions, [
             'methods' => 'POST', 'callback' => fn($r) => self::safe(fn() => self::create((array)($r->get_json_params()['settings'] ?? []), $r['id'], (array)($r->get_json_params()['pages'] ?? []))),
         ]));
@@ -248,8 +253,11 @@ final class Plugin {
         $id = sanitize_text_field(wp_unslash($_GET['job'] ?? ''));
         check_admin_referer('smwp_download_' . $id);
         try {
-            $job = Store::get($id);
+            // The small file is enough: a large export was read from the start for every part of its download.
+            $job = Store::glance($id);
             $kind = sanitize_key($_GET['kind'] ?? 'zip');
+            if (session_status() === PHP_SESSION_ACTIVE) session_write_close();
+            if (function_exists('set_time_limit')) @set_time_limit(0);
             if ($kind === 'report' && empty($job['failure_report']) && !in_array($job['status'], ['ready','ready_with_warnings','ready_incomplete'], true)) throw new \RuntimeException('This report is not ready.');
             if ($kind !== 'report' && !in_array($job['status'], ['ready','ready_with_warnings','ready_incomplete'], true)) throw new \RuntimeException('The ZIP is not ready.');
             $file = Store::file($id, $kind === 'report' ? 'report.json' : 'frontend.zip');
@@ -269,7 +277,7 @@ final class Plugin {
                 $block = stream_get_contents($handle, $length);
                 if ($block === false || strlen($block) !== $length) throw new \RuntimeException('Incomplete ZIP part. Please retry.');
             }
-            $name = sanitize_file_name((string)wp_parse_url($job['home'], PHP_URL_HOST)) . '-' . ($job['settings']['format'] ?? 'migration') . '-' . gmdate('Ymd-Hi', $job['created_at']);
+            $name = substr(Handoff::name($job), 0, -4);
             @ini_set('display_errors', '0');
             @ini_set('zlib.output_compression', '0');
             while (ob_get_level()) {

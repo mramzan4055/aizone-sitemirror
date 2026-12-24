@@ -24,6 +24,16 @@ function smwp_uninstall_site() {
             $GLOBALS['wp_filesystem']->delete( $dir, true );
         }
     }
+    // Download addresses that are still open.
+    $up = wp_get_upload_dir();
+    foreach ( glob( $up['basedir'] . '/smwp-zip-*', GLOB_ONLYDIR ) ?: array() as $dir ) {
+        if ( preg_match( '~/smwp-zip-[a-f0-9]{40}$~D', $dir ) && ! is_link( $dir ) ) {
+            foreach ( array_merge( glob( $dir . '/*' ) ?: array(), array( $dir . '/.htaccess' ) ) as $file ) {
+                @unlink( $file ); // phpcs:ignore
+            }
+            @rmdir( $dir ); // phpcs:ignore
+        }
+    }
     // phpcs:disable WordPress.DB.DirectDatabaseQuery
     foreach ( array( 'smwp_', 'ai_site_importer_', 'aizone_sitemirror_' ) as $ours ) {
         foreach ( array( '', '_transient_', '_transient_timeout_' ) as $kind ) {

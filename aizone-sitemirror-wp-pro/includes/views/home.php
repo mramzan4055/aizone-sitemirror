@@ -153,6 +153,7 @@ $tools = [
                     </div>
                 </fieldset>
                 <label class="sm-switch" id="smwp-archive-row">Include public archives<input type="checkbox" name="include_optional_routes" <?php checked($pref['include_optional_routes'] ?? true); ?> role="switch"></label>
+                <label class="sm-switch">Copy pictures from other websites into the ZIP<input type="checkbox" name="outside" <?php checked($pref['outside'] ?? true); ?> role="switch"></label>
                 <label class="sm-switch">Include site search<input type="checkbox" name="local_search" <?php checked($pref['local_search'] ?? true); ?> role="switch"></label>
                 <details id="smwp-advanced">
                     <summary>Advanced settings<?php $icon('right'); ?></summary>
@@ -164,10 +165,10 @@ $tools = [
                         <input id="smwp-destination" name="destination" type="url" placeholder="<?php echo esc_attr(home_url('/')); ?>" value="<?php echo esc_attr($pref['destination']??''); ?>">
                     </label>
                     <p class="sm-hint">Leave blank to keep this domain in SEO links.</p>
-                    <label class="sm-field">Trusted external asset hosts
-                        <input id="smwp-hosts" name="asset_hosts" type="text" placeholder="fonts.googleapis.com, fonts.gstatic.com" value="<?php echo esc_attr($pref['asset_hosts'] ?? ''); ?>">
+                    <label class="sm-field">Copy all files from these websites <span>(rarely needed)</span>
+                        <input id="smwp-hosts" name="asset_hosts" type="text" placeholder="cdn.example.com" value="<?php echo esc_attr($pref['asset_hosts'] ?? ''); ?>">
                     </label>
-                    <p class="sm-hint">Enter only hostnames you trust, separated by commas.</p>
+                    <p class="sm-hint">Pictures, fonts and styles are copied without this. Enter names separated by commas, only from websites you trust. Reviews, chat and maps stay live.</p>
                     <label class="sm-field">Previous website addresses
                         <input id="smwp-legacy" name="legacy_sites" type="text" placeholder="https://old.example.com/" value="<?php echo esc_attr($pref['legacy_sites'] ?? ''); ?>">
                     </label>

@@ -9,8 +9,12 @@ final class Capture {
         return ($kind === 'page' ? 4 : 12) * 1048576;
     }
 
-    public static function eligible(array $job, string $kind, string $url): bool {
-        if ($kind === 'asset') return Url::assetAllowed($url, $job);
+    public static function eligible(array $job, string $kind, string $url, string $from = ''): bool {
+        if ($kind === 'asset') {
+            // A copied picture may move to another address of its website, as long as it is still a picture.
+            if ($from !== '' && isset($job['outside'][$from]) && Outside::wanted($url, $job['assets'][$from]['hint'] ?? '', $job)) $job['outside'][$url] = 1;
+            return Url::assetAllowed($url, $job);
+        }
         if (!Url::publicPage($url, $job['home'])) return false;
         $id = (int)($job['pages'][$url]['discovery_meta']['post_id'] ?? 0);
         if (!$id) $id = (int)url_to_postid($url);

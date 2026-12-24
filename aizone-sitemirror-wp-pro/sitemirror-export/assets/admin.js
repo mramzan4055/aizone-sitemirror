@@ -136,7 +136,8 @@
   }
   const icon = key => $('icons').content.querySelector('[data-icon="'+key+'"] svg').cloneNode(true);
   const running = () => !!active && !terminal(active);
-  const partial = job => job.status === 'ready_incomplete';
+  // Older exports also counted files of other websites as missing.
+  const partial = job => job.status === 'ready_incomplete' && (job.pages_failed>0||job.assets_failed>0||!(job.quality?.blocked_assets||job.quality?.source_issues||job.seo?.unresolved));
   const plural = (n, singular) => Number(n || 0).toLocaleString()+' '+singular+(n===1?'':'s');
   const size = bytes => bytes < 1048576 ? Math.ceil(bytes / 1024)+' KB' : (bytes / 1048576).toFixed(1)+' MB';
   const formatName = j => j.format==='static' ? 'HTML' : 'WordPress';
@@ -162,65 +163,98 @@
     return button;
   };
   const digest = async bytes => Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');
-  const downloads = new Set();
-  async function saveArchive(a,job){
+  // Downloads belong to the page, not to a button: opening another part of the screen does not stop them.
+  const downloads = new Map();
+  const paint=id=>document.querySelectorAll('[data-zip="'+id+'"]').forEach(a=>{
+    const label=a.querySelector('[data-label]'),text=downloads.get(id);
+    label.textContent=text||label.dataset.label;a.toggleAttribute('aria-busy',!!text);
+  });
+  const say=(id,text)=>{if(text)downloads.set(id,text);else downloads.delete(id);paint(id);};
+  const slow=new Set();
+  window.addEventListener('beforeunload',ev=>{if(slow.size){ev.preventDefault();ev.returnValue='';}});
+  const hand=(href,name)=>{const file=node('a');file.href=href;file.download=name;document.body.append(file);file.click();file.remove();};
+  // The web server hands out the file itself: full speed, and the browser keeps on downloading when this page is closed.
+  async function direct(job){
+    const d=await api('jobs/'+job.id+'/link',{}),url=new URL(d.url,location.href);
+    if(url.origin!==location.origin)throw Error('Another address.');
+    const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),15000);
+    try{
+      const res=await fetch(url.href,{headers:{Range:'bytes=0-3'},cache:'no-store',redirect:'error',credentials:'same-origin',signal:ctl.signal});
+      const total=Number(res.status===206?(res.headers.get('content-range')||'').split('/')[1]:res.status===200?res.headers.get('content-length'):0);
+      if(total!==d.size||/text\/html/i.test(res.headers.get('content-type')||''))throw Error('Not available.');
+      const first=(await res.body.getReader().read()).value;
+      if(!first||first[0]!==80||first[1]!==75)throw Error('Not a ZIP.');
+    }finally{clearTimeout(timer);ctl.abort();}
+    hand(url.href,d.name);
+  }
+  async function saveArchive(job){
     if(downloads.has(job.id))return;
-    downloads.add(job.id);
-    const url=new URL(job.download,location.href), originals=[...a.childNodes];
-    const block=4194304, parts=[];
-    let total=job.zip_bytes||0, offset=0, name='website.zip';
-    a.setAttribute('aria-busy','true');
+    say(job.id,'Starting…');
+    try{
+      await direct(job);
+      say(job.id,'Download started');announce('Your browser is downloading the ZIP. You can go on working here.');
+      setTimeout(()=>say(job.id),4000);return;
+    }catch(_){/* This host keeps the address closed. The parts below always work. */}
+    slow.add(job.id);
+    const block=4194304,parts=[];
+    let total=job.zip_bytes||0,done=0,name='website.zip',next=0;
+    const part=async i=>{
+      const url=new URL(job.download,location.href),offset=i*block;url.searchParams.set('part',String(i));
+      for(let attempt=0;;attempt++){
+        const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),120000);
+        try{
+          const res=await fetch(url.href,{credentials:'same-origin',mode:'same-origin',redirect:'error',cache:'no-store',signal:ctl.signal});
+          if(!res.ok||!res.headers.get('content-type')?.startsWith('application/zip')){
+            const e=new Error('The server did not return a ZIP. Refresh WordPress and try again.');
+            e.stop=res.status<500&&res.status!==429;throw e;
+          }
+          const size=Number(res.headers.get('X-SiteMirror-Total')),hash=res.headers.get('X-SiteMirror-SHA256');
+          if(!Number.isSafeInteger(size)||size<=0||total&&size!==total||res.headers.get('X-SiteMirror-Offset')!==String(offset)||!hash)throw Error('The server returned a different ZIP part.');
+          total=size;
+          const buf=new Uint8Array(await res.arrayBuffer());
+          if(buf.length!==Math.min(block,total-offset)||await digest(buf)!==hash)throw Error('A download part was incomplete.');
+          if(!i){
+            if(buf[0]!==80||buf[1]!==75||buf[2]!==3||buf[3]!==4)throw Error('This file is not a valid ZIP.');
+            name=(res.headers.get('content-disposition')||'').match(/filename="([^"]+\.zip)"/i)?.[1]||name;
+          }
+          parts[i]=new Blob([buf]);done+=buf.length;say(job.id,'Downloading '+Math.floor(100*done/total)+'%');return;
+        }catch(e){
+          if(e.stop||attempt===4)throw e;
+          await new Promise(resolve=>setTimeout(resolve,800*(attempt+1)));
+        }finally{clearTimeout(timer);}
+      }
+    };
     try {
-      do {
-        a.textContent=total?'Downloading '+Math.floor(100*offset/total)+'%':'Downloading…';
-        url.searchParams.set('part',String(parts.length));
-        for(let attempt=0;attempt<3;attempt++){
-          const ctl=new AbortController(), timer=setTimeout(()=>ctl.abort(),60000);
-          try{
-            const res=await fetch(url.href,{credentials:'same-origin',mode:'same-origin',redirect:'error',cache:'no-store',signal:ctl.signal});
-            if(!res.ok||!res.headers.get('content-type')?.startsWith('application/zip')){
-              const e=new Error('The server did not return a ZIP. Refresh WordPress and try again.');
-              e.stop=res.status<500;throw e;
-            }
-            const size=Number(res.headers.get('X-SiteMirror-Total'));
-            const hash=res.headers.get('X-SiteMirror-SHA256');
-            if(!Number.isSafeInteger(size)||size<=0||total&&size!==total||res.headers.get('X-SiteMirror-Offset')!==String(offset)||!hash)throw Error('The server returned a different ZIP part.');
-            total=size;
-            const buf=new Uint8Array(await res.arrayBuffer());
-            if(buf.length!==Math.min(block,total-offset)||await digest(buf)!==hash)throw Error('A download part was incomplete.');
-            if(!offset){
-              if(buf[0]!==80||buf[1]!==75||buf[2]!==3||buf[3]!==4)throw Error('This file is not a valid ZIP.');
-              name=(res.headers.get('content-disposition')||'').match(/filename="([^"]+\.zip)"/i)?.[1]||name;
-            }
-            parts.push(new Blob([buf]));offset+=buf.length;break;
-          }catch(e){
-            if(e.stop||attempt===2)throw e;
-            await new Promise(resolve=>setTimeout(resolve,600*(attempt+1)));
-          }finally{clearTimeout(timer);}
-        }
-      }while(offset<total);
+      say(job.id,'Downloading 0%');
+      await part(next++);
+      // Several parts at once, so the time one request needs to begin no longer counts for each of them.
+      const lane=async()=>{while(next*block<total)await part(next++);};
+      await Promise.all(Array.from({length:5},lane));
       const zip=new Blob(parts,{type:'application/zip'});
       const end=new DataView(await zip.slice(-22).arrayBuffer());
       if(zip.size!==total||end.getUint32(0,true)!==0x06054b50||end.getUint32(12,true)+end.getUint32(16,true)!==total-22)throw Error('The ZIP is incomplete. Create a new export.');
       if(job.zip_hash&&total<=33554432&&await digest(await zip.arrayBuffer())!==job.zip_hash)throw Error('The saved ZIP changed. Create a new export.');
-      const file=node('a');file.href=URL.createObjectURL(zip);file.download=name;document.body.append(file);file.click();file.remove();
-      setTimeout(()=>URL.revokeObjectURL(file.href),90000);
+      const href=URL.createObjectURL(zip);hand(href,name);
+      setTimeout(()=>URL.revokeObjectURL(href),90000);
       announce('ZIP checked and sent to your browser.');
     }catch(e){
       const box=document.querySelector('#smwp-app dialog[open] [role=alert]')||$('error');
       alertIn(box,e.message+' No file was saved.');
-      box.append(action('Retry download',()=>{alertIn(box,'');return saveArchive(a,job);}));
-    }finally{downloads.delete(job.id);a.replaceChildren(...originals);a.removeAttribute('aria-busy');}
+      box.append(action('Retry download',()=>{alertIn(box,'');return saveArchive(job);}));
+    }finally{slow.delete(job.id);say(job.id);}
   }
   const link = (job,label,report=false,primary=false) => {
-    const a=node('a',label,primary?'sm-button sm-primary':'sm-link');
+    const a=node('a','',primary?'sm-button sm-primary':'sm-link'),text=node('span',label);
+    text.dataset.label=label;text.setAttribute('data-label',label);a.append(text);
     a.href=report?job.report:job.download;
     if(primary)a.prepend(icon('down'));
     if(!report&&window.crypto?.subtle&&typeof Blob.prototype.arrayBuffer==='function'){
       a.onclick=ev=>{
         if(ev.ctrlKey||ev.metaKey||ev.shiftKey||ev.altKey)return;
-        ev.preventDefault();saveArchive(a,job);
+        ev.preventDefault();saveArchive(job);
       };
+      a.dataset.zip=job.id;
+      if(downloads.has(job.id)){text.textContent=downloads.get(job.id);a.setAttribute('aria-busy','');}
     }
     return a;
   };
@@ -238,13 +272,13 @@
   let config, scan=null, diagnostics=null, scanning=false, starting=false, cancelling=false, jobs=[], listVersion=0;
   let picked=new Set(), repairs=new Set(), repairRows=[], repairParent=null;
   const defaults = {scope:'all',format:'static',local_search:true,include_optional_routes:true,
-    capture:'auto',destination:'',asset_hosts:'',legacy_sites:'',max_mb:3000, post_ids:[]};
+    capture:'auto',outside:true,destination:'',asset_hosts:'',legacy_sites:'',max_mb:3000, post_ids:[]};
   function readForm(){
     return {
       format:fields.format.value,scope:fields.scope.value,capture:mode.value,
       asset_hosts:$('hosts').value.trim(),destination:$('destination').value.trim(),
       legacy_sites:$('legacy').value.trim(),max_mb:Number($('budget').value),
-      include_optional_routes:fields.include_optional_routes.checked,local_search:fields.local_search.checked,
+      include_optional_routes:fields.include_optional_routes.checked,local_search:fields.local_search.checked,outside:fields.outside.checked,
       post_ids:fields.scope.value==='selected'?[...picked]:[]
     };
   }
@@ -264,6 +298,7 @@
     if(mode.disabled)mode.value='server';
     fields.include_optional_routes.checked=values.include_optional_routes;
     fields.local_search.checked=values.local_search;
+    fields.outside.checked=values.outside;
     picked=new Set(values.post_ids);$('filter').value='';
     form.querySelectorAll('[aria-invalid]').forEach(i=>i.removeAttribute('aria-invalid'));
     alertIn($('invalid'),'');updateForm();
@@ -465,16 +500,26 @@
     const q=job.quality||{}, seo=job.seo;
     if(partial(job)){
       const note=node('div','','sm-outcome');
-      const counts=[[job.pages_failed,'missing page'],[job.assets_failed,'missing file'],[q.blocked_assets,'external file'],
-        [seo?.unresolved,'unresolved link'],[q.source_issues,'source issue']].filter(([n])=>n>0).map(([n,label])=>plural(n,label));
+      const counts=[[job.pages_failed,'missing page'],[job.assets_failed,'missing file']].filter(([n])=>n>0).map(([n,label])=>plural(n,label));
       note.append(node('p',counts.length?counts.join(' · '):'The export reached a limit. Check the report before publishing.'));
       if(job.can_retry)note.append(node('p','You can use this ZIP. To get the missing files, press “Try missing files again”. The ZIP you have stays.'));
-      const hosts=Object.keys(q.blocked_hosts||{});
-      if(hosts.length){
-        note.append(node('p','Some files still load from '+hosts.slice(0,6).join(', ')+(hosts.length>6?' and other hosts':'')+'.'));
-        note.append(action('Review external hosts',()=>reviewHosts(job)));
-      }
       out.append(note);
+    }
+    const hosts=Object.keys(q.blocked_hosts||{}),live=job.live_hosts||[],lost=job.scope==='selected'?[]:job.lost_links||[];
+    if(job.ready&&(job.copied_outside||hosts.length||live.length||job.lost_links_total)){
+      const box=disclosure('Files and links outside this website'),inner=node('div','','sm-report');
+      if(job.copied_outside)inner.append(node('p',plural(job.copied_outside,'file')+' from other websites copied into the ZIP.'));
+      if(live.length)inner.append(node('p','Live services stay online and need the internet: '+live.join(', ')+'.'));
+      if(hosts.length)inner.append(node('p',plural(q.blocked_assets,'file')+' still '+(q.blocked_assets===1?'loads':'load')+' from '+hosts.slice(0,8).join(', ')+(hosts.length>8?' and other websites':'')+'. The pages show them as long as those websites are online.'));
+      if(job.scope==='selected'&&job.lost_links_total)inner.append(node('p',plural(job.lost_links_total,'link')+(job.lost_links_total===1?' goes':' go')+' to pages you did not choose. They open on your present website.'));
+      if(lost.length){
+        inner.append(node('p',plural(job.lost_links_total,'link')+(job.lost_links_total===1?' goes':' go')+' to a page that is not in this ZIP. Correct or remove '+(job.lost_links_total===1?'it':'them')+' on your website:'));
+        const list=node('ul');
+        lost.forEach(l=>list.append(node('li',l.target+' (on “/'+l.from.replace(/index\.html$/,'')+'”'+(l.pages>1?' and '+plural(l.pages-1,'more page'):'')+')')));
+        if(job.lost_links_total>lost.length)list.append(node('li','The audit report lists all of them.'));
+        inner.append(list);
+      }
+      box.append(inner);out.append(box);
     }
     const details=disclosure(job.ready?'Export details':'Technical details');
     const body=node('div','','sm-report');
@@ -542,23 +587,6 @@
     $('title').focus({preventScroll:true});
   }
 
-  // Do not silently trust external URLs. Offer only exact hosts reported by the last job.
-  async function reviewHosts(job){
-    const hosts=Object.keys(job.quality?.blocked_hosts||{}).filter(h=>/^[a-z0-9.-]+$/i.test(h)&&h.includes('.'));
-    newExport();openOptions();$('advanced').open=true;
-    const target=$('hosts');
-    const group=node('div','','sm-host-choices');
-    group.append(node('p','Select only the domains you trust. Start another export to include their files.','sm-hint'));
-    const selected=()=>new Set(target.value.toLowerCase().split(/[\s,]+/).filter(Boolean));
-    for(const host of hosts.slice(0,50)){
-      const label=node('label','','sm-option'),check=node('input');check.type='checkbox';
-      check.checked=selected().has(host);
-      check.onchange=()=>{const names=selected();if(check.checked)names.add(host);else names.delete(host);target.value=[...names].join(', ');};
-      label.append(check,node('span',host));group.append(label);
-    }
-    target.parentElement.after(group);target.focus();group.scrollIntoView({block:'nearest'});
-    $('options').addEventListener('close',()=>group.remove(),{once:true});
-  }
   function drawRepair(){
     const counter=()=>{
       $('repair-count').textContent=repairs.size+' selected';
