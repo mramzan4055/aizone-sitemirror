@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Sazavo – Website & Store Builder
  * Description: Build and edit your website, run your WooCommerce store from one simple place, and import, export or move complete sites. By AI Zone.
- * Version: 15.22.0
+ * Version: 15.23.0
  * Requires at least: 6.0
  * Requires PHP: 7.4
  * Author: AI Zone
@@ -33,7 +33,7 @@ if ( PHP_VERSION_ID < 70400 || ! class_exists( 'DOMDocument' ) || ! function_exi
     return;
 }
 
-define( 'AI_SITE_IMPORTER_VERSION', '15.22.0' );
+define( 'AI_SITE_IMPORTER_VERSION', '15.23.0' );
 define( 'AI_SITE_IMPORTER_PATH', plugin_dir_path( __FILE__ ) );
 define( 'AI_SITE_IMPORTER_URL', plugin_dir_url( __FILE__ ) );
 

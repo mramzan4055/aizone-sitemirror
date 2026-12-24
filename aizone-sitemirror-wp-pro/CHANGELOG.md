@@ -1,5 +1,15 @@
 # Changelog
 
+## 15.23.0
+
+- **Pictures are saved many times faster on websites with a large Media Library.** The export searched the whole library again for every single picture. Now it reads the library once. A test website with 525 pages and 8,339 files on PHP 7.4 went from 3 minutes 49 seconds to 45 seconds, with the same ZIP.
+- **Pages are read at full speed again.** That same search also held up the pages in 15.22.0.
+- **The last check of the ZIP takes seconds instead of minutes** when there are thousands of files. Every file is still read back and compared.
+- **Pictures that no longer exist do not cost time.** WordPress builds a “not found” page for each of them. After five such answers from one place, the others that are missing on the disk are noted in the report without asking.
+- **The time left is shown in every step**, also for pictures, videos and the ZIP.
+- Progress is written down less often on slow disks. Long videos are copied without the export looking as if it had stopped.
+- Exports that are running with 15.21.0 or 15.22.0 go on after the update.
+
 ## 15.22.0
 
 - **The export no longer stands still when a host closes the way.** Some hosts have a firewall that blocks the server when it opens its own website too often. The export then waited for every single file. Now it notices this after a few seconds, looks for another way on the same machine, or lets the open tab bring the files. If the tab is closed, it waits up to 15 minutes and looks again every minute.

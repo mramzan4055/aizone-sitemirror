@@ -19,6 +19,9 @@ final class LocalAssets {
     private array $roots = [];
     private array $registered = [];
     private array $lookedUp = [];
+    private ?array $library = null;
+    private array $read = [];
+    private array $ahead = [0, []];
     private array $folders = [];
     private array $private = [];
     private array $wide = [];
@@ -74,26 +77,40 @@ final class LocalAssets {
             && (!$post->post_parent || Discovery::publicPost((int)$post->post_parent));
     }
 
-    /** Query the next batch of Media Library originals once. Only registered filenames and their declared sizes qualify. */
-    private function prime(array $job,string $url): void {
+    /** Every original of the Media Library by its file name. Read once: a search for each single picture took longer than the pictures. */
+    private function library(): array {
         global $wpdb;
-        $urls=array_slice($job['queue']['assets']??[], (int)($job['next']['assets']??0), 400);
-        $urls[]=$url;
-        $paths=[];
-        foreach ($urls as $candidate) {
+        if ($this->library!==null) return $this->library;
+        $this->library=[]; $last=0;
+        do {
+            $rows=$wpdb->get_results($wpdb->prepare("SELECT meta_id,post_id,meta_value FROM {$wpdb->postmeta} WHERE meta_key='_wp_attached_file' AND meta_id>%d ORDER BY meta_id LIMIT 20000",$last),ARRAY_N);
+            foreach ($rows as [$last,$id,$file]) $this->library[$file][]=(int)$id;
+        } while (count($rows)===20000);
+        $wpdb->flush();
+        return $this->library;
+    }
+
+    /** The entries of the Media Library an upload can belong to: the file itself, or the original of a smaller size. */
+    private function entries(string $rel): array {
+        $all=$this->library(); $ids=$all[$rel]??[];
+        if (preg_match('~^(.+)-\d+x\d+(\.[^.]+)$~iD',$rel,$m)) foreach (['','-scaled','-rotated'] as $suffix) $ids=array_merge($ids,$all[$m[1].$suffix.$m[2]]??[]);
+        return $ids;
+    }
+
+    /** Look at the entry of this picture, and at those of the next hundred. Only registered filenames and their declared sizes qualify. */
+    private function prime(array $job,string $url): void {
+        $ids=[]; $total=count($job['assets']);
+        $note=function(string $candidate) use (&$ids): void {
             $rel=$this->uploadPath($candidate);
-            if ($rel==='' || isset($this->lookedUp[$rel])) continue;
+            if ($rel==='' || isset($this->lookedUp[$rel])) return;
             $this->lookedUp[$rel]=true;
-            $paths[$rel]=true;
-            if (preg_match('~^(.+)-\d+x\d+(\.[^.]+)$~iD',$rel,$m)) {
-                foreach (['','-scaled','-rotated'] as $suffix) $paths[$m[1].$suffix.$m[2]]=true;
-            }
-        }
-        if (!$paths) return;
-        $marks=implode(',',array_fill(0,count($paths),'%s'));
-        $ids=$wpdb->get_col($wpdb->prepare("SELECT post_id FROM {$wpdb->postmeta} WHERE meta_key='_wp_attached_file' AND meta_value IN ($marks) LIMIT 4096",array_keys($paths)));
+            foreach ($this->entries($rel) as $id) if (!isset($this->read[$id])) { $this->read[$id]=true; $ids[]=$id; }
+        };
+        $note($url);
+        if ($this->ahead[0]<$total) $this->ahead=[$total,array_keys(array_filter($job['assets'],static fn($a)=>$a['status']==='pending'))];
+        while (count($ids)<100 && $this->ahead[1]) $note(array_pop($this->ahead[1]));
         if (!$ids) return;
-        $posts=get_posts(['post_type'=>'attachment','post_status'=>['inherit','publish'],'post__in'=>array_map('intval',$ids),
+        $posts=get_posts(['post_type'=>'attachment','post_status'=>['inherit','publish'],'post__in'=>$ids,
             'numberposts'=>count($ids),'orderby'=>'none','update_post_term_cache'=>false,'suppress_filters'=>false]);
         foreach ($posts as $post) {
             $id=(int)$post->ID;
@@ -104,7 +121,7 @@ final class LocalAssets {
                 continue;
             }
             $path=get_post_meta($id,'_wp_attached_file',true);
-            if (!is_string($path) || !isset($paths[$path]) || $this->uploadPath((string)wp_get_attachment_url($id))!==$path) continue;
+            if (!is_string($path) || !isset($this->library[$path]) || $this->uploadPath((string)wp_get_attachment_url($id))!==$path) continue;
             $this->registered[$path]=$id;
             $meta=wp_get_attachment_metadata($id,true);
             if (($meta['file']??'')!==$path) continue;
@@ -114,6 +131,8 @@ final class LocalAssets {
                 if (is_string($file) && $file!=='' && basename($file)===$file) $this->registered[$directory.$file]=$id;
             }
         }
+        // Thousands of entries would fill the memory of a small host.
+        if (!wp_using_ext_object_cache()) foreach ($ids as $id) { wp_cache_delete($id,'posts'); wp_cache_delete($id,'post_meta'); }
     }
 
     /** Ambiguous access rules, symlinks and files outside the nominated directory fall back to normal public capture. */
@@ -207,6 +226,20 @@ final class LocalAssets {
         return 'proof';
     }
 
+    /**
+     * A file of ours that is not on the disk. WordPress builds a whole “not found” page for each of them, which takes
+     * seconds on a slow server. @return string the place it should be in, '' = it is there or cannot be told.
+     */
+    public function absent(array $job,string $url): string {
+        if (Url::origin($url)!==$this->origin) return '';
+        foreach ($this->wide as $prefix=>$dir) {
+            if (!str_starts_with($url,$prefix)) continue;
+            $rel=$this->relative($url,$prefix);
+            return $rel!=='' && isset((self::IMAGE+self::OTHER)[strtolower(pathinfo($rel,PATHINFO_EXTENSION))]) && stream_is_local($dir) && is_dir($dir) && !file_exists($dir.'/'.$rel) ? $prefix : '';
+        }
+        return '';
+    }
+
     /** No answer at all says nothing about the folder. */
     public function excuse(string $url): void { foreach (array_keys($this->asked,$url,true) as $proof) unset($this->asked[$proof]); }
 
@@ -238,7 +271,7 @@ final class LocalAssets {
         if (!$size || $size>Capture::limit('asset')) return null;
         if (str_starts_with($type,'image/') && !in_array($type,['image/svg+xml','image/x-icon'],true) && wp_get_image_mime($path)!==$type) return null;
         $body=@file_get_contents($path,false,null,0,$size+1);
-        if (!is_string($body) || strlen($body)!==$size || stripos($body,'<?php')!==false) return null;
+        if (!is_string($body) || strlen($body)!==$size || preg_match('~<\?php~i',$body)!==0) return null;
         // In a photo these three characters turn up by chance; in a text they are code.
         if (str_contains($body,'<?=') && !isset(self::IMAGE[strtolower(pathinfo($path,PATHINFO_EXTENSION))])) return null;
         $response=['url'=>$url,'type'=>$type,'body'=>$body,'via'=>'local','robots'=>'','attachment'=>$id];

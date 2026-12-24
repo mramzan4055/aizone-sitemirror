@@ -472,7 +472,7 @@
     const [stage,percent]=stages[j.stage]||['Preparing files',0];
     const pct=Math.floor(percent);
     document.title='('+pct+'%) '+pageTitle;
-    const detail=j.stage==='pages'?j.pages_done+' of '+plural(j.pages_total,'page')+(j.left>20?' · about '+(j.left<90?'1 minute':Math.round(j.left/60)+' minutes')+' left':''):
+    const detail=j.stage==='pages'?j.pages_done+' of '+plural(j.pages_total,'page'):
       j.stage==='assets'?(j.assets_total-(j.assets_open??j.assets_total-j.assets_done))+' of '+plural(j.assets_total,'file'):
       j.stage==='pictures'&&j.light?.n?(j.light.i||0)+' of '+plural(j.light.n,'picture'):
       j.stage==='pack'&&j.pack?.n?j.pack.i+' of '+plural(j.pack.n,'file'):stage;
@@ -486,7 +486,7 @@
     const live=document.querySelector('[data-live="'+j.id+'"]');if(live)live.textContent=live.dataset.when+' · '+j.pages_done+' of '+plural(j.pages_total,'page');
     const bar=$('meter').querySelector('.sm-bar');
     bar.setAttribute('aria-valuenow',pct);bar.firstElementChild.style.width=pct+'%';
-    setText($('percent'),pct+'%');setText($('stage'),detail===stage?size(j.bytes)+' captured':detail);
+    setText($('percent'),pct+'%');setText($('stage'),(detail===stage?size(j.bytes)+' captured':detail)+(!j.left?'':j.left<55?' · less than a minute for this step':' · about '+(j.left<90?'1 minute':Math.round(j.left/60)+' minutes')+' for this step'));
     const actions=$('job-actions');
     if(actions.dataset.running!==j.id){
       actions.replaceChildren(action('Pause',()=>stopJob(true),'sm-button'),action('Cancel export',cancel,'sm-link sm-danger'));

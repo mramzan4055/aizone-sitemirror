@@ -27,7 +27,7 @@ final class Pack {
         Store::write($id, 'pack.list', implode("\n", $names));
         self::$known = [];
         Store::write($id, 'frontend.zip.part', ''); Store::write($id, 'pack.index', '');
-        $job['pack'] = ['n'=>count($names), 'i'=>0, 'at'=>0, 'index'=>0, 'checked'=>0];
+        $job['pack'] = ['n'=>count($names), 'i'=>0, 'at'=>0, 'index'=>0, 'checked'=>0, 'bytes'=>$bytes];
     }
 
     private static function names(string $id): array {
@@ -65,6 +65,7 @@ final class Pack {
                 $row = "PK\x01\x02" . pack('vv', 0x0314, 20) . $common . pack('vvvvVV', 0, 0, 0, 0, 0100644 << 16, $p['at']) . $name;
                 $put($index, $row);
                 $p['index'] += strlen($row); $p['at'] += 30 + strlen($name) + $kept; $p['i']++;
+                if ($p['i'] % 50 === 0) { fflush($zip); fflush($index); Exporter::keep($job); }
             }
             if (!fflush($zip) || !fflush($index)) throw new \RuntimeException('Not enough free disk space to write export content safely.');
             if ($p['i'] < $p['n']) return false;
@@ -82,21 +83,48 @@ final class Pack {
         return !is_file($part) && is_file($last) && filesize($last) === $job['pack']['at'] + $job['pack']['index'] + 22 ? $last : $part;
     }
 
-    /** Every file is read back out of the ZIP and compared. @return bool true = all of them. */
+    /**
+     * Every file is read back out of the ZIP and compared. @return bool true = all of them.
+     * v15.23.0: in one go from front to back. PHP's own reader opens the whole archive again for each file, which took
+     * minutes with some thousand pictures.
+     */
     public static function check(array &$job, float $deadline, callable $stop): bool {
-        $p =& $job['pack']; $zip = new \ZipArchive();
-        if ($zip->open(self::file($job), $p['checked'] ? 0 : \ZipArchive::CHECKCONS) !== true || $zip->numFiles !== $p['n']) throw new \RuntimeException('ZIP verification failed.');
+        $id = $job['id']; $p =& $job['pack']; $file = self::file($job); $list = Store::file($id, 'pack.index');
+        if (!isset($p['look']) || !$p['checked']) {
+            $zip = new \ZipArchive();
+            if ($zip->open($file, \ZipArchive::CHECKCONS) !== true || $zip->numFiles !== $p['n']) throw new \RuntimeException('ZIP verification failed.');
+            foreach ($job['pages'] as $page) if ($page['status'] === 'done' && $zip->locateName($page['path']) === false) { $zip->close(); throw new \RuntimeException('A page is missing in the ZIP.'); }
+            $zip->close();
+            $p['checked'] = $p['look'] = $p['pos'] = 0;
+        }
+        $in = fopen($file, 'rb'); $index = fopen($list, 'rb');
+        if (!$in || !$index) throw new \RuntimeException('ZIP verification failed.');
+        $bad = static function(): void { throw new \RuntimeException('ZIP integrity check failed. Create a new export.'); };
         try {
-            if (!$p['checked']) foreach ($job['pages'] as $page) if ($page['status'] === 'done' && $zip->locateName($page['path']) === false) throw new \RuntimeException('A page is missing in the ZIP.');
+            // The table of contents in the ZIP is the one that was written down while packing.
+            if (!$p['checked'] && (fseek($in, $p['at']) !== 0 || filesize($list) !== $p['index'] || stream_get_contents($in, $p['index']) !== stream_get_contents($index))) $bad();
+            if (fseek($index, $p['look']) !== 0 || fseek($in, $p['pos']) !== 0) $bad();
             while ($p['checked'] < $p['n'] && microtime(true) < $deadline && !$stop()) {
-                $entry = $zip->statIndex($p['checked']);
-                $stream = $entry ? $zip->getStream($entry['name']) : false;
-                if (!$stream) throw new \RuntimeException('A ZIP entry could not be read. Recreate the export.');
-                $crc = hash_init('crc32b'); $read = hash_update_stream($crc, $stream); fclose($stream);
-                if ($read !== (int)$entry['size'] || sprintf('%08x', $entry['crc'] & 0xffffffff) !== hash_final($crc)) throw new \RuntimeException('ZIP integrity check failed. Create a new export.');
-                $p['checked']++;
+                $row = (string)fread($index, 46);
+                if (strlen($row) !== 46 || substr($row, 0, 4) !== "PK\x01\x02") $bad();
+                $e = unpack('vmethod/Vtime/Vcrc/Vkept/Vsize/vname', substr($row, 10, 20)); $at = unpack('V', substr($row, 42, 4))[1];
+                $name = (string)fread($index, $e['name']); $head = (string)fread($in, 30 + $e['name']);
+                if ($at !== $p['pos'] || substr($head, 0, 4) !== "PK\x03\x04" || substr($head, 6, 22) !== substr($row, 8, 22) || substr($head, 30) !== $name) $bad();
+                $crc = hash_init('crc32b'); $size = 0; $left = $e['kept'];
+                $out = $e['method'] === 8 ? inflate_init(ZLIB_ENCODING_RAW) : null;
+                while ($left > 0) {
+                    $bytes = fread($in, min($left, 1048576));
+                    if ($bytes === false || $bytes === '') $bad();
+                    $left -= strlen($bytes);
+                    if ($out) { $bytes = inflate_add($out, $bytes, $left > 0 ? ZLIB_SYNC_FLUSH : ZLIB_FINISH); if ($bytes === false) $bad(); }
+                    $size += strlen($bytes); hash_update($crc, $bytes);
+                    if ($left > 0) $stop();
+                }
+                if ($size !== $e['size'] || hash_final($crc) !== sprintf('%08x', $e['crc'])) $bad();
+                $p['checked']++; $p['look'] += 46 + $e['name']; $p['pos'] += 30 + $e['name'] + $e['kept'];
+                if ($p['checked'] % 50 === 0) Exporter::keep($job);
             }
-        } finally { $zip->close(); }
+        } finally { fclose($in); fclose($index); }
         return $p['checked'] >= $p['n'];
     }
 
