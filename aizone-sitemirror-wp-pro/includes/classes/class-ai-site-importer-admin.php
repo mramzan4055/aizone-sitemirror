@@ -1247,11 +1247,15 @@ class AI_Site_Importer_Admin {
                     f.remove();
                 }
                 (async () => {
-                    for (let i = 0; i < list.length; i++) {
-                        const t = 'Trying page ' + (i + 1) + ' of ' + list.length + '\u2026';
-                        say(t); $box.children().first().text(t + ' ' + list[i].title.slice(0, 26));
-                        await one(list[i]);
-                    }
+                    let next = 0;
+                    const lane = async () => {
+                        while (next < list.length) {
+                            const p = list[next++], t = 'Trying page ' + next + ' of ' + list.length + '\u2026';
+                            say(t); $box.children().first().text(t + ' ' + p.title.slice(0, 26));
+                            await one(p);
+                        }
+                    };
+                    await Promise.all([lane(), wait(700).then(lane)]);   // Most of the time is waiting: two at once.
                     $box.remove(); all.resolve();
                 })();
                 return all.promise();
@@ -7423,7 +7427,7 @@ class AI_Site_Importer_Admin {
                             <h2><?php _e( 'Import from URL', 'ai-site-importer' ); ?></h2>
                             <span class="badge"><?php _e( 'Exact Copy', 'ai-site-importer' ); ?></span>
                         </div>
-                        <p class="ais-import-note"><?php _e( 'Use a public page you have permission to copy.', 'ai-site-importer' ); ?></p>
+                        <p class="ais-import-note"><?php _e( 'Use a public page you have permission to copy. Its own moving parts also run on your website, so copy only from an owner you trust.', 'ai-site-importer' ); ?></p>
                         <div class="ais-import-fields">
                             <input type="url" id="ai-import-url" aria-label="Page URL" placeholder="https://example.com/page/" autocomplete="off" spellcheck="false" />
                             <input type="text" id="ai-import-url-title" aria-label="Page title" placeholder="<?php esc_attr_e( 'Page title (optional)', 'ai-site-importer' ); ?>" autocomplete="off" />
@@ -7470,7 +7474,7 @@ class AI_Site_Importer_Admin {
                             <h2><?php _e( 'Import Entire Website', 'ai-site-importer' ); ?></h2>
                             <span class="badge"><?php _e( 'Exact Copy', 'ai-site-importer' ); ?></span>
                         </div>
-                        <p class="ais-import-note"><?php _e( 'Write the address of a website that is yours, or that you may copy. Then choose its pages.', 'ai-site-importer' ); ?></p>
+                        <p class="ais-import-note"><?php _e( 'Write the address of a website that is yours, or that you may copy. Then choose its pages. Its own moving parts also run on your website, so copy only from an owner you trust.', 'ai-site-importer' ); ?></p>
                         <div class="ais-import-fields" id="ai-site-step1">
                             <input type="url" id="ai-site-url" aria-label="Website URL" placeholder="https://example.com/" autocomplete="off" spellcheck="false" />
                             <details class="sm-scan-options"><summary>Scan options</summary><div class="ais-import-row">
